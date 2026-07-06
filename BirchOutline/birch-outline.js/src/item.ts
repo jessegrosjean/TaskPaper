@@ -1,4 +1,3 @@
-// @ts-nocheck — structural conversion done; strict typing lands with the item/item-path pair commit.
 /*
  * decaffeinate suggestions:
  * DS101: Remove unnecessary use of Array.from
@@ -12,11 +11,11 @@
 import { AttributedString } from './attributed-string';
 import stringHash from 'string-hash';
 import { DateTime } from './date-time';
-import { ItemPath } from './item-path';
 import { Mutation } from './mutation';
 import _ from 'underscore-plus';
 import { assert } from './util';
-import ctphHash from 'ctph.js';
+import type { Range } from './types';
+import type { RunAttributes } from './run-buffer/run-span';
 
 
 // Public: A paragraph of text in an {Outline}.
@@ -74,15 +73,20 @@ export class Item {
   */
 
   // Public: Read-only unique {String} identifier.
-  id: any = null;
+  id: string;
+  inOutline: boolean;
+  hasBeenInOutline: boolean;
+  cachedBranchContentID: string | null;
+  body: AttributedString;
+  bodyHighlighted: AttributedString | null;
 
-  get contentID() {
+  get contentID(): number {
     return stringHash(this.bodyString);
   }
 
-  get branchContentID() {
+  get branchContentID(): string {
     if (!this.cachedBranchContentID) {
-      const childBranchContentIDs = [this.contentID];
+      const childBranchContentIDs: (string | number)[] = [this.contentID];
       let each = this.firstChild;
       while (each) {
         childBranchContentIDs.push(each.branchContentID);
@@ -94,7 +98,9 @@ export class Item {
   }
 
   // Public: Read-only {Outline} that this item belongs to.
-  outline: any = null;
+  // TODO(types): Outline — typed for real in the outline-cluster commit.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  outline: any;
 
   /*
   Section: Structure
@@ -120,17 +126,17 @@ export class Item {
         each = each.nextSibling;
       }
     }
-    return this;
   }
 
   // Public: Read-only true if is {::outline} root {Item}.
   get isOutlineRoot() { return this === this.outline.root; }
 
-  get localRoot() {
+  get localRoot(): Item {
     if (this.isInOutline) {
       return this.outline.root;
     } else {
-      let each = this;
+      // eslint-disable-next-line @typescript-eslint/no-this-alias
+      let each: Item = this;
       while (each.parent) {
         each = each.parent;
       }
@@ -164,29 +170,29 @@ export class Item {
   }
 
   // Public: Read-only parent {Item}.
-  parent: any = null;
+  parent: Item | null = null;
 
   // Public: Read-only first child {Item}.
-  firstChild: any = null;
+  firstChild: Item | null = null;
 
   // Public: Read-only last child {Item}.
-  lastChild: any = null;
+  lastChild: Item | null = null;
 
   // Public: Read-only previous sibling {Item}.
-  previousSibling: any = null;
+  previousSibling: Item | null = null;
 
   // Public: Read-only next sibling {Item}.
-  nextSibling: any = null;
+  nextSibling: Item | null = null;
 
   // Public: Read-only previous branch {Item}.
-  get previousBranch() { return this.previousSibling || this.previousItem; }
+  get previousBranch(): Item | null { return this.previousSibling || this.previousItem; }
 
   // Public: Read-only next branch {Item}.
-  get nextBranch() { return this.lastBranchItem.nextItem; }
+  get nextBranch(): Item | null { return this.lastBranchItem.nextItem; }
 
   // Public: Read-only {Array} of ancestor {Item}s.
-  get ancestors() {
-    const ancestors = [];
+  get ancestors(): Item[] {
+    const ancestors: Item[] = [];
     let each = this.parent;
     while (each) {
       ancestors.unshift(each);
@@ -196,40 +202,38 @@ export class Item {
   }
 
   // Public: Read-only {Array} of descendant {Item}s.
-  get descendants() {
-    const descendants = [];
+  get descendants(): Item[] {
+    const descendants: Item[] = [];
     const end = this.nextBranch;
     let each = this.nextItem;
     while (each !== end) {
-      descendants.push(each);
-      each = each.nextItem;
+      descendants.push(each!);
+      each = each!.nextItem;
     }
     return descendants;
   }
 
   // Public: Read-only last descendant {Item}.
-  get lastDescendant() {
+  get lastDescendant(): Item | null {
     let each = this.lastChild;
     while (each != null ? each.lastChild : undefined) {
-      each = each.lastChild;
+      each = each!.lastChild;
     }
     return each;
   }
 
   // Public: Read-only {Array} of this {Item} and its descendants.
-  get branchItems() {
-    const {
-      descendants
-    } = this;
+  get branchItems(): Item[] {
+    const { descendants } = this;
     descendants.unshift(this);
     return descendants;
   }
 
   // Public: Last {Item} in branch rooted at this item.
-  get lastBranchItem() { return this.lastDescendant || this; }
+  get lastBranchItem(): Item { return this.lastDescendant || this; }
 
   // Public: Read-only previous {Item} in the outline.
-  get previousItem() {
+  get previousItem(): Item | null {
     const {
       previousSibling
     } = this;
@@ -247,10 +251,10 @@ export class Item {
     }
   }
 
-  get previousItemOrRoot() { return this.previousItem || this.parent; }
+  get previousItemOrRoot(): Item | null { return this.previousItem || this.parent; }
 
   // Public: Read-only next {Item} in the outline.
-  get nextItem() {
+  get nextItem(): Item | null {
     const {
       firstChild
     } = this;
@@ -284,11 +288,11 @@ export class Item {
   }
 
   // Public: Read-only has children {Boolean}.
-  get hasChildren() { return !!this.firstChild; }
+  get hasChildren(): boolean { return !!this.firstChild; }
 
   // Public: Read-only {Array} of child {Item}s.
-  get children() {
-    const children = [];
+  get children(): Item[] {
+    const children: Item[] = [];
     let each = this.firstChild;
     while (each) {
       children.push(each);
@@ -305,9 +309,9 @@ export class Item {
   // 1 for children with a parent as they are indented one level beyond there
   // parent. But items can be visually over-indented in which case this value
   // would be greater then 1.
-  get indent() {
-    let indent;
-    if ((indent = this.getAttribute('indent'))) {
+  get indent(): number {
+    const indent = this.getAttribute('indent');
+    if (indent) {
       return parseInt(indent, 10);
     } else if (this.parent) {
       return 1;
@@ -315,25 +319,19 @@ export class Item {
       return 0;
     }
   }
-   set indent(indent) {
-    let nextSibling, previousSibling;
+  set indent(indent: number) {
     if (indent < 1) { indent = 1; }
 
-    if (previousSibling = this.previousSibling) {
+    const { previousSibling, nextSibling } = this;
+    if (previousSibling) {
       assert(indent <= previousSibling.indent, 'item indent must be less then or equal to previousSibling indent');
     }
 
-    if (nextSibling = this.nextSibling) {
+    if (nextSibling) {
       assert(indent >= nextSibling.indent, 'item indent must be greater then or equal to nextSibling indent');
     }
 
-    if (this.parent && (indent === 1)) {
-      indent = null;
-    } else if (indent < 1) {
-      indent = null;
-    }
-
-    return this.setAttribute('indent', indent);
+    this.setAttribute('indent', (this.parent && (indent === 1)) ? null : indent);
   }
 
   /*
@@ -341,7 +339,7 @@ export class Item {
   */
 
   // Not used, except for in stylesheet-spec right now.
-  get tagName() { return 'item'; }
+  get tagName(): string { return 'item'; }
 
   /*
   Not going to support nested elements for styling, makes invalidating to hard for now.
@@ -352,10 +350,10 @@ export class Item {
 
   // Public: Read-only key/value object of the attributes associated with this
   // {Item}.
-  attributes: any = null;
+  attributes: Record<string, string> | null = null;
 
   // Public: Read-only {Array} of this {Item}'s attribute names.
-  get attributeNames() {
+  get attributeNames(): string[] {
     if (this.attributes) {
       return Object.keys(this.attributes).sort();
     } else {
@@ -368,52 +366,52 @@ export class Item {
   */
 
   // Public: Body text as plain text {String}.
-  get bodyString() {
+  get bodyString(): string {
     return this.body.string.toString();
   }
-  set bodyString(text) {
+  set bodyString(text: string) {
     if (text == null) { text = ''; }
-    return this.replaceBodyRange(0, -1, text);
+    this.replaceBodyRange(0, -1, text);
   }
 
   // Public: Body "content" text as plain text {String}. Excludes trailing tags
   // and leading syntax. For example used when displaying items to user's in
   // menus.
-  get bodyContentString() {
-    const range = {};
+  get bodyContentString(): string {
+    const range: Partial<Range> = {};
     if (this.bodyHighlightedAttributedString.getFirstOccuranceOfAttribute('content', null, range) != null) {
-      return this.bodyString.substr(range.location, range.length);
+      return this.bodyString.substr(range.location!, range.length);
     } else {
       return this.bodyString;
     }
   }
-  set bodyContentString(text) {
+  set bodyContentString(text: string) {
     if (text == null) { text = ''; }
-    const range = {};
+    const range: Partial<Range> = {};
     if (this.bodyHighlightedAttributedString.getFirstOccuranceOfAttribute('content', null, range) != null) {
-      return this.replaceBodyRange(range.location, range.length, text);
+      this.replaceBodyRange(range.location!, range.length!, text);
     } else {
-      return this.bodyString = text;
+      this.bodyString = text;
     }
   }
 
-  get bodyHTMLString() { return this.bodyAttributedString.toInlineBMLString(); }
-  set bodyHTMLString(html) {
-    return this.bodyAttributedString = AttributedString.fromInlineBMLString(html);
+  get bodyHTMLString(): string { return this.bodyAttributedString.toInlineBMLString(); }
+  set bodyHTMLString(html: string) {
+    this.bodyAttributedString = AttributedString.fromInlineBMLString(html)!;
   }
 
   // Public: Body text as immutable {AttributedString}. Do not modify this
   // AttributedString, instead use the other methods in this "Body Text"
   // section. They will both modify the string and create the appropriate
   // {Mutation} events needed to keep the outline valid.
-  get bodyAttributedString() {
+  get bodyAttributedString(): AttributedString {
     if (this.isOutlineRoot) {
       return new AttributedString;
     }
     return this.body;
   }
-  set bodyAttributedString(attributedText) {
-    return this.replaceBodyRange(0, -1, attributedText);
+  set bodyAttributedString(attributedText: AttributedString) {
+    this.replaceBodyRange(0, -1, attributedText);
   }
 
   // Public: Syntax highlighted body text as immutable {AttributedString}.
@@ -423,11 +421,13 @@ export class Item {
   // Do not modify this AttributedString, instead use the other methods in this
   // "Body Text" section. They will both modify the string and create the
   // appropriate {Mutation} events needed to keep the outline valid.
-  get bodyHighlightedAttributedString() {
+  get bodyHighlightedAttributedString(): AttributedString {
     return this.bodyHighlighted != null ? this.bodyHighlighted : this.body;
   }
 
-  constructor(outline, text, id, remappedIDCallback) {
+  // TODO(types): outline param — typed for real in the outline-cluster commit.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  constructor(outline: any, text?: string | AttributedString | null, id?: string | null, remappedIDCallback?: (oldID: string, newID: string, item: Item) => void) {
     this.id = outline.nextOutlineUniqueItemID(id);
     this.cachedBranchContentID = null;
     this.outline = outline;
@@ -450,16 +450,13 @@ export class Item {
     }
   }
 
-  clearCachedBranchContentID() {
-    let each = this;
-    return (() => {
-      const result = [];
-      while (each) {
-        each.cachedBranchContentID = null;
-        result.push(each = each.parent);
-      }
-      return result;
-    })();
+  clearCachedBranchContentID(): void {
+    // eslint-disable-next-line @typescript-eslint/no-this-alias
+    let each: Item | null = this;
+    while (each) {
+      each.cachedBranchContentID = null;
+      each = each.parent;
+    }
   }
 
   /*
@@ -471,7 +468,7 @@ export class Item {
   // - `deep` (optional) defaults to true.
   //
   // Returns a duplicate {Item} with a new {::id}.
-  clone(deep, remappedIDCallback) {
+  clone(deep?: boolean, remappedIDCallback?: (oldID: string, newID: string, item: Item) => void): Item {
     return this.outline.cloneItem(this, deep, remappedIDCallback);
   }
 
@@ -480,7 +477,7 @@ export class Item {
   // - `item` The {Item} to check for containment.
   //
   // Returns {Boolean}.
-  contains(item) {
+  contains(item: Item | null): boolean {
     let ancestor = item != null ? item.parent : undefined;
     while (ancestor) {
       if (ancestor === this) {
@@ -497,17 +494,16 @@ export class Item {
   // - `items` {Array} of {Item}s.
   //
   // Returns a {Array} of common ancestor {Item}s.
-  static getCommonAncestors(items) {
-    let each;
-    const commonAncestors = [];
-    const itemIDs = {};
+  static getCommonAncestors(items: Item[]): Item[] {
+    const commonAncestors: Item[] = [];
+    const itemIDs: Record<string, boolean> = {};
 
-    for (each of Array.from(items)) {
+    for (const each of items) {
       itemIDs[each.id] = true;
     }
 
-    for (each of Array.from(items)) {
-      var p = each.parent;
+    for (const each of items) {
+      let p = each.parent;
       while (p && !itemIDs[p.id]) {
         p = p.parent;
       }
@@ -522,32 +518,36 @@ export class Item {
   // Build tree by processing items in order and builing structure based on
   // item depth. Build efficiently, single call to insertChildrenBefore for
   // each parent.
-  static buildItemHiearchy(items, parentStack) {
-    let siblings;
+  static buildItemHiearchy(items: Item[], parentStack?: Item[]): Item[] {
     if (parentStack == null) { parentStack = []; }
     Item.removeItemsFromParents(items);
 
-    let roots = [];
-    const siblingsStack = [];
+    // Sibling groups carry their shared parent/depth as expando properties
+    // (preserved from the original CoffeeScript implementation).
+    type SiblingGroup = Item[] & { parent?: Item; depth?: number };
 
-    const insertSiblings = function(siblings) {
+    let roots: Item[] = [];
+    const siblingsStack: SiblingGroup[] = [];
+
+    const insertSiblings = function(siblings: SiblingGroup) {
       if (siblings.parent) {
         const parentDepth = siblings.parent.depth;
-        const siblingsDepth = siblings.depth;
+        const siblingsDepth = siblings.depth!;
         const siblingsIndent = siblingsDepth - parentDepth;
-        for (var each of Array.from(siblings)) {
+        for (const each of siblings) {
           each.indent = siblingsIndent;
         }
-        return siblings.parent.insertChildrenBefore(siblings, null, true);
+        siblings.parent.insertChildrenBefore(siblings, null, true);
       } else {
-        return roots = roots.concat(siblings);
+        roots = roots.concat(siblings);
       }
     };
 
-    for (var each of Array.from(items)) {
-      var eachDepth = each.depth;
+    let siblings: SiblingGroup | undefined;
+    for (const each of items) {
+      const eachDepth = each.depth;
 
-      while ((siblings = siblingsStack[siblingsStack.length - 1]) && (siblings.depth > eachDepth)) {
+      while ((siblings = siblingsStack[siblingsStack.length - 1]) && (siblings.depth! > eachDepth)) {
         insertSiblings(siblings);
         siblingsStack.pop();
       }
@@ -555,12 +555,12 @@ export class Item {
       if (siblings && (siblings.depth === eachDepth)) {
         siblings.push(each);
       } else {
-        var parent;
+        let parent;
         while ((parent = parentStack[parentStack.length - 1]) && (parent.depth >= eachDepth)) {
           parentStack.pop();
         }
 
-        var newGroup = [each];
+        const newGroup: SiblingGroup = [each];
         newGroup.parent = parent;
         newGroup.depth = eachDepth;
         siblingsStack.push(newGroup);
@@ -578,13 +578,13 @@ export class Item {
     return roots;
   }
 
-  static flattenItemHiearchy(items, removeFromParents) {
+  static flattenItemHiearchy(items: Item[], removeFromParents?: boolean): Item[] {
     if (removeFromParents == null) { removeFromParents = true; }
-    const flattenedItems = [];
-    for (var each of Array.from(items)) {
+    const flattenedItems: Item[] = [];
+    for (const each of items) {
       flattenedItems.push(each);
       if (each.hasChildren) {
-        for (var eachDescendant of Array.from(each.descendants)) {
+        for (const eachDescendant of each.descendants) {
           flattenedItems.push(eachDescendant);
         }
       }
@@ -597,10 +597,10 @@ export class Item {
 
   // Removes items efficiently in minimal number of mutations. Assumes that
   // items are in continiguous outline order.
-  static removeItemsFromParents(items) {
-    let siblings = [];
-    let previous = null;
-    for (var each of Array.from(items)) {
+  static removeItemsFromParents(items: Item[]): void {
+    let siblings: Item[] = [];
+    let previous: Item | null = null;
+    for (const each of items) {
       if (each.parent != null) {
         if (!previous || (previous.nextSibling === each)) {
           siblings.push(each);
@@ -620,14 +620,19 @@ export class Item {
     }
   }
 
-  static itemsWithAncestors(items) {
-    const ancestorsAndItems = [];
-    const addedIDs = {};
-    for (var each of Array.from(items)) {
-      var index = ancestorsAndItems.length;
+  static itemsWithAncestors(items: Item[]): Item[] {
+    const ancestorsAndItems: Item[] = [];
+    const addedIDs: Record<string, boolean> = {};
+    for (const item of items) {
+      const index = ancestorsAndItems.length;
+      let each: Item | null = item;
       while (each) {
         if (addedIDs[each.id]) {
-          continue;
+          // NOTE: The original CoffeeScript used `continue` here, which never
+          // advanced `each` — an infinite loop whenever two items shared an
+          // ancestor. This method has no callers; `break` is the evident
+          // intent (an already-added ancestor implies its ancestors are too).
+          break;
         } else {
           ancestorsAndItems.splice(index, 0, each);
           addedIDs[each.id] = true;
@@ -645,8 +650,8 @@ export class Item {
   //
   // - `children` {Item} or {Array} of {Item}s to insert.
   // - `referenceSibling` (optional) The referenced sibling {Item} to insert before.
-  insertChildrenBefore(children, referenceSibling, maintainIndentHack) {
-    let each, left, mutation, previousSibling;
+  insertChildrenBefore(children: Item | Item[], referenceSibling?: Item | null, maintainIndentHack?: boolean): void {
+    let mutation;
     if (maintainIndentHack == null) { maintainIndentHack = false; }
     if (!Array.isArray(children)) {
       children = [children];
@@ -671,24 +676,23 @@ export class Item {
 
     Item.removeItemsFromParents(children);
 
+    let previousSibling: Item | null;
     if (referenceSibling) {
       assert(referenceSibling.parent === this, 'referenceSibling must be child of this item');
-      ({
-        previousSibling
-      } = referenceSibling);
+      ({ previousSibling } = referenceSibling);
     } else {
       previousSibling = this.lastChild;
     }
 
     if (generateMutation) {
-      mutation = Mutation.createChildrenMutation(this, children, [], previousSibling, referenceSibling);
+      mutation = Mutation.createChildrenMutation(this, children, [], previousSibling, referenceSibling ?? null);
       outline.willChange(mutation);
       outline.recordChange(mutation);
     }
 
-    const childIndent = (left = (previousSibling != null ? previousSibling.indent : undefined) != null ? (previousSibling != null ? previousSibling.indent : undefined) : (referenceSibling != null ? referenceSibling.indent : undefined)) != null ? left : 1;
+    const childIndent = previousSibling?.indent ?? referenceSibling?.indent ?? 1;
     for (let i = 0; i < children.length; i++) {
-      each = children[i];
+      const each = children[i];
       assert(each.parent !== this, 'insert items must not already be children');
       assert(each.outline === this.outline, 'children must share same outline as parent');
 
@@ -702,8 +706,8 @@ export class Item {
         }
       }
 
-      each.previousSibling = children[i - 1];
-      each.nextSibling = children[i + 1];
+      each.previousSibling = children[i - 1] ?? null;
+      each.nextSibling = children[i + 1] ?? null;
       each.parent = this;
     }
 
@@ -714,7 +718,7 @@ export class Item {
     if (previousSibling != null) {
       previousSibling.nextSibling = firstChild;
     }
-    lastChild.nextSibling = referenceSibling;
+    lastChild.nextSibling = referenceSibling ?? null;
     if (referenceSibling != null) {
       referenceSibling.previousSibling = lastChild;
     }
@@ -729,7 +733,7 @@ export class Item {
     this.clearCachedBranchContentID();
 
     if (isInOutline) {
-      for (each of Array.from(children)) {
+      for (const each of children) {
         each.isInOutline = true;
       }
     }
@@ -745,7 +749,7 @@ export class Item {
   // Public: Append the new children to this item's list of children.
   //
   // - `children` {Item} or {Array} of {Item}s to append.
-  appendChildren(children) {
+  appendChildren(children: Item | Item[]): void {
     this.insertChildrenBefore(children, null);
   }
 
@@ -754,7 +758,7 @@ export class Item {
   // {::indent}, preserving the removed items depth if needed later.
   //
   // - `children` {Item} or {Array} of child {Item}s to remove.
-  removeChildren(children) {
+  removeChildren(children: Item | Item[]): void {
     let mutation;
     if (!Array.isArray(children)) {
       children = [children];
@@ -806,9 +810,9 @@ export class Item {
     const {
       depth
     } = this;
-    for (var each of Array.from(children)) {
+    for (const each of children) {
       assert(each.parent === this, 'removed items must be children of this item');
-      var eachIndent = each.indent;
+      const eachIndent = each.indent;
       each.isInOutline = false;
       each.nextSibling = null;
       each.previousSibling = null;
@@ -838,7 +842,7 @@ export class Item {
   // Public: Return {Boolean} `true` if this item has the given attribute.
   //
   // - `name` The {String} attribute name.
-  hasAttribute(name) {
+  hasAttribute(name: string): boolean {
     return ((this.attributes != null ? this.attributes[name] : undefined) != null);
   }
 
@@ -852,10 +856,14 @@ export class Item {
   // - `array` (optional) {Boolean} true if should split comma separated string value to create an array.
   //
   // Returns attribute value.
-  getAttribute(name, clazz, array) {
-    let value;
-    if (value = this.attributes != null ? this.attributes[name] : undefined) {
-      value = Item.attributeValueStringToObject(value, clazz, array);
+  getAttribute(name: string): string | undefined;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  getAttribute(name: string, clazz: unknown, array?: boolean): any;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  getAttribute(name: string, clazz?: unknown, array?: boolean): any {
+    const value = this.attributes != null ? this.attributes[name] : undefined;
+    if (value) {
+      return Item.attributeValueStringToObject(value, clazz, array);
     }
     return value;
   }
@@ -874,17 +882,18 @@ export class Item {
   //
   // - `name` The {String} attribute name.
   // - `value` The new attribute value.
-  setAttribute(name, value) {
+  setAttribute(name: string, value: unknown): void {
     let mutation;
     assert(name !== 'id', 'id is reserved attribute name');
 
+    let valueString: string | null | undefined = value as string | null | undefined;
     if (value) {
-      value = Item.objectToAttributeValueString(value);
+      valueString = Item.objectToAttributeValueString(value);
     }
 
     const oldValue = this.getAttribute(name);
 
-    if (value === oldValue) {
+    if (valueString === oldValue) {
       return;
     }
 
@@ -904,11 +913,11 @@ export class Item {
       outline.recordChange(mutation);
     }
 
-    if (value != null) {
+    if (valueString != null) {
       if (!this.attributes) {
         this.attributes = {};
       }
-      this.attributes[name] = value;
+      this.attributes[name] = valueString;
     } else {
       if (this.attributes) {
         delete this.attributes[name];
@@ -916,7 +925,7 @@ export class Item {
     }
 
     undoManager.disableUndoRegistration();
-    outline.itemDidChangeAttribute(this, name, value, oldValue);
+    outline.itemDidChangeAttribute(this, name, valueString, oldValue);
     undoManager.enableUndoRegistration();
 
     if (generateMutation) {
@@ -930,21 +939,21 @@ export class Item {
   // Public: Removes an item attribute.
   //
   // - `name` The {String} attribute name.
-  removeAttribute(name) {
+  removeAttribute(name: string): void {
     if (this.hasAttribute(name)) {
-      return this.setAttribute(name, null);
+      this.setAttribute(name, null);
     }
   }
 
-  static attributeValueStringToObject(value, clazz, array) {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  static attributeValueStringToObject(value: string, clazz?: unknown, array?: boolean): any {
     if (array) {
-      value = value.split(/\s*,\s*/);
+      const values = value.split(/\s*,\s*/);
       if (clazz) {
-        value = (Array.from(value).map((each) => Item.attributeValueStringToObject(each, clazz)));
+        return values.map((each) => Item.attributeValueStringToObject(each, clazz));
       }
-      return value;
+      return values;
     } else {
-      let left;
       switch (clazz) {
         case Number: case 'Number':
           return parseFloat(value);
@@ -955,14 +964,14 @@ export class Item {
             return false;
           }
         case Date: case 'Date':
-          return (left = DateTime.parse(value)) != null ? left : '';
+          return DateTime.parse(value) ?? '';
         default:
           return value;
       }
     }
   }
 
-  static objectToAttributeValueString(object) {
+  static objectToAttributeValueString(object: unknown): string {
     switch (typeof object) {
       case 'string':
         return object;
@@ -972,16 +981,16 @@ export class Item {
         if (object instanceof Date) {
           return object.toISOString();
         } else if (Array.isArray(object)) {
-          return (Array.from(object).map((each) => Item.objectToAttributeValueString(each))).join(',');
+          return object.map((each) => Item.objectToAttributeValueString(each)).join(',');
         } else if (object) {
-          return object.toString();
+          return String(object);
         } else {
-          return object;
+          return object as string;
         }
     }
   }
 
-  bodyAttributedSubstringFromRange(location, length) {
+  bodyAttributedSubstringFromRange(location?: number | null, length?: number | null): AttributedString {
     return this.bodyAttributedString.attributedSubstringFromRange(location, length);
   }
 
@@ -994,7 +1003,7 @@ export class Item {
   //    properties are set to effective range of the attributes.
   // - `longestEffectiveRange` (optional) {Object} whose `location` and `length`
   //    properties are set to longest effective range of the attributes.
-  getBodyAttributesAtIndex(characterIndex, effectiveRange, longestEffectiveRange) {
+  getBodyAttributesAtIndex(characterIndex: number, effectiveRange?: Partial<Range> | null, longestEffectiveRange?: Partial<Range> | null): Record<string, unknown> {
     return this.bodyAttributedString.getAttributesAtIndex(characterIndex, effectiveRange, longestEffectiveRange);
   }
 
@@ -1008,7 +1017,7 @@ export class Item {
   //    properties are set to effective range of the attribute.
   // - `longestEffectiveRange` (optional) {Object} whose `location` and `length`
   //    properties are set to longest effective range of the attribute.
-  getBodyAttributeAtIndex(attribute, characterIndex, effectiveRange, longestEffectiveRange) {
+  getBodyAttributeAtIndex(attribute: string, characterIndex: number, effectiveRange?: Partial<Range> | null, longestEffectiveRange?: Partial<Range> | null): unknown {
     return this.bodyAttributedString.getAttributeAtIndex(attribute, characterIndex, effectiveRange, longestEffectiveRange);
   }
 
@@ -1018,7 +1027,7 @@ export class Item {
   // - `attributes` {Object} with keys and values for each attribute
   // - `location` Start character index.
   // - `length` Range length.
-  setBodyAttributesInRange(attributes, location, length) {
+  setBodyAttributesInRange(attributes: RunAttributes, location: number, length: number): void {
     this.bodyAttributedString.setAttributesInRange(attributes, location, length);
     const changedText = this.bodyAttributedSubstringFromRange(location, length);
     changedText.setAttributesInRange(attributes, location, length);
@@ -1031,8 +1040,8 @@ export class Item {
   // - `value` The attribute value.
   // - `location` Start character index.
   // - `length` Range length.
-  addBodyAttributeInRange(attribute, value, location, length) {
-    const attributes = {};
+  addBodyAttributeInRange(attribute: string, value: unknown, location: number, length: number): void {
+    const attributes: RunAttributes = {};
     attributes[attribute] = value;
     this.addBodyAttributesInRange(attributes, location, length);
   }
@@ -1042,8 +1051,8 @@ export class Item {
   // - `attributes` {Object} with keys and values for each attribute
   // - `location` Start index.
   // - `length` Range length.
-  addBodyAttributesInRange(attributes, location, length) {
-    for (var eachTagName in attributes) {
+  addBodyAttributesInRange(attributes: RunAttributes, location: number, length: number): void {
+    for (const eachTagName in attributes) {
       assert(eachTagName === eachTagName.toLowerCase(), 'Tag Names Must be Lowercase');
     }
     const changedText = this.bodyAttributedSubstringFromRange(location, length);
@@ -1056,28 +1065,28 @@ export class Item {
   // - `attribute` The {String} attribute name
   // - `location` Start character index.
   // - `length` Range length.
-  removeBodyAttributeInRange(attribute, location, length) {
+  removeBodyAttributeInRange(attribute: string, location: number, length: number): void {
     this.removeBodyAttributesInRange([attribute], location, length);
   }
 
-  removeBodyAttributesInRange(attributes, location, length) {
+  removeBodyAttributesInRange(attributes: string[], location: number, length: number): void {
     const changedText = this.bodyAttributedSubstringFromRange(location, length);
-    for (var each of Array.from(attributes)) {
+    for (const each of attributes) {
       changedText.removeAttributeInRange(each, 0, length);
     }
     this.replaceBodyRange(location, length, changedText);
   }
 
-  insertLineBreakInBody(index) {}
+  insertLineBreakInBody(_index: number): void {}
 
-  insertImageInBody(index, image) {}
+  insertImageInBody(_index: number, _image: unknown): void {}
 
   // Public: Replace body text in the given range.
   //
   // - `location` Start character index.
   // - `length` Range length.
   // - `insertedText` {String} or {AttributedString}
-  replaceBodyRange(location, length, insertedText) {
+  replaceBodyRange(location: number, length: number, insertedText: string | AttributedString): void {
     let insertedString, mutation;
     if (this.isOutlineRoot) {
       return;
@@ -1141,18 +1150,18 @@ export class Item {
   // Public: Append body text.
   //
   // - `text` {String} or {AttributedString}
-  appendBody(text) {
+  appendBody(text: string | AttributedString): void {
     this.replaceBodyRange(this.bodyString.length, 0, text);
   }
 
-  addBodyHighlightAttributeInRange(attribute, value, index, length) {
+  addBodyHighlightAttributeInRange(attribute: string, value: unknown, index: number, length: number): void {
     if (!this.bodyHighlighted) {
       this.bodyHighlighted = this.bodyAttributedString.clone();
     }
     this.bodyHighlighted.addAttributeInRange(attribute, value, index, length);
   }
 
-  addBodyHighlightAttributesInRange(attributes, index, length) {
+  addBodyHighlightAttributesInRange(attributes: RunAttributes, index: number, length: number): void {
     if (!this.bodyHighlighted) {
       this.bodyHighlighted = this.bodyAttributedString.clone();
     }
@@ -1164,11 +1173,9 @@ export class Item {
   */
 
   // Extended: Returns debug string for this item and it's descendants.
-  branchToString(depthString) {
+  branchToString(depthString?: string): string {
     if (depthString == null) { depthString = ''; }
-    let {
-      indent
-    } = this;
+    let { indent } = this;
 
     while (indent) {
       depthString += '  ';
@@ -1176,14 +1183,14 @@ export class Item {
     }
 
     const results = [this.toString(depthString)];
-    for (var each of Array.from(this.children)) {
+    for (const each of this.children) {
       results.push(each.branchToString(depthString));
     }
     return results.join('\n');
   }
 
   // Extended: Returns debug string for this item.
-  toString(depthString) {
+  toString(depthString?: string): string {
     return (depthString || '') + '(' + this.id + ') ' + this.body.toString();
   }
 }

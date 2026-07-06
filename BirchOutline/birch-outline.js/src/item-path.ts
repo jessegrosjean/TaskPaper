@@ -1,35 +1,46 @@
-// @ts-nocheck
 import { Item } from './item';
-/*
- * decaffeinate suggestions:
- * DS101: Remove unnecessary use of Array.from
- * DS102: Remove unnecessary code created because of implicit returns
- * DS103: Rewrite code to no longer use __guard__, or convert again using --optional-chaining
- * DS205: Consider reworking code to avoid use of IIFEs
- * DS207: Consider shorter variations of null checks
- * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
- */
-let ItemPath;
 import * as ItemPathParser from './item-path-parser';
-import { DateTime } from './date-time';
-import * as util from './util';
-import _ from 'underscore-plus';
-const {
-  shallowArrayEqual
-} = util;
+import { shallowArrayEqual } from './util';
 
-(ItemPath = class ItemPath {
+// The item-path AST is the peggy grammar's untyped object-tree output
+// (unions/intersections, steps, predicates, value functions, in-place
+// evaluation caches). TODO(types): model it for real when the grammar's
+// output shape is written down.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type PathExpressionAST = any;
 
-  static parse(path, startRule, types) {
+export interface ItemPathOptions {
+  root?: Item | null;
+  types?: Record<string, unknown>;
+  attributeShortcuts?: Record<string, string>;
+  [option: string]: unknown;
+}
+
+export interface ItemPathParseResult {
+  parsedPath: PathExpressionAST;
+  keywords: unknown[];
+  error: unknown;
+}
+
+export class ItemPath {
+  pathExpressionString: string;
+  options: ItemPathOptions;
+  itemToRowMap: Map<string, number>;
+  pathExpressionAST: PathExpressionAST;
+  pathExpressionKeywords: unknown[];
+  pathExpressionError: unknown;
+  now: Date | null = null;
+
+  static parse(path: string, startRule?: string, types?: Record<string, unknown>): ItemPathParseResult {
     let parsedPath;
     if (startRule == null) { startRule = 'ItemPathExpression'; }
     if (types == null) { types = {}; }
     let exception = null;
-    let keywords = [];
+    let keywords: unknown[] = [];
 
     try {
       parsedPath = ItemPathParser.parse(path, {
-        startRule,
+        startRule: startRule as 'ItemPathExpression',
         types
       }
       );
@@ -50,7 +61,7 @@ const {
     };
   }
 
-  static evaluate(itemPath, contextItem, options) {
+  static evaluate(itemPath: string | ItemPath, contextItem: Item, options?: ItemPathOptions): Item[] {
     if (options == null) { options = {}; }
     if (typeof itemPath === 'string') {
       itemPath = new ItemPath(itemPath, options);
@@ -61,12 +72,11 @@ const {
     return results;
   }
 
-  constructor(pathExpressionString, options) {
+  constructor(pathExpressionString: string, options?: ItemPathOptions) {
     this.pathExpressionString = pathExpressionString;
-    this.options = options;
-    if (this.options == null) { this.options = {}; }
-    this.itemToRowMap = new Map;
-    const parsed = this.constructor.parse(this.pathExpressionString, undefined, this.options.types);
+    this.options = options != null ? options : {};
+    this.itemToRowMap = new Map();
+    const parsed = ItemPath.parse(this.pathExpressionString, undefined, this.options.types);
     this.pathExpressionAST = parsed.parsedPath;
     this.pathExpressionKeywords = parsed.keywords;
     this.pathExpressionError = parsed.error;
@@ -76,9 +86,9 @@ const {
   Section: Evaluation
   */
 
-  evaluate(item) {
-    let result;
-    this.now = new Date;
+  evaluate(item: Item): Item[] {
+    let result: Item[];
+    this.now = new Date();
     this.itemToRowMap.clear();
     if (this.pathExpressionAST) {
       result = this.evaluatePathExpression(this.pathExpressionAST, item);
@@ -89,18 +99,9 @@ const {
     return result;
   }
 
-  evaluatePathExpression(pathExpressionAST, item) {
+  evaluatePathExpression(pathExpressionAST: PathExpressionAST, item: Item): Item[] {
     let results;
-    const {
-      union
-    } = pathExpressionAST;
-    const {
-      intersect
-    } = pathExpressionAST;
-    const {
-      except
-    } = pathExpressionAST;
-    results;
+    const { union, intersect, except } = pathExpressionAST;
 
     if (union) {
       results = this.evaluateUnion(union, item);
@@ -117,7 +118,7 @@ const {
     return results;
   }
 
-  rowForItem(item) {
+  rowForItem(item: Item): number {
     if (this.itemToRowMap.size === 0) {
       const {
         root
@@ -131,28 +132,27 @@ const {
         row++;
       }
     }
-    return this.itemToRowMap.get(item.id);
+    return this.itemToRowMap.get(item.id)!;
   }
 
-  unionOutlineOrderedResults(results1, results2, outline) {
-    const results = [];
+  unionOutlineOrderedResults(results1: Item[], results2: Item[], _outline: unknown): Item[] {
+    const results: Item[] = [];
     let i = 0;
     let j = 0;
 
-    while (true) {
-      var each;
-      var r1 = results1[i];
-      var r2 = results2[j];
+    for (;;) {
+      const r1 = results1[i];
+      const r2 = results2[j];
       if (!r1) {
         if (r2) {
-          for (each of Array.from(results2.slice(j))) {
+          for (const each of results2.slice(j)) {
             results.push(each);
           }
         }
         return results;
       } else if (!r2) {
         if (r1) {
-          for (each of Array.from(results1.slice(i))) {
+          for (const each of results1.slice(i)) {
             results.push(each);
           }
         }
@@ -173,22 +173,22 @@ const {
     }
   }
 
-  evaluateUnion(pathsAST, item) {
+  evaluateUnion(pathsAST: PathExpressionAST, item: Item): Item[] {
     const results1 = this.evaluatePathExpression(pathsAST[0], item);
     const results2 = this.evaluatePathExpression(pathsAST[1], item);
     return this.unionOutlineOrderedResults(results1, results2, item.outline);
   }
 
-  evaluateIntersect(pathsAST, item) {
+  evaluateIntersect(pathsAST: PathExpressionAST, item: Item): Item[] {
     const results1 = this.evaluatePathExpression(pathsAST[0], item);
     const results2 = this.evaluatePathExpression(pathsAST[1], item);
-    const results = [];
+    const results: Item[] = [];
     let i = 0;
     let j = 0;
 
-    while (true) {
-      var r1 = results1[i];
-      var r2 = results2[j];
+    for (;;) {
+      const r1 = results1[i];
+      const r2 = results2[j];
 
       if (!r1) {
         return results;
@@ -208,20 +208,19 @@ const {
     }
   }
 
-  evaluateExcept(pathsAST, item) {
+  evaluateExcept(pathsAST: PathExpressionAST, item: Item): Item[] {
     const results1 = this.evaluatePathExpression(pathsAST[0], item);
     const results2 = this.evaluatePathExpression(pathsAST[1], item);
-    const results = [];
+    const results: Item[] = [];
     let i = 0;
     let j = 0;
 
-    while (true) {
-      var r1Index;
-      var r1 = results1[i];
-      var r2 = results2[j];
+    for (;;) {
+      const r1 = results1[i];
+      let r2 = results2[j];
 
       if (r1 && r2) {
-        var r1Row = this.rowForItem(r1);
+        const r1Row = this.rowForItem(r1);
         while (r2 && (r1Row > this.rowForItem(r2))) {
           j++;
           r2 = results2[j];
@@ -231,44 +230,37 @@ const {
       if (!r1) {
         return results;
       } else if (!r2) {
-        for (var each of Array.from(results1.slice(i))) {
+        for (const each of results1.slice(i)) {
           results.push(each);
         }
         return results;
       } else if (r1 === r2) {
-        r1Index = -1;
-        var r2Index = -1;
         i++;
         j++;
       } else {
         results.push(r1);
-        r1Index = -1;
         i++;
       }
     }
   }
 
-  evaluatePath(pathAST, item) {
-    let results;
-    const {
-      outline
-    } = item;
-    let contexts = [];
-    results;
+  evaluatePath(pathAST: PathExpressionAST, item: Item): Item[] {
+    let results: Item[] = [];
+    const { outline } = item;
 
     if (pathAST.absolute) {
       item = this.options.root || item.localRoot;
     }
 
-    contexts.push(item);
+    let contexts: Item[] = [item];
 
-    for (var step of Array.from(pathAST.steps)) {
+    for (const step of pathAST.steps) {
       results = [];
-      for (var context of Array.from(contexts)) {
+      for (const context of contexts) {
         if (results.length) {
           // If evaluating from multiple contexts and we have some results
           // already merge the new set of context results in with the existing.
-          var contextResults = [];
+          const contextResults: Item[] = [];
           this.evaluateStep(step, context, contextResults);
           results = this.unionOutlineOrderedResults(results, contextResults, outline);
         } else {
@@ -280,18 +272,15 @@ const {
     return results;
   }
 
-  evaluateStep(step, item, results) {
-    const {
-      predicate
-    } = step;
+  evaluateStep(step: PathExpressionAST, item: Item, results: Item[]): void {
+    const { predicate, type } = step;
     const from = results.length;
-    const {
-      type
-    } = step;
+    let each: Item | null;
+    let end: Item | null;
 
     switch (step.axis) {
       case 'ancestor-or-self':
-        var each = item;
+        each = item;
         while (each) {
           if (this.evaluatePredicate(type, predicate, each)) {
             results.splice(from, 0, each);
@@ -321,7 +310,7 @@ const {
         break;
 
       case 'descendant-or-self':
-        var end = item.nextBranch;
+        end = item.nextBranch;
         each = item;
         while (each && (each !== end)) {
           if (this.evaluatePredicate(type, predicate, each)) {
@@ -396,10 +385,10 @@ const {
         break;
     }
 
-    return this.sliceResultsFrom(step.slice, results, from);
+    this.sliceResultsFrom(step.slice, results, from);
   }
 
-  evaluatePredicate(type, predicate, item) {
+  evaluatePredicate(type: string, predicate: PathExpressionAST, item: Item): boolean {
     let andP, notP, orP;
     if ((type !== '*') && (type !== item.getAttribute('data-type'))) {
       return false;
@@ -416,7 +405,7 @@ const {
     }
   }
 
-  evaluateComparisonPredicate(predicate, item) {
+  evaluateComparisonPredicate(predicate: PathExpressionAST, item: Item): boolean {
     const leftValue = this.evaluateValue(predicate, 'leftValue', item);
     if ((predicate.rightValue == null)) {
       return (leftValue != null);
@@ -425,12 +414,13 @@ const {
         relation
       } = predicate;
       const rightValue = this.evaluateValue(predicate, 'rightValue', item);
-      return this.evaluateRelation(leftValue, relation, rightValue, predicate);
+      return !!this.evaluateRelation(leftValue, relation, rightValue, predicate);
     }
   }
 
-  evaluateValue(predicate, name, item) {
-    let cacheName;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  evaluateValue(predicate: PathExpressionAST, name: 'leftValue' | 'rightValue', item: Item): any {
+    let cacheName: string | null;
     const value = predicate[name];
 
     if (value == null) {
@@ -461,7 +451,8 @@ const {
     return evaluatedValue;
   }
 
-  evaluateFunction(valueFunction, item) {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  evaluateFunction(valueFunction: PathExpressionAST, item: Item): any {
     const functionName = valueFunction[0];
     switch (functionName) {
       case 'getAttribute':
@@ -471,7 +462,7 @@ const {
     }
   }
 
-  evaluteGetAttributeFunction(attributePath, item) {
+  evaluteGetAttributeFunction(attributePath: PathExpressionAST, item: Item): string | undefined {
     let value;
     let attributeName = attributePath[1];
     attributeName = (this.options.attributeShortcuts != null ? this.options.attributeShortcuts[attributeName] : undefined) || attributeName;
@@ -489,35 +480,27 @@ const {
     }
   }
 
-  evaluateCountFunction(pathExpressionAST, item) {
+  evaluateCountFunction(pathExpressionAST: PathExpressionAST, item: Item): string {
     return '' + this.evaluatePathExpression(pathExpressionAST, item).length;
   }
 
-  convertValueForModifier(value, modifier) {
-
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  convertValueForModifier(value: string, modifier: PathExpressionAST): any {
     if (modifier.element === 'i') {
       if (modifier.list) {
-        return (() => {
-          const result = [];
-          for (var each of Array.from(Item.attributeValueStringToObject(value, String, true))) {             result.push(each.toLowerCase());
-          }
-          return result;
-        })();
+        return (Item.attributeValueStringToObject(value, String, true) as string[]).map(each => each.toLowerCase());
       } else {
         return value.toLowerCase();
       }
     } else if (modifier.element === 'n') {
       return Item.attributeValueStringToObject(value, Number, modifier.list);
     } else if (modifier.element === 'd') {
+      // attributeValueStringToObject returns '' for unparseable dates, so the
+      // optional call covers the no-getTime case.
       if (modifier.list) {
-        return (() => {
-          const result1 = [];
-          for (var each of Array.from(Item.attributeValueStringToObject(value, Date, true))) {             result1.push(__guardMethod__(each, 'getTime', o => o.getTime()));
-          }
-          return result1;
-        })();
+        return (Item.attributeValueStringToObject(value, Date, true) as (Date | string)[]).map(each => (each as Date).getTime?.());
       } else {
-        return __guardMethod__(Item.attributeValueStringToObject(value, Date), 'getTime', o1 => o1.getTime());
+        return (Item.attributeValueStringToObject(value, Date) as Date | string as Date).getTime?.();
       }
     } else if (modifier.element === 'b') {
       return Item.attributeValueStringToObject(value, Boolean, modifier.list);
@@ -528,8 +511,11 @@ const {
     }
   }
 
-  evaluateRelation(left, relation, right, predicate) {
-    let each, eachLeft, eachRight, pass;
+  // Left/right are attribute values already coerced by modifier ([s]/[n]/[d]/[b])
+  // conversion — strings, numbers, booleans, or lists of those.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  evaluateRelation(left: any, relation: string, right: any, predicate: PathExpressionAST): boolean {
+    let eachLeft, pass;
     switch (relation) {
       case '=':
         if (Array.isArray(left)) {
@@ -548,9 +534,9 @@ const {
           if ((left.length === 0) || (right.length === 0)) {
             return false;
           }
-          for (eachRight of Array.from(right)) {
+          for (const eachRight of right) {
             pass = false;
-            for (eachLeft of Array.from(left)) {
+            for (eachLeft of left) {
               if (eachLeft < eachRight) {
                 pass = true;
                 break;
@@ -571,9 +557,9 @@ const {
           if ((left.length === 0) || (right.length === 0)) {
             return false;
           }
-          for (eachRight of Array.from(right)) {
+          for (const eachRight of right) {
             pass = false;
-            for (eachLeft of Array.from(left)) {
+            for (eachLeft of left) {
               if (eachLeft > eachRight) {
                 pass = true;
                 break;
@@ -594,9 +580,9 @@ const {
           if ((left.length === 0) || (right.length === 0)) {
             return false;
           }
-          for (eachRight of Array.from(right)) {
+          for (const eachRight of right) {
             pass = false;
-            for (eachLeft of Array.from(left)) {
+            for (eachLeft of left) {
               if (eachLeft <= eachRight) {
                 pass = true;
                 break;
@@ -617,9 +603,9 @@ const {
           if ((left.length === 0) || (right.length === 0)) {
             return false;
           }
-          for (eachRight of Array.from(right)) {
+          for (const eachRight of right) {
             pass = false;
-            for (eachLeft of Array.from(left)) {
+            for (eachLeft of left) {
               if (eachLeft >= eachRight) {
                 pass = true;
                 break;
@@ -641,7 +627,6 @@ const {
             return false;
           }
           for (let index = 0; index < right.length; index++) {
-            each = right[index];
             if (left[index] !== right[index]) {
               return false;
             }
@@ -657,7 +642,7 @@ const {
           if ((left.length === 0) || (right.length === 0)) {
             return false;
           }
-          for (each of Array.from(right)) {
+          for (const each of right) {
             if (left.indexOf(each) === -1) {
               return false;
             }
@@ -688,34 +673,32 @@ const {
         } else {
           return false;
         }
-      case 'matches':
-        var {
-          joinedValueRegexCache
-        } = predicate;
+      case 'matches': {
+        let joinedValueRegexCache: RegExp[] | null = predicate.joinedValueRegexCache;
         if (joinedValueRegexCache === undefined) {
           try {
             joinedValueRegexCache = [];
             if (Array.isArray(right)) {
-              for (each of Array.from(right)) {
+              for (const each of right) {
                 joinedValueRegexCache.push(new RegExp(each.toString()));
               }
             } else {
               joinedValueRegexCache.push(new RegExp(right.toString()));
             }
-          } catch (error) {
+          } catch {
             joinedValueRegexCache = null;
           }
           predicate.joinedValueRegexCache = joinedValueRegexCache;
         }
 
-        if ((joinedValueRegexCache != null ? joinedValueRegexCache.length : undefined) > 0) {
+        if (joinedValueRegexCache != null && joinedValueRegexCache.length > 0) {
           if (Array.isArray(left)) {
             if ((left.length === 0) || (joinedValueRegexCache.length === 0)) {
               return false;
             }
-            for (var eachRightRegex of Array.from(joinedValueRegexCache)) {
+            for (const eachRightRegex of joinedValueRegexCache) {
               pass = false;
-              for (eachLeft of Array.from(left)) {
+              for (eachLeft of left) {
                 if (eachLeft.toString().match(eachRightRegex)) {
                   pass = true;
                   break;
@@ -727,37 +710,33 @@ const {
             }
             return true;
           } else if (left != null) {
-            return left.toString().match(joinedValueRegexCache[0]);
+            return left.toString().match(joinedValueRegexCache[0]) != null;
           } else {
             return false;
           }
         } else {
           return false;
         }
+      }
     }
+    return false;
   }
 
-  sliceResultsFrom(slice, results, from) {
+  sliceResultsFrom(slice: { start: number; end: number | null } | null | undefined, results: Item[], from: number): void {
     if (slice) {
       const length = results.length - from;
-      let {
-        start
-      } = slice;
-      let {
-        end
-      } = slice;
+      let { start, end } = slice;
 
       if (length === 0) {
         return;
       }
 
-      if (end > length) {
+      if (end != null && end > length) {
         end = length;
       }
 
       if ((start !== 0) || (end !== length)) {
-        let sliced;
-        sliced;
+        let sliced: Item | Item[];
         if (start < 0) {
           start += length;
           if (start < 0) {
@@ -774,7 +753,7 @@ const {
           if (end < start) { end = start; }
           sliced = results.slice(from).slice(start, end);
         }
-        Array.prototype.splice.apply(results, [from, results.length - from].concat(sliced));
+        results.splice(from, results.length - from, ...(Array.isArray(sliced) ? sliced : [sliced]));
       }
     }
 
@@ -784,15 +763,15 @@ const {
   Section: Path to Item
   */
 
-  static lastSegmentToItem(item) {
-    let candidateSegment;
+  static lastSegmentToItem(item: Item): string {
+    let candidateSegment: string | null = null;
     const targetBodyString = item.bodyString.replace(/^\s+|\s+$/g, '');
     let nextCandidateSegmentLength = Math.min(4, targetBodyString.length);
 
     while (nextCandidateSegmentLength <= targetBodyString.length) {
       candidateSegment = targetBodyString.substr(0, nextCandidateSegmentLength).replace(/^\s+|\s+$/g, '');
-      var candidateSegmentLower = candidateSegment.toLowerCase();
-      var each = item.parent.firstChild;
+      const candidateSegmentLower = candidateSegment.toLowerCase();
+      let each = item.parent!.firstChild;
       while (each) {
         if ((each !== item) && (each.bodyString.toLowerCase().indexOf(candidateSegmentLower) !== -1)) {
           nextCandidateSegmentLength++;
@@ -807,11 +786,11 @@ const {
     }
 
     if (candidateSegment) {
-      candidateSegment = candidateSegment.replace(/\"/g, '\\"'); // escape quotes
+      candidateSegment = candidateSegment.replace(/"/g, '\\"'); // escape quotes
       try {
         ItemPathParser.parse(candidateSegment, {startRule: 'StringValue'});
-      } catch (e) {
-        candidateSegment = `\"${candidateSegment}\"`;
+      } catch {
+        candidateSegment = `"${candidateSegment}"`;
       }
       return candidateSegment;
     } else {
@@ -819,12 +798,12 @@ const {
     }
   }
 
-  static pathToItem(item, hoistedItem) {
+  static pathToItem(item: Item, hoistedItem?: Item): string {
     if (hoistedItem == null) { hoistedItem = item.localRoot; }
-    const segments = [];
+    const segments: string[] = [];
     while (item !== hoistedItem) {
       segments.push(this.lastSegmentToItem(item));
-      item = item.parent;
+      item = item.parent!;
     }
     return '/' + segments.reverse().join('/');
   }
@@ -833,7 +812,7 @@ const {
   Section: AST To String
   */
 
-  predicateToString(predicate, group) {
+  predicateToString(predicate: PathExpressionAST, group?: boolean): string {
     if (predicate === '*') {
       return '*';
     } else {
@@ -841,15 +820,15 @@ const {
       const openGroup = group ? '(' : '';
       const closeGroup = group ? ')' : '';
 
-      if (andAST = predicate.and) {
+      if ((andAST = predicate.and)) {
         return openGroup + this.predicateToString(andAST[0], true) + ' and ' + this.predicateToString(andAST[1], true) + closeGroup;
-      } else if (orAST = predicate.or) {
+      } else if ((orAST = predicate.or)) {
         return openGroup + this.predicateToString(orAST[0], true) + ' or ' + this.predicateToString(orAST[1], true) + closeGroup;
-      } else if (notAST = predicate.not) {
+      } else if ((notAST = predicate.not)) {
         return 'not ' + this.predicateToString(notAST, true);
       } else {
         let modifier, relation, rightValue;
-        const result = [];
+        const result: string[] = [];
 
         let {
           leftValue
@@ -861,13 +840,13 @@ const {
           }
         }
 
-        if (relation = predicate.relation) {
+        if ((relation = predicate.relation)) {
           if (relation !== 'contains') { //default
             result.push(relation);
           }
         }
 
-        if (modifier = predicate.modifier) {
+        if ((modifier = predicate.modifier)) {
           let modifierText = '';
 
           if (modifier.element !== 'i') {
@@ -883,7 +862,7 @@ const {
           }
         }
 
-        if (rightValue = this.valueToString(predicate.rightValue)) {
+        if ((rightValue = this.valueToString(predicate.rightValue))) {
           result.push(rightValue);
         }
 
@@ -892,7 +871,7 @@ const {
     }
   }
 
-  valueToString(value) {
+  valueToString(value: PathExpressionAST): string | undefined {
     if (!value) { return; }
 
     if (Array.isArray(value)) {
@@ -906,14 +885,14 @@ const {
       try {
         ItemPathParser.parse(value,
           {startRule: 'StringValue'});
-      } catch (error) {
+      } catch {
         value = '"' + value + '"';
       }
       return value;
     }
   }
 
-  stepToString(step, first) {
+  stepToString(step: PathExpressionAST, first?: boolean): string {
     const predicate = this.predicateToString(step.predicate);
     switch (step.axis) {
       case 'child':
@@ -933,11 +912,10 @@ const {
     }
   }
 
-  pathToString(pathAST) {
-    const stepStrings = [];
+  pathToString(pathAST: PathExpressionAST): string {
+    const stepStrings: string[] = [];
     let firstStep = null;
-    const first = true;
-    for (var step of Array.from(pathAST.steps)) {
+    for (const step of pathAST.steps) {
       if (!firstStep) {
         firstStep = step;
         stepStrings.push(this.stepToString(step, true));
@@ -952,7 +930,7 @@ const {
     }
   }
 
-  pathExpressionToString(itemPath, group) {
+  pathExpressionToString(itemPath: PathExpressionAST, group?: boolean): string {
     let except, intersect, union;
     const openGroup = group ? '(' : '';
     const closeGroup = group ? ')' : '';
@@ -967,17 +945,8 @@ const {
     }
   }
 
-  toString() {
+  toString(): string {
     return this.pathExpressionToString(this.pathExpressionAST);
-  }
-});
-
-function __guardMethod__(obj, methodName, transform) {
-  if (typeof obj !== 'undefined' && obj !== null && typeof obj[methodName] === 'function') {
-    return transform(obj, methodName);
-  } else {
-    return undefined;
   }
 }
 
-export { ItemPath };

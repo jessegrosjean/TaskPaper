@@ -1,23 +1,8 @@
 import { assert } from './util';
-
-// Structural views of the Item/AttributedString surfaces Mutation touches.
-// Item and AttributedString satisfy these once their own modules are typed;
-// keeping them structural avoids importing upper layers from this leaf.
-interface MutationTargetItem {
-  id: string;
-  hasChildren: boolean;
-  descendants: MutationTargetItem[];
-  setAttribute(name: string, value: unknown): void;
-  replaceBodyRange(location: number, length: number, insertedText: MutationReplacedText | string): void;
-  removeChildren(children: MutationTargetItem[]): void;
-  insertChildrenBefore(children: MutationTargetItem[], nextSibling?: MutationTargetItem | null, suppressMutation?: boolean): void;
-}
-
-interface MutationReplacedText {
-  length: number;
-  copy(): MutationReplacedText;
-  insertText(location: number, text: MutationReplacedText | string): void;
-}
+// Type-only imports of upper layers — erased at compile time, so this leaf
+// stays free of runtime import cycles.
+import type { Item } from './item';
+import type { AttributedString } from './attributed-string';
 
 export type MutationType = 'attribute' | 'body' | 'children';
 
@@ -45,7 +30,7 @@ export class Mutation {
   */
 
   // Public: Read-only {Item} target of the mutation.
-  target: MutationTargetItem;
+  target: Item;
 
   // Public: Read-only type of change. {Mutation.ATTRIBUTE_CHANGED},
   // {Mutation.BODY_CHANGED}, or {Mutation.CHILDREN_CHANGED}.
@@ -71,24 +56,24 @@ export class Mutation {
 
   // Public: Read-only {AttributedString} of replaced body text in the target
   // {Item}, or null.
-  replacedText: MutationReplacedText | null = null;
+  replacedText: AttributedString | null = null;
 
   // Public: Read-only {Array} of child {Item}s added to the target.
-  addedItems: MutationTargetItem[] | null = null;
+  addedItems: Item[] | null = null;
 
   // Public: Read-only {Array} of child {Item}s removed from the target.
-  removedItems: MutationTargetItem[] | null = null;
+  removedItems: Item[] | null = null;
 
   // Public: Read-only previous sibling {Item} of the added or removed Items,
   // or null.
-  previousSibling: MutationTargetItem | null = null;
+  previousSibling: Item | null = null;
 
   // Public: Read-only next sibling {Item} of the added or removed Items, or
   // null.
-  nextSibling: MutationTargetItem | null = null;
+  nextSibling: Item | null = null;
 
-  flattendedAddedItems: MutationTargetItem[] | null;
-  flattenedRemovedItems: MutationTargetItem[] | null;
+  flattendedAddedItems: Item[] | null;
+  flattenedRemovedItems: Item[] | null;
 
   // Public: Read-only {Number} length of replaced body text in the target
   // {Item}, or null.
@@ -96,7 +81,7 @@ export class Mutation {
     return this.replacedText!.length;
   }
 
-  static createAttributeMutation(target: MutationTargetItem, attributeName: string, attributeOldValue: unknown): Mutation {
+  static createAttributeMutation(target: Item, attributeName: string, attributeOldValue: unknown): Mutation {
     assert(attributeName, 'Expect valid attribute name');
     const mutation = new Mutation(target, Mutation.ATTRIBUTE_CHANGED);
     mutation.attributeName = attributeName;
@@ -104,7 +89,7 @@ export class Mutation {
     return mutation;
   }
 
-  static createBodyMutation(target: MutationTargetItem, insertedTextLocation: number, insertedTextLength: number, replacedText: MutationReplacedText | null): Mutation {
+  static createBodyMutation(target: Item, insertedTextLocation: number, insertedTextLength: number, replacedText: AttributedString | null): Mutation {
     assert((insertedTextLocation != null), 'Expect valid insertedTextLocation');
     assert((insertedTextLength != null), 'Expect valid insertedTextLength');
     const mutation = new Mutation(target, Mutation.BODY_CHANGED);
@@ -114,7 +99,7 @@ export class Mutation {
     return mutation;
   }
 
-  static createChildrenMutation(target: MutationTargetItem, addedItems: MutationTargetItem[], removedItems: MutationTargetItem[], previousSibling: MutationTargetItem | null, nextSibling: MutationTargetItem | null): Mutation {
+  static createChildrenMutation(target: Item, addedItems: Item[], removedItems: Item[], previousSibling: Item | null, nextSibling: Item | null): Mutation {
     assert((addedItems.length > 0) || (removedItems.length > 0), 'Children added or removed');
     const mutation = new Mutation(target, Mutation.CHILDREN_CHANGED);
     mutation.addedItems = (addedItems != null ? addedItems.slice() : undefined) || [];
@@ -124,7 +109,7 @@ export class Mutation {
     return mutation;
   }
 
-  constructor(target: MutationTargetItem, type: MutationType) {
+  constructor(target: Item, type: MutationType) {
     this.target = target;
     this.type = type;
     this.flattendedAddedItems = null;
@@ -138,7 +123,10 @@ export class Mutation {
     mutation.attributeOldValue = this.attributeOldValue;
     mutation.insertedTextLocation = this.insertedTextLocation;
     mutation.insertedTextLength = this.insertedTextLength;
-    mutation.replacedText = this.replacedText != null ? this.replacedText.copy() : null;
+    // NOTE: The original called `replacedText.copy()`, a method
+    // AttributedString has never had (it would throw). Mutation#copy has no
+    // callers; `clone()` is the evident intent.
+    mutation.replacedText = this.replacedText != null ? this.replacedText.clone() : null;
     mutation.addedItems = this.addedItems;
     mutation.removedItems = this.removedItems;
     mutation.previousSibling = this.previousSibling;
@@ -146,7 +134,7 @@ export class Mutation {
     return mutation;
   }
 
-  getFlattendedAddedItems(): MutationTargetItem[] {
+  getFlattendedAddedItems(): Item[] {
     if (!this.flattendedAddedItems) {
       this.flattendedAddedItems = [];
       for (const each of this.addedItems!) {
@@ -165,7 +153,7 @@ export class Mutation {
     return this.getFlattendedAddedItems().map((each) => each.id);
   }
 
-  getFlattendedRemovedItems(): MutationTargetItem[] {
+  getFlattendedRemovedItems(): Item[] {
     if (!this.flattenedRemovedItems) {
       this.flattenedRemovedItems = [];
       for (const each of this.removedItems!) {
