@@ -1,8 +1,10 @@
 "use strict";
 var birchoutline = (() => {
+  var __create = Object.create;
   var __defProp = Object.defineProperty;
   var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
   var __getOwnPropNames = Object.getOwnPropertyNames;
+  var __getProtoOf = Object.getPrototypeOf;
   var __hasOwnProp = Object.prototype.hasOwnProperty;
   var __require = /* @__PURE__ */ ((x) => typeof require !== "undefined" ? require : typeof Proxy !== "undefined" ? new Proxy(x, {
     get: (a, b) => (typeof require !== "undefined" ? require : a)[b]
@@ -28,6 +30,14 @@ var birchoutline = (() => {
     }
     return to;
   };
+  var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(
+    // If the importer is in node compatibility mode or this is not an ESM
+    // file that has been converted to a CommonJS file using a Babel-
+    // compatible transform (i.e. "__esModule" has not been set), then set
+    // "default" to the CommonJS "module.exports" for node compatibility.
+    isNodeMode || !mod || !mod.__esModule ? __defProp(target, "default", { value: mod, enumerable: true }) : target,
+    mod
+  ));
   var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 
   // esbuild.process-shim.mjs
@@ -40,11 +50,12 @@ var birchoutline = (() => {
   });
 
   // src/birch.ts
-  var require_birch = __commonJS({
-    "src/birch.ts"(exports, module) {
+  var Birch;
+  var init_birch = __esm({
+    "src/birch.ts"() {
       "use strict";
       init_esbuild_process_shim();
-      module.exports = {
+      Birch = {
         RootID: "Birch",
         Version: [0, 2, 1]
       };
@@ -76,7 +87,7 @@ var birchoutline = (() => {
         return Constructor;
       }
       module.exports = /* @__PURE__ */ (function() {
-        _createClass(Disposable, null, [{
+        _createClass(Disposable2, null, [{
           key: "isDisposable",
           // Public: Ensure that `object` correctly implements the `Disposable`
           // contract.
@@ -95,12 +106,12 @@ var birchoutline = (() => {
           // * `disposalAction` A {Function} to call when {::dispose} is called for the
           //   first time.
         }]);
-        function Disposable(disposalAction) {
-          _classCallCheck(this, Disposable);
+        function Disposable2(disposalAction) {
+          _classCallCheck(this, Disposable2);
           this.disposed = false;
           this.disposalAction = disposalAction;
         }
-        _createClass(Disposable, [{
+        _createClass(Disposable2, [{
           key: "dispose",
           value: function dispose() {
             if (!this.disposed) {
@@ -112,7 +123,7 @@ var birchoutline = (() => {
             }
           }
         }]);
-        return Disposable;
+        return Disposable2;
       })();
     }
   });
@@ -141,10 +152,10 @@ var birchoutline = (() => {
         if (staticProps) _defineProperties(Constructor, staticProps);
         return Constructor;
       }
-      var Disposable;
+      var Disposable2;
       module.exports = /* @__PURE__ */ (function() {
-        function CompositeDisposable2() {
-          _classCallCheck(this, CompositeDisposable2);
+        function CompositeDisposable4() {
+          _classCallCheck(this, CompositeDisposable4);
           this.disposed = false;
           this.disposables = /* @__PURE__ */ new Set();
           var _iteratorNormalCompletion = true;
@@ -170,7 +181,7 @@ var birchoutline = (() => {
             }
           }
         }
-        _createClass(CompositeDisposable2, [{
+        _createClass(CompositeDisposable4, [{
           key: "dispose",
           value: function dispose() {
             if (!this.disposed) {
@@ -246,13 +257,13 @@ var birchoutline = (() => {
             }
           }
         }]);
-        return CompositeDisposable2;
+        return CompositeDisposable4;
       })();
       function assertDisposable(disposable) {
-        if (Disposable == null) {
-          Disposable = require_disposable();
+        if (Disposable2 == null) {
+          Disposable2 = require_disposable();
         }
-        if (!Disposable.isDisposable(disposable)) {
+        if (!Disposable2.isDisposable(disposable)) {
           throw new TypeError("Arguments to CompositeDisposable.add must have a .dispose() method");
         }
       }
@@ -283,10 +294,10 @@ var birchoutline = (() => {
         if (staticProps) _defineProperties(Constructor, staticProps);
         return Constructor;
       }
-      var Disposable = require_disposable();
-      var CompositeDisposable = require_composite_disposable();
-      var Emitter = /* @__PURE__ */ (function() {
-        _createClass(Emitter2, null, [{
+      var Disposable2 = require_disposable();
+      var CompositeDisposable3 = require_composite_disposable();
+      var Emitter5 = /* @__PURE__ */ (function() {
+        _createClass(Emitter6, null, [{
           key: "onEventHandlerException",
           value: function onEventHandlerException(exceptionHandler) {
             var _this = this;
@@ -294,7 +305,7 @@ var birchoutline = (() => {
               this.dispatch = this.exceptionHandlingDispatch;
             }
             this.exceptionHandlers.push(exceptionHandler);
-            return new Disposable(function() {
+            return new Disposable2(function() {
               _this.exceptionHandlers.splice(_this.exceptionHandlers.indexOf(exceptionHandler), 1);
               if (_this.exceptionHandlers.length === 0) {
                 return _this.dispatch = _this.simpleDispatch;
@@ -326,18 +337,18 @@ var birchoutline = (() => {
           // this.emitter = new Emitter()
           // ```
         }]);
-        function Emitter2() {
-          _classCallCheck(this, Emitter2);
+        function Emitter6() {
+          _classCallCheck(this, Emitter6);
           this.disposed = false;
           this.clear();
         }
-        _createClass(Emitter2, [{
+        _createClass(Emitter6, [{
           key: "clear",
           value: function clear() {
             if (this.subscriptions != null) {
               this.subscriptions.dispose();
             }
-            this.subscriptions = new CompositeDisposable();
+            this.subscriptions = new CompositeDisposable3();
             this.handlersByEventName = {};
           }
           // Public: Unsubscribe all handlers.
@@ -383,7 +394,7 @@ var birchoutline = (() => {
             } else {
               this.handlersByEventName[eventName] = [handler];
             }
-            var cleanup = new Disposable(function() {
+            var cleanup = new Disposable2(function() {
               _this2.subscriptions.remove(cleanup);
               return _this2.off(eventName, handler);
             });
@@ -508,11 +519,11 @@ var birchoutline = (() => {
             return result2;
           }
         }]);
-        return Emitter2;
+        return Emitter6;
       })();
-      Emitter.dispatch = Emitter.simpleDispatch;
-      Emitter.exceptionHandlers = [];
-      module.exports = Emitter;
+      Emitter5.dispatch = Emitter5.simpleDispatch;
+      Emitter5.exceptionHandlers = [];
+      module.exports = Emitter5;
     }
   });
 
@@ -528,83 +539,89 @@ var birchoutline = (() => {
   });
 
   // src/util.ts
-  var require_util = __commonJS({
-    "src/util.ts"(exports, module) {
+  var util_exports = {};
+  __export(util_exports, {
+    assert: () => assert,
+    repeat: () => repeat,
+    shallowArrayEqual: () => shallowArrayEqual,
+    shallowObjectEqual: () => shallowObjectEqual
+  });
+  function assert(condition, message) {
+    if (message == null) {
+      message = "Failed Assert";
+    }
+    if (!condition) {
+      throw new Error(message);
+    }
+  }
+  function repeat(pattern, count) {
+    if (count <= 0) {
+      return "";
+    } else {
+      let result2 = "";
+      while (count > 1) {
+        if (count & 1) {
+          result2 += pattern;
+        }
+        count >>= 1;
+        pattern += pattern;
+      }
+      return result2 + pattern;
+    }
+  }
+  function shallowArrayEqual(a, b) {
+    if (!a && !b) {
+      return true;
+    }
+    if (!a && b || a && !b) {
+      return false;
+    }
+    if (a.length !== b.length) {
+      return false;
+    }
+    for (let index = 0; index < a.length; index++) {
+      var value = a[index];
+      if (b[index] !== value) {
+        return false;
+      }
+    }
+    return true;
+  }
+  function shallowObjectEqual(a, b) {
+    let key;
+    if (!a && !b) {
+      return true;
+    }
+    if (!a && b || a && !b) {
+      return false;
+    }
+    let numKeysA = 0;
+    let numKeysB = 0;
+    for (key of Array.from(Object.keys(b))) {
+      numKeysB++;
+      if (!a[key] !== b[key]) {
+        return false;
+      }
+    }
+    for (key of Array.from(a)) {
+      numKeysA++;
+    }
+    return numKeysA === numKeysB;
+  }
+  var init_util = __esm({
+    "src/util.ts"() {
       "use strict";
       init_esbuild_process_shim();
-      module.exports = {
-        assert(condition, message) {
-          if (message == null) {
-            message = "Failed Assert";
-          }
-          if (!condition) {
-            throw new Error(message);
-          }
-        },
-        repeat(pattern, count) {
-          if (count <= 0) {
-            return "";
-          } else {
-            let result2 = "";
-            while (count > 1) {
-              if (count & 1) {
-                result2 += pattern;
-              }
-              count >>= 1;
-              pattern += pattern;
-            }
-            return result2 + pattern;
-          }
-        },
-        shallowArrayEqual(a, b) {
-          if (!a && !b) {
-            return true;
-          }
-          if (!a && b || a && !b) {
-            return false;
-          }
-          if (a.length !== b.length) {
-            return false;
-          }
-          for (let index = 0; index < a.length; index++) {
-            var value = a[index];
-            if (b[index] !== value) {
-              return false;
-            }
-          }
-          return true;
-        },
-        shallowObjectEqual(a, b) {
-          let key;
-          if (!a && !b) {
-            return true;
-          }
-          if (!a && b || a && !b) {
-            return false;
-          }
-          let numKeysA = 0;
-          let numKeysB = 0;
-          for (key of Array.from(Object.keys(b))) {
-            numKeysB++;
-            if (!a[key] !== b[key]) {
-              return false;
-            }
-          }
-          for (key of Array.from(a)) {
-            numKeysA++;
-          }
-          return numKeysA === numKeysB;
-        }
-      };
     }
   });
 
   // src/span-buffer/span-leaf.ts
-  var require_span_leaf = __commonJS({
-    "src/span-buffer/span-leaf.ts"(exports, module) {
+  var SpanLeaf;
+  var init_span_leaf = __esm({
+    "src/span-buffer/span-leaf.ts"() {
       "use strict";
       init_esbuild_process_shim();
-      var SpanLeaf = class {
+      SpanLeaf = class {
         constructor(children) {
           this.children = children;
           this.indexParent = null;
@@ -774,17 +791,17 @@ var birchoutline = (() => {
           return Array.from(this.children).map((each2) => spans.push(each2));
         }
       };
-      module.exports = SpanLeaf;
     }
   });
 
   // src/span-buffer/span-branch.ts
-  var require_span_branch = __commonJS({
-    "src/span-buffer/span-branch.ts"(exports, module) {
+  var SpanBranch;
+  var init_span_branch = __esm({
+    "src/span-buffer/span-branch.ts"() {
       "use strict";
       init_esbuild_process_shim();
-      var SpanLeaf = require_span_leaf();
-      var SpanBranch = class _SpanBranch {
+      init_span_leaf();
+      SpanBranch = class _SpanBranch {
         constructor(children) {
           this.children = children;
           this.indexParent = null;
@@ -1079,7 +1096,3797 @@ var birchoutline = (() => {
           return Array.from(this.children).map((each2) => each2.collapse(spans));
         }
       };
-      module.exports = SpanBranch;
+    }
+  });
+
+  // src/span-buffer/span.ts
+  var Span;
+  var init_span = __esm({
+    "src/span-buffer/span.ts"() {
+      "use strict";
+      init_esbuild_process_shim();
+      Span = class {
+        constructor(string) {
+          if (string == null) {
+            string = "";
+          }
+          this.string = string;
+          this.indexParent = null;
+        }
+        clone() {
+          return new this.constructor(this.string);
+        }
+        split(location) {
+          if (location === 0 || location === this.getLength()) {
+            return null;
+          }
+          const clone2 = this.clone();
+          clone2.deleteRange(0, location);
+          this.deleteRange(location, this.getLength() - location);
+          return clone2;
+        }
+        mergeWithSpan(span) {
+          return false;
+        }
+        /*
+        Section: Characters
+        */
+        getLocation() {
+          return this.indexParent.getLocation(this) || 0;
+        }
+        getLength() {
+          return this.string.length;
+        }
+        getEnd() {
+          return this.getLocation() + this.getLength();
+        }
+        getString() {
+          return this.string;
+        }
+        setString(string) {
+          if (string == null) {
+            string = "";
+          }
+          return replaceRange(0, this.getLength(), string);
+        }
+        deleteRange(location, length) {
+          return this.replaceRange(location, length, "");
+        }
+        insertString(location, string) {
+          return this.replaceRange(location, 0, string);
+        }
+        appendString(string) {
+          return this.insertString(this.getLength(), string);
+        }
+        replaceRange(location, length, string) {
+          const delta = string.length - length;
+          if (location === 0 && length === this.string.length) {
+            this.string = string;
+          } else {
+            this.string = this.string.substr(0, location) + string + this.string.slice(location + length);
+          }
+          if (delta) {
+            let each2 = this.indexParent;
+            while (each2) {
+              each2.length += delta;
+              each2 = each2.indexParent;
+            }
+          }
+          return this;
+        }
+        /*
+        Section: Y-Offset
+        */
+        getYOffset() {
+          return this.indexParent.getYOffset(this) || 0;
+        }
+        getHeight() {
+          return this.height != null ? this.height : 10;
+        }
+        setHeight(height) {
+          if (height == null) {
+            height = 0;
+          }
+          const delta = height - this.getHeight();
+          this.height = height;
+          if (delta) {
+            let each2 = this.indexParent;
+            while (each2) {
+              each2.height += delta;
+              each2 = each2.indexParent;
+            }
+          }
+          return this;
+        }
+        /*
+        Section: Spans
+        */
+        getRoot() {
+          let each2 = this.indexParent;
+          while (each2) {
+            if (each2.isRoot) {
+              return each2;
+            }
+            each2 = each2.indexParent;
+          }
+          return null;
+        }
+        getSpanIndex() {
+          return this.indexParent.getSpanIndex(this);
+        }
+        getSpanCount() {
+          return 1;
+        }
+        /*
+        Section: Debug
+        */
+        toString(extra) {
+          if (extra) {
+            return `(${this.getString()}/${extra})`;
+          } else {
+            return `(${this.getString()})`;
+          }
+        }
+      };
+    }
+  });
+
+  // src/span-buffer/index.ts
+  function __guard__(value, transform) {
+    return typeof value !== "undefined" && value !== null ? transform(value) : void 0;
+  }
+  var import_event_kit, SpanBuffer;
+  var init_span_buffer = __esm({
+    "src/span-buffer/index.ts"() {
+      "use strict";
+      init_esbuild_process_shim();
+      init_span_branch();
+      init_span_leaf();
+      import_event_kit = __toESM(require_event_kit());
+      init_util();
+      init_span();
+      SpanBuffer = class extends SpanBranch {
+        static initClass() {
+          this.prototype.isChanging = null;
+          Object.defineProperty(
+            this.prototype,
+            "isChanging",
+            { get() {
+              return this.changing !== 0;
+            } }
+          );
+        }
+        constructor(children) {
+          if (children == null) {
+            children = [new SpanLeaf([])];
+          }
+          super(children);
+          this.isRoot = true;
+          this.emitter = null;
+          this.changing = 0;
+          this.scheduledChangeEvent = null;
+          this.scheduledChangeEventFire = null;
+        }
+        clone() {
+          return super.clone();
+        }
+        destroy() {
+          if (!this.destroyed) {
+            this.destroyed = true;
+            return this.emitter != null ? this.emitter.emit("did-destroy") : void 0;
+          }
+        }
+        /*
+        Section: Events
+        */
+        _getEmitter() {
+          let emitter;
+          if (!(emitter = this.emitter)) {
+            this.emitter = emitter = new import_event_kit.Emitter();
+          }
+          return emitter;
+        }
+        onDidBeginChanges(callback) {
+          return this._getEmitter().on("did-begin-changes", callback);
+        }
+        onWillChange(callback) {
+          return this._getEmitter().on("will-change", callback);
+        }
+        onDidChange(callback) {
+          return this._getEmitter().on("did-change", callback);
+        }
+        onDidEndChanges(callback) {
+          return this._getEmitter().on("did-end-changes", callback);
+        }
+        onDidDestroy(callback) {
+          return this._getEmitter().on("did-destroy", callback);
+        }
+        groupChanges(changeEvent, callback) {
+          this.beginChanges(changeEvent);
+          callback();
+          return this.endChanges();
+        }
+        beginChanges(changeEvent) {
+          this.changing++;
+          if (this.changing === 1) {
+            if (this.emitter != null) {
+              this.emitter.emit("did-begin-changes");
+            }
+          }
+          if (changeEvent) {
+            assert(!this.scheduledChangeEvent, "Can not have two scheduled change events");
+            this.emitter.emit("will-change", changeEvent);
+            this.scheduledChangeEvent = changeEvent;
+            return this.scheduledChangeEventFire = this.changing;
+          }
+        }
+        endChanges() {
+          if (this.scheduledChangeEvent && this.scheduledChangeEventFire === this.changing) {
+            this.emitter.emit("did-change", this.scheduledChangeEvent);
+            this.scheduledChangeEvent = null;
+            this.scheduledChangeEventFire = null;
+          }
+          this.changing--;
+          if (this.changing === 0) {
+            return this.emitter != null ? this.emitter.emit("did-end-changes") : void 0;
+          }
+        }
+        /*
+        Section: Characters
+        */
+        substr(location, length) {
+          return this.getString().substr(location, length);
+        }
+        deleteRange(location, length) {
+          if (!length) {
+            return;
+          }
+          return this.replaceRange(location, length, "");
+        }
+        insertString(location, string) {
+          if (!string) {
+            return;
+          }
+          return this.replaceRange(location, 0, string);
+        }
+        replaceRange(location, length, string) {
+          let changeEvent;
+          if (location < 0 || location + length > this.getLength()) {
+            throw new Error(`Invalide text range: ${location}-${location + length}`);
+          }
+          if (this.emitter && !this.scheduledChangeEvent) {
+            changeEvent = {
+              location,
+              replacedLength: length,
+              insertedString: string,
+              insertedSpans: [],
+              removedSpans: []
+            };
+          }
+          this.beginChanges(changeEvent);
+          if (this.getSpanCount() === 0) {
+            this.insertSpans(0, [this.createSpan(string)]);
+          } else {
+            let start = this.getSpanInfoAtLocation(location);
+            const spanLength = start.span.getLength();
+            if (start.location + length <= spanLength && length !== spanLength) {
+              start.span.replaceRange(start.location, length, string);
+            } else {
+              const slice2 = this.sliceSpansToRange(location, length);
+              if (start.location === 0 && string.length) {
+                start.span.replaceRange(0, start.span.getLength(), string);
+                this.removeSpans(slice2.spanIndex + 1, slice2.count - 1);
+              } else {
+                this.removeSpans(slice2.spanIndex, slice2.count);
+                if (string) {
+                  start = this.getSpanInfoAtLocation(location);
+                  start.span.appendString(string);
+                }
+              }
+            }
+          }
+          return this.endChanges();
+        }
+        getSpansInRange(location, length, chooseRight) {
+          if (chooseRight == null) {
+            chooseRight = false;
+          }
+          const range2 = this.getSpanRangeForCharacterRange(location, length, chooseRight);
+          return this.getSpans(range2.location, range2.length);
+        }
+        getSpanRangeForCharacterRange(location, length, chooseRight) {
+          if (chooseRight == null) {
+            chooseRight = false;
+          }
+          if (this.getSpanCount() === 0) {
+            return {
+              location: 0,
+              length: 0
+            };
+          }
+          const start = this.getSpanInfoAtLocation(location, chooseRight);
+          const end = this.getSpanInfoAtLocation(location + length, chooseRight);
+          if (end.location === 0 && end.spanIndex !== start.spanIndex) {
+            end.spanIndex--;
+          }
+          return {
+            location: start.spanIndex,
+            length: end.spanIndex - start.spanIndex + 1
+          };
+        }
+        getSpanInfoAtCharacterIndex(characterIndex) {
+          if (characterIndex < this.getLength()) {
+            return this.getSpanInfoAtLocation(characterIndex, true);
+          } else {
+            throw new Error(`Invalide character index: ${characterIndex}`);
+          }
+        }
+        getSpanInfoAtLocation(location, chooseRight) {
+          let spanInfo;
+          if (chooseRight == null) {
+            chooseRight = false;
+          }
+          if (location > this.getLength()) {
+            throw new Error(`Invalide cursor location: ${location}`);
+          }
+          if (chooseRight) {
+            if (location === this.getLength()) {
+              const lastSpanIndex = this.getSpanCount() - 1;
+              const lastSpan = this.getSpan(lastSpanIndex);
+              if (lastSpan) {
+                spanInfo = {
+                  span: lastSpan,
+                  location: lastSpan.getLength(),
+                  spanIndex: lastSpanIndex,
+                  spanLocation: location - lastSpan.getLength(),
+                  spanYOffset: lastSpan.getYOffset()
+                };
+              } else {
+                null;
+              }
+            } else {
+              spanInfo = super.getSpanInfoAtLocation(location + 1);
+              spanInfo.location--;
+            }
+          } else {
+            spanInfo = super.getSpanInfoAtLocation(location);
+          }
+          return spanInfo;
+        }
+        sliceSpanAtLocation(location) {
+          let startSplit;
+          const start = this.getSpanInfoAtLocation(location);
+          if (startSplit = start.span.split(start.location)) {
+            this.insertSpans(start.spanIndex + 1, [startSplit]);
+          }
+          return start;
+        }
+        sliceSpansToRange(location, length) {
+          assert(length > 0);
+          const start = this.sliceSpanAtLocation(location);
+          if (start.location === start.span.getLength()) {
+            start.spanIndex++;
+          }
+          const end = this.sliceSpanAtLocation(location + length);
+          return {
+            spanIndex: start.spanIndex,
+            count: end.spanIndex - start.spanIndex + 1
+          };
+        }
+        replaceSpansFromLocation(location, spans) {
+          let totalLength = 0;
+          for (var each2 of Array.from(spans)) {
+            totalLength += each2.getLength();
+          }
+          const slice2 = this.sliceSpansToRange(location, totalLength);
+          this.removeSpans(slice2.spanIndex, slice2.count);
+          return this.insertSpans(slice2.spanIndex, spans);
+        }
+        /*
+        Section: Y-Offset
+        */
+        getSpansInYOffsetRange(topYOffset, bottomYOffset) {
+          const range2 = this.getSpanRangeForYOffsetRange(topYOffset, bottomYOffset);
+          return this.getSpans(range2.location, range2.length);
+        }
+        getSpanRangeForYOffsetRange(topYOffset, bottomYOffset) {
+          if (this.getSpanCount() === 0) {
+            return {
+              location: 0,
+              length: 0
+            };
+          }
+          const start = this.getSpanInfoAtYOffset(topYOffset);
+          const end = this.getSpanInfoAtYOffset(bottomYOffset);
+          if (end.location === 0 && end.spanIndex !== start.spanIndex) {
+            end.spanIndex--;
+          }
+          return {
+            location: start.spanIndex,
+            length: end.spanIndex - start.spanIndex + 1
+          };
+        }
+        /*
+        Section: Spans
+        */
+        createSpan(text) {
+          return new Span(text);
+        }
+        insertSpans(spanIndex, spans) {
+          let changeEvent;
+          if (spanIndex < 0 || spanIndex > this.getSpanCount()) {
+            throw new Error(`Invalide span index: ${spanIndex}`);
+          }
+          if (!spans.length) {
+            return;
+          }
+          if (this.emitter) {
+            if (this.scheduledChangeEvent) {
+              this.scheduledChangeEvent.insertedSpans.concat(spans);
+            } else {
+              let left;
+              const insertedString = Array.from(spans).map((each2) => each2.getString()).join("");
+              changeEvent = {
+                location: (left = __guard__(this.getSpan(spanIndex), (x) => x.getLocation())) != null ? left : this.getLength(),
+                replacedLength: 0,
+                insertedString,
+                insertedSpans: spans.slice(0),
+                removedSpans: []
+              };
+            }
+          }
+          this.beginChanges(changeEvent);
+          super.insertSpans(spanIndex, spans);
+          return this.endChanges();
+        }
+        removeSpans(spanIndex, removeCount) {
+          let changeEvent;
+          if (spanIndex < 0 || spanIndex + removeCount > this.getSpanCount()) {
+            throw new Error(`Invalide span range: ${spanIndex}-${spanIndex + removeCount}`);
+          }
+          if (!removeCount) {
+            return;
+          }
+          if (this.emitter) {
+            if (this.scheduledChangeEvent) {
+              this.scheduledChangeEvent.removedSpans.concat(this.getSpans(spanIndex, removeCount));
+            } else {
+              let replacedLength = 0;
+              const removedSpans = [];
+              this.iterateSpans(spanIndex, removeCount, function(span) {
+                replacedLength += span.getLength();
+                return removedSpans.push(span);
+              });
+              changeEvent = {
+                location: this.getSpan(spanIndex).getLocation(),
+                replacedLength,
+                insertedString: "",
+                insertedSpans: [],
+                removedSpans: removedSpans.slice(0)
+              };
+            }
+          }
+          this.beginChanges(changeEvent);
+          super.removeSpans(spanIndex, removeCount);
+          return this.endChanges();
+        }
+        /*
+        Section: Debug
+        */
+        toString() {
+          const spanStrings = [];
+          this.iterateSpans(0, this.getSpanCount(), (span) => spanStrings.push(span.toString()));
+          return `${spanStrings.join("")}`;
+        }
+      };
+      SpanBuffer.initClass();
+    }
+  });
+
+  // src/run-buffer/run-span.ts
+  var RunSpan;
+  var init_run_span = __esm({
+    "src/run-buffer/run-span.ts"() {
+      "use strict";
+      init_esbuild_process_shim();
+      init_util();
+      init_span();
+      RunSpan = class extends Span {
+        static initClass() {
+          this.attributes = null;
+        }
+        constructor(text, attributes) {
+          if (attributes == null) {
+            attributes = {};
+          }
+          super(text);
+          this.attributes = attributes;
+        }
+        clone() {
+          const clone2 = super.clone();
+          clone2.attributes = Object.assign({}, this.attributes);
+          return clone2;
+        }
+        /*
+        tagName: null
+        Object.defineProperty @::, 'tagName',
+          get: -> 'run'
+        */
+        setAttributes(attributes) {
+          if (attributes == null) {
+            attributes = {};
+          }
+          return this.attributes = Object.assign({}, attributes);
+        }
+        //validateAttributes(@attributes)
+        addAttribute(attribute, value) {
+          return this.attributes[attribute] = value;
+        }
+        //validateAttributes(@attributes)
+        addAttributes(attributes) {
+          return (() => {
+            const result2 = [];
+            for (var k in attributes) {
+              var v = attributes[k];
+              result2.push(this.attributes[k] = v);
+            }
+            return result2;
+          })();
+        }
+        //validateAttributes(@attributes)
+        removeAttribute(attribute) {
+          return delete this.attributes[attribute];
+        }
+        mergeWithSpan(run) {
+          if (shallowObjectEqual(this.attributes, run.attributes)) {
+            this.insertString(this.getLength(), run.string);
+            return true;
+          } else {
+            return false;
+          }
+        }
+        toString() {
+          let name;
+          const sortedNames = (() => {
+            const result2 = [];
+            for (name in this.attributes) {
+              result2.push(name);
+            }
+            return result2;
+          })();
+          sortedNames.sort();
+          const nameValues = (() => {
+            const result1 = [];
+            for (name of Array.from(sortedNames)) {
+              result1.push(`${name}:${JSON.stringify(this.attributes[name])}`);
+            }
+            return result1;
+          })();
+          return super.toString(nameValues.join("/"));
+        }
+      };
+      RunSpan.initClass();
+    }
+  });
+
+  // src/run-buffer/index.ts
+  var RunBuffer;
+  var init_run_buffer = __esm({
+    "src/run-buffer/index.ts"() {
+      "use strict";
+      init_esbuild_process_shim();
+      init_util();
+      init_span_buffer();
+      init_run_span();
+      RunBuffer = class extends SpanBuffer {
+        constructor(children) {
+          super(children);
+        }
+        getRunCount() {
+          return this.spanCount;
+        }
+        getRun(index) {
+          return this.getSpan(index);
+        }
+        getRunIndex(child) {
+          return this.getSpanIndex(child);
+        }
+        getRuns(start, count) {
+          return this.getSpans(start, count);
+        }
+        iterateRuns(start, count, operation) {
+          return this.iterateSpans(start, count, operation);
+        }
+        insertRuns(start, lines) {
+          return this.insertSpans(start, lines);
+        }
+        removeRuns(start, removeCount) {
+          return this.removeSpans(start, removeCount);
+        }
+        sliceRunsToRange(location, length) {
+          return this.sliceSpansToRange(location, length);
+        }
+        createRun(text) {
+          return this.createSpan(text);
+        }
+        createSpan(text) {
+          return new RunSpan(text);
+        }
+        /*
+        Reading attributes
+        */
+        getAttributesAtIndex(characterIndex, effectiveRange, longestEffectiveRange) {
+          const start = this.getSpanInfoAtCharacterIndex(characterIndex);
+          const result2 = start.span.attributes;
+          if (effectiveRange) {
+            effectiveRange.location = start.spanLocation;
+            effectiveRange.length = start.span.getLength();
+          }
+          if (longestEffectiveRange) {
+            this._longestEffectiveRange(start.spanIndex, start.span, longestEffectiveRange, (run) => shallowObjectEqual(run.attributes, result2));
+          }
+          return result2;
+        }
+        getAttributeAtIndex(attribute, characterIndex, effectiveRange, longestEffectiveRange) {
+          const start = this.getSpanInfoAtCharacterIndex(characterIndex);
+          const result2 = start.span.attributes[attribute];
+          if (effectiveRange) {
+            effectiveRange.location = start.spanLocation;
+            effectiveRange.length = start.span.getLength();
+          }
+          if (longestEffectiveRange) {
+            this._longestEffectiveRange(start.spanIndex, start.span, longestEffectiveRange, (run) => run.attributes[attribute] === result2);
+          }
+          return result2;
+        }
+        _longestEffectiveRange(runIndex, attributeRun, range2, shouldExtendRunToInclude) {
+          let nextRun;
+          let nextIndex = runIndex - 1;
+          let currentRun = attributeRun;
+          while (nextIndex >= 0) {
+            nextRun = this.getRun(nextIndex);
+            if (shouldExtendRunToInclude(nextRun)) {
+              currentRun = nextRun;
+              nextIndex--;
+            } else {
+              break;
+            }
+          }
+          range2.location = currentRun.getLocation();
+          nextIndex = runIndex + 1;
+          currentRun = attributeRun;
+          while (nextIndex < this.getRunCount()) {
+            nextRun = this.getRun(nextIndex);
+            if (shouldExtendRunToInclude(nextRun)) {
+              currentRun = nextRun;
+              nextIndex++;
+            } else {
+              break;
+            }
+          }
+          range2.length = currentRun.getLocation() + currentRun.getLength() - range2.location;
+          return range2;
+        }
+        /*
+        Changing attributes
+        */
+        sliceAndIterateRunsByRange(location, length, operation) {
+          const slice2 = this.sliceRunsToRange(location, length);
+          return this.iterateSpans(slice2.spanIndex, slice2.count, operation);
+        }
+        setAttributesInRange(attributes, location, length) {
+          return this.sliceAndIterateRunsByRange(location, length, (run) => run.setAttributes(attributes));
+        }
+        addAttributeInRange(attribute, value, location, length) {
+          return this.sliceAndIterateRunsByRange(location, length, (run) => run.addAttribute(attribute, value));
+        }
+        addAttributesInRange(attributes, location, length) {
+          return this.sliceAndIterateRunsByRange(location, length, (run) => run.addAttributes(attributes));
+        }
+        removeAttributeInRange(attribute, location, length) {
+          return this.sliceAndIterateRunsByRange(location, length, (run) => run.removeAttribute(attribute));
+        }
+        /*
+        Changing characters and attributes
+        */
+        insertRunBuffer(runIndex, index) {
+        }
+      };
+    }
+  });
+
+  // src/attributed-string-bml-tags.ts
+  var bmlTags;
+  var init_attributed_string_bml_tags = __esm({
+    "src/attributed-string-bml-tags.ts"() {
+      "use strict";
+      init_esbuild_process_shim();
+      bmlTags = {
+        // Inline text semantics
+        "a": true,
+        "abbr": true,
+        "b": true,
+        "bdi": true,
+        "bdo": true,
+        "br": true,
+        "cite": true,
+        "code": true,
+        "data": true,
+        "dfn": true,
+        "em": true,
+        "i": true,
+        "kbd": true,
+        "mark": true,
+        "q": true,
+        "rp": true,
+        "rt": true,
+        "ruby": true,
+        "s": true,
+        "samp": true,
+        "small": true,
+        "span": true,
+        "strong": true,
+        "sub": true,
+        "sup": true,
+        "time": true,
+        "u": true,
+        "var": true,
+        "wbr": true,
+        // Image & multimedia
+        "audio": true,
+        "img": true,
+        "video": true,
+        // Edits
+        "del": true,
+        "ins": true
+      };
+    }
+  });
+
+  // node_modules/domelementtype/index.js
+  var require_domelementtype = __commonJS({
+    "node_modules/domelementtype/index.js"(exports, module) {
+      init_esbuild_process_shim();
+      module.exports = {
+        Text: "text",
+        //Text
+        Directive: "directive",
+        //<? ... ?>
+        Comment: "comment",
+        //<!-- ... -->
+        Script: "script",
+        //<script> tags
+        Style: "style",
+        //<style> tags
+        Tag: "tag",
+        //Any tag
+        CDATA: "cdata",
+        //<![CDATA[ ... ]]>
+        Doctype: "doctype",
+        isTag: function(elem) {
+          return elem.type === "tag" || elem.type === "script" || elem.type === "style";
+        }
+      };
+    }
+  });
+
+  // node_modules/entities/maps/decode.json
+  var require_decode = __commonJS({
+    "node_modules/entities/maps/decode.json"(exports, module) {
+      module.exports = { "0": 65533, "128": 8364, "130": 8218, "131": 402, "132": 8222, "133": 8230, "134": 8224, "135": 8225, "136": 710, "137": 8240, "138": 352, "139": 8249, "140": 338, "142": 381, "145": 8216, "146": 8217, "147": 8220, "148": 8221, "149": 8226, "150": 8211, "151": 8212, "152": 732, "153": 8482, "154": 353, "155": 8250, "156": 339, "158": 382, "159": 376 };
+    }
+  });
+
+  // node_modules/entities/lib/decode_codepoint.js
+  var require_decode_codepoint = __commonJS({
+    "node_modules/entities/lib/decode_codepoint.js"(exports, module) {
+      init_esbuild_process_shim();
+      var decodeMap = require_decode();
+      module.exports = decodeCodePoint;
+      function decodeCodePoint(codePoint) {
+        if (codePoint >= 55296 && codePoint <= 57343 || codePoint > 1114111) {
+          return "\uFFFD";
+        }
+        if (codePoint in decodeMap) {
+          codePoint = decodeMap[codePoint];
+        }
+        var output = "";
+        if (codePoint > 65535) {
+          codePoint -= 65536;
+          output += String.fromCharCode(codePoint >>> 10 & 1023 | 55296);
+          codePoint = 56320 | codePoint & 1023;
+        }
+        output += String.fromCharCode(codePoint);
+        return output;
+      }
+    }
+  });
+
+  // node_modules/entities/maps/entities.json
+  var require_entities = __commonJS({
+    "node_modules/entities/maps/entities.json"(exports, module) {
+      module.exports = { Aacute: "\xC1", aacute: "\xE1", Abreve: "\u0102", abreve: "\u0103", ac: "\u223E", acd: "\u223F", acE: "\u223E\u0333", Acirc: "\xC2", acirc: "\xE2", acute: "\xB4", Acy: "\u0410", acy: "\u0430", AElig: "\xC6", aelig: "\xE6", af: "\u2061", Afr: "\u{1D504}", afr: "\u{1D51E}", Agrave: "\xC0", agrave: "\xE0", alefsym: "\u2135", aleph: "\u2135", Alpha: "\u0391", alpha: "\u03B1", Amacr: "\u0100", amacr: "\u0101", amalg: "\u2A3F", amp: "&", AMP: "&", andand: "\u2A55", And: "\u2A53", and: "\u2227", andd: "\u2A5C", andslope: "\u2A58", andv: "\u2A5A", ang: "\u2220", ange: "\u29A4", angle: "\u2220", angmsdaa: "\u29A8", angmsdab: "\u29A9", angmsdac: "\u29AA", angmsdad: "\u29AB", angmsdae: "\u29AC", angmsdaf: "\u29AD", angmsdag: "\u29AE", angmsdah: "\u29AF", angmsd: "\u2221", angrt: "\u221F", angrtvb: "\u22BE", angrtvbd: "\u299D", angsph: "\u2222", angst: "\xC5", angzarr: "\u237C", Aogon: "\u0104", aogon: "\u0105", Aopf: "\u{1D538}", aopf: "\u{1D552}", apacir: "\u2A6F", ap: "\u2248", apE: "\u2A70", ape: "\u224A", apid: "\u224B", apos: "'", ApplyFunction: "\u2061", approx: "\u2248", approxeq: "\u224A", Aring: "\xC5", aring: "\xE5", Ascr: "\u{1D49C}", ascr: "\u{1D4B6}", Assign: "\u2254", ast: "*", asymp: "\u2248", asympeq: "\u224D", Atilde: "\xC3", atilde: "\xE3", Auml: "\xC4", auml: "\xE4", awconint: "\u2233", awint: "\u2A11", backcong: "\u224C", backepsilon: "\u03F6", backprime: "\u2035", backsim: "\u223D", backsimeq: "\u22CD", Backslash: "\u2216", Barv: "\u2AE7", barvee: "\u22BD", barwed: "\u2305", Barwed: "\u2306", barwedge: "\u2305", bbrk: "\u23B5", bbrktbrk: "\u23B6", bcong: "\u224C", Bcy: "\u0411", bcy: "\u0431", bdquo: "\u201E", becaus: "\u2235", because: "\u2235", Because: "\u2235", bemptyv: "\u29B0", bepsi: "\u03F6", bernou: "\u212C", Bernoullis: "\u212C", Beta: "\u0392", beta: "\u03B2", beth: "\u2136", between: "\u226C", Bfr: "\u{1D505}", bfr: "\u{1D51F}", bigcap: "\u22C2", bigcirc: "\u25EF", bigcup: "\u22C3", bigodot: "\u2A00", bigoplus: "\u2A01", bigotimes: "\u2A02", bigsqcup: "\u2A06", bigstar: "\u2605", bigtriangledown: "\u25BD", bigtriangleup: "\u25B3", biguplus: "\u2A04", bigvee: "\u22C1", bigwedge: "\u22C0", bkarow: "\u290D", blacklozenge: "\u29EB", blacksquare: "\u25AA", blacktriangle: "\u25B4", blacktriangledown: "\u25BE", blacktriangleleft: "\u25C2", blacktriangleright: "\u25B8", blank: "\u2423", blk12: "\u2592", blk14: "\u2591", blk34: "\u2593", block: "\u2588", bne: "=\u20E5", bnequiv: "\u2261\u20E5", bNot: "\u2AED", bnot: "\u2310", Bopf: "\u{1D539}", bopf: "\u{1D553}", bot: "\u22A5", bottom: "\u22A5", bowtie: "\u22C8", boxbox: "\u29C9", boxdl: "\u2510", boxdL: "\u2555", boxDl: "\u2556", boxDL: "\u2557", boxdr: "\u250C", boxdR: "\u2552", boxDr: "\u2553", boxDR: "\u2554", boxh: "\u2500", boxH: "\u2550", boxhd: "\u252C", boxHd: "\u2564", boxhD: "\u2565", boxHD: "\u2566", boxhu: "\u2534", boxHu: "\u2567", boxhU: "\u2568", boxHU: "\u2569", boxminus: "\u229F", boxplus: "\u229E", boxtimes: "\u22A0", boxul: "\u2518", boxuL: "\u255B", boxUl: "\u255C", boxUL: "\u255D", boxur: "\u2514", boxuR: "\u2558", boxUr: "\u2559", boxUR: "\u255A", boxv: "\u2502", boxV: "\u2551", boxvh: "\u253C", boxvH: "\u256A", boxVh: "\u256B", boxVH: "\u256C", boxvl: "\u2524", boxvL: "\u2561", boxVl: "\u2562", boxVL: "\u2563", boxvr: "\u251C", boxvR: "\u255E", boxVr: "\u255F", boxVR: "\u2560", bprime: "\u2035", breve: "\u02D8", Breve: "\u02D8", brvbar: "\xA6", bscr: "\u{1D4B7}", Bscr: "\u212C", bsemi: "\u204F", bsim: "\u223D", bsime: "\u22CD", bsolb: "\u29C5", bsol: "\\", bsolhsub: "\u27C8", bull: "\u2022", bullet: "\u2022", bump: "\u224E", bumpE: "\u2AAE", bumpe: "\u224F", Bumpeq: "\u224E", bumpeq: "\u224F", Cacute: "\u0106", cacute: "\u0107", capand: "\u2A44", capbrcup: "\u2A49", capcap: "\u2A4B", cap: "\u2229", Cap: "\u22D2", capcup: "\u2A47", capdot: "\u2A40", CapitalDifferentialD: "\u2145", caps: "\u2229\uFE00", caret: "\u2041", caron: "\u02C7", Cayleys: "\u212D", ccaps: "\u2A4D", Ccaron: "\u010C", ccaron: "\u010D", Ccedil: "\xC7", ccedil: "\xE7", Ccirc: "\u0108", ccirc: "\u0109", Cconint: "\u2230", ccups: "\u2A4C", ccupssm: "\u2A50", Cdot: "\u010A", cdot: "\u010B", cedil: "\xB8", Cedilla: "\xB8", cemptyv: "\u29B2", cent: "\xA2", centerdot: "\xB7", CenterDot: "\xB7", cfr: "\u{1D520}", Cfr: "\u212D", CHcy: "\u0427", chcy: "\u0447", check: "\u2713", checkmark: "\u2713", Chi: "\u03A7", chi: "\u03C7", circ: "\u02C6", circeq: "\u2257", circlearrowleft: "\u21BA", circlearrowright: "\u21BB", circledast: "\u229B", circledcirc: "\u229A", circleddash: "\u229D", CircleDot: "\u2299", circledR: "\xAE", circledS: "\u24C8", CircleMinus: "\u2296", CirclePlus: "\u2295", CircleTimes: "\u2297", cir: "\u25CB", cirE: "\u29C3", cire: "\u2257", cirfnint: "\u2A10", cirmid: "\u2AEF", cirscir: "\u29C2", ClockwiseContourIntegral: "\u2232", CloseCurlyDoubleQuote: "\u201D", CloseCurlyQuote: "\u2019", clubs: "\u2663", clubsuit: "\u2663", colon: ":", Colon: "\u2237", Colone: "\u2A74", colone: "\u2254", coloneq: "\u2254", comma: ",", commat: "@", comp: "\u2201", compfn: "\u2218", complement: "\u2201", complexes: "\u2102", cong: "\u2245", congdot: "\u2A6D", Congruent: "\u2261", conint: "\u222E", Conint: "\u222F", ContourIntegral: "\u222E", copf: "\u{1D554}", Copf: "\u2102", coprod: "\u2210", Coproduct: "\u2210", copy: "\xA9", COPY: "\xA9", copysr: "\u2117", CounterClockwiseContourIntegral: "\u2233", crarr: "\u21B5", cross: "\u2717", Cross: "\u2A2F", Cscr: "\u{1D49E}", cscr: "\u{1D4B8}", csub: "\u2ACF", csube: "\u2AD1", csup: "\u2AD0", csupe: "\u2AD2", ctdot: "\u22EF", cudarrl: "\u2938", cudarrr: "\u2935", cuepr: "\u22DE", cuesc: "\u22DF", cularr: "\u21B6", cularrp: "\u293D", cupbrcap: "\u2A48", cupcap: "\u2A46", CupCap: "\u224D", cup: "\u222A", Cup: "\u22D3", cupcup: "\u2A4A", cupdot: "\u228D", cupor: "\u2A45", cups: "\u222A\uFE00", curarr: "\u21B7", curarrm: "\u293C", curlyeqprec: "\u22DE", curlyeqsucc: "\u22DF", curlyvee: "\u22CE", curlywedge: "\u22CF", curren: "\xA4", curvearrowleft: "\u21B6", curvearrowright: "\u21B7", cuvee: "\u22CE", cuwed: "\u22CF", cwconint: "\u2232", cwint: "\u2231", cylcty: "\u232D", dagger: "\u2020", Dagger: "\u2021", daleth: "\u2138", darr: "\u2193", Darr: "\u21A1", dArr: "\u21D3", dash: "\u2010", Dashv: "\u2AE4", dashv: "\u22A3", dbkarow: "\u290F", dblac: "\u02DD", Dcaron: "\u010E", dcaron: "\u010F", Dcy: "\u0414", dcy: "\u0434", ddagger: "\u2021", ddarr: "\u21CA", DD: "\u2145", dd: "\u2146", DDotrahd: "\u2911", ddotseq: "\u2A77", deg: "\xB0", Del: "\u2207", Delta: "\u0394", delta: "\u03B4", demptyv: "\u29B1", dfisht: "\u297F", Dfr: "\u{1D507}", dfr: "\u{1D521}", dHar: "\u2965", dharl: "\u21C3", dharr: "\u21C2", DiacriticalAcute: "\xB4", DiacriticalDot: "\u02D9", DiacriticalDoubleAcute: "\u02DD", DiacriticalGrave: "`", DiacriticalTilde: "\u02DC", diam: "\u22C4", diamond: "\u22C4", Diamond: "\u22C4", diamondsuit: "\u2666", diams: "\u2666", die: "\xA8", DifferentialD: "\u2146", digamma: "\u03DD", disin: "\u22F2", div: "\xF7", divide: "\xF7", divideontimes: "\u22C7", divonx: "\u22C7", DJcy: "\u0402", djcy: "\u0452", dlcorn: "\u231E", dlcrop: "\u230D", dollar: "$", Dopf: "\u{1D53B}", dopf: "\u{1D555}", Dot: "\xA8", dot: "\u02D9", DotDot: "\u20DC", doteq: "\u2250", doteqdot: "\u2251", DotEqual: "\u2250", dotminus: "\u2238", dotplus: "\u2214", dotsquare: "\u22A1", doublebarwedge: "\u2306", DoubleContourIntegral: "\u222F", DoubleDot: "\xA8", DoubleDownArrow: "\u21D3", DoubleLeftArrow: "\u21D0", DoubleLeftRightArrow: "\u21D4", DoubleLeftTee: "\u2AE4", DoubleLongLeftArrow: "\u27F8", DoubleLongLeftRightArrow: "\u27FA", DoubleLongRightArrow: "\u27F9", DoubleRightArrow: "\u21D2", DoubleRightTee: "\u22A8", DoubleUpArrow: "\u21D1", DoubleUpDownArrow: "\u21D5", DoubleVerticalBar: "\u2225", DownArrowBar: "\u2913", downarrow: "\u2193", DownArrow: "\u2193", Downarrow: "\u21D3", DownArrowUpArrow: "\u21F5", DownBreve: "\u0311", downdownarrows: "\u21CA", downharpoonleft: "\u21C3", downharpoonright: "\u21C2", DownLeftRightVector: "\u2950", DownLeftTeeVector: "\u295E", DownLeftVectorBar: "\u2956", DownLeftVector: "\u21BD", DownRightTeeVector: "\u295F", DownRightVectorBar: "\u2957", DownRightVector: "\u21C1", DownTeeArrow: "\u21A7", DownTee: "\u22A4", drbkarow: "\u2910", drcorn: "\u231F", drcrop: "\u230C", Dscr: "\u{1D49F}", dscr: "\u{1D4B9}", DScy: "\u0405", dscy: "\u0455", dsol: "\u29F6", Dstrok: "\u0110", dstrok: "\u0111", dtdot: "\u22F1", dtri: "\u25BF", dtrif: "\u25BE", duarr: "\u21F5", duhar: "\u296F", dwangle: "\u29A6", DZcy: "\u040F", dzcy: "\u045F", dzigrarr: "\u27FF", Eacute: "\xC9", eacute: "\xE9", easter: "\u2A6E", Ecaron: "\u011A", ecaron: "\u011B", Ecirc: "\xCA", ecirc: "\xEA", ecir: "\u2256", ecolon: "\u2255", Ecy: "\u042D", ecy: "\u044D", eDDot: "\u2A77", Edot: "\u0116", edot: "\u0117", eDot: "\u2251", ee: "\u2147", efDot: "\u2252", Efr: "\u{1D508}", efr: "\u{1D522}", eg: "\u2A9A", Egrave: "\xC8", egrave: "\xE8", egs: "\u2A96", egsdot: "\u2A98", el: "\u2A99", Element: "\u2208", elinters: "\u23E7", ell: "\u2113", els: "\u2A95", elsdot: "\u2A97", Emacr: "\u0112", emacr: "\u0113", empty: "\u2205", emptyset: "\u2205", EmptySmallSquare: "\u25FB", emptyv: "\u2205", EmptyVerySmallSquare: "\u25AB", emsp13: "\u2004", emsp14: "\u2005", emsp: "\u2003", ENG: "\u014A", eng: "\u014B", ensp: "\u2002", Eogon: "\u0118", eogon: "\u0119", Eopf: "\u{1D53C}", eopf: "\u{1D556}", epar: "\u22D5", eparsl: "\u29E3", eplus: "\u2A71", epsi: "\u03B5", Epsilon: "\u0395", epsilon: "\u03B5", epsiv: "\u03F5", eqcirc: "\u2256", eqcolon: "\u2255", eqsim: "\u2242", eqslantgtr: "\u2A96", eqslantless: "\u2A95", Equal: "\u2A75", equals: "=", EqualTilde: "\u2242", equest: "\u225F", Equilibrium: "\u21CC", equiv: "\u2261", equivDD: "\u2A78", eqvparsl: "\u29E5", erarr: "\u2971", erDot: "\u2253", escr: "\u212F", Escr: "\u2130", esdot: "\u2250", Esim: "\u2A73", esim: "\u2242", Eta: "\u0397", eta: "\u03B7", ETH: "\xD0", eth: "\xF0", Euml: "\xCB", euml: "\xEB", euro: "\u20AC", excl: "!", exist: "\u2203", Exists: "\u2203", expectation: "\u2130", exponentiale: "\u2147", ExponentialE: "\u2147", fallingdotseq: "\u2252", Fcy: "\u0424", fcy: "\u0444", female: "\u2640", ffilig: "\uFB03", fflig: "\uFB00", ffllig: "\uFB04", Ffr: "\u{1D509}", ffr: "\u{1D523}", filig: "\uFB01", FilledSmallSquare: "\u25FC", FilledVerySmallSquare: "\u25AA", fjlig: "fj", flat: "\u266D", fllig: "\uFB02", fltns: "\u25B1", fnof: "\u0192", Fopf: "\u{1D53D}", fopf: "\u{1D557}", forall: "\u2200", ForAll: "\u2200", fork: "\u22D4", forkv: "\u2AD9", Fouriertrf: "\u2131", fpartint: "\u2A0D", frac12: "\xBD", frac13: "\u2153", frac14: "\xBC", frac15: "\u2155", frac16: "\u2159", frac18: "\u215B", frac23: "\u2154", frac25: "\u2156", frac34: "\xBE", frac35: "\u2157", frac38: "\u215C", frac45: "\u2158", frac56: "\u215A", frac58: "\u215D", frac78: "\u215E", frasl: "\u2044", frown: "\u2322", fscr: "\u{1D4BB}", Fscr: "\u2131", gacute: "\u01F5", Gamma: "\u0393", gamma: "\u03B3", Gammad: "\u03DC", gammad: "\u03DD", gap: "\u2A86", Gbreve: "\u011E", gbreve: "\u011F", Gcedil: "\u0122", Gcirc: "\u011C", gcirc: "\u011D", Gcy: "\u0413", gcy: "\u0433", Gdot: "\u0120", gdot: "\u0121", ge: "\u2265", gE: "\u2267", gEl: "\u2A8C", gel: "\u22DB", geq: "\u2265", geqq: "\u2267", geqslant: "\u2A7E", gescc: "\u2AA9", ges: "\u2A7E", gesdot: "\u2A80", gesdoto: "\u2A82", gesdotol: "\u2A84", gesl: "\u22DB\uFE00", gesles: "\u2A94", Gfr: "\u{1D50A}", gfr: "\u{1D524}", gg: "\u226B", Gg: "\u22D9", ggg: "\u22D9", gimel: "\u2137", GJcy: "\u0403", gjcy: "\u0453", gla: "\u2AA5", gl: "\u2277", glE: "\u2A92", glj: "\u2AA4", gnap: "\u2A8A", gnapprox: "\u2A8A", gne: "\u2A88", gnE: "\u2269", gneq: "\u2A88", gneqq: "\u2269", gnsim: "\u22E7", Gopf: "\u{1D53E}", gopf: "\u{1D558}", grave: "`", GreaterEqual: "\u2265", GreaterEqualLess: "\u22DB", GreaterFullEqual: "\u2267", GreaterGreater: "\u2AA2", GreaterLess: "\u2277", GreaterSlantEqual: "\u2A7E", GreaterTilde: "\u2273", Gscr: "\u{1D4A2}", gscr: "\u210A", gsim: "\u2273", gsime: "\u2A8E", gsiml: "\u2A90", gtcc: "\u2AA7", gtcir: "\u2A7A", gt: ">", GT: ">", Gt: "\u226B", gtdot: "\u22D7", gtlPar: "\u2995", gtquest: "\u2A7C", gtrapprox: "\u2A86", gtrarr: "\u2978", gtrdot: "\u22D7", gtreqless: "\u22DB", gtreqqless: "\u2A8C", gtrless: "\u2277", gtrsim: "\u2273", gvertneqq: "\u2269\uFE00", gvnE: "\u2269\uFE00", Hacek: "\u02C7", hairsp: "\u200A", half: "\xBD", hamilt: "\u210B", HARDcy: "\u042A", hardcy: "\u044A", harrcir: "\u2948", harr: "\u2194", hArr: "\u21D4", harrw: "\u21AD", Hat: "^", hbar: "\u210F", Hcirc: "\u0124", hcirc: "\u0125", hearts: "\u2665", heartsuit: "\u2665", hellip: "\u2026", hercon: "\u22B9", hfr: "\u{1D525}", Hfr: "\u210C", HilbertSpace: "\u210B", hksearow: "\u2925", hkswarow: "\u2926", hoarr: "\u21FF", homtht: "\u223B", hookleftarrow: "\u21A9", hookrightarrow: "\u21AA", hopf: "\u{1D559}", Hopf: "\u210D", horbar: "\u2015", HorizontalLine: "\u2500", hscr: "\u{1D4BD}", Hscr: "\u210B", hslash: "\u210F", Hstrok: "\u0126", hstrok: "\u0127", HumpDownHump: "\u224E", HumpEqual: "\u224F", hybull: "\u2043", hyphen: "\u2010", Iacute: "\xCD", iacute: "\xED", ic: "\u2063", Icirc: "\xCE", icirc: "\xEE", Icy: "\u0418", icy: "\u0438", Idot: "\u0130", IEcy: "\u0415", iecy: "\u0435", iexcl: "\xA1", iff: "\u21D4", ifr: "\u{1D526}", Ifr: "\u2111", Igrave: "\xCC", igrave: "\xEC", ii: "\u2148", iiiint: "\u2A0C", iiint: "\u222D", iinfin: "\u29DC", iiota: "\u2129", IJlig: "\u0132", ijlig: "\u0133", Imacr: "\u012A", imacr: "\u012B", image: "\u2111", ImaginaryI: "\u2148", imagline: "\u2110", imagpart: "\u2111", imath: "\u0131", Im: "\u2111", imof: "\u22B7", imped: "\u01B5", Implies: "\u21D2", incare: "\u2105", in: "\u2208", infin: "\u221E", infintie: "\u29DD", inodot: "\u0131", intcal: "\u22BA", int: "\u222B", Int: "\u222C", integers: "\u2124", Integral: "\u222B", intercal: "\u22BA", Intersection: "\u22C2", intlarhk: "\u2A17", intprod: "\u2A3C", InvisibleComma: "\u2063", InvisibleTimes: "\u2062", IOcy: "\u0401", iocy: "\u0451", Iogon: "\u012E", iogon: "\u012F", Iopf: "\u{1D540}", iopf: "\u{1D55A}", Iota: "\u0399", iota: "\u03B9", iprod: "\u2A3C", iquest: "\xBF", iscr: "\u{1D4BE}", Iscr: "\u2110", isin: "\u2208", isindot: "\u22F5", isinE: "\u22F9", isins: "\u22F4", isinsv: "\u22F3", isinv: "\u2208", it: "\u2062", Itilde: "\u0128", itilde: "\u0129", Iukcy: "\u0406", iukcy: "\u0456", Iuml: "\xCF", iuml: "\xEF", Jcirc: "\u0134", jcirc: "\u0135", Jcy: "\u0419", jcy: "\u0439", Jfr: "\u{1D50D}", jfr: "\u{1D527}", jmath: "\u0237", Jopf: "\u{1D541}", jopf: "\u{1D55B}", Jscr: "\u{1D4A5}", jscr: "\u{1D4BF}", Jsercy: "\u0408", jsercy: "\u0458", Jukcy: "\u0404", jukcy: "\u0454", Kappa: "\u039A", kappa: "\u03BA", kappav: "\u03F0", Kcedil: "\u0136", kcedil: "\u0137", Kcy: "\u041A", kcy: "\u043A", Kfr: "\u{1D50E}", kfr: "\u{1D528}", kgreen: "\u0138", KHcy: "\u0425", khcy: "\u0445", KJcy: "\u040C", kjcy: "\u045C", Kopf: "\u{1D542}", kopf: "\u{1D55C}", Kscr: "\u{1D4A6}", kscr: "\u{1D4C0}", lAarr: "\u21DA", Lacute: "\u0139", lacute: "\u013A", laemptyv: "\u29B4", lagran: "\u2112", Lambda: "\u039B", lambda: "\u03BB", lang: "\u27E8", Lang: "\u27EA", langd: "\u2991", langle: "\u27E8", lap: "\u2A85", Laplacetrf: "\u2112", laquo: "\xAB", larrb: "\u21E4", larrbfs: "\u291F", larr: "\u2190", Larr: "\u219E", lArr: "\u21D0", larrfs: "\u291D", larrhk: "\u21A9", larrlp: "\u21AB", larrpl: "\u2939", larrsim: "\u2973", larrtl: "\u21A2", latail: "\u2919", lAtail: "\u291B", lat: "\u2AAB", late: "\u2AAD", lates: "\u2AAD\uFE00", lbarr: "\u290C", lBarr: "\u290E", lbbrk: "\u2772", lbrace: "{", lbrack: "[", lbrke: "\u298B", lbrksld: "\u298F", lbrkslu: "\u298D", Lcaron: "\u013D", lcaron: "\u013E", Lcedil: "\u013B", lcedil: "\u013C", lceil: "\u2308", lcub: "{", Lcy: "\u041B", lcy: "\u043B", ldca: "\u2936", ldquo: "\u201C", ldquor: "\u201E", ldrdhar: "\u2967", ldrushar: "\u294B", ldsh: "\u21B2", le: "\u2264", lE: "\u2266", LeftAngleBracket: "\u27E8", LeftArrowBar: "\u21E4", leftarrow: "\u2190", LeftArrow: "\u2190", Leftarrow: "\u21D0", LeftArrowRightArrow: "\u21C6", leftarrowtail: "\u21A2", LeftCeiling: "\u2308", LeftDoubleBracket: "\u27E6", LeftDownTeeVector: "\u2961", LeftDownVectorBar: "\u2959", LeftDownVector: "\u21C3", LeftFloor: "\u230A", leftharpoondown: "\u21BD", leftharpoonup: "\u21BC", leftleftarrows: "\u21C7", leftrightarrow: "\u2194", LeftRightArrow: "\u2194", Leftrightarrow: "\u21D4", leftrightarrows: "\u21C6", leftrightharpoons: "\u21CB", leftrightsquigarrow: "\u21AD", LeftRightVector: "\u294E", LeftTeeArrow: "\u21A4", LeftTee: "\u22A3", LeftTeeVector: "\u295A", leftthreetimes: "\u22CB", LeftTriangleBar: "\u29CF", LeftTriangle: "\u22B2", LeftTriangleEqual: "\u22B4", LeftUpDownVector: "\u2951", LeftUpTeeVector: "\u2960", LeftUpVectorBar: "\u2958", LeftUpVector: "\u21BF", LeftVectorBar: "\u2952", LeftVector: "\u21BC", lEg: "\u2A8B", leg: "\u22DA", leq: "\u2264", leqq: "\u2266", leqslant: "\u2A7D", lescc: "\u2AA8", les: "\u2A7D", lesdot: "\u2A7F", lesdoto: "\u2A81", lesdotor: "\u2A83", lesg: "\u22DA\uFE00", lesges: "\u2A93", lessapprox: "\u2A85", lessdot: "\u22D6", lesseqgtr: "\u22DA", lesseqqgtr: "\u2A8B", LessEqualGreater: "\u22DA", LessFullEqual: "\u2266", LessGreater: "\u2276", lessgtr: "\u2276", LessLess: "\u2AA1", lesssim: "\u2272", LessSlantEqual: "\u2A7D", LessTilde: "\u2272", lfisht: "\u297C", lfloor: "\u230A", Lfr: "\u{1D50F}", lfr: "\u{1D529}", lg: "\u2276", lgE: "\u2A91", lHar: "\u2962", lhard: "\u21BD", lharu: "\u21BC", lharul: "\u296A", lhblk: "\u2584", LJcy: "\u0409", ljcy: "\u0459", llarr: "\u21C7", ll: "\u226A", Ll: "\u22D8", llcorner: "\u231E", Lleftarrow: "\u21DA", llhard: "\u296B", lltri: "\u25FA", Lmidot: "\u013F", lmidot: "\u0140", lmoustache: "\u23B0", lmoust: "\u23B0", lnap: "\u2A89", lnapprox: "\u2A89", lne: "\u2A87", lnE: "\u2268", lneq: "\u2A87", lneqq: "\u2268", lnsim: "\u22E6", loang: "\u27EC", loarr: "\u21FD", lobrk: "\u27E6", longleftarrow: "\u27F5", LongLeftArrow: "\u27F5", Longleftarrow: "\u27F8", longleftrightarrow: "\u27F7", LongLeftRightArrow: "\u27F7", Longleftrightarrow: "\u27FA", longmapsto: "\u27FC", longrightarrow: "\u27F6", LongRightArrow: "\u27F6", Longrightarrow: "\u27F9", looparrowleft: "\u21AB", looparrowright: "\u21AC", lopar: "\u2985", Lopf: "\u{1D543}", lopf: "\u{1D55D}", loplus: "\u2A2D", lotimes: "\u2A34", lowast: "\u2217", lowbar: "_", LowerLeftArrow: "\u2199", LowerRightArrow: "\u2198", loz: "\u25CA", lozenge: "\u25CA", lozf: "\u29EB", lpar: "(", lparlt: "\u2993", lrarr: "\u21C6", lrcorner: "\u231F", lrhar: "\u21CB", lrhard: "\u296D", lrm: "\u200E", lrtri: "\u22BF", lsaquo: "\u2039", lscr: "\u{1D4C1}", Lscr: "\u2112", lsh: "\u21B0", Lsh: "\u21B0", lsim: "\u2272", lsime: "\u2A8D", lsimg: "\u2A8F", lsqb: "[", lsquo: "\u2018", lsquor: "\u201A", Lstrok: "\u0141", lstrok: "\u0142", ltcc: "\u2AA6", ltcir: "\u2A79", lt: "<", LT: "<", Lt: "\u226A", ltdot: "\u22D6", lthree: "\u22CB", ltimes: "\u22C9", ltlarr: "\u2976", ltquest: "\u2A7B", ltri: "\u25C3", ltrie: "\u22B4", ltrif: "\u25C2", ltrPar: "\u2996", lurdshar: "\u294A", luruhar: "\u2966", lvertneqq: "\u2268\uFE00", lvnE: "\u2268\uFE00", macr: "\xAF", male: "\u2642", malt: "\u2720", maltese: "\u2720", Map: "\u2905", map: "\u21A6", mapsto: "\u21A6", mapstodown: "\u21A7", mapstoleft: "\u21A4", mapstoup: "\u21A5", marker: "\u25AE", mcomma: "\u2A29", Mcy: "\u041C", mcy: "\u043C", mdash: "\u2014", mDDot: "\u223A", measuredangle: "\u2221", MediumSpace: "\u205F", Mellintrf: "\u2133", Mfr: "\u{1D510}", mfr: "\u{1D52A}", mho: "\u2127", micro: "\xB5", midast: "*", midcir: "\u2AF0", mid: "\u2223", middot: "\xB7", minusb: "\u229F", minus: "\u2212", minusd: "\u2238", minusdu: "\u2A2A", MinusPlus: "\u2213", mlcp: "\u2ADB", mldr: "\u2026", mnplus: "\u2213", models: "\u22A7", Mopf: "\u{1D544}", mopf: "\u{1D55E}", mp: "\u2213", mscr: "\u{1D4C2}", Mscr: "\u2133", mstpos: "\u223E", Mu: "\u039C", mu: "\u03BC", multimap: "\u22B8", mumap: "\u22B8", nabla: "\u2207", Nacute: "\u0143", nacute: "\u0144", nang: "\u2220\u20D2", nap: "\u2249", napE: "\u2A70\u0338", napid: "\u224B\u0338", napos: "\u0149", napprox: "\u2249", natural: "\u266E", naturals: "\u2115", natur: "\u266E", nbsp: "\xA0", nbump: "\u224E\u0338", nbumpe: "\u224F\u0338", ncap: "\u2A43", Ncaron: "\u0147", ncaron: "\u0148", Ncedil: "\u0145", ncedil: "\u0146", ncong: "\u2247", ncongdot: "\u2A6D\u0338", ncup: "\u2A42", Ncy: "\u041D", ncy: "\u043D", ndash: "\u2013", nearhk: "\u2924", nearr: "\u2197", neArr: "\u21D7", nearrow: "\u2197", ne: "\u2260", nedot: "\u2250\u0338", NegativeMediumSpace: "\u200B", NegativeThickSpace: "\u200B", NegativeThinSpace: "\u200B", NegativeVeryThinSpace: "\u200B", nequiv: "\u2262", nesear: "\u2928", nesim: "\u2242\u0338", NestedGreaterGreater: "\u226B", NestedLessLess: "\u226A", NewLine: "\n", nexist: "\u2204", nexists: "\u2204", Nfr: "\u{1D511}", nfr: "\u{1D52B}", ngE: "\u2267\u0338", nge: "\u2271", ngeq: "\u2271", ngeqq: "\u2267\u0338", ngeqslant: "\u2A7E\u0338", nges: "\u2A7E\u0338", nGg: "\u22D9\u0338", ngsim: "\u2275", nGt: "\u226B\u20D2", ngt: "\u226F", ngtr: "\u226F", nGtv: "\u226B\u0338", nharr: "\u21AE", nhArr: "\u21CE", nhpar: "\u2AF2", ni: "\u220B", nis: "\u22FC", nisd: "\u22FA", niv: "\u220B", NJcy: "\u040A", njcy: "\u045A", nlarr: "\u219A", nlArr: "\u21CD", nldr: "\u2025", nlE: "\u2266\u0338", nle: "\u2270", nleftarrow: "\u219A", nLeftarrow: "\u21CD", nleftrightarrow: "\u21AE", nLeftrightarrow: "\u21CE", nleq: "\u2270", nleqq: "\u2266\u0338", nleqslant: "\u2A7D\u0338", nles: "\u2A7D\u0338", nless: "\u226E", nLl: "\u22D8\u0338", nlsim: "\u2274", nLt: "\u226A\u20D2", nlt: "\u226E", nltri: "\u22EA", nltrie: "\u22EC", nLtv: "\u226A\u0338", nmid: "\u2224", NoBreak: "\u2060", NonBreakingSpace: "\xA0", nopf: "\u{1D55F}", Nopf: "\u2115", Not: "\u2AEC", not: "\xAC", NotCongruent: "\u2262", NotCupCap: "\u226D", NotDoubleVerticalBar: "\u2226", NotElement: "\u2209", NotEqual: "\u2260", NotEqualTilde: "\u2242\u0338", NotExists: "\u2204", NotGreater: "\u226F", NotGreaterEqual: "\u2271", NotGreaterFullEqual: "\u2267\u0338", NotGreaterGreater: "\u226B\u0338", NotGreaterLess: "\u2279", NotGreaterSlantEqual: "\u2A7E\u0338", NotGreaterTilde: "\u2275", NotHumpDownHump: "\u224E\u0338", NotHumpEqual: "\u224F\u0338", notin: "\u2209", notindot: "\u22F5\u0338", notinE: "\u22F9\u0338", notinva: "\u2209", notinvb: "\u22F7", notinvc: "\u22F6", NotLeftTriangleBar: "\u29CF\u0338", NotLeftTriangle: "\u22EA", NotLeftTriangleEqual: "\u22EC", NotLess: "\u226E", NotLessEqual: "\u2270", NotLessGreater: "\u2278", NotLessLess: "\u226A\u0338", NotLessSlantEqual: "\u2A7D\u0338", NotLessTilde: "\u2274", NotNestedGreaterGreater: "\u2AA2\u0338", NotNestedLessLess: "\u2AA1\u0338", notni: "\u220C", notniva: "\u220C", notnivb: "\u22FE", notnivc: "\u22FD", NotPrecedes: "\u2280", NotPrecedesEqual: "\u2AAF\u0338", NotPrecedesSlantEqual: "\u22E0", NotReverseElement: "\u220C", NotRightTriangleBar: "\u29D0\u0338", NotRightTriangle: "\u22EB", NotRightTriangleEqual: "\u22ED", NotSquareSubset: "\u228F\u0338", NotSquareSubsetEqual: "\u22E2", NotSquareSuperset: "\u2290\u0338", NotSquareSupersetEqual: "\u22E3", NotSubset: "\u2282\u20D2", NotSubsetEqual: "\u2288", NotSucceeds: "\u2281", NotSucceedsEqual: "\u2AB0\u0338", NotSucceedsSlantEqual: "\u22E1", NotSucceedsTilde: "\u227F\u0338", NotSuperset: "\u2283\u20D2", NotSupersetEqual: "\u2289", NotTilde: "\u2241", NotTildeEqual: "\u2244", NotTildeFullEqual: "\u2247", NotTildeTilde: "\u2249", NotVerticalBar: "\u2224", nparallel: "\u2226", npar: "\u2226", nparsl: "\u2AFD\u20E5", npart: "\u2202\u0338", npolint: "\u2A14", npr: "\u2280", nprcue: "\u22E0", nprec: "\u2280", npreceq: "\u2AAF\u0338", npre: "\u2AAF\u0338", nrarrc: "\u2933\u0338", nrarr: "\u219B", nrArr: "\u21CF", nrarrw: "\u219D\u0338", nrightarrow: "\u219B", nRightarrow: "\u21CF", nrtri: "\u22EB", nrtrie: "\u22ED", nsc: "\u2281", nsccue: "\u22E1", nsce: "\u2AB0\u0338", Nscr: "\u{1D4A9}", nscr: "\u{1D4C3}", nshortmid: "\u2224", nshortparallel: "\u2226", nsim: "\u2241", nsime: "\u2244", nsimeq: "\u2244", nsmid: "\u2224", nspar: "\u2226", nsqsube: "\u22E2", nsqsupe: "\u22E3", nsub: "\u2284", nsubE: "\u2AC5\u0338", nsube: "\u2288", nsubset: "\u2282\u20D2", nsubseteq: "\u2288", nsubseteqq: "\u2AC5\u0338", nsucc: "\u2281", nsucceq: "\u2AB0\u0338", nsup: "\u2285", nsupE: "\u2AC6\u0338", nsupe: "\u2289", nsupset: "\u2283\u20D2", nsupseteq: "\u2289", nsupseteqq: "\u2AC6\u0338", ntgl: "\u2279", Ntilde: "\xD1", ntilde: "\xF1", ntlg: "\u2278", ntriangleleft: "\u22EA", ntrianglelefteq: "\u22EC", ntriangleright: "\u22EB", ntrianglerighteq: "\u22ED", Nu: "\u039D", nu: "\u03BD", num: "#", numero: "\u2116", numsp: "\u2007", nvap: "\u224D\u20D2", nvdash: "\u22AC", nvDash: "\u22AD", nVdash: "\u22AE", nVDash: "\u22AF", nvge: "\u2265\u20D2", nvgt: ">\u20D2", nvHarr: "\u2904", nvinfin: "\u29DE", nvlArr: "\u2902", nvle: "\u2264\u20D2", nvlt: "<\u20D2", nvltrie: "\u22B4\u20D2", nvrArr: "\u2903", nvrtrie: "\u22B5\u20D2", nvsim: "\u223C\u20D2", nwarhk: "\u2923", nwarr: "\u2196", nwArr: "\u21D6", nwarrow: "\u2196", nwnear: "\u2927", Oacute: "\xD3", oacute: "\xF3", oast: "\u229B", Ocirc: "\xD4", ocirc: "\xF4", ocir: "\u229A", Ocy: "\u041E", ocy: "\u043E", odash: "\u229D", Odblac: "\u0150", odblac: "\u0151", odiv: "\u2A38", odot: "\u2299", odsold: "\u29BC", OElig: "\u0152", oelig: "\u0153", ofcir: "\u29BF", Ofr: "\u{1D512}", ofr: "\u{1D52C}", ogon: "\u02DB", Ograve: "\xD2", ograve: "\xF2", ogt: "\u29C1", ohbar: "\u29B5", ohm: "\u03A9", oint: "\u222E", olarr: "\u21BA", olcir: "\u29BE", olcross: "\u29BB", oline: "\u203E", olt: "\u29C0", Omacr: "\u014C", omacr: "\u014D", Omega: "\u03A9", omega: "\u03C9", Omicron: "\u039F", omicron: "\u03BF", omid: "\u29B6", ominus: "\u2296", Oopf: "\u{1D546}", oopf: "\u{1D560}", opar: "\u29B7", OpenCurlyDoubleQuote: "\u201C", OpenCurlyQuote: "\u2018", operp: "\u29B9", oplus: "\u2295", orarr: "\u21BB", Or: "\u2A54", or: "\u2228", ord: "\u2A5D", order: "\u2134", orderof: "\u2134", ordf: "\xAA", ordm: "\xBA", origof: "\u22B6", oror: "\u2A56", orslope: "\u2A57", orv: "\u2A5B", oS: "\u24C8", Oscr: "\u{1D4AA}", oscr: "\u2134", Oslash: "\xD8", oslash: "\xF8", osol: "\u2298", Otilde: "\xD5", otilde: "\xF5", otimesas: "\u2A36", Otimes: "\u2A37", otimes: "\u2297", Ouml: "\xD6", ouml: "\xF6", ovbar: "\u233D", OverBar: "\u203E", OverBrace: "\u23DE", OverBracket: "\u23B4", OverParenthesis: "\u23DC", para: "\xB6", parallel: "\u2225", par: "\u2225", parsim: "\u2AF3", parsl: "\u2AFD", part: "\u2202", PartialD: "\u2202", Pcy: "\u041F", pcy: "\u043F", percnt: "%", period: ".", permil: "\u2030", perp: "\u22A5", pertenk: "\u2031", Pfr: "\u{1D513}", pfr: "\u{1D52D}", Phi: "\u03A6", phi: "\u03C6", phiv: "\u03D5", phmmat: "\u2133", phone: "\u260E", Pi: "\u03A0", pi: "\u03C0", pitchfork: "\u22D4", piv: "\u03D6", planck: "\u210F", planckh: "\u210E", plankv: "\u210F", plusacir: "\u2A23", plusb: "\u229E", pluscir: "\u2A22", plus: "+", plusdo: "\u2214", plusdu: "\u2A25", pluse: "\u2A72", PlusMinus: "\xB1", plusmn: "\xB1", plussim: "\u2A26", plustwo: "\u2A27", pm: "\xB1", Poincareplane: "\u210C", pointint: "\u2A15", popf: "\u{1D561}", Popf: "\u2119", pound: "\xA3", prap: "\u2AB7", Pr: "\u2ABB", pr: "\u227A", prcue: "\u227C", precapprox: "\u2AB7", prec: "\u227A", preccurlyeq: "\u227C", Precedes: "\u227A", PrecedesEqual: "\u2AAF", PrecedesSlantEqual: "\u227C", PrecedesTilde: "\u227E", preceq: "\u2AAF", precnapprox: "\u2AB9", precneqq: "\u2AB5", precnsim: "\u22E8", pre: "\u2AAF", prE: "\u2AB3", precsim: "\u227E", prime: "\u2032", Prime: "\u2033", primes: "\u2119", prnap: "\u2AB9", prnE: "\u2AB5", prnsim: "\u22E8", prod: "\u220F", Product: "\u220F", profalar: "\u232E", profline: "\u2312", profsurf: "\u2313", prop: "\u221D", Proportional: "\u221D", Proportion: "\u2237", propto: "\u221D", prsim: "\u227E", prurel: "\u22B0", Pscr: "\u{1D4AB}", pscr: "\u{1D4C5}", Psi: "\u03A8", psi: "\u03C8", puncsp: "\u2008", Qfr: "\u{1D514}", qfr: "\u{1D52E}", qint: "\u2A0C", qopf: "\u{1D562}", Qopf: "\u211A", qprime: "\u2057", Qscr: "\u{1D4AC}", qscr: "\u{1D4C6}", quaternions: "\u210D", quatint: "\u2A16", quest: "?", questeq: "\u225F", quot: '"', QUOT: '"', rAarr: "\u21DB", race: "\u223D\u0331", Racute: "\u0154", racute: "\u0155", radic: "\u221A", raemptyv: "\u29B3", rang: "\u27E9", Rang: "\u27EB", rangd: "\u2992", range: "\u29A5", rangle: "\u27E9", raquo: "\xBB", rarrap: "\u2975", rarrb: "\u21E5", rarrbfs: "\u2920", rarrc: "\u2933", rarr: "\u2192", Rarr: "\u21A0", rArr: "\u21D2", rarrfs: "\u291E", rarrhk: "\u21AA", rarrlp: "\u21AC", rarrpl: "\u2945", rarrsim: "\u2974", Rarrtl: "\u2916", rarrtl: "\u21A3", rarrw: "\u219D", ratail: "\u291A", rAtail: "\u291C", ratio: "\u2236", rationals: "\u211A", rbarr: "\u290D", rBarr: "\u290F", RBarr: "\u2910", rbbrk: "\u2773", rbrace: "}", rbrack: "]", rbrke: "\u298C", rbrksld: "\u298E", rbrkslu: "\u2990", Rcaron: "\u0158", rcaron: "\u0159", Rcedil: "\u0156", rcedil: "\u0157", rceil: "\u2309", rcub: "}", Rcy: "\u0420", rcy: "\u0440", rdca: "\u2937", rdldhar: "\u2969", rdquo: "\u201D", rdquor: "\u201D", rdsh: "\u21B3", real: "\u211C", realine: "\u211B", realpart: "\u211C", reals: "\u211D", Re: "\u211C", rect: "\u25AD", reg: "\xAE", REG: "\xAE", ReverseElement: "\u220B", ReverseEquilibrium: "\u21CB", ReverseUpEquilibrium: "\u296F", rfisht: "\u297D", rfloor: "\u230B", rfr: "\u{1D52F}", Rfr: "\u211C", rHar: "\u2964", rhard: "\u21C1", rharu: "\u21C0", rharul: "\u296C", Rho: "\u03A1", rho: "\u03C1", rhov: "\u03F1", RightAngleBracket: "\u27E9", RightArrowBar: "\u21E5", rightarrow: "\u2192", RightArrow: "\u2192", Rightarrow: "\u21D2", RightArrowLeftArrow: "\u21C4", rightarrowtail: "\u21A3", RightCeiling: "\u2309", RightDoubleBracket: "\u27E7", RightDownTeeVector: "\u295D", RightDownVectorBar: "\u2955", RightDownVector: "\u21C2", RightFloor: "\u230B", rightharpoondown: "\u21C1", rightharpoonup: "\u21C0", rightleftarrows: "\u21C4", rightleftharpoons: "\u21CC", rightrightarrows: "\u21C9", rightsquigarrow: "\u219D", RightTeeArrow: "\u21A6", RightTee: "\u22A2", RightTeeVector: "\u295B", rightthreetimes: "\u22CC", RightTriangleBar: "\u29D0", RightTriangle: "\u22B3", RightTriangleEqual: "\u22B5", RightUpDownVector: "\u294F", RightUpTeeVector: "\u295C", RightUpVectorBar: "\u2954", RightUpVector: "\u21BE", RightVectorBar: "\u2953", RightVector: "\u21C0", ring: "\u02DA", risingdotseq: "\u2253", rlarr: "\u21C4", rlhar: "\u21CC", rlm: "\u200F", rmoustache: "\u23B1", rmoust: "\u23B1", rnmid: "\u2AEE", roang: "\u27ED", roarr: "\u21FE", robrk: "\u27E7", ropar: "\u2986", ropf: "\u{1D563}", Ropf: "\u211D", roplus: "\u2A2E", rotimes: "\u2A35", RoundImplies: "\u2970", rpar: ")", rpargt: "\u2994", rppolint: "\u2A12", rrarr: "\u21C9", Rrightarrow: "\u21DB", rsaquo: "\u203A", rscr: "\u{1D4C7}", Rscr: "\u211B", rsh: "\u21B1", Rsh: "\u21B1", rsqb: "]", rsquo: "\u2019", rsquor: "\u2019", rthree: "\u22CC", rtimes: "\u22CA", rtri: "\u25B9", rtrie: "\u22B5", rtrif: "\u25B8", rtriltri: "\u29CE", RuleDelayed: "\u29F4", ruluhar: "\u2968", rx: "\u211E", Sacute: "\u015A", sacute: "\u015B", sbquo: "\u201A", scap: "\u2AB8", Scaron: "\u0160", scaron: "\u0161", Sc: "\u2ABC", sc: "\u227B", sccue: "\u227D", sce: "\u2AB0", scE: "\u2AB4", Scedil: "\u015E", scedil: "\u015F", Scirc: "\u015C", scirc: "\u015D", scnap: "\u2ABA", scnE: "\u2AB6", scnsim: "\u22E9", scpolint: "\u2A13", scsim: "\u227F", Scy: "\u0421", scy: "\u0441", sdotb: "\u22A1", sdot: "\u22C5", sdote: "\u2A66", searhk: "\u2925", searr: "\u2198", seArr: "\u21D8", searrow: "\u2198", sect: "\xA7", semi: ";", seswar: "\u2929", setminus: "\u2216", setmn: "\u2216", sext: "\u2736", Sfr: "\u{1D516}", sfr: "\u{1D530}", sfrown: "\u2322", sharp: "\u266F", SHCHcy: "\u0429", shchcy: "\u0449", SHcy: "\u0428", shcy: "\u0448", ShortDownArrow: "\u2193", ShortLeftArrow: "\u2190", shortmid: "\u2223", shortparallel: "\u2225", ShortRightArrow: "\u2192", ShortUpArrow: "\u2191", shy: "\xAD", Sigma: "\u03A3", sigma: "\u03C3", sigmaf: "\u03C2", sigmav: "\u03C2", sim: "\u223C", simdot: "\u2A6A", sime: "\u2243", simeq: "\u2243", simg: "\u2A9E", simgE: "\u2AA0", siml: "\u2A9D", simlE: "\u2A9F", simne: "\u2246", simplus: "\u2A24", simrarr: "\u2972", slarr: "\u2190", SmallCircle: "\u2218", smallsetminus: "\u2216", smashp: "\u2A33", smeparsl: "\u29E4", smid: "\u2223", smile: "\u2323", smt: "\u2AAA", smte: "\u2AAC", smtes: "\u2AAC\uFE00", SOFTcy: "\u042C", softcy: "\u044C", solbar: "\u233F", solb: "\u29C4", sol: "/", Sopf: "\u{1D54A}", sopf: "\u{1D564}", spades: "\u2660", spadesuit: "\u2660", spar: "\u2225", sqcap: "\u2293", sqcaps: "\u2293\uFE00", sqcup: "\u2294", sqcups: "\u2294\uFE00", Sqrt: "\u221A", sqsub: "\u228F", sqsube: "\u2291", sqsubset: "\u228F", sqsubseteq: "\u2291", sqsup: "\u2290", sqsupe: "\u2292", sqsupset: "\u2290", sqsupseteq: "\u2292", square: "\u25A1", Square: "\u25A1", SquareIntersection: "\u2293", SquareSubset: "\u228F", SquareSubsetEqual: "\u2291", SquareSuperset: "\u2290", SquareSupersetEqual: "\u2292", SquareUnion: "\u2294", squarf: "\u25AA", squ: "\u25A1", squf: "\u25AA", srarr: "\u2192", Sscr: "\u{1D4AE}", sscr: "\u{1D4C8}", ssetmn: "\u2216", ssmile: "\u2323", sstarf: "\u22C6", Star: "\u22C6", star: "\u2606", starf: "\u2605", straightepsilon: "\u03F5", straightphi: "\u03D5", strns: "\xAF", sub: "\u2282", Sub: "\u22D0", subdot: "\u2ABD", subE: "\u2AC5", sube: "\u2286", subedot: "\u2AC3", submult: "\u2AC1", subnE: "\u2ACB", subne: "\u228A", subplus: "\u2ABF", subrarr: "\u2979", subset: "\u2282", Subset: "\u22D0", subseteq: "\u2286", subseteqq: "\u2AC5", SubsetEqual: "\u2286", subsetneq: "\u228A", subsetneqq: "\u2ACB", subsim: "\u2AC7", subsub: "\u2AD5", subsup: "\u2AD3", succapprox: "\u2AB8", succ: "\u227B", succcurlyeq: "\u227D", Succeeds: "\u227B", SucceedsEqual: "\u2AB0", SucceedsSlantEqual: "\u227D", SucceedsTilde: "\u227F", succeq: "\u2AB0", succnapprox: "\u2ABA", succneqq: "\u2AB6", succnsim: "\u22E9", succsim: "\u227F", SuchThat: "\u220B", sum: "\u2211", Sum: "\u2211", sung: "\u266A", sup1: "\xB9", sup2: "\xB2", sup3: "\xB3", sup: "\u2283", Sup: "\u22D1", supdot: "\u2ABE", supdsub: "\u2AD8", supE: "\u2AC6", supe: "\u2287", supedot: "\u2AC4", Superset: "\u2283", SupersetEqual: "\u2287", suphsol: "\u27C9", suphsub: "\u2AD7", suplarr: "\u297B", supmult: "\u2AC2", supnE: "\u2ACC", supne: "\u228B", supplus: "\u2AC0", supset: "\u2283", Supset: "\u22D1", supseteq: "\u2287", supseteqq: "\u2AC6", supsetneq: "\u228B", supsetneqq: "\u2ACC", supsim: "\u2AC8", supsub: "\u2AD4", supsup: "\u2AD6", swarhk: "\u2926", swarr: "\u2199", swArr: "\u21D9", swarrow: "\u2199", swnwar: "\u292A", szlig: "\xDF", Tab: "	", target: "\u2316", Tau: "\u03A4", tau: "\u03C4", tbrk: "\u23B4", Tcaron: "\u0164", tcaron: "\u0165", Tcedil: "\u0162", tcedil: "\u0163", Tcy: "\u0422", tcy: "\u0442", tdot: "\u20DB", telrec: "\u2315", Tfr: "\u{1D517}", tfr: "\u{1D531}", there4: "\u2234", therefore: "\u2234", Therefore: "\u2234", Theta: "\u0398", theta: "\u03B8", thetasym: "\u03D1", thetav: "\u03D1", thickapprox: "\u2248", thicksim: "\u223C", ThickSpace: "\u205F\u200A", ThinSpace: "\u2009", thinsp: "\u2009", thkap: "\u2248", thksim: "\u223C", THORN: "\xDE", thorn: "\xFE", tilde: "\u02DC", Tilde: "\u223C", TildeEqual: "\u2243", TildeFullEqual: "\u2245", TildeTilde: "\u2248", timesbar: "\u2A31", timesb: "\u22A0", times: "\xD7", timesd: "\u2A30", tint: "\u222D", toea: "\u2928", topbot: "\u2336", topcir: "\u2AF1", top: "\u22A4", Topf: "\u{1D54B}", topf: "\u{1D565}", topfork: "\u2ADA", tosa: "\u2929", tprime: "\u2034", trade: "\u2122", TRADE: "\u2122", triangle: "\u25B5", triangledown: "\u25BF", triangleleft: "\u25C3", trianglelefteq: "\u22B4", triangleq: "\u225C", triangleright: "\u25B9", trianglerighteq: "\u22B5", tridot: "\u25EC", trie: "\u225C", triminus: "\u2A3A", TripleDot: "\u20DB", triplus: "\u2A39", trisb: "\u29CD", tritime: "\u2A3B", trpezium: "\u23E2", Tscr: "\u{1D4AF}", tscr: "\u{1D4C9}", TScy: "\u0426", tscy: "\u0446", TSHcy: "\u040B", tshcy: "\u045B", Tstrok: "\u0166", tstrok: "\u0167", twixt: "\u226C", twoheadleftarrow: "\u219E", twoheadrightarrow: "\u21A0", Uacute: "\xDA", uacute: "\xFA", uarr: "\u2191", Uarr: "\u219F", uArr: "\u21D1", Uarrocir: "\u2949", Ubrcy: "\u040E", ubrcy: "\u045E", Ubreve: "\u016C", ubreve: "\u016D", Ucirc: "\xDB", ucirc: "\xFB", Ucy: "\u0423", ucy: "\u0443", udarr: "\u21C5", Udblac: "\u0170", udblac: "\u0171", udhar: "\u296E", ufisht: "\u297E", Ufr: "\u{1D518}", ufr: "\u{1D532}", Ugrave: "\xD9", ugrave: "\xF9", uHar: "\u2963", uharl: "\u21BF", uharr: "\u21BE", uhblk: "\u2580", ulcorn: "\u231C", ulcorner: "\u231C", ulcrop: "\u230F", ultri: "\u25F8", Umacr: "\u016A", umacr: "\u016B", uml: "\xA8", UnderBar: "_", UnderBrace: "\u23DF", UnderBracket: "\u23B5", UnderParenthesis: "\u23DD", Union: "\u22C3", UnionPlus: "\u228E", Uogon: "\u0172", uogon: "\u0173", Uopf: "\u{1D54C}", uopf: "\u{1D566}", UpArrowBar: "\u2912", uparrow: "\u2191", UpArrow: "\u2191", Uparrow: "\u21D1", UpArrowDownArrow: "\u21C5", updownarrow: "\u2195", UpDownArrow: "\u2195", Updownarrow: "\u21D5", UpEquilibrium: "\u296E", upharpoonleft: "\u21BF", upharpoonright: "\u21BE", uplus: "\u228E", UpperLeftArrow: "\u2196", UpperRightArrow: "\u2197", upsi: "\u03C5", Upsi: "\u03D2", upsih: "\u03D2", Upsilon: "\u03A5", upsilon: "\u03C5", UpTeeArrow: "\u21A5", UpTee: "\u22A5", upuparrows: "\u21C8", urcorn: "\u231D", urcorner: "\u231D", urcrop: "\u230E", Uring: "\u016E", uring: "\u016F", urtri: "\u25F9", Uscr: "\u{1D4B0}", uscr: "\u{1D4CA}", utdot: "\u22F0", Utilde: "\u0168", utilde: "\u0169", utri: "\u25B5", utrif: "\u25B4", uuarr: "\u21C8", Uuml: "\xDC", uuml: "\xFC", uwangle: "\u29A7", vangrt: "\u299C", varepsilon: "\u03F5", varkappa: "\u03F0", varnothing: "\u2205", varphi: "\u03D5", varpi: "\u03D6", varpropto: "\u221D", varr: "\u2195", vArr: "\u21D5", varrho: "\u03F1", varsigma: "\u03C2", varsubsetneq: "\u228A\uFE00", varsubsetneqq: "\u2ACB\uFE00", varsupsetneq: "\u228B\uFE00", varsupsetneqq: "\u2ACC\uFE00", vartheta: "\u03D1", vartriangleleft: "\u22B2", vartriangleright: "\u22B3", vBar: "\u2AE8", Vbar: "\u2AEB", vBarv: "\u2AE9", Vcy: "\u0412", vcy: "\u0432", vdash: "\u22A2", vDash: "\u22A8", Vdash: "\u22A9", VDash: "\u22AB", Vdashl: "\u2AE6", veebar: "\u22BB", vee: "\u2228", Vee: "\u22C1", veeeq: "\u225A", vellip: "\u22EE", verbar: "|", Verbar: "\u2016", vert: "|", Vert: "\u2016", VerticalBar: "\u2223", VerticalLine: "|", VerticalSeparator: "\u2758", VerticalTilde: "\u2240", VeryThinSpace: "\u200A", Vfr: "\u{1D519}", vfr: "\u{1D533}", vltri: "\u22B2", vnsub: "\u2282\u20D2", vnsup: "\u2283\u20D2", Vopf: "\u{1D54D}", vopf: "\u{1D567}", vprop: "\u221D", vrtri: "\u22B3", Vscr: "\u{1D4B1}", vscr: "\u{1D4CB}", vsubnE: "\u2ACB\uFE00", vsubne: "\u228A\uFE00", vsupnE: "\u2ACC\uFE00", vsupne: "\u228B\uFE00", Vvdash: "\u22AA", vzigzag: "\u299A", Wcirc: "\u0174", wcirc: "\u0175", wedbar: "\u2A5F", wedge: "\u2227", Wedge: "\u22C0", wedgeq: "\u2259", weierp: "\u2118", Wfr: "\u{1D51A}", wfr: "\u{1D534}", Wopf: "\u{1D54E}", wopf: "\u{1D568}", wp: "\u2118", wr: "\u2240", wreath: "\u2240", Wscr: "\u{1D4B2}", wscr: "\u{1D4CC}", xcap: "\u22C2", xcirc: "\u25EF", xcup: "\u22C3", xdtri: "\u25BD", Xfr: "\u{1D51B}", xfr: "\u{1D535}", xharr: "\u27F7", xhArr: "\u27FA", Xi: "\u039E", xi: "\u03BE", xlarr: "\u27F5", xlArr: "\u27F8", xmap: "\u27FC", xnis: "\u22FB", xodot: "\u2A00", Xopf: "\u{1D54F}", xopf: "\u{1D569}", xoplus: "\u2A01", xotime: "\u2A02", xrarr: "\u27F6", xrArr: "\u27F9", Xscr: "\u{1D4B3}", xscr: "\u{1D4CD}", xsqcup: "\u2A06", xuplus: "\u2A04", xutri: "\u25B3", xvee: "\u22C1", xwedge: "\u22C0", Yacute: "\xDD", yacute: "\xFD", YAcy: "\u042F", yacy: "\u044F", Ycirc: "\u0176", ycirc: "\u0177", Ycy: "\u042B", ycy: "\u044B", yen: "\xA5", Yfr: "\u{1D51C}", yfr: "\u{1D536}", YIcy: "\u0407", yicy: "\u0457", Yopf: "\u{1D550}", yopf: "\u{1D56A}", Yscr: "\u{1D4B4}", yscr: "\u{1D4CE}", YUcy: "\u042E", yucy: "\u044E", yuml: "\xFF", Yuml: "\u0178", Zacute: "\u0179", zacute: "\u017A", Zcaron: "\u017D", zcaron: "\u017E", Zcy: "\u0417", zcy: "\u0437", Zdot: "\u017B", zdot: "\u017C", zeetrf: "\u2128", ZeroWidthSpace: "\u200B", Zeta: "\u0396", zeta: "\u03B6", zfr: "\u{1D537}", Zfr: "\u2128", ZHcy: "\u0416", zhcy: "\u0436", zigrarr: "\u21DD", zopf: "\u{1D56B}", Zopf: "\u2124", Zscr: "\u{1D4B5}", zscr: "\u{1D4CF}", zwj: "\u200D", zwnj: "\u200C" };
+    }
+  });
+
+  // node_modules/entities/maps/legacy.json
+  var require_legacy = __commonJS({
+    "node_modules/entities/maps/legacy.json"(exports, module) {
+      module.exports = { Aacute: "\xC1", aacute: "\xE1", Acirc: "\xC2", acirc: "\xE2", acute: "\xB4", AElig: "\xC6", aelig: "\xE6", Agrave: "\xC0", agrave: "\xE0", amp: "&", AMP: "&", Aring: "\xC5", aring: "\xE5", Atilde: "\xC3", atilde: "\xE3", Auml: "\xC4", auml: "\xE4", brvbar: "\xA6", Ccedil: "\xC7", ccedil: "\xE7", cedil: "\xB8", cent: "\xA2", copy: "\xA9", COPY: "\xA9", curren: "\xA4", deg: "\xB0", divide: "\xF7", Eacute: "\xC9", eacute: "\xE9", Ecirc: "\xCA", ecirc: "\xEA", Egrave: "\xC8", egrave: "\xE8", ETH: "\xD0", eth: "\xF0", Euml: "\xCB", euml: "\xEB", frac12: "\xBD", frac14: "\xBC", frac34: "\xBE", gt: ">", GT: ">", Iacute: "\xCD", iacute: "\xED", Icirc: "\xCE", icirc: "\xEE", iexcl: "\xA1", Igrave: "\xCC", igrave: "\xEC", iquest: "\xBF", Iuml: "\xCF", iuml: "\xEF", laquo: "\xAB", lt: "<", LT: "<", macr: "\xAF", micro: "\xB5", middot: "\xB7", nbsp: "\xA0", not: "\xAC", Ntilde: "\xD1", ntilde: "\xF1", Oacute: "\xD3", oacute: "\xF3", Ocirc: "\xD4", ocirc: "\xF4", Ograve: "\xD2", ograve: "\xF2", ordf: "\xAA", ordm: "\xBA", Oslash: "\xD8", oslash: "\xF8", Otilde: "\xD5", otilde: "\xF5", Ouml: "\xD6", ouml: "\xF6", para: "\xB6", plusmn: "\xB1", pound: "\xA3", quot: '"', QUOT: '"', raquo: "\xBB", reg: "\xAE", REG: "\xAE", sect: "\xA7", shy: "\xAD", sup1: "\xB9", sup2: "\xB2", sup3: "\xB3", szlig: "\xDF", THORN: "\xDE", thorn: "\xFE", times: "\xD7", Uacute: "\xDA", uacute: "\xFA", Ucirc: "\xDB", ucirc: "\xFB", Ugrave: "\xD9", ugrave: "\xF9", uml: "\xA8", Uuml: "\xDC", uuml: "\xFC", Yacute: "\xDD", yacute: "\xFD", yen: "\xA5", yuml: "\xFF" };
+    }
+  });
+
+  // node_modules/entities/maps/xml.json
+  var require_xml = __commonJS({
+    "node_modules/entities/maps/xml.json"(exports, module) {
+      module.exports = { amp: "&", apos: "'", gt: ">", lt: "<", quot: '"' };
+    }
+  });
+
+  // node_modules/htmlparser2/lib/Tokenizer.js
+  var require_Tokenizer = __commonJS({
+    "node_modules/htmlparser2/lib/Tokenizer.js"(exports, module) {
+      init_esbuild_process_shim();
+      module.exports = Tokenizer;
+      var decodeCodePoint = require_decode_codepoint();
+      var entityMap = require_entities();
+      var legacyMap = require_legacy();
+      var xmlMap = require_xml();
+      var i = 0;
+      var TEXT = i++;
+      var BEFORE_TAG_NAME = i++;
+      var IN_TAG_NAME = i++;
+      var IN_SELF_CLOSING_TAG = i++;
+      var BEFORE_CLOSING_TAG_NAME = i++;
+      var IN_CLOSING_TAG_NAME = i++;
+      var AFTER_CLOSING_TAG_NAME = i++;
+      var BEFORE_ATTRIBUTE_NAME = i++;
+      var IN_ATTRIBUTE_NAME = i++;
+      var AFTER_ATTRIBUTE_NAME = i++;
+      var BEFORE_ATTRIBUTE_VALUE = i++;
+      var IN_ATTRIBUTE_VALUE_DQ = i++;
+      var IN_ATTRIBUTE_VALUE_SQ = i++;
+      var IN_ATTRIBUTE_VALUE_NQ = i++;
+      var BEFORE_DECLARATION = i++;
+      var IN_DECLARATION = i++;
+      var IN_PROCESSING_INSTRUCTION = i++;
+      var BEFORE_COMMENT = i++;
+      var IN_COMMENT = i++;
+      var AFTER_COMMENT_1 = i++;
+      var AFTER_COMMENT_2 = i++;
+      var BEFORE_CDATA_1 = i++;
+      var BEFORE_CDATA_2 = i++;
+      var BEFORE_CDATA_3 = i++;
+      var BEFORE_CDATA_4 = i++;
+      var BEFORE_CDATA_5 = i++;
+      var BEFORE_CDATA_6 = i++;
+      var IN_CDATA = i++;
+      var AFTER_CDATA_1 = i++;
+      var AFTER_CDATA_2 = i++;
+      var BEFORE_SPECIAL = i++;
+      var BEFORE_SPECIAL_END = i++;
+      var BEFORE_SCRIPT_1 = i++;
+      var BEFORE_SCRIPT_2 = i++;
+      var BEFORE_SCRIPT_3 = i++;
+      var BEFORE_SCRIPT_4 = i++;
+      var BEFORE_SCRIPT_5 = i++;
+      var AFTER_SCRIPT_1 = i++;
+      var AFTER_SCRIPT_2 = i++;
+      var AFTER_SCRIPT_3 = i++;
+      var AFTER_SCRIPT_4 = i++;
+      var AFTER_SCRIPT_5 = i++;
+      var BEFORE_STYLE_1 = i++;
+      var BEFORE_STYLE_2 = i++;
+      var BEFORE_STYLE_3 = i++;
+      var BEFORE_STYLE_4 = i++;
+      var AFTER_STYLE_1 = i++;
+      var AFTER_STYLE_2 = i++;
+      var AFTER_STYLE_3 = i++;
+      var AFTER_STYLE_4 = i++;
+      var BEFORE_ENTITY = i++;
+      var BEFORE_NUMERIC_ENTITY = i++;
+      var IN_NAMED_ENTITY = i++;
+      var IN_NUMERIC_ENTITY = i++;
+      var IN_HEX_ENTITY = i++;
+      var j = 0;
+      var SPECIAL_NONE = j++;
+      var SPECIAL_SCRIPT = j++;
+      var SPECIAL_STYLE = j++;
+      function whitespace(c) {
+        return c === " " || c === "\n" || c === "	" || c === "\f" || c === "\r";
+      }
+      function ifElseState(upper, SUCCESS, FAILURE) {
+        var lower = upper.toLowerCase();
+        if (upper === lower) {
+          return function(c) {
+            if (c === lower) {
+              this._state = SUCCESS;
+            } else {
+              this._state = FAILURE;
+              this._index--;
+            }
+          };
+        } else {
+          return function(c) {
+            if (c === lower || c === upper) {
+              this._state = SUCCESS;
+            } else {
+              this._state = FAILURE;
+              this._index--;
+            }
+          };
+        }
+      }
+      function consumeSpecialNameChar(upper, NEXT_STATE) {
+        var lower = upper.toLowerCase();
+        return function(c) {
+          if (c === lower || c === upper) {
+            this._state = NEXT_STATE;
+          } else {
+            this._state = IN_TAG_NAME;
+            this._index--;
+          }
+        };
+      }
+      function Tokenizer(options, cbs) {
+        this._state = TEXT;
+        this._buffer = "";
+        this._sectionStart = 0;
+        this._index = 0;
+        this._bufferOffset = 0;
+        this._baseState = TEXT;
+        this._special = SPECIAL_NONE;
+        this._cbs = cbs;
+        this._running = true;
+        this._ended = false;
+        this._xmlMode = !!(options && options.xmlMode);
+        this._decodeEntities = !!(options && options.decodeEntities);
+      }
+      Tokenizer.prototype._stateText = function(c) {
+        if (c === "<") {
+          if (this._index > this._sectionStart) {
+            this._cbs.ontext(this._getSection());
+          }
+          this._state = BEFORE_TAG_NAME;
+          this._sectionStart = this._index;
+        } else if (this._decodeEntities && this._special === SPECIAL_NONE && c === "&") {
+          if (this._index > this._sectionStart) {
+            this._cbs.ontext(this._getSection());
+          }
+          this._baseState = TEXT;
+          this._state = BEFORE_ENTITY;
+          this._sectionStart = this._index;
+        }
+      };
+      Tokenizer.prototype._stateBeforeTagName = function(c) {
+        if (c === "/") {
+          this._state = BEFORE_CLOSING_TAG_NAME;
+        } else if (c === "<") {
+          this._cbs.ontext(this._getSection());
+          this._sectionStart = this._index;
+        } else if (c === ">" || this._special !== SPECIAL_NONE || whitespace(c)) {
+          this._state = TEXT;
+        } else if (c === "!") {
+          this._state = BEFORE_DECLARATION;
+          this._sectionStart = this._index + 1;
+        } else if (c === "?") {
+          this._state = IN_PROCESSING_INSTRUCTION;
+          this._sectionStart = this._index + 1;
+        } else {
+          this._state = !this._xmlMode && (c === "s" || c === "S") ? BEFORE_SPECIAL : IN_TAG_NAME;
+          this._sectionStart = this._index;
+        }
+      };
+      Tokenizer.prototype._stateInTagName = function(c) {
+        if (c === "/" || c === ">" || whitespace(c)) {
+          this._emitToken("onopentagname");
+          this._state = BEFORE_ATTRIBUTE_NAME;
+          this._index--;
+        }
+      };
+      Tokenizer.prototype._stateBeforeCloseingTagName = function(c) {
+        if (whitespace(c)) ;
+        else if (c === ">") {
+          this._state = TEXT;
+        } else if (this._special !== SPECIAL_NONE) {
+          if (c === "s" || c === "S") {
+            this._state = BEFORE_SPECIAL_END;
+          } else {
+            this._state = TEXT;
+            this._index--;
+          }
+        } else {
+          this._state = IN_CLOSING_TAG_NAME;
+          this._sectionStart = this._index;
+        }
+      };
+      Tokenizer.prototype._stateInCloseingTagName = function(c) {
+        if (c === ">" || whitespace(c)) {
+          this._emitToken("onclosetag");
+          this._state = AFTER_CLOSING_TAG_NAME;
+          this._index--;
+        }
+      };
+      Tokenizer.prototype._stateAfterCloseingTagName = function(c) {
+        if (c === ">") {
+          this._state = TEXT;
+          this._sectionStart = this._index + 1;
+        }
+      };
+      Tokenizer.prototype._stateBeforeAttributeName = function(c) {
+        if (c === ">") {
+          this._cbs.onopentagend();
+          this._state = TEXT;
+          this._sectionStart = this._index + 1;
+        } else if (c === "/") {
+          this._state = IN_SELF_CLOSING_TAG;
+        } else if (!whitespace(c)) {
+          this._state = IN_ATTRIBUTE_NAME;
+          this._sectionStart = this._index;
+        }
+      };
+      Tokenizer.prototype._stateInSelfClosingTag = function(c) {
+        if (c === ">") {
+          this._cbs.onselfclosingtag();
+          this._state = TEXT;
+          this._sectionStart = this._index + 1;
+        } else if (!whitespace(c)) {
+          this._state = BEFORE_ATTRIBUTE_NAME;
+          this._index--;
+        }
+      };
+      Tokenizer.prototype._stateInAttributeName = function(c) {
+        if (c === "=" || c === "/" || c === ">" || whitespace(c)) {
+          this._cbs.onattribname(this._getSection());
+          this._sectionStart = -1;
+          this._state = AFTER_ATTRIBUTE_NAME;
+          this._index--;
+        }
+      };
+      Tokenizer.prototype._stateAfterAttributeName = function(c) {
+        if (c === "=") {
+          this._state = BEFORE_ATTRIBUTE_VALUE;
+        } else if (c === "/" || c === ">") {
+          this._cbs.onattribend();
+          this._state = BEFORE_ATTRIBUTE_NAME;
+          this._index--;
+        } else if (!whitespace(c)) {
+          this._cbs.onattribend();
+          this._state = IN_ATTRIBUTE_NAME;
+          this._sectionStart = this._index;
+        }
+      };
+      Tokenizer.prototype._stateBeforeAttributeValue = function(c) {
+        if (c === '"') {
+          this._state = IN_ATTRIBUTE_VALUE_DQ;
+          this._sectionStart = this._index + 1;
+        } else if (c === "'") {
+          this._state = IN_ATTRIBUTE_VALUE_SQ;
+          this._sectionStart = this._index + 1;
+        } else if (!whitespace(c)) {
+          this._state = IN_ATTRIBUTE_VALUE_NQ;
+          this._sectionStart = this._index;
+          this._index--;
+        }
+      };
+      Tokenizer.prototype._stateInAttributeValueDoubleQuotes = function(c) {
+        if (c === '"') {
+          this._emitToken("onattribdata");
+          this._cbs.onattribend();
+          this._state = BEFORE_ATTRIBUTE_NAME;
+        } else if (this._decodeEntities && c === "&") {
+          this._emitToken("onattribdata");
+          this._baseState = this._state;
+          this._state = BEFORE_ENTITY;
+          this._sectionStart = this._index;
+        }
+      };
+      Tokenizer.prototype._stateInAttributeValueSingleQuotes = function(c) {
+        if (c === "'") {
+          this._emitToken("onattribdata");
+          this._cbs.onattribend();
+          this._state = BEFORE_ATTRIBUTE_NAME;
+        } else if (this._decodeEntities && c === "&") {
+          this._emitToken("onattribdata");
+          this._baseState = this._state;
+          this._state = BEFORE_ENTITY;
+          this._sectionStart = this._index;
+        }
+      };
+      Tokenizer.prototype._stateInAttributeValueNoQuotes = function(c) {
+        if (whitespace(c) || c === ">") {
+          this._emitToken("onattribdata");
+          this._cbs.onattribend();
+          this._state = BEFORE_ATTRIBUTE_NAME;
+          this._index--;
+        } else if (this._decodeEntities && c === "&") {
+          this._emitToken("onattribdata");
+          this._baseState = this._state;
+          this._state = BEFORE_ENTITY;
+          this._sectionStart = this._index;
+        }
+      };
+      Tokenizer.prototype._stateBeforeDeclaration = function(c) {
+        this._state = c === "[" ? BEFORE_CDATA_1 : c === "-" ? BEFORE_COMMENT : IN_DECLARATION;
+      };
+      Tokenizer.prototype._stateInDeclaration = function(c) {
+        if (c === ">") {
+          this._cbs.ondeclaration(this._getSection());
+          this._state = TEXT;
+          this._sectionStart = this._index + 1;
+        }
+      };
+      Tokenizer.prototype._stateInProcessingInstruction = function(c) {
+        if (c === ">") {
+          this._cbs.onprocessinginstruction(this._getSection());
+          this._state = TEXT;
+          this._sectionStart = this._index + 1;
+        }
+      };
+      Tokenizer.prototype._stateBeforeComment = function(c) {
+        if (c === "-") {
+          this._state = IN_COMMENT;
+          this._sectionStart = this._index + 1;
+        } else {
+          this._state = IN_DECLARATION;
+        }
+      };
+      Tokenizer.prototype._stateInComment = function(c) {
+        if (c === "-") this._state = AFTER_COMMENT_1;
+      };
+      Tokenizer.prototype._stateAfterComment1 = function(c) {
+        if (c === "-") {
+          this._state = AFTER_COMMENT_2;
+        } else {
+          this._state = IN_COMMENT;
+        }
+      };
+      Tokenizer.prototype._stateAfterComment2 = function(c) {
+        if (c === ">") {
+          this._cbs.oncomment(
+            this._buffer.substring(this._sectionStart, this._index - 2)
+          );
+          this._state = TEXT;
+          this._sectionStart = this._index + 1;
+        } else if (c !== "-") {
+          this._state = IN_COMMENT;
+        }
+      };
+      Tokenizer.prototype._stateBeforeCdata1 = ifElseState(
+        "C",
+        BEFORE_CDATA_2,
+        IN_DECLARATION
+      );
+      Tokenizer.prototype._stateBeforeCdata2 = ifElseState(
+        "D",
+        BEFORE_CDATA_3,
+        IN_DECLARATION
+      );
+      Tokenizer.prototype._stateBeforeCdata3 = ifElseState(
+        "A",
+        BEFORE_CDATA_4,
+        IN_DECLARATION
+      );
+      Tokenizer.prototype._stateBeforeCdata4 = ifElseState(
+        "T",
+        BEFORE_CDATA_5,
+        IN_DECLARATION
+      );
+      Tokenizer.prototype._stateBeforeCdata5 = ifElseState(
+        "A",
+        BEFORE_CDATA_6,
+        IN_DECLARATION
+      );
+      Tokenizer.prototype._stateBeforeCdata6 = function(c) {
+        if (c === "[") {
+          this._state = IN_CDATA;
+          this._sectionStart = this._index + 1;
+        } else {
+          this._state = IN_DECLARATION;
+          this._index--;
+        }
+      };
+      Tokenizer.prototype._stateInCdata = function(c) {
+        if (c === "]") this._state = AFTER_CDATA_1;
+      };
+      Tokenizer.prototype._stateAfterCdata1 = function(c) {
+        if (c === "]") this._state = AFTER_CDATA_2;
+        else this._state = IN_CDATA;
+      };
+      Tokenizer.prototype._stateAfterCdata2 = function(c) {
+        if (c === ">") {
+          this._cbs.oncdata(
+            this._buffer.substring(this._sectionStart, this._index - 2)
+          );
+          this._state = TEXT;
+          this._sectionStart = this._index + 1;
+        } else if (c !== "]") {
+          this._state = IN_CDATA;
+        }
+      };
+      Tokenizer.prototype._stateBeforeSpecial = function(c) {
+        if (c === "c" || c === "C") {
+          this._state = BEFORE_SCRIPT_1;
+        } else if (c === "t" || c === "T") {
+          this._state = BEFORE_STYLE_1;
+        } else {
+          this._state = IN_TAG_NAME;
+          this._index--;
+        }
+      };
+      Tokenizer.prototype._stateBeforeSpecialEnd = function(c) {
+        if (this._special === SPECIAL_SCRIPT && (c === "c" || c === "C")) {
+          this._state = AFTER_SCRIPT_1;
+        } else if (this._special === SPECIAL_STYLE && (c === "t" || c === "T")) {
+          this._state = AFTER_STYLE_1;
+        } else this._state = TEXT;
+      };
+      Tokenizer.prototype._stateBeforeScript1 = consumeSpecialNameChar(
+        "R",
+        BEFORE_SCRIPT_2
+      );
+      Tokenizer.prototype._stateBeforeScript2 = consumeSpecialNameChar(
+        "I",
+        BEFORE_SCRIPT_3
+      );
+      Tokenizer.prototype._stateBeforeScript3 = consumeSpecialNameChar(
+        "P",
+        BEFORE_SCRIPT_4
+      );
+      Tokenizer.prototype._stateBeforeScript4 = consumeSpecialNameChar(
+        "T",
+        BEFORE_SCRIPT_5
+      );
+      Tokenizer.prototype._stateBeforeScript5 = function(c) {
+        if (c === "/" || c === ">" || whitespace(c)) {
+          this._special = SPECIAL_SCRIPT;
+        }
+        this._state = IN_TAG_NAME;
+        this._index--;
+      };
+      Tokenizer.prototype._stateAfterScript1 = ifElseState("R", AFTER_SCRIPT_2, TEXT);
+      Tokenizer.prototype._stateAfterScript2 = ifElseState("I", AFTER_SCRIPT_3, TEXT);
+      Tokenizer.prototype._stateAfterScript3 = ifElseState("P", AFTER_SCRIPT_4, TEXT);
+      Tokenizer.prototype._stateAfterScript4 = ifElseState("T", AFTER_SCRIPT_5, TEXT);
+      Tokenizer.prototype._stateAfterScript5 = function(c) {
+        if (c === ">" || whitespace(c)) {
+          this._special = SPECIAL_NONE;
+          this._state = IN_CLOSING_TAG_NAME;
+          this._sectionStart = this._index - 6;
+          this._index--;
+        } else this._state = TEXT;
+      };
+      Tokenizer.prototype._stateBeforeStyle1 = consumeSpecialNameChar(
+        "Y",
+        BEFORE_STYLE_2
+      );
+      Tokenizer.prototype._stateBeforeStyle2 = consumeSpecialNameChar(
+        "L",
+        BEFORE_STYLE_3
+      );
+      Tokenizer.prototype._stateBeforeStyle3 = consumeSpecialNameChar(
+        "E",
+        BEFORE_STYLE_4
+      );
+      Tokenizer.prototype._stateBeforeStyle4 = function(c) {
+        if (c === "/" || c === ">" || whitespace(c)) {
+          this._special = SPECIAL_STYLE;
+        }
+        this._state = IN_TAG_NAME;
+        this._index--;
+      };
+      Tokenizer.prototype._stateAfterStyle1 = ifElseState("Y", AFTER_STYLE_2, TEXT);
+      Tokenizer.prototype._stateAfterStyle2 = ifElseState("L", AFTER_STYLE_3, TEXT);
+      Tokenizer.prototype._stateAfterStyle3 = ifElseState("E", AFTER_STYLE_4, TEXT);
+      Tokenizer.prototype._stateAfterStyle4 = function(c) {
+        if (c === ">" || whitespace(c)) {
+          this._special = SPECIAL_NONE;
+          this._state = IN_CLOSING_TAG_NAME;
+          this._sectionStart = this._index - 5;
+          this._index--;
+        } else this._state = TEXT;
+      };
+      Tokenizer.prototype._stateBeforeEntity = ifElseState(
+        "#",
+        BEFORE_NUMERIC_ENTITY,
+        IN_NAMED_ENTITY
+      );
+      Tokenizer.prototype._stateBeforeNumericEntity = ifElseState(
+        "X",
+        IN_HEX_ENTITY,
+        IN_NUMERIC_ENTITY
+      );
+      Tokenizer.prototype._parseNamedEntityStrict = function() {
+        if (this._sectionStart + 1 < this._index) {
+          var entity = this._buffer.substring(
+            this._sectionStart + 1,
+            this._index
+          ), map2 = this._xmlMode ? xmlMap : entityMap;
+          if (map2.hasOwnProperty(entity)) {
+            this._emitPartial(map2[entity]);
+            this._sectionStart = this._index + 1;
+          }
+        }
+      };
+      Tokenizer.prototype._parseLegacyEntity = function() {
+        var start = this._sectionStart + 1, limit = this._index - start;
+        if (limit > 6) limit = 6;
+        while (limit >= 2) {
+          var entity = this._buffer.substr(start, limit);
+          if (legacyMap.hasOwnProperty(entity)) {
+            this._emitPartial(legacyMap[entity]);
+            this._sectionStart += limit + 1;
+            return;
+          } else {
+            limit--;
+          }
+        }
+      };
+      Tokenizer.prototype._stateInNamedEntity = function(c) {
+        if (c === ";") {
+          this._parseNamedEntityStrict();
+          if (this._sectionStart + 1 < this._index && !this._xmlMode) {
+            this._parseLegacyEntity();
+          }
+          this._state = this._baseState;
+        } else if ((c < "a" || c > "z") && (c < "A" || c > "Z") && (c < "0" || c > "9")) {
+          if (this._xmlMode) ;
+          else if (this._sectionStart + 1 === this._index) ;
+          else if (this._baseState !== TEXT) {
+            if (c !== "=") {
+              this._parseNamedEntityStrict();
+            }
+          } else {
+            this._parseLegacyEntity();
+          }
+          this._state = this._baseState;
+          this._index--;
+        }
+      };
+      Tokenizer.prototype._decodeNumericEntity = function(offset, base) {
+        var sectionStart = this._sectionStart + offset;
+        if (sectionStart !== this._index) {
+          var entity = this._buffer.substring(sectionStart, this._index);
+          var parsed = parseInt(entity, base);
+          this._emitPartial(decodeCodePoint(parsed));
+          this._sectionStart = this._index;
+        } else {
+          this._sectionStart--;
+        }
+        this._state = this._baseState;
+      };
+      Tokenizer.prototype._stateInNumericEntity = function(c) {
+        if (c === ";") {
+          this._decodeNumericEntity(2, 10);
+          this._sectionStart++;
+        } else if (c < "0" || c > "9") {
+          if (!this._xmlMode) {
+            this._decodeNumericEntity(2, 10);
+          } else {
+            this._state = this._baseState;
+          }
+          this._index--;
+        }
+      };
+      Tokenizer.prototype._stateInHexEntity = function(c) {
+        if (c === ";") {
+          this._decodeNumericEntity(3, 16);
+          this._sectionStart++;
+        } else if ((c < "a" || c > "f") && (c < "A" || c > "F") && (c < "0" || c > "9")) {
+          if (!this._xmlMode) {
+            this._decodeNumericEntity(3, 16);
+          } else {
+            this._state = this._baseState;
+          }
+          this._index--;
+        }
+      };
+      Tokenizer.prototype._cleanup = function() {
+        if (this._sectionStart < 0) {
+          this._buffer = "";
+          this._bufferOffset += this._index;
+          this._index = 0;
+        } else if (this._running) {
+          if (this._state === TEXT) {
+            if (this._sectionStart !== this._index) {
+              this._cbs.ontext(this._buffer.substr(this._sectionStart));
+            }
+            this._buffer = "";
+            this._bufferOffset += this._index;
+            this._index = 0;
+          } else if (this._sectionStart === this._index) {
+            this._buffer = "";
+            this._bufferOffset += this._index;
+            this._index = 0;
+          } else {
+            this._buffer = this._buffer.substr(this._sectionStart);
+            this._index -= this._sectionStart;
+            this._bufferOffset += this._sectionStart;
+          }
+          this._sectionStart = 0;
+        }
+      };
+      Tokenizer.prototype.write = function(chunk2) {
+        if (this._ended) this._cbs.onerror(Error(".write() after done!"));
+        this._buffer += chunk2;
+        this._parse();
+      };
+      Tokenizer.prototype._parse = function() {
+        while (this._index < this._buffer.length && this._running) {
+          var c = this._buffer.charAt(this._index);
+          if (this._state === TEXT) {
+            this._stateText(c);
+          } else if (this._state === BEFORE_TAG_NAME) {
+            this._stateBeforeTagName(c);
+          } else if (this._state === IN_TAG_NAME) {
+            this._stateInTagName(c);
+          } else if (this._state === BEFORE_CLOSING_TAG_NAME) {
+            this._stateBeforeCloseingTagName(c);
+          } else if (this._state === IN_CLOSING_TAG_NAME) {
+            this._stateInCloseingTagName(c);
+          } else if (this._state === AFTER_CLOSING_TAG_NAME) {
+            this._stateAfterCloseingTagName(c);
+          } else if (this._state === IN_SELF_CLOSING_TAG) {
+            this._stateInSelfClosingTag(c);
+          } else if (this._state === BEFORE_ATTRIBUTE_NAME) {
+            this._stateBeforeAttributeName(c);
+          } else if (this._state === IN_ATTRIBUTE_NAME) {
+            this._stateInAttributeName(c);
+          } else if (this._state === AFTER_ATTRIBUTE_NAME) {
+            this._stateAfterAttributeName(c);
+          } else if (this._state === BEFORE_ATTRIBUTE_VALUE) {
+            this._stateBeforeAttributeValue(c);
+          } else if (this._state === IN_ATTRIBUTE_VALUE_DQ) {
+            this._stateInAttributeValueDoubleQuotes(c);
+          } else if (this._state === IN_ATTRIBUTE_VALUE_SQ) {
+            this._stateInAttributeValueSingleQuotes(c);
+          } else if (this._state === IN_ATTRIBUTE_VALUE_NQ) {
+            this._stateInAttributeValueNoQuotes(c);
+          } else if (this._state === BEFORE_DECLARATION) {
+            this._stateBeforeDeclaration(c);
+          } else if (this._state === IN_DECLARATION) {
+            this._stateInDeclaration(c);
+          } else if (this._state === IN_PROCESSING_INSTRUCTION) {
+            this._stateInProcessingInstruction(c);
+          } else if (this._state === BEFORE_COMMENT) {
+            this._stateBeforeComment(c);
+          } else if (this._state === IN_COMMENT) {
+            this._stateInComment(c);
+          } else if (this._state === AFTER_COMMENT_1) {
+            this._stateAfterComment1(c);
+          } else if (this._state === AFTER_COMMENT_2) {
+            this._stateAfterComment2(c);
+          } else if (this._state === BEFORE_CDATA_1) {
+            this._stateBeforeCdata1(c);
+          } else if (this._state === BEFORE_CDATA_2) {
+            this._stateBeforeCdata2(c);
+          } else if (this._state === BEFORE_CDATA_3) {
+            this._stateBeforeCdata3(c);
+          } else if (this._state === BEFORE_CDATA_4) {
+            this._stateBeforeCdata4(c);
+          } else if (this._state === BEFORE_CDATA_5) {
+            this._stateBeforeCdata5(c);
+          } else if (this._state === BEFORE_CDATA_6) {
+            this._stateBeforeCdata6(c);
+          } else if (this._state === IN_CDATA) {
+            this._stateInCdata(c);
+          } else if (this._state === AFTER_CDATA_1) {
+            this._stateAfterCdata1(c);
+          } else if (this._state === AFTER_CDATA_2) {
+            this._stateAfterCdata2(c);
+          } else if (this._state === BEFORE_SPECIAL) {
+            this._stateBeforeSpecial(c);
+          } else if (this._state === BEFORE_SPECIAL_END) {
+            this._stateBeforeSpecialEnd(c);
+          } else if (this._state === BEFORE_SCRIPT_1) {
+            this._stateBeforeScript1(c);
+          } else if (this._state === BEFORE_SCRIPT_2) {
+            this._stateBeforeScript2(c);
+          } else if (this._state === BEFORE_SCRIPT_3) {
+            this._stateBeforeScript3(c);
+          } else if (this._state === BEFORE_SCRIPT_4) {
+            this._stateBeforeScript4(c);
+          } else if (this._state === BEFORE_SCRIPT_5) {
+            this._stateBeforeScript5(c);
+          } else if (this._state === AFTER_SCRIPT_1) {
+            this._stateAfterScript1(c);
+          } else if (this._state === AFTER_SCRIPT_2) {
+            this._stateAfterScript2(c);
+          } else if (this._state === AFTER_SCRIPT_3) {
+            this._stateAfterScript3(c);
+          } else if (this._state === AFTER_SCRIPT_4) {
+            this._stateAfterScript4(c);
+          } else if (this._state === AFTER_SCRIPT_5) {
+            this._stateAfterScript5(c);
+          } else if (this._state === BEFORE_STYLE_1) {
+            this._stateBeforeStyle1(c);
+          } else if (this._state === BEFORE_STYLE_2) {
+            this._stateBeforeStyle2(c);
+          } else if (this._state === BEFORE_STYLE_3) {
+            this._stateBeforeStyle3(c);
+          } else if (this._state === BEFORE_STYLE_4) {
+            this._stateBeforeStyle4(c);
+          } else if (this._state === AFTER_STYLE_1) {
+            this._stateAfterStyle1(c);
+          } else if (this._state === AFTER_STYLE_2) {
+            this._stateAfterStyle2(c);
+          } else if (this._state === AFTER_STYLE_3) {
+            this._stateAfterStyle3(c);
+          } else if (this._state === AFTER_STYLE_4) {
+            this._stateAfterStyle4(c);
+          } else if (this._state === BEFORE_ENTITY) {
+            this._stateBeforeEntity(c);
+          } else if (this._state === BEFORE_NUMERIC_ENTITY) {
+            this._stateBeforeNumericEntity(c);
+          } else if (this._state === IN_NAMED_ENTITY) {
+            this._stateInNamedEntity(c);
+          } else if (this._state === IN_NUMERIC_ENTITY) {
+            this._stateInNumericEntity(c);
+          } else if (this._state === IN_HEX_ENTITY) {
+            this._stateInHexEntity(c);
+          } else {
+            this._cbs.onerror(Error("unknown _state"), this._state);
+          }
+          this._index++;
+        }
+        this._cleanup();
+      };
+      Tokenizer.prototype.pause = function() {
+        this._running = false;
+      };
+      Tokenizer.prototype.resume = function() {
+        this._running = true;
+        if (this._index < this._buffer.length) {
+          this._parse();
+        }
+        if (this._ended) {
+          this._finish();
+        }
+      };
+      Tokenizer.prototype.end = function(chunk2) {
+        if (this._ended) this._cbs.onerror(Error(".end() after done!"));
+        if (chunk2) this.write(chunk2);
+        this._ended = true;
+        if (this._running) this._finish();
+      };
+      Tokenizer.prototype._finish = function() {
+        if (this._sectionStart < this._index) {
+          this._handleTrailingData();
+        }
+        this._cbs.onend();
+      };
+      Tokenizer.prototype._handleTrailingData = function() {
+        var data = this._buffer.substr(this._sectionStart);
+        if (this._state === IN_CDATA || this._state === AFTER_CDATA_1 || this._state === AFTER_CDATA_2) {
+          this._cbs.oncdata(data);
+        } else if (this._state === IN_COMMENT || this._state === AFTER_COMMENT_1 || this._state === AFTER_COMMENT_2) {
+          this._cbs.oncomment(data);
+        } else if (this._state === IN_NAMED_ENTITY && !this._xmlMode) {
+          this._parseLegacyEntity();
+          if (this._sectionStart < this._index) {
+            this._state = this._baseState;
+            this._handleTrailingData();
+          }
+        } else if (this._state === IN_NUMERIC_ENTITY && !this._xmlMode) {
+          this._decodeNumericEntity(2, 10);
+          if (this._sectionStart < this._index) {
+            this._state = this._baseState;
+            this._handleTrailingData();
+          }
+        } else if (this._state === IN_HEX_ENTITY && !this._xmlMode) {
+          this._decodeNumericEntity(3, 16);
+          if (this._sectionStart < this._index) {
+            this._state = this._baseState;
+            this._handleTrailingData();
+          }
+        } else if (this._state !== IN_TAG_NAME && this._state !== BEFORE_ATTRIBUTE_NAME && this._state !== BEFORE_ATTRIBUTE_VALUE && this._state !== AFTER_ATTRIBUTE_NAME && this._state !== IN_ATTRIBUTE_NAME && this._state !== IN_ATTRIBUTE_VALUE_SQ && this._state !== IN_ATTRIBUTE_VALUE_DQ && this._state !== IN_ATTRIBUTE_VALUE_NQ && this._state !== IN_CLOSING_TAG_NAME) {
+          this._cbs.ontext(data);
+        }
+      };
+      Tokenizer.prototype.reset = function() {
+        Tokenizer.call(
+          this,
+          { xmlMode: this._xmlMode, decodeEntities: this._decodeEntities },
+          this._cbs
+        );
+      };
+      Tokenizer.prototype.getAbsoluteIndex = function() {
+        return this._bufferOffset + this._index;
+      };
+      Tokenizer.prototype._getSection = function() {
+        return this._buffer.substring(this._sectionStart, this._index);
+      };
+      Tokenizer.prototype._emitToken = function(name) {
+        this._cbs[name](this._getSection());
+        this._sectionStart = -1;
+      };
+      Tokenizer.prototype._emitPartial = function(value) {
+        if (this._baseState !== TEXT) {
+          this._cbs.onattribdata(value);
+        } else {
+          this._cbs.ontext(value);
+        }
+      };
+    }
+  });
+
+  // node_modules/inherits/inherits_browser.js
+  var require_inherits_browser = __commonJS({
+    "node_modules/inherits/inherits_browser.js"(exports, module) {
+      init_esbuild_process_shim();
+      if (typeof Object.create === "function") {
+        module.exports = function inherits(ctor2, superCtor) {
+          if (superCtor) {
+            ctor2.super_ = superCtor;
+            ctor2.prototype = Object.create(superCtor.prototype, {
+              constructor: {
+                value: ctor2,
+                enumerable: false,
+                writable: true,
+                configurable: true
+              }
+            });
+          }
+        };
+      } else {
+        module.exports = function inherits(ctor2, superCtor) {
+          if (superCtor) {
+            ctor2.super_ = superCtor;
+            var TempCtor = function() {
+            };
+            TempCtor.prototype = superCtor.prototype;
+            ctor2.prototype = new TempCtor();
+            ctor2.prototype.constructor = ctor2;
+          }
+        };
+      }
+    }
+  });
+
+  // node_modules/events/events.js
+  var require_events = __commonJS({
+    "node_modules/events/events.js"(exports, module) {
+      "use strict";
+      init_esbuild_process_shim();
+      var R = typeof Reflect === "object" ? Reflect : null;
+      var ReflectApply = R && typeof R.apply === "function" ? R.apply : function ReflectApply2(target, receiver, args) {
+        return Function.prototype.apply.call(target, receiver, args);
+      };
+      var ReflectOwnKeys;
+      if (R && typeof R.ownKeys === "function") {
+        ReflectOwnKeys = R.ownKeys;
+      } else if (Object.getOwnPropertySymbols) {
+        ReflectOwnKeys = function ReflectOwnKeys2(target) {
+          return Object.getOwnPropertyNames(target).concat(Object.getOwnPropertySymbols(target));
+        };
+      } else {
+        ReflectOwnKeys = function ReflectOwnKeys2(target) {
+          return Object.getOwnPropertyNames(target);
+        };
+      }
+      function ProcessEmitWarning(warning) {
+        if (console && console.warn) console.warn(warning);
+      }
+      var NumberIsNaN = Number.isNaN || function NumberIsNaN2(value) {
+        return value !== value;
+      };
+      function EventEmitter() {
+        EventEmitter.init.call(this);
+      }
+      module.exports = EventEmitter;
+      module.exports.once = once;
+      EventEmitter.EventEmitter = EventEmitter;
+      EventEmitter.prototype._events = void 0;
+      EventEmitter.prototype._eventsCount = 0;
+      EventEmitter.prototype._maxListeners = void 0;
+      var defaultMaxListeners = 10;
+      function checkListener(listener) {
+        if (typeof listener !== "function") {
+          throw new TypeError('The "listener" argument must be of type Function. Received type ' + typeof listener);
+        }
+      }
+      Object.defineProperty(EventEmitter, "defaultMaxListeners", {
+        enumerable: true,
+        get: function() {
+          return defaultMaxListeners;
+        },
+        set: function(arg) {
+          if (typeof arg !== "number" || arg < 0 || NumberIsNaN(arg)) {
+            throw new RangeError('The value of "defaultMaxListeners" is out of range. It must be a non-negative number. Received ' + arg + ".");
+          }
+          defaultMaxListeners = arg;
+        }
+      });
+      EventEmitter.init = function() {
+        if (this._events === void 0 || this._events === Object.getPrototypeOf(this)._events) {
+          this._events = /* @__PURE__ */ Object.create(null);
+          this._eventsCount = 0;
+        }
+        this._maxListeners = this._maxListeners || void 0;
+      };
+      EventEmitter.prototype.setMaxListeners = function setMaxListeners(n) {
+        if (typeof n !== "number" || n < 0 || NumberIsNaN(n)) {
+          throw new RangeError('The value of "n" is out of range. It must be a non-negative number. Received ' + n + ".");
+        }
+        this._maxListeners = n;
+        return this;
+      };
+      function _getMaxListeners(that) {
+        if (that._maxListeners === void 0)
+          return EventEmitter.defaultMaxListeners;
+        return that._maxListeners;
+      }
+      EventEmitter.prototype.getMaxListeners = function getMaxListeners() {
+        return _getMaxListeners(this);
+      };
+      EventEmitter.prototype.emit = function emit(type) {
+        var args = [];
+        for (var i = 1; i < arguments.length; i++) args.push(arguments[i]);
+        var doError = type === "error";
+        var events = this._events;
+        if (events !== void 0)
+          doError = doError && events.error === void 0;
+        else if (!doError)
+          return false;
+        if (doError) {
+          var er;
+          if (args.length > 0)
+            er = args[0];
+          if (er instanceof Error) {
+            throw er;
+          }
+          var err = new Error("Unhandled error." + (er ? " (" + er.message + ")" : ""));
+          err.context = er;
+          throw err;
+        }
+        var handler = events[type];
+        if (handler === void 0)
+          return false;
+        if (typeof handler === "function") {
+          ReflectApply(handler, this, args);
+        } else {
+          var len = handler.length;
+          var listeners = arrayClone(handler, len);
+          for (var i = 0; i < len; ++i)
+            ReflectApply(listeners[i], this, args);
+        }
+        return true;
+      };
+      function _addListener(target, type, listener, prepend) {
+        var m;
+        var events;
+        var existing;
+        checkListener(listener);
+        events = target._events;
+        if (events === void 0) {
+          events = target._events = /* @__PURE__ */ Object.create(null);
+          target._eventsCount = 0;
+        } else {
+          if (events.newListener !== void 0) {
+            target.emit(
+              "newListener",
+              type,
+              listener.listener ? listener.listener : listener
+            );
+            events = target._events;
+          }
+          existing = events[type];
+        }
+        if (existing === void 0) {
+          existing = events[type] = listener;
+          ++target._eventsCount;
+        } else {
+          if (typeof existing === "function") {
+            existing = events[type] = prepend ? [listener, existing] : [existing, listener];
+          } else if (prepend) {
+            existing.unshift(listener);
+          } else {
+            existing.push(listener);
+          }
+          m = _getMaxListeners(target);
+          if (m > 0 && existing.length > m && !existing.warned) {
+            existing.warned = true;
+            var w = new Error("Possible EventEmitter memory leak detected. " + existing.length + " " + String(type) + " listeners added. Use emitter.setMaxListeners() to increase limit");
+            w.name = "MaxListenersExceededWarning";
+            w.emitter = target;
+            w.type = type;
+            w.count = existing.length;
+            ProcessEmitWarning(w);
+          }
+        }
+        return target;
+      }
+      EventEmitter.prototype.addListener = function addListener(type, listener) {
+        return _addListener(this, type, listener, false);
+      };
+      EventEmitter.prototype.on = EventEmitter.prototype.addListener;
+      EventEmitter.prototype.prependListener = function prependListener(type, listener) {
+        return _addListener(this, type, listener, true);
+      };
+      function onceWrapper() {
+        if (!this.fired) {
+          this.target.removeListener(this.type, this.wrapFn);
+          this.fired = true;
+          if (arguments.length === 0)
+            return this.listener.call(this.target);
+          return this.listener.apply(this.target, arguments);
+        }
+      }
+      function _onceWrap(target, type, listener) {
+        var state = { fired: false, wrapFn: void 0, target, type, listener };
+        var wrapped = onceWrapper.bind(state);
+        wrapped.listener = listener;
+        state.wrapFn = wrapped;
+        return wrapped;
+      }
+      EventEmitter.prototype.once = function once2(type, listener) {
+        checkListener(listener);
+        this.on(type, _onceWrap(this, type, listener));
+        return this;
+      };
+      EventEmitter.prototype.prependOnceListener = function prependOnceListener(type, listener) {
+        checkListener(listener);
+        this.prependListener(type, _onceWrap(this, type, listener));
+        return this;
+      };
+      EventEmitter.prototype.removeListener = function removeListener(type, listener) {
+        var list, events, position, i, originalListener;
+        checkListener(listener);
+        events = this._events;
+        if (events === void 0)
+          return this;
+        list = events[type];
+        if (list === void 0)
+          return this;
+        if (list === listener || list.listener === listener) {
+          if (--this._eventsCount === 0)
+            this._events = /* @__PURE__ */ Object.create(null);
+          else {
+            delete events[type];
+            if (events.removeListener)
+              this.emit("removeListener", type, list.listener || listener);
+          }
+        } else if (typeof list !== "function") {
+          position = -1;
+          for (i = list.length - 1; i >= 0; i--) {
+            if (list[i] === listener || list[i].listener === listener) {
+              originalListener = list[i].listener;
+              position = i;
+              break;
+            }
+          }
+          if (position < 0)
+            return this;
+          if (position === 0)
+            list.shift();
+          else {
+            spliceOne(list, position);
+          }
+          if (list.length === 1)
+            events[type] = list[0];
+          if (events.removeListener !== void 0)
+            this.emit("removeListener", type, originalListener || listener);
+        }
+        return this;
+      };
+      EventEmitter.prototype.off = EventEmitter.prototype.removeListener;
+      EventEmitter.prototype.removeAllListeners = function removeAllListeners(type) {
+        var listeners, events, i;
+        events = this._events;
+        if (events === void 0)
+          return this;
+        if (events.removeListener === void 0) {
+          if (arguments.length === 0) {
+            this._events = /* @__PURE__ */ Object.create(null);
+            this._eventsCount = 0;
+          } else if (events[type] !== void 0) {
+            if (--this._eventsCount === 0)
+              this._events = /* @__PURE__ */ Object.create(null);
+            else
+              delete events[type];
+          }
+          return this;
+        }
+        if (arguments.length === 0) {
+          var keys2 = Object.keys(events);
+          var key;
+          for (i = 0; i < keys2.length; ++i) {
+            key = keys2[i];
+            if (key === "removeListener") continue;
+            this.removeAllListeners(key);
+          }
+          this.removeAllListeners("removeListener");
+          this._events = /* @__PURE__ */ Object.create(null);
+          this._eventsCount = 0;
+          return this;
+        }
+        listeners = events[type];
+        if (typeof listeners === "function") {
+          this.removeListener(type, listeners);
+        } else if (listeners !== void 0) {
+          for (i = listeners.length - 1; i >= 0; i--) {
+            this.removeListener(type, listeners[i]);
+          }
+        }
+        return this;
+      };
+      function _listeners(target, type, unwrap) {
+        var events = target._events;
+        if (events === void 0)
+          return [];
+        var evlistener = events[type];
+        if (evlistener === void 0)
+          return [];
+        if (typeof evlistener === "function")
+          return unwrap ? [evlistener.listener || evlistener] : [evlistener];
+        return unwrap ? unwrapListeners(evlistener) : arrayClone(evlistener, evlistener.length);
+      }
+      EventEmitter.prototype.listeners = function listeners(type) {
+        return _listeners(this, type, true);
+      };
+      EventEmitter.prototype.rawListeners = function rawListeners(type) {
+        return _listeners(this, type, false);
+      };
+      EventEmitter.listenerCount = function(emitter, type) {
+        if (typeof emitter.listenerCount === "function") {
+          return emitter.listenerCount(type);
+        } else {
+          return listenerCount.call(emitter, type);
+        }
+      };
+      EventEmitter.prototype.listenerCount = listenerCount;
+      function listenerCount(type) {
+        var events = this._events;
+        if (events !== void 0) {
+          var evlistener = events[type];
+          if (typeof evlistener === "function") {
+            return 1;
+          } else if (evlistener !== void 0) {
+            return evlistener.length;
+          }
+        }
+        return 0;
+      }
+      EventEmitter.prototype.eventNames = function eventNames() {
+        return this._eventsCount > 0 ? ReflectOwnKeys(this._events) : [];
+      };
+      function arrayClone(arr, n) {
+        var copy = new Array(n);
+        for (var i = 0; i < n; ++i)
+          copy[i] = arr[i];
+        return copy;
+      }
+      function spliceOne(list, index) {
+        for (; index + 1 < list.length; index++)
+          list[index] = list[index + 1];
+        list.pop();
+      }
+      function unwrapListeners(arr) {
+        var ret = new Array(arr.length);
+        for (var i = 0; i < ret.length; ++i) {
+          ret[i] = arr[i].listener || arr[i];
+        }
+        return ret;
+      }
+      function once(emitter, name) {
+        return new Promise(function(resolve, reject2) {
+          function errorListener(err) {
+            emitter.removeListener(name, resolver);
+            reject2(err);
+          }
+          function resolver() {
+            if (typeof emitter.removeListener === "function") {
+              emitter.removeListener("error", errorListener);
+            }
+            resolve([].slice.call(arguments));
+          }
+          ;
+          eventTargetAgnosticAddListener(emitter, name, resolver, { once: true });
+          if (name !== "error") {
+            addErrorHandlerIfEventEmitter(emitter, errorListener, { once: true });
+          }
+        });
+      }
+      function addErrorHandlerIfEventEmitter(emitter, handler, flags) {
+        if (typeof emitter.on === "function") {
+          eventTargetAgnosticAddListener(emitter, "error", handler, flags);
+        }
+      }
+      function eventTargetAgnosticAddListener(emitter, name, listener, flags) {
+        if (typeof emitter.on === "function") {
+          if (flags.once) {
+            emitter.once(name, listener);
+          } else {
+            emitter.on(name, listener);
+          }
+        } else if (typeof emitter.addEventListener === "function") {
+          emitter.addEventListener(name, function wrapListener(arg) {
+            if (flags.once) {
+              emitter.removeEventListener(name, wrapListener);
+            }
+            listener(arg);
+          });
+        } else {
+          throw new TypeError('The "emitter" argument must be of type EventEmitter. Received type ' + typeof emitter);
+        }
+      }
+    }
+  });
+
+  // node_modules/htmlparser2/lib/Parser.js
+  var require_Parser = __commonJS({
+    "node_modules/htmlparser2/lib/Parser.js"(exports, module) {
+      init_esbuild_process_shim();
+      var Tokenizer = require_Tokenizer();
+      var formTags = {
+        input: true,
+        option: true,
+        optgroup: true,
+        select: true,
+        button: true,
+        datalist: true,
+        textarea: true
+      };
+      var openImpliesClose = {
+        tr: { tr: true, th: true, td: true },
+        th: { th: true },
+        td: { thead: true, th: true, td: true },
+        body: { head: true, link: true, script: true },
+        li: { li: true },
+        p: { p: true },
+        h1: { p: true },
+        h2: { p: true },
+        h3: { p: true },
+        h4: { p: true },
+        h5: { p: true },
+        h6: { p: true },
+        select: formTags,
+        input: formTags,
+        output: formTags,
+        button: formTags,
+        datalist: formTags,
+        textarea: formTags,
+        option: { option: true },
+        optgroup: { optgroup: true }
+      };
+      var voidElements = {
+        __proto__: null,
+        area: true,
+        base: true,
+        basefont: true,
+        br: true,
+        col: true,
+        command: true,
+        embed: true,
+        frame: true,
+        hr: true,
+        img: true,
+        input: true,
+        isindex: true,
+        keygen: true,
+        link: true,
+        meta: true,
+        param: true,
+        source: true,
+        track: true,
+        wbr: true
+      };
+      var foreignContextElements = {
+        __proto__: null,
+        math: true,
+        svg: true
+      };
+      var htmlIntegrationElements = {
+        __proto__: null,
+        mi: true,
+        mo: true,
+        mn: true,
+        ms: true,
+        mtext: true,
+        "annotation-xml": true,
+        foreignObject: true,
+        desc: true,
+        title: true
+      };
+      var re_nameEnd = /\s|\//;
+      function Parser4(cbs, options) {
+        this._options = options || {};
+        this._cbs = cbs || {};
+        this._tagname = "";
+        this._attribname = "";
+        this._attribvalue = "";
+        this._attribs = null;
+        this._stack = [];
+        this._foreignContext = [];
+        this.startIndex = 0;
+        this.endIndex = null;
+        this._lowerCaseTagNames = "lowerCaseTags" in this._options ? !!this._options.lowerCaseTags : !this._options.xmlMode;
+        this._lowerCaseAttributeNames = "lowerCaseAttributeNames" in this._options ? !!this._options.lowerCaseAttributeNames : !this._options.xmlMode;
+        if (this._options.Tokenizer) {
+          Tokenizer = this._options.Tokenizer;
+        }
+        this._tokenizer = new Tokenizer(this._options, this);
+        if (this._cbs.onparserinit) this._cbs.onparserinit(this);
+      }
+      require_inherits_browser()(Parser4, require_events().EventEmitter);
+      Parser4.prototype._updatePosition = function(initialOffset) {
+        if (this.endIndex === null) {
+          if (this._tokenizer._sectionStart <= initialOffset) {
+            this.startIndex = 0;
+          } else {
+            this.startIndex = this._tokenizer._sectionStart - initialOffset;
+          }
+        } else this.startIndex = this.endIndex + 1;
+        this.endIndex = this._tokenizer.getAbsoluteIndex();
+      };
+      Parser4.prototype.ontext = function(data) {
+        this._updatePosition(1);
+        this.endIndex--;
+        if (this._cbs.ontext) this._cbs.ontext(data);
+      };
+      Parser4.prototype.onopentagname = function(name) {
+        if (this._lowerCaseTagNames) {
+          name = name.toLowerCase();
+        }
+        this._tagname = name;
+        if (!this._options.xmlMode && name in openImpliesClose) {
+          for (var el; (el = this._stack[this._stack.length - 1]) in openImpliesClose[name]; this.onclosetag(el)) ;
+        }
+        if (this._options.xmlMode || !(name in voidElements)) {
+          this._stack.push(name);
+          if (name in foreignContextElements) this._foreignContext.push(true);
+          else if (name in htmlIntegrationElements)
+            this._foreignContext.push(false);
+        }
+        if (this._cbs.onopentagname) this._cbs.onopentagname(name);
+        if (this._cbs.onopentag) this._attribs = {};
+      };
+      Parser4.prototype.onopentagend = function() {
+        this._updatePosition(1);
+        if (this._attribs) {
+          if (this._cbs.onopentag)
+            this._cbs.onopentag(this._tagname, this._attribs);
+          this._attribs = null;
+        }
+        if (!this._options.xmlMode && this._cbs.onclosetag && this._tagname in voidElements) {
+          this._cbs.onclosetag(this._tagname);
+        }
+        this._tagname = "";
+      };
+      Parser4.prototype.onclosetag = function(name) {
+        this._updatePosition(1);
+        if (this._lowerCaseTagNames) {
+          name = name.toLowerCase();
+        }
+        if (name in foreignContextElements || name in htmlIntegrationElements) {
+          this._foreignContext.pop();
+        }
+        if (this._stack.length && (!(name in voidElements) || this._options.xmlMode)) {
+          var pos = this._stack.lastIndexOf(name);
+          if (pos !== -1) {
+            if (this._cbs.onclosetag) {
+              pos = this._stack.length - pos;
+              while (pos--) this._cbs.onclosetag(this._stack.pop());
+            } else this._stack.length = pos;
+          } else if (name === "p" && !this._options.xmlMode) {
+            this.onopentagname(name);
+            this._closeCurrentTag();
+          }
+        } else if (!this._options.xmlMode && (name === "br" || name === "p")) {
+          this.onopentagname(name);
+          this._closeCurrentTag();
+        }
+      };
+      Parser4.prototype.onselfclosingtag = function() {
+        if (this._options.xmlMode || this._options.recognizeSelfClosing || this._foreignContext[this._foreignContext.length - 1]) {
+          this._closeCurrentTag();
+        } else {
+          this.onopentagend();
+        }
+      };
+      Parser4.prototype._closeCurrentTag = function() {
+        var name = this._tagname;
+        this.onopentagend();
+        if (this._stack[this._stack.length - 1] === name) {
+          if (this._cbs.onclosetag) {
+            this._cbs.onclosetag(name);
+          }
+          this._stack.pop();
+        }
+      };
+      Parser4.prototype.onattribname = function(name) {
+        if (this._lowerCaseAttributeNames) {
+          name = name.toLowerCase();
+        }
+        this._attribname = name;
+      };
+      Parser4.prototype.onattribdata = function(value) {
+        this._attribvalue += value;
+      };
+      Parser4.prototype.onattribend = function() {
+        if (this._cbs.onattribute)
+          this._cbs.onattribute(this._attribname, this._attribvalue);
+        if (this._attribs && !Object.prototype.hasOwnProperty.call(this._attribs, this._attribname)) {
+          this._attribs[this._attribname] = this._attribvalue;
+        }
+        this._attribname = "";
+        this._attribvalue = "";
+      };
+      Parser4.prototype._getInstructionName = function(value) {
+        var idx = value.search(re_nameEnd), name = idx < 0 ? value : value.substr(0, idx);
+        if (this._lowerCaseTagNames) {
+          name = name.toLowerCase();
+        }
+        return name;
+      };
+      Parser4.prototype.ondeclaration = function(value) {
+        if (this._cbs.onprocessinginstruction) {
+          var name = this._getInstructionName(value);
+          this._cbs.onprocessinginstruction("!" + name, "!" + value);
+        }
+      };
+      Parser4.prototype.onprocessinginstruction = function(value) {
+        if (this._cbs.onprocessinginstruction) {
+          var name = this._getInstructionName(value);
+          this._cbs.onprocessinginstruction("?" + name, "?" + value);
+        }
+      };
+      Parser4.prototype.oncomment = function(value) {
+        this._updatePosition(4);
+        if (this._cbs.oncomment) this._cbs.oncomment(value);
+        if (this._cbs.oncommentend) this._cbs.oncommentend();
+      };
+      Parser4.prototype.oncdata = function(value) {
+        this._updatePosition(1);
+        if (this._options.xmlMode || this._options.recognizeCDATA) {
+          if (this._cbs.oncdatastart) this._cbs.oncdatastart();
+          if (this._cbs.ontext) this._cbs.ontext(value);
+          if (this._cbs.oncdataend) this._cbs.oncdataend();
+        } else {
+          this.oncomment("[CDATA[" + value + "]]");
+        }
+      };
+      Parser4.prototype.onerror = function(err) {
+        if (this._cbs.onerror) this._cbs.onerror(err);
+      };
+      Parser4.prototype.onend = function() {
+        if (this._cbs.onclosetag) {
+          for (var i = this._stack.length; i > 0; this._cbs.onclosetag(this._stack[--i])) ;
+        }
+        if (this._cbs.onend) this._cbs.onend();
+      };
+      Parser4.prototype.reset = function() {
+        if (this._cbs.onreset) this._cbs.onreset();
+        this._tokenizer.reset();
+        this._tagname = "";
+        this._attribname = "";
+        this._attribs = null;
+        this._stack = [];
+        if (this._cbs.onparserinit) this._cbs.onparserinit(this);
+      };
+      Parser4.prototype.parseComplete = function(data) {
+        this.reset();
+        this.end(data);
+      };
+      Parser4.prototype.write = function(chunk2) {
+        this._tokenizer.write(chunk2);
+      };
+      Parser4.prototype.end = function(chunk2) {
+        this._tokenizer.end(chunk2);
+      };
+      Parser4.prototype.pause = function() {
+        this._tokenizer.pause();
+      };
+      Parser4.prototype.resume = function() {
+        this._tokenizer.resume();
+      };
+      Parser4.prototype.parseChunk = Parser4.prototype.write;
+      Parser4.prototype.done = Parser4.prototype.end;
+      module.exports = Parser4;
+    }
+  });
+
+  // node_modules/domhandler/lib/node.js
+  var require_node = __commonJS({
+    "node_modules/domhandler/lib/node.js"(exports, module) {
+      init_esbuild_process_shim();
+      var NodePrototype = module.exports = {
+        get firstChild() {
+          var children = this.children;
+          return children && children[0] || null;
+        },
+        get lastChild() {
+          var children = this.children;
+          return children && children[children.length - 1] || null;
+        },
+        get nodeType() {
+          return nodeTypes[this.type] || nodeTypes.element;
+        }
+      };
+      var domLvl1 = {
+        tagName: "name",
+        childNodes: "children",
+        parentNode: "parent",
+        previousSibling: "prev",
+        nextSibling: "next",
+        nodeValue: "data"
+      };
+      var nodeTypes = {
+        element: 1,
+        text: 3,
+        cdata: 4,
+        comment: 8
+      };
+      Object.keys(domLvl1).forEach(function(key) {
+        var shorthand = domLvl1[key];
+        Object.defineProperty(NodePrototype, key, {
+          get: function() {
+            return this[shorthand] || null;
+          },
+          set: function(val) {
+            this[shorthand] = val;
+            return val;
+          }
+        });
+      });
+    }
+  });
+
+  // node_modules/domhandler/lib/element.js
+  var require_element = __commonJS({
+    "node_modules/domhandler/lib/element.js"(exports, module) {
+      init_esbuild_process_shim();
+      var NodePrototype = require_node();
+      var ElementPrototype = module.exports = Object.create(NodePrototype);
+      var domLvl1 = {
+        tagName: "name"
+      };
+      Object.keys(domLvl1).forEach(function(key) {
+        var shorthand = domLvl1[key];
+        Object.defineProperty(ElementPrototype, key, {
+          get: function() {
+            return this[shorthand] || null;
+          },
+          set: function(val) {
+            this[shorthand] = val;
+            return val;
+          }
+        });
+      });
+    }
+  });
+
+  // node_modules/domhandler/index.js
+  var require_domhandler = __commonJS({
+    "node_modules/domhandler/index.js"(exports, module) {
+      init_esbuild_process_shim();
+      var ElementType4 = require_domelementtype();
+      var re_whitespace = /\s+/g;
+      var NodePrototype = require_node();
+      var ElementPrototype = require_element();
+      function DomHandler4(callback, options, elementCB) {
+        if (typeof callback === "object") {
+          elementCB = options;
+          options = callback;
+          callback = null;
+        } else if (typeof options === "function") {
+          elementCB = options;
+          options = defaultOpts;
+        }
+        this._callback = callback;
+        this._options = options || defaultOpts;
+        this._elementCB = elementCB;
+        this.dom = [];
+        this._done = false;
+        this._tagStack = [];
+        this._parser = this._parser || null;
+      }
+      var defaultOpts = {
+        normalizeWhitespace: false,
+        //Replace all whitespace with single spaces
+        withStartIndices: false,
+        //Add startIndex properties to nodes
+        withEndIndices: false
+        //Add endIndex properties to nodes
+      };
+      DomHandler4.prototype.onparserinit = function(parser) {
+        this._parser = parser;
+      };
+      DomHandler4.prototype.onreset = function() {
+        DomHandler4.call(this, this._callback, this._options, this._elementCB);
+      };
+      DomHandler4.prototype.onend = function() {
+        if (this._done) return;
+        this._done = true;
+        this._parser = null;
+        this._handleCallback(null);
+      };
+      DomHandler4.prototype._handleCallback = DomHandler4.prototype.onerror = function(error) {
+        if (typeof this._callback === "function") {
+          this._callback(error, this.dom);
+        } else {
+          if (error) throw error;
+        }
+      };
+      DomHandler4.prototype.onclosetag = function() {
+        var elem = this._tagStack.pop();
+        if (this._options.withEndIndices && elem) {
+          elem.endIndex = this._parser.endIndex;
+        }
+        if (this._elementCB) this._elementCB(elem);
+      };
+      DomHandler4.prototype._createDomElement = function(properties) {
+        if (!this._options.withDomLvl1) return properties;
+        var element;
+        if (properties.type === "tag") {
+          element = Object.create(ElementPrototype);
+        } else {
+          element = Object.create(NodePrototype);
+        }
+        for (var key in properties) {
+          if (properties.hasOwnProperty(key)) {
+            element[key] = properties[key];
+          }
+        }
+        return element;
+      };
+      DomHandler4.prototype._addDomElement = function(element) {
+        var parent = this._tagStack[this._tagStack.length - 1];
+        var siblings = parent ? parent.children : this.dom;
+        var previousSibling = siblings[siblings.length - 1];
+        element.next = null;
+        if (this._options.withStartIndices) {
+          element.startIndex = this._parser.startIndex;
+        }
+        if (this._options.withEndIndices) {
+          element.endIndex = this._parser.endIndex;
+        }
+        if (previousSibling) {
+          element.prev = previousSibling;
+          previousSibling.next = element;
+        } else {
+          element.prev = null;
+        }
+        siblings.push(element);
+        element.parent = parent || null;
+      };
+      DomHandler4.prototype.onopentag = function(name, attribs) {
+        var properties = {
+          type: name === "script" ? ElementType4.Script : name === "style" ? ElementType4.Style : ElementType4.Tag,
+          name,
+          attribs,
+          children: []
+        };
+        var element = this._createDomElement(properties);
+        this._addDomElement(element);
+        this._tagStack.push(element);
+      };
+      DomHandler4.prototype.ontext = function(data) {
+        var normalize = this._options.normalizeWhitespace || this._options.ignoreWhitespace;
+        var lastTag;
+        if (!this._tagStack.length && this.dom.length && (lastTag = this.dom[this.dom.length - 1]).type === ElementType4.Text) {
+          if (normalize) {
+            lastTag.data = (lastTag.data + data).replace(re_whitespace, " ");
+          } else {
+            lastTag.data += data;
+          }
+        } else {
+          if (this._tagStack.length && (lastTag = this._tagStack[this._tagStack.length - 1]) && (lastTag = lastTag.children[lastTag.children.length - 1]) && lastTag.type === ElementType4.Text) {
+            if (normalize) {
+              lastTag.data = (lastTag.data + data).replace(re_whitespace, " ");
+            } else {
+              lastTag.data += data;
+            }
+          } else {
+            if (normalize) {
+              data = data.replace(re_whitespace, " ");
+            }
+            var element = this._createDomElement({
+              data,
+              type: ElementType4.Text
+            });
+            this._addDomElement(element);
+          }
+        }
+      };
+      DomHandler4.prototype.oncomment = function(data) {
+        var lastTag = this._tagStack[this._tagStack.length - 1];
+        if (lastTag && lastTag.type === ElementType4.Comment) {
+          lastTag.data += data;
+          return;
+        }
+        var properties = {
+          data,
+          type: ElementType4.Comment
+        };
+        var element = this._createDomElement(properties);
+        this._addDomElement(element);
+        this._tagStack.push(element);
+      };
+      DomHandler4.prototype.oncdatastart = function() {
+        var properties = {
+          children: [{
+            data: "",
+            type: ElementType4.Text
+          }],
+          type: ElementType4.CDATA
+        };
+        var element = this._createDomElement(properties);
+        this._addDomElement(element);
+        this._tagStack.push(element);
+      };
+      DomHandler4.prototype.oncommentend = DomHandler4.prototype.oncdataend = function() {
+        this._tagStack.pop();
+      };
+      DomHandler4.prototype.onprocessinginstruction = function(name, data) {
+        var element = this._createDomElement({
+          name,
+          data,
+          type: ElementType4.Directive
+        });
+        this._addDomElement(element);
+      };
+      module.exports = DomHandler4;
+    }
+  });
+
+  // node_modules/dom-serializer/node_modules/domelementtype/lib/index.js
+  var require_lib = __commonJS({
+    "node_modules/dom-serializer/node_modules/domelementtype/lib/index.js"(exports) {
+      "use strict";
+      init_esbuild_process_shim();
+      Object.defineProperty(exports, "__esModule", { value: true });
+      exports.Doctype = exports.CDATA = exports.Tag = exports.Style = exports.Script = exports.Comment = exports.Directive = exports.Text = exports.Root = exports.isTag = exports.ElementType = void 0;
+      var ElementType4;
+      (function(ElementType5) {
+        ElementType5["Root"] = "root";
+        ElementType5["Text"] = "text";
+        ElementType5["Directive"] = "directive";
+        ElementType5["Comment"] = "comment";
+        ElementType5["Script"] = "script";
+        ElementType5["Style"] = "style";
+        ElementType5["Tag"] = "tag";
+        ElementType5["CDATA"] = "cdata";
+        ElementType5["Doctype"] = "doctype";
+      })(ElementType4 = exports.ElementType || (exports.ElementType = {}));
+      function isTag(elem) {
+        return elem.type === ElementType4.Tag || elem.type === ElementType4.Script || elem.type === ElementType4.Style;
+      }
+      exports.isTag = isTag;
+      exports.Root = ElementType4.Root;
+      exports.Text = ElementType4.Text;
+      exports.Directive = ElementType4.Directive;
+      exports.Comment = ElementType4.Comment;
+      exports.Script = ElementType4.Script;
+      exports.Style = ElementType4.Style;
+      exports.Tag = ElementType4.Tag;
+      exports.CDATA = ElementType4.CDATA;
+      exports.Doctype = ElementType4.Doctype;
+    }
+  });
+
+  // node_modules/dom-serializer/node_modules/entities/lib/maps/entities.json
+  var require_entities2 = __commonJS({
+    "node_modules/dom-serializer/node_modules/entities/lib/maps/entities.json"(exports, module) {
+      module.exports = { Aacute: "\xC1", aacute: "\xE1", Abreve: "\u0102", abreve: "\u0103", ac: "\u223E", acd: "\u223F", acE: "\u223E\u0333", Acirc: "\xC2", acirc: "\xE2", acute: "\xB4", Acy: "\u0410", acy: "\u0430", AElig: "\xC6", aelig: "\xE6", af: "\u2061", Afr: "\u{1D504}", afr: "\u{1D51E}", Agrave: "\xC0", agrave: "\xE0", alefsym: "\u2135", aleph: "\u2135", Alpha: "\u0391", alpha: "\u03B1", Amacr: "\u0100", amacr: "\u0101", amalg: "\u2A3F", amp: "&", AMP: "&", andand: "\u2A55", And: "\u2A53", and: "\u2227", andd: "\u2A5C", andslope: "\u2A58", andv: "\u2A5A", ang: "\u2220", ange: "\u29A4", angle: "\u2220", angmsdaa: "\u29A8", angmsdab: "\u29A9", angmsdac: "\u29AA", angmsdad: "\u29AB", angmsdae: "\u29AC", angmsdaf: "\u29AD", angmsdag: "\u29AE", angmsdah: "\u29AF", angmsd: "\u2221", angrt: "\u221F", angrtvb: "\u22BE", angrtvbd: "\u299D", angsph: "\u2222", angst: "\xC5", angzarr: "\u237C", Aogon: "\u0104", aogon: "\u0105", Aopf: "\u{1D538}", aopf: "\u{1D552}", apacir: "\u2A6F", ap: "\u2248", apE: "\u2A70", ape: "\u224A", apid: "\u224B", apos: "'", ApplyFunction: "\u2061", approx: "\u2248", approxeq: "\u224A", Aring: "\xC5", aring: "\xE5", Ascr: "\u{1D49C}", ascr: "\u{1D4B6}", Assign: "\u2254", ast: "*", asymp: "\u2248", asympeq: "\u224D", Atilde: "\xC3", atilde: "\xE3", Auml: "\xC4", auml: "\xE4", awconint: "\u2233", awint: "\u2A11", backcong: "\u224C", backepsilon: "\u03F6", backprime: "\u2035", backsim: "\u223D", backsimeq: "\u22CD", Backslash: "\u2216", Barv: "\u2AE7", barvee: "\u22BD", barwed: "\u2305", Barwed: "\u2306", barwedge: "\u2305", bbrk: "\u23B5", bbrktbrk: "\u23B6", bcong: "\u224C", Bcy: "\u0411", bcy: "\u0431", bdquo: "\u201E", becaus: "\u2235", because: "\u2235", Because: "\u2235", bemptyv: "\u29B0", bepsi: "\u03F6", bernou: "\u212C", Bernoullis: "\u212C", Beta: "\u0392", beta: "\u03B2", beth: "\u2136", between: "\u226C", Bfr: "\u{1D505}", bfr: "\u{1D51F}", bigcap: "\u22C2", bigcirc: "\u25EF", bigcup: "\u22C3", bigodot: "\u2A00", bigoplus: "\u2A01", bigotimes: "\u2A02", bigsqcup: "\u2A06", bigstar: "\u2605", bigtriangledown: "\u25BD", bigtriangleup: "\u25B3", biguplus: "\u2A04", bigvee: "\u22C1", bigwedge: "\u22C0", bkarow: "\u290D", blacklozenge: "\u29EB", blacksquare: "\u25AA", blacktriangle: "\u25B4", blacktriangledown: "\u25BE", blacktriangleleft: "\u25C2", blacktriangleright: "\u25B8", blank: "\u2423", blk12: "\u2592", blk14: "\u2591", blk34: "\u2593", block: "\u2588", bne: "=\u20E5", bnequiv: "\u2261\u20E5", bNot: "\u2AED", bnot: "\u2310", Bopf: "\u{1D539}", bopf: "\u{1D553}", bot: "\u22A5", bottom: "\u22A5", bowtie: "\u22C8", boxbox: "\u29C9", boxdl: "\u2510", boxdL: "\u2555", boxDl: "\u2556", boxDL: "\u2557", boxdr: "\u250C", boxdR: "\u2552", boxDr: "\u2553", boxDR: "\u2554", boxh: "\u2500", boxH: "\u2550", boxhd: "\u252C", boxHd: "\u2564", boxhD: "\u2565", boxHD: "\u2566", boxhu: "\u2534", boxHu: "\u2567", boxhU: "\u2568", boxHU: "\u2569", boxminus: "\u229F", boxplus: "\u229E", boxtimes: "\u22A0", boxul: "\u2518", boxuL: "\u255B", boxUl: "\u255C", boxUL: "\u255D", boxur: "\u2514", boxuR: "\u2558", boxUr: "\u2559", boxUR: "\u255A", boxv: "\u2502", boxV: "\u2551", boxvh: "\u253C", boxvH: "\u256A", boxVh: "\u256B", boxVH: "\u256C", boxvl: "\u2524", boxvL: "\u2561", boxVl: "\u2562", boxVL: "\u2563", boxvr: "\u251C", boxvR: "\u255E", boxVr: "\u255F", boxVR: "\u2560", bprime: "\u2035", breve: "\u02D8", Breve: "\u02D8", brvbar: "\xA6", bscr: "\u{1D4B7}", Bscr: "\u212C", bsemi: "\u204F", bsim: "\u223D", bsime: "\u22CD", bsolb: "\u29C5", bsol: "\\", bsolhsub: "\u27C8", bull: "\u2022", bullet: "\u2022", bump: "\u224E", bumpE: "\u2AAE", bumpe: "\u224F", Bumpeq: "\u224E", bumpeq: "\u224F", Cacute: "\u0106", cacute: "\u0107", capand: "\u2A44", capbrcup: "\u2A49", capcap: "\u2A4B", cap: "\u2229", Cap: "\u22D2", capcup: "\u2A47", capdot: "\u2A40", CapitalDifferentialD: "\u2145", caps: "\u2229\uFE00", caret: "\u2041", caron: "\u02C7", Cayleys: "\u212D", ccaps: "\u2A4D", Ccaron: "\u010C", ccaron: "\u010D", Ccedil: "\xC7", ccedil: "\xE7", Ccirc: "\u0108", ccirc: "\u0109", Cconint: "\u2230", ccups: "\u2A4C", ccupssm: "\u2A50", Cdot: "\u010A", cdot: "\u010B", cedil: "\xB8", Cedilla: "\xB8", cemptyv: "\u29B2", cent: "\xA2", centerdot: "\xB7", CenterDot: "\xB7", cfr: "\u{1D520}", Cfr: "\u212D", CHcy: "\u0427", chcy: "\u0447", check: "\u2713", checkmark: "\u2713", Chi: "\u03A7", chi: "\u03C7", circ: "\u02C6", circeq: "\u2257", circlearrowleft: "\u21BA", circlearrowright: "\u21BB", circledast: "\u229B", circledcirc: "\u229A", circleddash: "\u229D", CircleDot: "\u2299", circledR: "\xAE", circledS: "\u24C8", CircleMinus: "\u2296", CirclePlus: "\u2295", CircleTimes: "\u2297", cir: "\u25CB", cirE: "\u29C3", cire: "\u2257", cirfnint: "\u2A10", cirmid: "\u2AEF", cirscir: "\u29C2", ClockwiseContourIntegral: "\u2232", CloseCurlyDoubleQuote: "\u201D", CloseCurlyQuote: "\u2019", clubs: "\u2663", clubsuit: "\u2663", colon: ":", Colon: "\u2237", Colone: "\u2A74", colone: "\u2254", coloneq: "\u2254", comma: ",", commat: "@", comp: "\u2201", compfn: "\u2218", complement: "\u2201", complexes: "\u2102", cong: "\u2245", congdot: "\u2A6D", Congruent: "\u2261", conint: "\u222E", Conint: "\u222F", ContourIntegral: "\u222E", copf: "\u{1D554}", Copf: "\u2102", coprod: "\u2210", Coproduct: "\u2210", copy: "\xA9", COPY: "\xA9", copysr: "\u2117", CounterClockwiseContourIntegral: "\u2233", crarr: "\u21B5", cross: "\u2717", Cross: "\u2A2F", Cscr: "\u{1D49E}", cscr: "\u{1D4B8}", csub: "\u2ACF", csube: "\u2AD1", csup: "\u2AD0", csupe: "\u2AD2", ctdot: "\u22EF", cudarrl: "\u2938", cudarrr: "\u2935", cuepr: "\u22DE", cuesc: "\u22DF", cularr: "\u21B6", cularrp: "\u293D", cupbrcap: "\u2A48", cupcap: "\u2A46", CupCap: "\u224D", cup: "\u222A", Cup: "\u22D3", cupcup: "\u2A4A", cupdot: "\u228D", cupor: "\u2A45", cups: "\u222A\uFE00", curarr: "\u21B7", curarrm: "\u293C", curlyeqprec: "\u22DE", curlyeqsucc: "\u22DF", curlyvee: "\u22CE", curlywedge: "\u22CF", curren: "\xA4", curvearrowleft: "\u21B6", curvearrowright: "\u21B7", cuvee: "\u22CE", cuwed: "\u22CF", cwconint: "\u2232", cwint: "\u2231", cylcty: "\u232D", dagger: "\u2020", Dagger: "\u2021", daleth: "\u2138", darr: "\u2193", Darr: "\u21A1", dArr: "\u21D3", dash: "\u2010", Dashv: "\u2AE4", dashv: "\u22A3", dbkarow: "\u290F", dblac: "\u02DD", Dcaron: "\u010E", dcaron: "\u010F", Dcy: "\u0414", dcy: "\u0434", ddagger: "\u2021", ddarr: "\u21CA", DD: "\u2145", dd: "\u2146", DDotrahd: "\u2911", ddotseq: "\u2A77", deg: "\xB0", Del: "\u2207", Delta: "\u0394", delta: "\u03B4", demptyv: "\u29B1", dfisht: "\u297F", Dfr: "\u{1D507}", dfr: "\u{1D521}", dHar: "\u2965", dharl: "\u21C3", dharr: "\u21C2", DiacriticalAcute: "\xB4", DiacriticalDot: "\u02D9", DiacriticalDoubleAcute: "\u02DD", DiacriticalGrave: "`", DiacriticalTilde: "\u02DC", diam: "\u22C4", diamond: "\u22C4", Diamond: "\u22C4", diamondsuit: "\u2666", diams: "\u2666", die: "\xA8", DifferentialD: "\u2146", digamma: "\u03DD", disin: "\u22F2", div: "\xF7", divide: "\xF7", divideontimes: "\u22C7", divonx: "\u22C7", DJcy: "\u0402", djcy: "\u0452", dlcorn: "\u231E", dlcrop: "\u230D", dollar: "$", Dopf: "\u{1D53B}", dopf: "\u{1D555}", Dot: "\xA8", dot: "\u02D9", DotDot: "\u20DC", doteq: "\u2250", doteqdot: "\u2251", DotEqual: "\u2250", dotminus: "\u2238", dotplus: "\u2214", dotsquare: "\u22A1", doublebarwedge: "\u2306", DoubleContourIntegral: "\u222F", DoubleDot: "\xA8", DoubleDownArrow: "\u21D3", DoubleLeftArrow: "\u21D0", DoubleLeftRightArrow: "\u21D4", DoubleLeftTee: "\u2AE4", DoubleLongLeftArrow: "\u27F8", DoubleLongLeftRightArrow: "\u27FA", DoubleLongRightArrow: "\u27F9", DoubleRightArrow: "\u21D2", DoubleRightTee: "\u22A8", DoubleUpArrow: "\u21D1", DoubleUpDownArrow: "\u21D5", DoubleVerticalBar: "\u2225", DownArrowBar: "\u2913", downarrow: "\u2193", DownArrow: "\u2193", Downarrow: "\u21D3", DownArrowUpArrow: "\u21F5", DownBreve: "\u0311", downdownarrows: "\u21CA", downharpoonleft: "\u21C3", downharpoonright: "\u21C2", DownLeftRightVector: "\u2950", DownLeftTeeVector: "\u295E", DownLeftVectorBar: "\u2956", DownLeftVector: "\u21BD", DownRightTeeVector: "\u295F", DownRightVectorBar: "\u2957", DownRightVector: "\u21C1", DownTeeArrow: "\u21A7", DownTee: "\u22A4", drbkarow: "\u2910", drcorn: "\u231F", drcrop: "\u230C", Dscr: "\u{1D49F}", dscr: "\u{1D4B9}", DScy: "\u0405", dscy: "\u0455", dsol: "\u29F6", Dstrok: "\u0110", dstrok: "\u0111", dtdot: "\u22F1", dtri: "\u25BF", dtrif: "\u25BE", duarr: "\u21F5", duhar: "\u296F", dwangle: "\u29A6", DZcy: "\u040F", dzcy: "\u045F", dzigrarr: "\u27FF", Eacute: "\xC9", eacute: "\xE9", easter: "\u2A6E", Ecaron: "\u011A", ecaron: "\u011B", Ecirc: "\xCA", ecirc: "\xEA", ecir: "\u2256", ecolon: "\u2255", Ecy: "\u042D", ecy: "\u044D", eDDot: "\u2A77", Edot: "\u0116", edot: "\u0117", eDot: "\u2251", ee: "\u2147", efDot: "\u2252", Efr: "\u{1D508}", efr: "\u{1D522}", eg: "\u2A9A", Egrave: "\xC8", egrave: "\xE8", egs: "\u2A96", egsdot: "\u2A98", el: "\u2A99", Element: "\u2208", elinters: "\u23E7", ell: "\u2113", els: "\u2A95", elsdot: "\u2A97", Emacr: "\u0112", emacr: "\u0113", empty: "\u2205", emptyset: "\u2205", EmptySmallSquare: "\u25FB", emptyv: "\u2205", EmptyVerySmallSquare: "\u25AB", emsp13: "\u2004", emsp14: "\u2005", emsp: "\u2003", ENG: "\u014A", eng: "\u014B", ensp: "\u2002", Eogon: "\u0118", eogon: "\u0119", Eopf: "\u{1D53C}", eopf: "\u{1D556}", epar: "\u22D5", eparsl: "\u29E3", eplus: "\u2A71", epsi: "\u03B5", Epsilon: "\u0395", epsilon: "\u03B5", epsiv: "\u03F5", eqcirc: "\u2256", eqcolon: "\u2255", eqsim: "\u2242", eqslantgtr: "\u2A96", eqslantless: "\u2A95", Equal: "\u2A75", equals: "=", EqualTilde: "\u2242", equest: "\u225F", Equilibrium: "\u21CC", equiv: "\u2261", equivDD: "\u2A78", eqvparsl: "\u29E5", erarr: "\u2971", erDot: "\u2253", escr: "\u212F", Escr: "\u2130", esdot: "\u2250", Esim: "\u2A73", esim: "\u2242", Eta: "\u0397", eta: "\u03B7", ETH: "\xD0", eth: "\xF0", Euml: "\xCB", euml: "\xEB", euro: "\u20AC", excl: "!", exist: "\u2203", Exists: "\u2203", expectation: "\u2130", exponentiale: "\u2147", ExponentialE: "\u2147", fallingdotseq: "\u2252", Fcy: "\u0424", fcy: "\u0444", female: "\u2640", ffilig: "\uFB03", fflig: "\uFB00", ffllig: "\uFB04", Ffr: "\u{1D509}", ffr: "\u{1D523}", filig: "\uFB01", FilledSmallSquare: "\u25FC", FilledVerySmallSquare: "\u25AA", fjlig: "fj", flat: "\u266D", fllig: "\uFB02", fltns: "\u25B1", fnof: "\u0192", Fopf: "\u{1D53D}", fopf: "\u{1D557}", forall: "\u2200", ForAll: "\u2200", fork: "\u22D4", forkv: "\u2AD9", Fouriertrf: "\u2131", fpartint: "\u2A0D", frac12: "\xBD", frac13: "\u2153", frac14: "\xBC", frac15: "\u2155", frac16: "\u2159", frac18: "\u215B", frac23: "\u2154", frac25: "\u2156", frac34: "\xBE", frac35: "\u2157", frac38: "\u215C", frac45: "\u2158", frac56: "\u215A", frac58: "\u215D", frac78: "\u215E", frasl: "\u2044", frown: "\u2322", fscr: "\u{1D4BB}", Fscr: "\u2131", gacute: "\u01F5", Gamma: "\u0393", gamma: "\u03B3", Gammad: "\u03DC", gammad: "\u03DD", gap: "\u2A86", Gbreve: "\u011E", gbreve: "\u011F", Gcedil: "\u0122", Gcirc: "\u011C", gcirc: "\u011D", Gcy: "\u0413", gcy: "\u0433", Gdot: "\u0120", gdot: "\u0121", ge: "\u2265", gE: "\u2267", gEl: "\u2A8C", gel: "\u22DB", geq: "\u2265", geqq: "\u2267", geqslant: "\u2A7E", gescc: "\u2AA9", ges: "\u2A7E", gesdot: "\u2A80", gesdoto: "\u2A82", gesdotol: "\u2A84", gesl: "\u22DB\uFE00", gesles: "\u2A94", Gfr: "\u{1D50A}", gfr: "\u{1D524}", gg: "\u226B", Gg: "\u22D9", ggg: "\u22D9", gimel: "\u2137", GJcy: "\u0403", gjcy: "\u0453", gla: "\u2AA5", gl: "\u2277", glE: "\u2A92", glj: "\u2AA4", gnap: "\u2A8A", gnapprox: "\u2A8A", gne: "\u2A88", gnE: "\u2269", gneq: "\u2A88", gneqq: "\u2269", gnsim: "\u22E7", Gopf: "\u{1D53E}", gopf: "\u{1D558}", grave: "`", GreaterEqual: "\u2265", GreaterEqualLess: "\u22DB", GreaterFullEqual: "\u2267", GreaterGreater: "\u2AA2", GreaterLess: "\u2277", GreaterSlantEqual: "\u2A7E", GreaterTilde: "\u2273", Gscr: "\u{1D4A2}", gscr: "\u210A", gsim: "\u2273", gsime: "\u2A8E", gsiml: "\u2A90", gtcc: "\u2AA7", gtcir: "\u2A7A", gt: ">", GT: ">", Gt: "\u226B", gtdot: "\u22D7", gtlPar: "\u2995", gtquest: "\u2A7C", gtrapprox: "\u2A86", gtrarr: "\u2978", gtrdot: "\u22D7", gtreqless: "\u22DB", gtreqqless: "\u2A8C", gtrless: "\u2277", gtrsim: "\u2273", gvertneqq: "\u2269\uFE00", gvnE: "\u2269\uFE00", Hacek: "\u02C7", hairsp: "\u200A", half: "\xBD", hamilt: "\u210B", HARDcy: "\u042A", hardcy: "\u044A", harrcir: "\u2948", harr: "\u2194", hArr: "\u21D4", harrw: "\u21AD", Hat: "^", hbar: "\u210F", Hcirc: "\u0124", hcirc: "\u0125", hearts: "\u2665", heartsuit: "\u2665", hellip: "\u2026", hercon: "\u22B9", hfr: "\u{1D525}", Hfr: "\u210C", HilbertSpace: "\u210B", hksearow: "\u2925", hkswarow: "\u2926", hoarr: "\u21FF", homtht: "\u223B", hookleftarrow: "\u21A9", hookrightarrow: "\u21AA", hopf: "\u{1D559}", Hopf: "\u210D", horbar: "\u2015", HorizontalLine: "\u2500", hscr: "\u{1D4BD}", Hscr: "\u210B", hslash: "\u210F", Hstrok: "\u0126", hstrok: "\u0127", HumpDownHump: "\u224E", HumpEqual: "\u224F", hybull: "\u2043", hyphen: "\u2010", Iacute: "\xCD", iacute: "\xED", ic: "\u2063", Icirc: "\xCE", icirc: "\xEE", Icy: "\u0418", icy: "\u0438", Idot: "\u0130", IEcy: "\u0415", iecy: "\u0435", iexcl: "\xA1", iff: "\u21D4", ifr: "\u{1D526}", Ifr: "\u2111", Igrave: "\xCC", igrave: "\xEC", ii: "\u2148", iiiint: "\u2A0C", iiint: "\u222D", iinfin: "\u29DC", iiota: "\u2129", IJlig: "\u0132", ijlig: "\u0133", Imacr: "\u012A", imacr: "\u012B", image: "\u2111", ImaginaryI: "\u2148", imagline: "\u2110", imagpart: "\u2111", imath: "\u0131", Im: "\u2111", imof: "\u22B7", imped: "\u01B5", Implies: "\u21D2", incare: "\u2105", in: "\u2208", infin: "\u221E", infintie: "\u29DD", inodot: "\u0131", intcal: "\u22BA", int: "\u222B", Int: "\u222C", integers: "\u2124", Integral: "\u222B", intercal: "\u22BA", Intersection: "\u22C2", intlarhk: "\u2A17", intprod: "\u2A3C", InvisibleComma: "\u2063", InvisibleTimes: "\u2062", IOcy: "\u0401", iocy: "\u0451", Iogon: "\u012E", iogon: "\u012F", Iopf: "\u{1D540}", iopf: "\u{1D55A}", Iota: "\u0399", iota: "\u03B9", iprod: "\u2A3C", iquest: "\xBF", iscr: "\u{1D4BE}", Iscr: "\u2110", isin: "\u2208", isindot: "\u22F5", isinE: "\u22F9", isins: "\u22F4", isinsv: "\u22F3", isinv: "\u2208", it: "\u2062", Itilde: "\u0128", itilde: "\u0129", Iukcy: "\u0406", iukcy: "\u0456", Iuml: "\xCF", iuml: "\xEF", Jcirc: "\u0134", jcirc: "\u0135", Jcy: "\u0419", jcy: "\u0439", Jfr: "\u{1D50D}", jfr: "\u{1D527}", jmath: "\u0237", Jopf: "\u{1D541}", jopf: "\u{1D55B}", Jscr: "\u{1D4A5}", jscr: "\u{1D4BF}", Jsercy: "\u0408", jsercy: "\u0458", Jukcy: "\u0404", jukcy: "\u0454", Kappa: "\u039A", kappa: "\u03BA", kappav: "\u03F0", Kcedil: "\u0136", kcedil: "\u0137", Kcy: "\u041A", kcy: "\u043A", Kfr: "\u{1D50E}", kfr: "\u{1D528}", kgreen: "\u0138", KHcy: "\u0425", khcy: "\u0445", KJcy: "\u040C", kjcy: "\u045C", Kopf: "\u{1D542}", kopf: "\u{1D55C}", Kscr: "\u{1D4A6}", kscr: "\u{1D4C0}", lAarr: "\u21DA", Lacute: "\u0139", lacute: "\u013A", laemptyv: "\u29B4", lagran: "\u2112", Lambda: "\u039B", lambda: "\u03BB", lang: "\u27E8", Lang: "\u27EA", langd: "\u2991", langle: "\u27E8", lap: "\u2A85", Laplacetrf: "\u2112", laquo: "\xAB", larrb: "\u21E4", larrbfs: "\u291F", larr: "\u2190", Larr: "\u219E", lArr: "\u21D0", larrfs: "\u291D", larrhk: "\u21A9", larrlp: "\u21AB", larrpl: "\u2939", larrsim: "\u2973", larrtl: "\u21A2", latail: "\u2919", lAtail: "\u291B", lat: "\u2AAB", late: "\u2AAD", lates: "\u2AAD\uFE00", lbarr: "\u290C", lBarr: "\u290E", lbbrk: "\u2772", lbrace: "{", lbrack: "[", lbrke: "\u298B", lbrksld: "\u298F", lbrkslu: "\u298D", Lcaron: "\u013D", lcaron: "\u013E", Lcedil: "\u013B", lcedil: "\u013C", lceil: "\u2308", lcub: "{", Lcy: "\u041B", lcy: "\u043B", ldca: "\u2936", ldquo: "\u201C", ldquor: "\u201E", ldrdhar: "\u2967", ldrushar: "\u294B", ldsh: "\u21B2", le: "\u2264", lE: "\u2266", LeftAngleBracket: "\u27E8", LeftArrowBar: "\u21E4", leftarrow: "\u2190", LeftArrow: "\u2190", Leftarrow: "\u21D0", LeftArrowRightArrow: "\u21C6", leftarrowtail: "\u21A2", LeftCeiling: "\u2308", LeftDoubleBracket: "\u27E6", LeftDownTeeVector: "\u2961", LeftDownVectorBar: "\u2959", LeftDownVector: "\u21C3", LeftFloor: "\u230A", leftharpoondown: "\u21BD", leftharpoonup: "\u21BC", leftleftarrows: "\u21C7", leftrightarrow: "\u2194", LeftRightArrow: "\u2194", Leftrightarrow: "\u21D4", leftrightarrows: "\u21C6", leftrightharpoons: "\u21CB", leftrightsquigarrow: "\u21AD", LeftRightVector: "\u294E", LeftTeeArrow: "\u21A4", LeftTee: "\u22A3", LeftTeeVector: "\u295A", leftthreetimes: "\u22CB", LeftTriangleBar: "\u29CF", LeftTriangle: "\u22B2", LeftTriangleEqual: "\u22B4", LeftUpDownVector: "\u2951", LeftUpTeeVector: "\u2960", LeftUpVectorBar: "\u2958", LeftUpVector: "\u21BF", LeftVectorBar: "\u2952", LeftVector: "\u21BC", lEg: "\u2A8B", leg: "\u22DA", leq: "\u2264", leqq: "\u2266", leqslant: "\u2A7D", lescc: "\u2AA8", les: "\u2A7D", lesdot: "\u2A7F", lesdoto: "\u2A81", lesdotor: "\u2A83", lesg: "\u22DA\uFE00", lesges: "\u2A93", lessapprox: "\u2A85", lessdot: "\u22D6", lesseqgtr: "\u22DA", lesseqqgtr: "\u2A8B", LessEqualGreater: "\u22DA", LessFullEqual: "\u2266", LessGreater: "\u2276", lessgtr: "\u2276", LessLess: "\u2AA1", lesssim: "\u2272", LessSlantEqual: "\u2A7D", LessTilde: "\u2272", lfisht: "\u297C", lfloor: "\u230A", Lfr: "\u{1D50F}", lfr: "\u{1D529}", lg: "\u2276", lgE: "\u2A91", lHar: "\u2962", lhard: "\u21BD", lharu: "\u21BC", lharul: "\u296A", lhblk: "\u2584", LJcy: "\u0409", ljcy: "\u0459", llarr: "\u21C7", ll: "\u226A", Ll: "\u22D8", llcorner: "\u231E", Lleftarrow: "\u21DA", llhard: "\u296B", lltri: "\u25FA", Lmidot: "\u013F", lmidot: "\u0140", lmoustache: "\u23B0", lmoust: "\u23B0", lnap: "\u2A89", lnapprox: "\u2A89", lne: "\u2A87", lnE: "\u2268", lneq: "\u2A87", lneqq: "\u2268", lnsim: "\u22E6", loang: "\u27EC", loarr: "\u21FD", lobrk: "\u27E6", longleftarrow: "\u27F5", LongLeftArrow: "\u27F5", Longleftarrow: "\u27F8", longleftrightarrow: "\u27F7", LongLeftRightArrow: "\u27F7", Longleftrightarrow: "\u27FA", longmapsto: "\u27FC", longrightarrow: "\u27F6", LongRightArrow: "\u27F6", Longrightarrow: "\u27F9", looparrowleft: "\u21AB", looparrowright: "\u21AC", lopar: "\u2985", Lopf: "\u{1D543}", lopf: "\u{1D55D}", loplus: "\u2A2D", lotimes: "\u2A34", lowast: "\u2217", lowbar: "_", LowerLeftArrow: "\u2199", LowerRightArrow: "\u2198", loz: "\u25CA", lozenge: "\u25CA", lozf: "\u29EB", lpar: "(", lparlt: "\u2993", lrarr: "\u21C6", lrcorner: "\u231F", lrhar: "\u21CB", lrhard: "\u296D", lrm: "\u200E", lrtri: "\u22BF", lsaquo: "\u2039", lscr: "\u{1D4C1}", Lscr: "\u2112", lsh: "\u21B0", Lsh: "\u21B0", lsim: "\u2272", lsime: "\u2A8D", lsimg: "\u2A8F", lsqb: "[", lsquo: "\u2018", lsquor: "\u201A", Lstrok: "\u0141", lstrok: "\u0142", ltcc: "\u2AA6", ltcir: "\u2A79", lt: "<", LT: "<", Lt: "\u226A", ltdot: "\u22D6", lthree: "\u22CB", ltimes: "\u22C9", ltlarr: "\u2976", ltquest: "\u2A7B", ltri: "\u25C3", ltrie: "\u22B4", ltrif: "\u25C2", ltrPar: "\u2996", lurdshar: "\u294A", luruhar: "\u2966", lvertneqq: "\u2268\uFE00", lvnE: "\u2268\uFE00", macr: "\xAF", male: "\u2642", malt: "\u2720", maltese: "\u2720", Map: "\u2905", map: "\u21A6", mapsto: "\u21A6", mapstodown: "\u21A7", mapstoleft: "\u21A4", mapstoup: "\u21A5", marker: "\u25AE", mcomma: "\u2A29", Mcy: "\u041C", mcy: "\u043C", mdash: "\u2014", mDDot: "\u223A", measuredangle: "\u2221", MediumSpace: "\u205F", Mellintrf: "\u2133", Mfr: "\u{1D510}", mfr: "\u{1D52A}", mho: "\u2127", micro: "\xB5", midast: "*", midcir: "\u2AF0", mid: "\u2223", middot: "\xB7", minusb: "\u229F", minus: "\u2212", minusd: "\u2238", minusdu: "\u2A2A", MinusPlus: "\u2213", mlcp: "\u2ADB", mldr: "\u2026", mnplus: "\u2213", models: "\u22A7", Mopf: "\u{1D544}", mopf: "\u{1D55E}", mp: "\u2213", mscr: "\u{1D4C2}", Mscr: "\u2133", mstpos: "\u223E", Mu: "\u039C", mu: "\u03BC", multimap: "\u22B8", mumap: "\u22B8", nabla: "\u2207", Nacute: "\u0143", nacute: "\u0144", nang: "\u2220\u20D2", nap: "\u2249", napE: "\u2A70\u0338", napid: "\u224B\u0338", napos: "\u0149", napprox: "\u2249", natural: "\u266E", naturals: "\u2115", natur: "\u266E", nbsp: "\xA0", nbump: "\u224E\u0338", nbumpe: "\u224F\u0338", ncap: "\u2A43", Ncaron: "\u0147", ncaron: "\u0148", Ncedil: "\u0145", ncedil: "\u0146", ncong: "\u2247", ncongdot: "\u2A6D\u0338", ncup: "\u2A42", Ncy: "\u041D", ncy: "\u043D", ndash: "\u2013", nearhk: "\u2924", nearr: "\u2197", neArr: "\u21D7", nearrow: "\u2197", ne: "\u2260", nedot: "\u2250\u0338", NegativeMediumSpace: "\u200B", NegativeThickSpace: "\u200B", NegativeThinSpace: "\u200B", NegativeVeryThinSpace: "\u200B", nequiv: "\u2262", nesear: "\u2928", nesim: "\u2242\u0338", NestedGreaterGreater: "\u226B", NestedLessLess: "\u226A", NewLine: "\n", nexist: "\u2204", nexists: "\u2204", Nfr: "\u{1D511}", nfr: "\u{1D52B}", ngE: "\u2267\u0338", nge: "\u2271", ngeq: "\u2271", ngeqq: "\u2267\u0338", ngeqslant: "\u2A7E\u0338", nges: "\u2A7E\u0338", nGg: "\u22D9\u0338", ngsim: "\u2275", nGt: "\u226B\u20D2", ngt: "\u226F", ngtr: "\u226F", nGtv: "\u226B\u0338", nharr: "\u21AE", nhArr: "\u21CE", nhpar: "\u2AF2", ni: "\u220B", nis: "\u22FC", nisd: "\u22FA", niv: "\u220B", NJcy: "\u040A", njcy: "\u045A", nlarr: "\u219A", nlArr: "\u21CD", nldr: "\u2025", nlE: "\u2266\u0338", nle: "\u2270", nleftarrow: "\u219A", nLeftarrow: "\u21CD", nleftrightarrow: "\u21AE", nLeftrightarrow: "\u21CE", nleq: "\u2270", nleqq: "\u2266\u0338", nleqslant: "\u2A7D\u0338", nles: "\u2A7D\u0338", nless: "\u226E", nLl: "\u22D8\u0338", nlsim: "\u2274", nLt: "\u226A\u20D2", nlt: "\u226E", nltri: "\u22EA", nltrie: "\u22EC", nLtv: "\u226A\u0338", nmid: "\u2224", NoBreak: "\u2060", NonBreakingSpace: "\xA0", nopf: "\u{1D55F}", Nopf: "\u2115", Not: "\u2AEC", not: "\xAC", NotCongruent: "\u2262", NotCupCap: "\u226D", NotDoubleVerticalBar: "\u2226", NotElement: "\u2209", NotEqual: "\u2260", NotEqualTilde: "\u2242\u0338", NotExists: "\u2204", NotGreater: "\u226F", NotGreaterEqual: "\u2271", NotGreaterFullEqual: "\u2267\u0338", NotGreaterGreater: "\u226B\u0338", NotGreaterLess: "\u2279", NotGreaterSlantEqual: "\u2A7E\u0338", NotGreaterTilde: "\u2275", NotHumpDownHump: "\u224E\u0338", NotHumpEqual: "\u224F\u0338", notin: "\u2209", notindot: "\u22F5\u0338", notinE: "\u22F9\u0338", notinva: "\u2209", notinvb: "\u22F7", notinvc: "\u22F6", NotLeftTriangleBar: "\u29CF\u0338", NotLeftTriangle: "\u22EA", NotLeftTriangleEqual: "\u22EC", NotLess: "\u226E", NotLessEqual: "\u2270", NotLessGreater: "\u2278", NotLessLess: "\u226A\u0338", NotLessSlantEqual: "\u2A7D\u0338", NotLessTilde: "\u2274", NotNestedGreaterGreater: "\u2AA2\u0338", NotNestedLessLess: "\u2AA1\u0338", notni: "\u220C", notniva: "\u220C", notnivb: "\u22FE", notnivc: "\u22FD", NotPrecedes: "\u2280", NotPrecedesEqual: "\u2AAF\u0338", NotPrecedesSlantEqual: "\u22E0", NotReverseElement: "\u220C", NotRightTriangleBar: "\u29D0\u0338", NotRightTriangle: "\u22EB", NotRightTriangleEqual: "\u22ED", NotSquareSubset: "\u228F\u0338", NotSquareSubsetEqual: "\u22E2", NotSquareSuperset: "\u2290\u0338", NotSquareSupersetEqual: "\u22E3", NotSubset: "\u2282\u20D2", NotSubsetEqual: "\u2288", NotSucceeds: "\u2281", NotSucceedsEqual: "\u2AB0\u0338", NotSucceedsSlantEqual: "\u22E1", NotSucceedsTilde: "\u227F\u0338", NotSuperset: "\u2283\u20D2", NotSupersetEqual: "\u2289", NotTilde: "\u2241", NotTildeEqual: "\u2244", NotTildeFullEqual: "\u2247", NotTildeTilde: "\u2249", NotVerticalBar: "\u2224", nparallel: "\u2226", npar: "\u2226", nparsl: "\u2AFD\u20E5", npart: "\u2202\u0338", npolint: "\u2A14", npr: "\u2280", nprcue: "\u22E0", nprec: "\u2280", npreceq: "\u2AAF\u0338", npre: "\u2AAF\u0338", nrarrc: "\u2933\u0338", nrarr: "\u219B", nrArr: "\u21CF", nrarrw: "\u219D\u0338", nrightarrow: "\u219B", nRightarrow: "\u21CF", nrtri: "\u22EB", nrtrie: "\u22ED", nsc: "\u2281", nsccue: "\u22E1", nsce: "\u2AB0\u0338", Nscr: "\u{1D4A9}", nscr: "\u{1D4C3}", nshortmid: "\u2224", nshortparallel: "\u2226", nsim: "\u2241", nsime: "\u2244", nsimeq: "\u2244", nsmid: "\u2224", nspar: "\u2226", nsqsube: "\u22E2", nsqsupe: "\u22E3", nsub: "\u2284", nsubE: "\u2AC5\u0338", nsube: "\u2288", nsubset: "\u2282\u20D2", nsubseteq: "\u2288", nsubseteqq: "\u2AC5\u0338", nsucc: "\u2281", nsucceq: "\u2AB0\u0338", nsup: "\u2285", nsupE: "\u2AC6\u0338", nsupe: "\u2289", nsupset: "\u2283\u20D2", nsupseteq: "\u2289", nsupseteqq: "\u2AC6\u0338", ntgl: "\u2279", Ntilde: "\xD1", ntilde: "\xF1", ntlg: "\u2278", ntriangleleft: "\u22EA", ntrianglelefteq: "\u22EC", ntriangleright: "\u22EB", ntrianglerighteq: "\u22ED", Nu: "\u039D", nu: "\u03BD", num: "#", numero: "\u2116", numsp: "\u2007", nvap: "\u224D\u20D2", nvdash: "\u22AC", nvDash: "\u22AD", nVdash: "\u22AE", nVDash: "\u22AF", nvge: "\u2265\u20D2", nvgt: ">\u20D2", nvHarr: "\u2904", nvinfin: "\u29DE", nvlArr: "\u2902", nvle: "\u2264\u20D2", nvlt: "<\u20D2", nvltrie: "\u22B4\u20D2", nvrArr: "\u2903", nvrtrie: "\u22B5\u20D2", nvsim: "\u223C\u20D2", nwarhk: "\u2923", nwarr: "\u2196", nwArr: "\u21D6", nwarrow: "\u2196", nwnear: "\u2927", Oacute: "\xD3", oacute: "\xF3", oast: "\u229B", Ocirc: "\xD4", ocirc: "\xF4", ocir: "\u229A", Ocy: "\u041E", ocy: "\u043E", odash: "\u229D", Odblac: "\u0150", odblac: "\u0151", odiv: "\u2A38", odot: "\u2299", odsold: "\u29BC", OElig: "\u0152", oelig: "\u0153", ofcir: "\u29BF", Ofr: "\u{1D512}", ofr: "\u{1D52C}", ogon: "\u02DB", Ograve: "\xD2", ograve: "\xF2", ogt: "\u29C1", ohbar: "\u29B5", ohm: "\u03A9", oint: "\u222E", olarr: "\u21BA", olcir: "\u29BE", olcross: "\u29BB", oline: "\u203E", olt: "\u29C0", Omacr: "\u014C", omacr: "\u014D", Omega: "\u03A9", omega: "\u03C9", Omicron: "\u039F", omicron: "\u03BF", omid: "\u29B6", ominus: "\u2296", Oopf: "\u{1D546}", oopf: "\u{1D560}", opar: "\u29B7", OpenCurlyDoubleQuote: "\u201C", OpenCurlyQuote: "\u2018", operp: "\u29B9", oplus: "\u2295", orarr: "\u21BB", Or: "\u2A54", or: "\u2228", ord: "\u2A5D", order: "\u2134", orderof: "\u2134", ordf: "\xAA", ordm: "\xBA", origof: "\u22B6", oror: "\u2A56", orslope: "\u2A57", orv: "\u2A5B", oS: "\u24C8", Oscr: "\u{1D4AA}", oscr: "\u2134", Oslash: "\xD8", oslash: "\xF8", osol: "\u2298", Otilde: "\xD5", otilde: "\xF5", otimesas: "\u2A36", Otimes: "\u2A37", otimes: "\u2297", Ouml: "\xD6", ouml: "\xF6", ovbar: "\u233D", OverBar: "\u203E", OverBrace: "\u23DE", OverBracket: "\u23B4", OverParenthesis: "\u23DC", para: "\xB6", parallel: "\u2225", par: "\u2225", parsim: "\u2AF3", parsl: "\u2AFD", part: "\u2202", PartialD: "\u2202", Pcy: "\u041F", pcy: "\u043F", percnt: "%", period: ".", permil: "\u2030", perp: "\u22A5", pertenk: "\u2031", Pfr: "\u{1D513}", pfr: "\u{1D52D}", Phi: "\u03A6", phi: "\u03C6", phiv: "\u03D5", phmmat: "\u2133", phone: "\u260E", Pi: "\u03A0", pi: "\u03C0", pitchfork: "\u22D4", piv: "\u03D6", planck: "\u210F", planckh: "\u210E", plankv: "\u210F", plusacir: "\u2A23", plusb: "\u229E", pluscir: "\u2A22", plus: "+", plusdo: "\u2214", plusdu: "\u2A25", pluse: "\u2A72", PlusMinus: "\xB1", plusmn: "\xB1", plussim: "\u2A26", plustwo: "\u2A27", pm: "\xB1", Poincareplane: "\u210C", pointint: "\u2A15", popf: "\u{1D561}", Popf: "\u2119", pound: "\xA3", prap: "\u2AB7", Pr: "\u2ABB", pr: "\u227A", prcue: "\u227C", precapprox: "\u2AB7", prec: "\u227A", preccurlyeq: "\u227C", Precedes: "\u227A", PrecedesEqual: "\u2AAF", PrecedesSlantEqual: "\u227C", PrecedesTilde: "\u227E", preceq: "\u2AAF", precnapprox: "\u2AB9", precneqq: "\u2AB5", precnsim: "\u22E8", pre: "\u2AAF", prE: "\u2AB3", precsim: "\u227E", prime: "\u2032", Prime: "\u2033", primes: "\u2119", prnap: "\u2AB9", prnE: "\u2AB5", prnsim: "\u22E8", prod: "\u220F", Product: "\u220F", profalar: "\u232E", profline: "\u2312", profsurf: "\u2313", prop: "\u221D", Proportional: "\u221D", Proportion: "\u2237", propto: "\u221D", prsim: "\u227E", prurel: "\u22B0", Pscr: "\u{1D4AB}", pscr: "\u{1D4C5}", Psi: "\u03A8", psi: "\u03C8", puncsp: "\u2008", Qfr: "\u{1D514}", qfr: "\u{1D52E}", qint: "\u2A0C", qopf: "\u{1D562}", Qopf: "\u211A", qprime: "\u2057", Qscr: "\u{1D4AC}", qscr: "\u{1D4C6}", quaternions: "\u210D", quatint: "\u2A16", quest: "?", questeq: "\u225F", quot: '"', QUOT: '"', rAarr: "\u21DB", race: "\u223D\u0331", Racute: "\u0154", racute: "\u0155", radic: "\u221A", raemptyv: "\u29B3", rang: "\u27E9", Rang: "\u27EB", rangd: "\u2992", range: "\u29A5", rangle: "\u27E9", raquo: "\xBB", rarrap: "\u2975", rarrb: "\u21E5", rarrbfs: "\u2920", rarrc: "\u2933", rarr: "\u2192", Rarr: "\u21A0", rArr: "\u21D2", rarrfs: "\u291E", rarrhk: "\u21AA", rarrlp: "\u21AC", rarrpl: "\u2945", rarrsim: "\u2974", Rarrtl: "\u2916", rarrtl: "\u21A3", rarrw: "\u219D", ratail: "\u291A", rAtail: "\u291C", ratio: "\u2236", rationals: "\u211A", rbarr: "\u290D", rBarr: "\u290F", RBarr: "\u2910", rbbrk: "\u2773", rbrace: "}", rbrack: "]", rbrke: "\u298C", rbrksld: "\u298E", rbrkslu: "\u2990", Rcaron: "\u0158", rcaron: "\u0159", Rcedil: "\u0156", rcedil: "\u0157", rceil: "\u2309", rcub: "}", Rcy: "\u0420", rcy: "\u0440", rdca: "\u2937", rdldhar: "\u2969", rdquo: "\u201D", rdquor: "\u201D", rdsh: "\u21B3", real: "\u211C", realine: "\u211B", realpart: "\u211C", reals: "\u211D", Re: "\u211C", rect: "\u25AD", reg: "\xAE", REG: "\xAE", ReverseElement: "\u220B", ReverseEquilibrium: "\u21CB", ReverseUpEquilibrium: "\u296F", rfisht: "\u297D", rfloor: "\u230B", rfr: "\u{1D52F}", Rfr: "\u211C", rHar: "\u2964", rhard: "\u21C1", rharu: "\u21C0", rharul: "\u296C", Rho: "\u03A1", rho: "\u03C1", rhov: "\u03F1", RightAngleBracket: "\u27E9", RightArrowBar: "\u21E5", rightarrow: "\u2192", RightArrow: "\u2192", Rightarrow: "\u21D2", RightArrowLeftArrow: "\u21C4", rightarrowtail: "\u21A3", RightCeiling: "\u2309", RightDoubleBracket: "\u27E7", RightDownTeeVector: "\u295D", RightDownVectorBar: "\u2955", RightDownVector: "\u21C2", RightFloor: "\u230B", rightharpoondown: "\u21C1", rightharpoonup: "\u21C0", rightleftarrows: "\u21C4", rightleftharpoons: "\u21CC", rightrightarrows: "\u21C9", rightsquigarrow: "\u219D", RightTeeArrow: "\u21A6", RightTee: "\u22A2", RightTeeVector: "\u295B", rightthreetimes: "\u22CC", RightTriangleBar: "\u29D0", RightTriangle: "\u22B3", RightTriangleEqual: "\u22B5", RightUpDownVector: "\u294F", RightUpTeeVector: "\u295C", RightUpVectorBar: "\u2954", RightUpVector: "\u21BE", RightVectorBar: "\u2953", RightVector: "\u21C0", ring: "\u02DA", risingdotseq: "\u2253", rlarr: "\u21C4", rlhar: "\u21CC", rlm: "\u200F", rmoustache: "\u23B1", rmoust: "\u23B1", rnmid: "\u2AEE", roang: "\u27ED", roarr: "\u21FE", robrk: "\u27E7", ropar: "\u2986", ropf: "\u{1D563}", Ropf: "\u211D", roplus: "\u2A2E", rotimes: "\u2A35", RoundImplies: "\u2970", rpar: ")", rpargt: "\u2994", rppolint: "\u2A12", rrarr: "\u21C9", Rrightarrow: "\u21DB", rsaquo: "\u203A", rscr: "\u{1D4C7}", Rscr: "\u211B", rsh: "\u21B1", Rsh: "\u21B1", rsqb: "]", rsquo: "\u2019", rsquor: "\u2019", rthree: "\u22CC", rtimes: "\u22CA", rtri: "\u25B9", rtrie: "\u22B5", rtrif: "\u25B8", rtriltri: "\u29CE", RuleDelayed: "\u29F4", ruluhar: "\u2968", rx: "\u211E", Sacute: "\u015A", sacute: "\u015B", sbquo: "\u201A", scap: "\u2AB8", Scaron: "\u0160", scaron: "\u0161", Sc: "\u2ABC", sc: "\u227B", sccue: "\u227D", sce: "\u2AB0", scE: "\u2AB4", Scedil: "\u015E", scedil: "\u015F", Scirc: "\u015C", scirc: "\u015D", scnap: "\u2ABA", scnE: "\u2AB6", scnsim: "\u22E9", scpolint: "\u2A13", scsim: "\u227F", Scy: "\u0421", scy: "\u0441", sdotb: "\u22A1", sdot: "\u22C5", sdote: "\u2A66", searhk: "\u2925", searr: "\u2198", seArr: "\u21D8", searrow: "\u2198", sect: "\xA7", semi: ";", seswar: "\u2929", setminus: "\u2216", setmn: "\u2216", sext: "\u2736", Sfr: "\u{1D516}", sfr: "\u{1D530}", sfrown: "\u2322", sharp: "\u266F", SHCHcy: "\u0429", shchcy: "\u0449", SHcy: "\u0428", shcy: "\u0448", ShortDownArrow: "\u2193", ShortLeftArrow: "\u2190", shortmid: "\u2223", shortparallel: "\u2225", ShortRightArrow: "\u2192", ShortUpArrow: "\u2191", shy: "\xAD", Sigma: "\u03A3", sigma: "\u03C3", sigmaf: "\u03C2", sigmav: "\u03C2", sim: "\u223C", simdot: "\u2A6A", sime: "\u2243", simeq: "\u2243", simg: "\u2A9E", simgE: "\u2AA0", siml: "\u2A9D", simlE: "\u2A9F", simne: "\u2246", simplus: "\u2A24", simrarr: "\u2972", slarr: "\u2190", SmallCircle: "\u2218", smallsetminus: "\u2216", smashp: "\u2A33", smeparsl: "\u29E4", smid: "\u2223", smile: "\u2323", smt: "\u2AAA", smte: "\u2AAC", smtes: "\u2AAC\uFE00", SOFTcy: "\u042C", softcy: "\u044C", solbar: "\u233F", solb: "\u29C4", sol: "/", Sopf: "\u{1D54A}", sopf: "\u{1D564}", spades: "\u2660", spadesuit: "\u2660", spar: "\u2225", sqcap: "\u2293", sqcaps: "\u2293\uFE00", sqcup: "\u2294", sqcups: "\u2294\uFE00", Sqrt: "\u221A", sqsub: "\u228F", sqsube: "\u2291", sqsubset: "\u228F", sqsubseteq: "\u2291", sqsup: "\u2290", sqsupe: "\u2292", sqsupset: "\u2290", sqsupseteq: "\u2292", square: "\u25A1", Square: "\u25A1", SquareIntersection: "\u2293", SquareSubset: "\u228F", SquareSubsetEqual: "\u2291", SquareSuperset: "\u2290", SquareSupersetEqual: "\u2292", SquareUnion: "\u2294", squarf: "\u25AA", squ: "\u25A1", squf: "\u25AA", srarr: "\u2192", Sscr: "\u{1D4AE}", sscr: "\u{1D4C8}", ssetmn: "\u2216", ssmile: "\u2323", sstarf: "\u22C6", Star: "\u22C6", star: "\u2606", starf: "\u2605", straightepsilon: "\u03F5", straightphi: "\u03D5", strns: "\xAF", sub: "\u2282", Sub: "\u22D0", subdot: "\u2ABD", subE: "\u2AC5", sube: "\u2286", subedot: "\u2AC3", submult: "\u2AC1", subnE: "\u2ACB", subne: "\u228A", subplus: "\u2ABF", subrarr: "\u2979", subset: "\u2282", Subset: "\u22D0", subseteq: "\u2286", subseteqq: "\u2AC5", SubsetEqual: "\u2286", subsetneq: "\u228A", subsetneqq: "\u2ACB", subsim: "\u2AC7", subsub: "\u2AD5", subsup: "\u2AD3", succapprox: "\u2AB8", succ: "\u227B", succcurlyeq: "\u227D", Succeeds: "\u227B", SucceedsEqual: "\u2AB0", SucceedsSlantEqual: "\u227D", SucceedsTilde: "\u227F", succeq: "\u2AB0", succnapprox: "\u2ABA", succneqq: "\u2AB6", succnsim: "\u22E9", succsim: "\u227F", SuchThat: "\u220B", sum: "\u2211", Sum: "\u2211", sung: "\u266A", sup1: "\xB9", sup2: "\xB2", sup3: "\xB3", sup: "\u2283", Sup: "\u22D1", supdot: "\u2ABE", supdsub: "\u2AD8", supE: "\u2AC6", supe: "\u2287", supedot: "\u2AC4", Superset: "\u2283", SupersetEqual: "\u2287", suphsol: "\u27C9", suphsub: "\u2AD7", suplarr: "\u297B", supmult: "\u2AC2", supnE: "\u2ACC", supne: "\u228B", supplus: "\u2AC0", supset: "\u2283", Supset: "\u22D1", supseteq: "\u2287", supseteqq: "\u2AC6", supsetneq: "\u228B", supsetneqq: "\u2ACC", supsim: "\u2AC8", supsub: "\u2AD4", supsup: "\u2AD6", swarhk: "\u2926", swarr: "\u2199", swArr: "\u21D9", swarrow: "\u2199", swnwar: "\u292A", szlig: "\xDF", Tab: "	", target: "\u2316", Tau: "\u03A4", tau: "\u03C4", tbrk: "\u23B4", Tcaron: "\u0164", tcaron: "\u0165", Tcedil: "\u0162", tcedil: "\u0163", Tcy: "\u0422", tcy: "\u0442", tdot: "\u20DB", telrec: "\u2315", Tfr: "\u{1D517}", tfr: "\u{1D531}", there4: "\u2234", therefore: "\u2234", Therefore: "\u2234", Theta: "\u0398", theta: "\u03B8", thetasym: "\u03D1", thetav: "\u03D1", thickapprox: "\u2248", thicksim: "\u223C", ThickSpace: "\u205F\u200A", ThinSpace: "\u2009", thinsp: "\u2009", thkap: "\u2248", thksim: "\u223C", THORN: "\xDE", thorn: "\xFE", tilde: "\u02DC", Tilde: "\u223C", TildeEqual: "\u2243", TildeFullEqual: "\u2245", TildeTilde: "\u2248", timesbar: "\u2A31", timesb: "\u22A0", times: "\xD7", timesd: "\u2A30", tint: "\u222D", toea: "\u2928", topbot: "\u2336", topcir: "\u2AF1", top: "\u22A4", Topf: "\u{1D54B}", topf: "\u{1D565}", topfork: "\u2ADA", tosa: "\u2929", tprime: "\u2034", trade: "\u2122", TRADE: "\u2122", triangle: "\u25B5", triangledown: "\u25BF", triangleleft: "\u25C3", trianglelefteq: "\u22B4", triangleq: "\u225C", triangleright: "\u25B9", trianglerighteq: "\u22B5", tridot: "\u25EC", trie: "\u225C", triminus: "\u2A3A", TripleDot: "\u20DB", triplus: "\u2A39", trisb: "\u29CD", tritime: "\u2A3B", trpezium: "\u23E2", Tscr: "\u{1D4AF}", tscr: "\u{1D4C9}", TScy: "\u0426", tscy: "\u0446", TSHcy: "\u040B", tshcy: "\u045B", Tstrok: "\u0166", tstrok: "\u0167", twixt: "\u226C", twoheadleftarrow: "\u219E", twoheadrightarrow: "\u21A0", Uacute: "\xDA", uacute: "\xFA", uarr: "\u2191", Uarr: "\u219F", uArr: "\u21D1", Uarrocir: "\u2949", Ubrcy: "\u040E", ubrcy: "\u045E", Ubreve: "\u016C", ubreve: "\u016D", Ucirc: "\xDB", ucirc: "\xFB", Ucy: "\u0423", ucy: "\u0443", udarr: "\u21C5", Udblac: "\u0170", udblac: "\u0171", udhar: "\u296E", ufisht: "\u297E", Ufr: "\u{1D518}", ufr: "\u{1D532}", Ugrave: "\xD9", ugrave: "\xF9", uHar: "\u2963", uharl: "\u21BF", uharr: "\u21BE", uhblk: "\u2580", ulcorn: "\u231C", ulcorner: "\u231C", ulcrop: "\u230F", ultri: "\u25F8", Umacr: "\u016A", umacr: "\u016B", uml: "\xA8", UnderBar: "_", UnderBrace: "\u23DF", UnderBracket: "\u23B5", UnderParenthesis: "\u23DD", Union: "\u22C3", UnionPlus: "\u228E", Uogon: "\u0172", uogon: "\u0173", Uopf: "\u{1D54C}", uopf: "\u{1D566}", UpArrowBar: "\u2912", uparrow: "\u2191", UpArrow: "\u2191", Uparrow: "\u21D1", UpArrowDownArrow: "\u21C5", updownarrow: "\u2195", UpDownArrow: "\u2195", Updownarrow: "\u21D5", UpEquilibrium: "\u296E", upharpoonleft: "\u21BF", upharpoonright: "\u21BE", uplus: "\u228E", UpperLeftArrow: "\u2196", UpperRightArrow: "\u2197", upsi: "\u03C5", Upsi: "\u03D2", upsih: "\u03D2", Upsilon: "\u03A5", upsilon: "\u03C5", UpTeeArrow: "\u21A5", UpTee: "\u22A5", upuparrows: "\u21C8", urcorn: "\u231D", urcorner: "\u231D", urcrop: "\u230E", Uring: "\u016E", uring: "\u016F", urtri: "\u25F9", Uscr: "\u{1D4B0}", uscr: "\u{1D4CA}", utdot: "\u22F0", Utilde: "\u0168", utilde: "\u0169", utri: "\u25B5", utrif: "\u25B4", uuarr: "\u21C8", Uuml: "\xDC", uuml: "\xFC", uwangle: "\u29A7", vangrt: "\u299C", varepsilon: "\u03F5", varkappa: "\u03F0", varnothing: "\u2205", varphi: "\u03D5", varpi: "\u03D6", varpropto: "\u221D", varr: "\u2195", vArr: "\u21D5", varrho: "\u03F1", varsigma: "\u03C2", varsubsetneq: "\u228A\uFE00", varsubsetneqq: "\u2ACB\uFE00", varsupsetneq: "\u228B\uFE00", varsupsetneqq: "\u2ACC\uFE00", vartheta: "\u03D1", vartriangleleft: "\u22B2", vartriangleright: "\u22B3", vBar: "\u2AE8", Vbar: "\u2AEB", vBarv: "\u2AE9", Vcy: "\u0412", vcy: "\u0432", vdash: "\u22A2", vDash: "\u22A8", Vdash: "\u22A9", VDash: "\u22AB", Vdashl: "\u2AE6", veebar: "\u22BB", vee: "\u2228", Vee: "\u22C1", veeeq: "\u225A", vellip: "\u22EE", verbar: "|", Verbar: "\u2016", vert: "|", Vert: "\u2016", VerticalBar: "\u2223", VerticalLine: "|", VerticalSeparator: "\u2758", VerticalTilde: "\u2240", VeryThinSpace: "\u200A", Vfr: "\u{1D519}", vfr: "\u{1D533}", vltri: "\u22B2", vnsub: "\u2282\u20D2", vnsup: "\u2283\u20D2", Vopf: "\u{1D54D}", vopf: "\u{1D567}", vprop: "\u221D", vrtri: "\u22B3", Vscr: "\u{1D4B1}", vscr: "\u{1D4CB}", vsubnE: "\u2ACB\uFE00", vsubne: "\u228A\uFE00", vsupnE: "\u2ACC\uFE00", vsupne: "\u228B\uFE00", Vvdash: "\u22AA", vzigzag: "\u299A", Wcirc: "\u0174", wcirc: "\u0175", wedbar: "\u2A5F", wedge: "\u2227", Wedge: "\u22C0", wedgeq: "\u2259", weierp: "\u2118", Wfr: "\u{1D51A}", wfr: "\u{1D534}", Wopf: "\u{1D54E}", wopf: "\u{1D568}", wp: "\u2118", wr: "\u2240", wreath: "\u2240", Wscr: "\u{1D4B2}", wscr: "\u{1D4CC}", xcap: "\u22C2", xcirc: "\u25EF", xcup: "\u22C3", xdtri: "\u25BD", Xfr: "\u{1D51B}", xfr: "\u{1D535}", xharr: "\u27F7", xhArr: "\u27FA", Xi: "\u039E", xi: "\u03BE", xlarr: "\u27F5", xlArr: "\u27F8", xmap: "\u27FC", xnis: "\u22FB", xodot: "\u2A00", Xopf: "\u{1D54F}", xopf: "\u{1D569}", xoplus: "\u2A01", xotime: "\u2A02", xrarr: "\u27F6", xrArr: "\u27F9", Xscr: "\u{1D4B3}", xscr: "\u{1D4CD}", xsqcup: "\u2A06", xuplus: "\u2A04", xutri: "\u25B3", xvee: "\u22C1", xwedge: "\u22C0", Yacute: "\xDD", yacute: "\xFD", YAcy: "\u042F", yacy: "\u044F", Ycirc: "\u0176", ycirc: "\u0177", Ycy: "\u042B", ycy: "\u044B", yen: "\xA5", Yfr: "\u{1D51C}", yfr: "\u{1D536}", YIcy: "\u0407", yicy: "\u0457", Yopf: "\u{1D550}", yopf: "\u{1D56A}", Yscr: "\u{1D4B4}", yscr: "\u{1D4CE}", YUcy: "\u042E", yucy: "\u044E", yuml: "\xFF", Yuml: "\u0178", Zacute: "\u0179", zacute: "\u017A", Zcaron: "\u017D", zcaron: "\u017E", Zcy: "\u0417", zcy: "\u0437", Zdot: "\u017B", zdot: "\u017C", zeetrf: "\u2128", ZeroWidthSpace: "\u200B", Zeta: "\u0396", zeta: "\u03B6", zfr: "\u{1D537}", Zfr: "\u2128", ZHcy: "\u0416", zhcy: "\u0436", zigrarr: "\u21DD", zopf: "\u{1D56B}", Zopf: "\u2124", Zscr: "\u{1D4B5}", zscr: "\u{1D4CF}", zwj: "\u200D", zwnj: "\u200C" };
+    }
+  });
+
+  // node_modules/dom-serializer/node_modules/entities/lib/maps/legacy.json
+  var require_legacy2 = __commonJS({
+    "node_modules/dom-serializer/node_modules/entities/lib/maps/legacy.json"(exports, module) {
+      module.exports = { Aacute: "\xC1", aacute: "\xE1", Acirc: "\xC2", acirc: "\xE2", acute: "\xB4", AElig: "\xC6", aelig: "\xE6", Agrave: "\xC0", agrave: "\xE0", amp: "&", AMP: "&", Aring: "\xC5", aring: "\xE5", Atilde: "\xC3", atilde: "\xE3", Auml: "\xC4", auml: "\xE4", brvbar: "\xA6", Ccedil: "\xC7", ccedil: "\xE7", cedil: "\xB8", cent: "\xA2", copy: "\xA9", COPY: "\xA9", curren: "\xA4", deg: "\xB0", divide: "\xF7", Eacute: "\xC9", eacute: "\xE9", Ecirc: "\xCA", ecirc: "\xEA", Egrave: "\xC8", egrave: "\xE8", ETH: "\xD0", eth: "\xF0", Euml: "\xCB", euml: "\xEB", frac12: "\xBD", frac14: "\xBC", frac34: "\xBE", gt: ">", GT: ">", Iacute: "\xCD", iacute: "\xED", Icirc: "\xCE", icirc: "\xEE", iexcl: "\xA1", Igrave: "\xCC", igrave: "\xEC", iquest: "\xBF", Iuml: "\xCF", iuml: "\xEF", laquo: "\xAB", lt: "<", LT: "<", macr: "\xAF", micro: "\xB5", middot: "\xB7", nbsp: "\xA0", not: "\xAC", Ntilde: "\xD1", ntilde: "\xF1", Oacute: "\xD3", oacute: "\xF3", Ocirc: "\xD4", ocirc: "\xF4", Ograve: "\xD2", ograve: "\xF2", ordf: "\xAA", ordm: "\xBA", Oslash: "\xD8", oslash: "\xF8", Otilde: "\xD5", otilde: "\xF5", Ouml: "\xD6", ouml: "\xF6", para: "\xB6", plusmn: "\xB1", pound: "\xA3", quot: '"', QUOT: '"', raquo: "\xBB", reg: "\xAE", REG: "\xAE", sect: "\xA7", shy: "\xAD", sup1: "\xB9", sup2: "\xB2", sup3: "\xB3", szlig: "\xDF", THORN: "\xDE", thorn: "\xFE", times: "\xD7", Uacute: "\xDA", uacute: "\xFA", Ucirc: "\xDB", ucirc: "\xFB", Ugrave: "\xD9", ugrave: "\xF9", uml: "\xA8", Uuml: "\xDC", uuml: "\xFC", Yacute: "\xDD", yacute: "\xFD", yen: "\xA5", yuml: "\xFF" };
+    }
+  });
+
+  // node_modules/dom-serializer/node_modules/entities/lib/maps/xml.json
+  var require_xml2 = __commonJS({
+    "node_modules/dom-serializer/node_modules/entities/lib/maps/xml.json"(exports, module) {
+      module.exports = { amp: "&", apos: "'", gt: ">", lt: "<", quot: '"' };
+    }
+  });
+
+  // node_modules/dom-serializer/node_modules/entities/lib/maps/decode.json
+  var require_decode2 = __commonJS({
+    "node_modules/dom-serializer/node_modules/entities/lib/maps/decode.json"(exports, module) {
+      module.exports = { "0": 65533, "128": 8364, "130": 8218, "131": 402, "132": 8222, "133": 8230, "134": 8224, "135": 8225, "136": 710, "137": 8240, "138": 352, "139": 8249, "140": 338, "142": 381, "145": 8216, "146": 8217, "147": 8220, "148": 8221, "149": 8226, "150": 8211, "151": 8212, "152": 732, "153": 8482, "154": 353, "155": 8250, "156": 339, "158": 382, "159": 376 };
+    }
+  });
+
+  // node_modules/dom-serializer/node_modules/entities/lib/decode_codepoint.js
+  var require_decode_codepoint2 = __commonJS({
+    "node_modules/dom-serializer/node_modules/entities/lib/decode_codepoint.js"(exports) {
+      "use strict";
+      init_esbuild_process_shim();
+      var __importDefault = exports && exports.__importDefault || function(mod) {
+        return mod && mod.__esModule ? mod : { "default": mod };
+      };
+      Object.defineProperty(exports, "__esModule", { value: true });
+      var decode_json_1 = __importDefault(require_decode2());
+      var fromCodePoint = (
+        // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+        String.fromCodePoint || function(codePoint) {
+          var output = "";
+          if (codePoint > 65535) {
+            codePoint -= 65536;
+            output += String.fromCharCode(codePoint >>> 10 & 1023 | 55296);
+            codePoint = 56320 | codePoint & 1023;
+          }
+          output += String.fromCharCode(codePoint);
+          return output;
+        }
+      );
+      function decodeCodePoint(codePoint) {
+        if (codePoint >= 55296 && codePoint <= 57343 || codePoint > 1114111) {
+          return "\uFFFD";
+        }
+        if (codePoint in decode_json_1.default) {
+          codePoint = decode_json_1.default[codePoint];
+        }
+        return fromCodePoint(codePoint);
+      }
+      exports.default = decodeCodePoint;
+    }
+  });
+
+  // node_modules/dom-serializer/node_modules/entities/lib/decode.js
+  var require_decode3 = __commonJS({
+    "node_modules/dom-serializer/node_modules/entities/lib/decode.js"(exports) {
+      "use strict";
+      init_esbuild_process_shim();
+      var __importDefault = exports && exports.__importDefault || function(mod) {
+        return mod && mod.__esModule ? mod : { "default": mod };
+      };
+      Object.defineProperty(exports, "__esModule", { value: true });
+      exports.decodeHTML = exports.decodeHTMLStrict = exports.decodeXML = void 0;
+      var entities_json_1 = __importDefault(require_entities2());
+      var legacy_json_1 = __importDefault(require_legacy2());
+      var xml_json_1 = __importDefault(require_xml2());
+      var decode_codepoint_1 = __importDefault(require_decode_codepoint2());
+      var strictEntityRe = /&(?:[a-zA-Z0-9]+|#[xX][\da-fA-F]+|#\d+);/g;
+      exports.decodeXML = getStrictDecoder(xml_json_1.default);
+      exports.decodeHTMLStrict = getStrictDecoder(entities_json_1.default);
+      function getStrictDecoder(map2) {
+        var replace = getReplacer(map2);
+        return function(str) {
+          return String(str).replace(strictEntityRe, replace);
+        };
+      }
+      var sorter = function(a, b) {
+        return a < b ? 1 : -1;
+      };
+      exports.decodeHTML = (function() {
+        var legacy = Object.keys(legacy_json_1.default).sort(sorter);
+        var keys2 = Object.keys(entities_json_1.default).sort(sorter);
+        for (var i = 0, j = 0; i < keys2.length; i++) {
+          if (legacy[j] === keys2[i]) {
+            keys2[i] += ";?";
+            j++;
+          } else {
+            keys2[i] += ";";
+          }
+        }
+        var re = new RegExp("&(?:" + keys2.join("|") + "|#[xX][\\da-fA-F]+;?|#\\d+;?)", "g");
+        var replace = getReplacer(entities_json_1.default);
+        function replacer(str) {
+          if (str.substr(-1) !== ";")
+            str += ";";
+          return replace(str);
+        }
+        return function(str) {
+          return String(str).replace(re, replacer);
+        };
+      })();
+      function getReplacer(map2) {
+        return function replace(str) {
+          if (str.charAt(1) === "#") {
+            var secondChar = str.charAt(2);
+            if (secondChar === "X" || secondChar === "x") {
+              return decode_codepoint_1.default(parseInt(str.substr(3), 16));
+            }
+            return decode_codepoint_1.default(parseInt(str.substr(2), 10));
+          }
+          return map2[str.slice(1, -1)] || str;
+        };
+      }
+    }
+  });
+
+  // node_modules/dom-serializer/node_modules/entities/lib/encode.js
+  var require_encode = __commonJS({
+    "node_modules/dom-serializer/node_modules/entities/lib/encode.js"(exports) {
+      "use strict";
+      init_esbuild_process_shim();
+      var __importDefault = exports && exports.__importDefault || function(mod) {
+        return mod && mod.__esModule ? mod : { "default": mod };
+      };
+      Object.defineProperty(exports, "__esModule", { value: true });
+      exports.escapeUTF8 = exports.escape = exports.encodeNonAsciiHTML = exports.encodeHTML = exports.encodeXML = void 0;
+      var xml_json_1 = __importDefault(require_xml2());
+      var inverseXML = getInverseObj(xml_json_1.default);
+      var xmlReplacer = getInverseReplacer(inverseXML);
+      exports.encodeXML = getASCIIEncoder(inverseXML);
+      var entities_json_1 = __importDefault(require_entities2());
+      var inverseHTML = getInverseObj(entities_json_1.default);
+      var htmlReplacer = getInverseReplacer(inverseHTML);
+      exports.encodeHTML = getInverse(inverseHTML, htmlReplacer);
+      exports.encodeNonAsciiHTML = getASCIIEncoder(inverseHTML);
+      function getInverseObj(obj) {
+        return Object.keys(obj).sort().reduce(function(inverse, name) {
+          inverse[obj[name]] = "&" + name + ";";
+          return inverse;
+        }, {});
+      }
+      function getInverseReplacer(inverse) {
+        var single = [];
+        var multiple = [];
+        for (var _i = 0, _a = Object.keys(inverse); _i < _a.length; _i++) {
+          var k = _a[_i];
+          if (k.length === 1) {
+            single.push("\\" + k);
+          } else {
+            multiple.push(k);
+          }
+        }
+        single.sort();
+        for (var start = 0; start < single.length - 1; start++) {
+          var end = start;
+          while (end < single.length - 1 && single[end].charCodeAt(1) + 1 === single[end + 1].charCodeAt(1)) {
+            end += 1;
+          }
+          var count = 1 + end - start;
+          if (count < 3)
+            continue;
+          single.splice(start, count, single[start] + "-" + single[end]);
+        }
+        multiple.unshift("[" + single.join("") + "]");
+        return new RegExp(multiple.join("|"), "g");
+      }
+      var reNonASCII = /(?:[\x80-\uD7FF\uE000-\uFFFF]|[\uD800-\uDBFF][\uDC00-\uDFFF]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?:[^\uD800-\uDBFF]|^)[\uDC00-\uDFFF])/g;
+      var getCodePoint = (
+        // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+        String.prototype.codePointAt != null ? (
+          // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+          function(str) {
+            return str.codePointAt(0);
+          }
+        ) : (
+          // http://mathiasbynens.be/notes/javascript-encoding#surrogate-formulae
+          function(c) {
+            return (c.charCodeAt(0) - 55296) * 1024 + c.charCodeAt(1) - 56320 + 65536;
+          }
+        )
+      );
+      function singleCharReplacer(c) {
+        return "&#x" + (c.length > 1 ? getCodePoint(c) : c.charCodeAt(0)).toString(16).toUpperCase() + ";";
+      }
+      function getInverse(inverse, re) {
+        return function(data) {
+          return data.replace(re, function(name) {
+            return inverse[name];
+          }).replace(reNonASCII, singleCharReplacer);
+        };
+      }
+      var reEscapeChars = new RegExp(xmlReplacer.source + "|" + reNonASCII.source, "g");
+      function escape(data) {
+        return data.replace(reEscapeChars, singleCharReplacer);
+      }
+      exports.escape = escape;
+      function escapeUTF8(data) {
+        return data.replace(xmlReplacer, singleCharReplacer);
+      }
+      exports.escapeUTF8 = escapeUTF8;
+      function getASCIIEncoder(obj) {
+        return function(data) {
+          return data.replace(reEscapeChars, function(c) {
+            return obj[c] || singleCharReplacer(c);
+          });
+        };
+      }
+    }
+  });
+
+  // node_modules/dom-serializer/node_modules/entities/lib/index.js
+  var require_lib2 = __commonJS({
+    "node_modules/dom-serializer/node_modules/entities/lib/index.js"(exports) {
+      "use strict";
+      init_esbuild_process_shim();
+      Object.defineProperty(exports, "__esModule", { value: true });
+      exports.decodeXMLStrict = exports.decodeHTML5Strict = exports.decodeHTML4Strict = exports.decodeHTML5 = exports.decodeHTML4 = exports.decodeHTMLStrict = exports.decodeHTML = exports.decodeXML = exports.encodeHTML5 = exports.encodeHTML4 = exports.escapeUTF8 = exports.escape = exports.encodeNonAsciiHTML = exports.encodeHTML = exports.encodeXML = exports.encode = exports.decodeStrict = exports.decode = void 0;
+      var decode_1 = require_decode3();
+      var encode_1 = require_encode();
+      function decode(data, level) {
+        return (!level || level <= 0 ? decode_1.decodeXML : decode_1.decodeHTML)(data);
+      }
+      exports.decode = decode;
+      function decodeStrict(data, level) {
+        return (!level || level <= 0 ? decode_1.decodeXML : decode_1.decodeHTMLStrict)(data);
+      }
+      exports.decodeStrict = decodeStrict;
+      function encode(data, level) {
+        return (!level || level <= 0 ? encode_1.encodeXML : encode_1.encodeHTML)(data);
+      }
+      exports.encode = encode;
+      var encode_2 = require_encode();
+      Object.defineProperty(exports, "encodeXML", { enumerable: true, get: function() {
+        return encode_2.encodeXML;
+      } });
+      Object.defineProperty(exports, "encodeHTML", { enumerable: true, get: function() {
+        return encode_2.encodeHTML;
+      } });
+      Object.defineProperty(exports, "encodeNonAsciiHTML", { enumerable: true, get: function() {
+        return encode_2.encodeNonAsciiHTML;
+      } });
+      Object.defineProperty(exports, "escape", { enumerable: true, get: function() {
+        return encode_2.escape;
+      } });
+      Object.defineProperty(exports, "escapeUTF8", { enumerable: true, get: function() {
+        return encode_2.escapeUTF8;
+      } });
+      Object.defineProperty(exports, "encodeHTML4", { enumerable: true, get: function() {
+        return encode_2.encodeHTML;
+      } });
+      Object.defineProperty(exports, "encodeHTML5", { enumerable: true, get: function() {
+        return encode_2.encodeHTML;
+      } });
+      var decode_2 = require_decode3();
+      Object.defineProperty(exports, "decodeXML", { enumerable: true, get: function() {
+        return decode_2.decodeXML;
+      } });
+      Object.defineProperty(exports, "decodeHTML", { enumerable: true, get: function() {
+        return decode_2.decodeHTML;
+      } });
+      Object.defineProperty(exports, "decodeHTMLStrict", { enumerable: true, get: function() {
+        return decode_2.decodeHTMLStrict;
+      } });
+      Object.defineProperty(exports, "decodeHTML4", { enumerable: true, get: function() {
+        return decode_2.decodeHTML;
+      } });
+      Object.defineProperty(exports, "decodeHTML5", { enumerable: true, get: function() {
+        return decode_2.decodeHTML;
+      } });
+      Object.defineProperty(exports, "decodeHTML4Strict", { enumerable: true, get: function() {
+        return decode_2.decodeHTMLStrict;
+      } });
+      Object.defineProperty(exports, "decodeHTML5Strict", { enumerable: true, get: function() {
+        return decode_2.decodeHTMLStrict;
+      } });
+      Object.defineProperty(exports, "decodeXMLStrict", { enumerable: true, get: function() {
+        return decode_2.decodeXML;
+      } });
+    }
+  });
+
+  // node_modules/dom-serializer/foreignNames.json
+  var require_foreignNames = __commonJS({
+    "node_modules/dom-serializer/foreignNames.json"(exports, module) {
+      module.exports = {
+        elementNames: {
+          altglyph: "altGlyph",
+          altglyphdef: "altGlyphDef",
+          altglyphitem: "altGlyphItem",
+          animatecolor: "animateColor",
+          animatemotion: "animateMotion",
+          animatetransform: "animateTransform",
+          clippath: "clipPath",
+          feblend: "feBlend",
+          fecolormatrix: "feColorMatrix",
+          fecomponenttransfer: "feComponentTransfer",
+          fecomposite: "feComposite",
+          feconvolvematrix: "feConvolveMatrix",
+          fediffuselighting: "feDiffuseLighting",
+          fedisplacementmap: "feDisplacementMap",
+          fedistantlight: "feDistantLight",
+          fedropshadow: "feDropShadow",
+          feflood: "feFlood",
+          fefunca: "feFuncA",
+          fefuncb: "feFuncB",
+          fefuncg: "feFuncG",
+          fefuncr: "feFuncR",
+          fegaussianblur: "feGaussianBlur",
+          feimage: "feImage",
+          femerge: "feMerge",
+          femergenode: "feMergeNode",
+          femorphology: "feMorphology",
+          feoffset: "feOffset",
+          fepointlight: "fePointLight",
+          fespecularlighting: "feSpecularLighting",
+          fespotlight: "feSpotLight",
+          fetile: "feTile",
+          feturbulence: "feTurbulence",
+          foreignobject: "foreignObject",
+          glyphref: "glyphRef",
+          lineargradient: "linearGradient",
+          radialgradient: "radialGradient",
+          textpath: "textPath"
+        },
+        attributeNames: {
+          definitionurl: "definitionURL",
+          attributename: "attributeName",
+          attributetype: "attributeType",
+          basefrequency: "baseFrequency",
+          baseprofile: "baseProfile",
+          calcmode: "calcMode",
+          clippathunits: "clipPathUnits",
+          diffuseconstant: "diffuseConstant",
+          edgemode: "edgeMode",
+          filterunits: "filterUnits",
+          glyphref: "glyphRef",
+          gradienttransform: "gradientTransform",
+          gradientunits: "gradientUnits",
+          kernelmatrix: "kernelMatrix",
+          kernelunitlength: "kernelUnitLength",
+          keypoints: "keyPoints",
+          keysplines: "keySplines",
+          keytimes: "keyTimes",
+          lengthadjust: "lengthAdjust",
+          limitingconeangle: "limitingConeAngle",
+          markerheight: "markerHeight",
+          markerunits: "markerUnits",
+          markerwidth: "markerWidth",
+          maskcontentunits: "maskContentUnits",
+          maskunits: "maskUnits",
+          numoctaves: "numOctaves",
+          pathlength: "pathLength",
+          patterncontentunits: "patternContentUnits",
+          patterntransform: "patternTransform",
+          patternunits: "patternUnits",
+          pointsatx: "pointsAtX",
+          pointsaty: "pointsAtY",
+          pointsatz: "pointsAtZ",
+          preservealpha: "preserveAlpha",
+          preserveaspectratio: "preserveAspectRatio",
+          primitiveunits: "primitiveUnits",
+          refx: "refX",
+          refy: "refY",
+          repeatcount: "repeatCount",
+          repeatdur: "repeatDur",
+          requiredextensions: "requiredExtensions",
+          requiredfeatures: "requiredFeatures",
+          specularconstant: "specularConstant",
+          specularexponent: "specularExponent",
+          spreadmethod: "spreadMethod",
+          startoffset: "startOffset",
+          stddeviation: "stdDeviation",
+          stitchtiles: "stitchTiles",
+          surfacescale: "surfaceScale",
+          systemlanguage: "systemLanguage",
+          tablevalues: "tableValues",
+          targetx: "targetX",
+          targety: "targetY",
+          textlength: "textLength",
+          viewbox: "viewBox",
+          viewtarget: "viewTarget",
+          xchannelselector: "xChannelSelector",
+          ychannelselector: "yChannelSelector",
+          zoomandpan: "zoomAndPan"
+        }
+      };
+    }
+  });
+
+  // node_modules/dom-serializer/index.js
+  var require_dom_serializer = __commonJS({
+    "node_modules/dom-serializer/index.js"(exports, module) {
+      init_esbuild_process_shim();
+      var ElementType4 = require_lib();
+      var entities = require_lib2();
+      var foreignNames = require_foreignNames();
+      foreignNames.elementNames.__proto__ = null;
+      foreignNames.attributeNames.__proto__ = null;
+      var unencodedElements = {
+        __proto__: null,
+        style: true,
+        script: true,
+        xmp: true,
+        iframe: true,
+        noembed: true,
+        noframes: true,
+        plaintext: true,
+        noscript: true
+      };
+      function formatAttrs(attributes, opts) {
+        if (!attributes) return;
+        var output = "";
+        var value;
+        for (var key in attributes) {
+          value = attributes[key];
+          if (output) {
+            output += " ";
+          }
+          if (opts.xmlMode === "foreign") {
+            key = foreignNames.attributeNames[key] || key;
+          }
+          output += key;
+          if (value !== null && value !== "" || opts.xmlMode) {
+            output += '="' + (opts.decodeEntities ? entities.encodeXML(value) : value.replace(/\"/g, "&quot;")) + '"';
+          }
+        }
+        return output;
+      }
+      var singleTag = {
+        __proto__: null,
+        area: true,
+        base: true,
+        basefont: true,
+        br: true,
+        col: true,
+        command: true,
+        embed: true,
+        frame: true,
+        hr: true,
+        img: true,
+        input: true,
+        isindex: true,
+        keygen: true,
+        link: true,
+        meta: true,
+        param: true,
+        source: true,
+        track: true,
+        wbr: true
+      };
+      var render = module.exports = function(dom, opts) {
+        if (!Array.isArray(dom) && !dom.cheerio) dom = [dom];
+        opts = opts || {};
+        var output = "";
+        for (var i = 0; i < dom.length; i++) {
+          var elem = dom[i];
+          if (elem.type === "root") output += render(elem.children, opts);
+          else if (ElementType4.isTag(elem)) output += renderTag(elem, opts);
+          else if (elem.type === ElementType4.Directive)
+            output += renderDirective(elem);
+          else if (elem.type === ElementType4.Comment) output += renderComment(elem);
+          else if (elem.type === ElementType4.CDATA) output += renderCdata(elem);
+          else output += renderText(elem, opts);
+        }
+        return output;
+      };
+      var foreignModeIntegrationPoints = [
+        "mi",
+        "mo",
+        "mn",
+        "ms",
+        "mtext",
+        "annotation-xml",
+        "foreignObject",
+        "desc",
+        "title"
+      ];
+      function renderTag(elem, opts) {
+        if (opts.xmlMode === "foreign") {
+          elem.name = foreignNames.elementNames[elem.name] || elem.name;
+          if (elem.parent && foreignModeIntegrationPoints.indexOf(elem.parent.name) >= 0)
+            opts = Object.assign({}, opts, { xmlMode: false });
+        }
+        if (!opts.xmlMode && ["svg", "math"].indexOf(elem.name) >= 0) {
+          opts = Object.assign({}, opts, { xmlMode: "foreign" });
+        }
+        var tag = "<" + elem.name;
+        var attribs = formatAttrs(elem.attribs, opts);
+        if (attribs) {
+          tag += " " + attribs;
+        }
+        if (opts.xmlMode && (!elem.children || elem.children.length === 0)) {
+          tag += "/>";
+        } else {
+          tag += ">";
+          if (elem.children) {
+            tag += render(elem.children, opts);
+          }
+          if (!singleTag[elem.name] || opts.xmlMode) {
+            tag += "</" + elem.name + ">";
+          }
+        }
+        return tag;
+      }
+      function renderDirective(elem) {
+        return "<" + elem.data + ">";
+      }
+      function renderText(elem, opts) {
+        var data = elem.data || "";
+        if (opts.decodeEntities && !(elem.parent && elem.parent.name in unencodedElements)) {
+          data = entities.encodeXML(data);
+        }
+        return data;
+      }
+      function renderCdata(elem) {
+        return "<![CDATA[" + elem.children[0].data + "]]>";
+      }
+      function renderComment(elem) {
+        return "<!--" + elem.data + "-->";
+      }
+    }
+  });
+
+  // node_modules/domutils/lib/stringify.js
+  var require_stringify = __commonJS({
+    "node_modules/domutils/lib/stringify.js"(exports, module) {
+      init_esbuild_process_shim();
+      var ElementType4 = require_domelementtype();
+      var getOuterHTML2 = require_dom_serializer();
+      var isTag = ElementType4.isTag;
+      module.exports = {
+        getInnerHTML: getInnerHTML2,
+        getOuterHTML: getOuterHTML2,
+        getText
+      };
+      function getInnerHTML2(elem, opts) {
+        return elem.children ? elem.children.map(function(elem2) {
+          return getOuterHTML2(elem2, opts);
+        }).join("") : "";
+      }
+      function getText(elem) {
+        if (Array.isArray(elem)) return elem.map(getText).join("");
+        if (isTag(elem)) return elem.name === "br" ? "\n" : getText(elem.children);
+        if (elem.type === ElementType4.CDATA) return getText(elem.children);
+        if (elem.type === ElementType4.Text) return elem.data;
+        return "";
+      }
+    }
+  });
+
+  // node_modules/domutils/lib/traversal.js
+  var require_traversal = __commonJS({
+    "node_modules/domutils/lib/traversal.js"(exports) {
+      init_esbuild_process_shim();
+      var getChildren = exports.getChildren = function(elem) {
+        return elem.children;
+      };
+      var getParent = exports.getParent = function(elem) {
+        return elem.parent;
+      };
+      exports.getSiblings = function(elem) {
+        var parent = getParent(elem);
+        return parent ? getChildren(parent) : [elem];
+      };
+      exports.getAttributeValue = function(elem, name) {
+        return elem.attribs && elem.attribs[name];
+      };
+      exports.hasAttrib = function(elem, name) {
+        return !!elem.attribs && hasOwnProperty.call(elem.attribs, name);
+      };
+      exports.getName = function(elem) {
+        return elem.name;
+      };
+    }
+  });
+
+  // node_modules/domutils/lib/manipulation.js
+  var require_manipulation = __commonJS({
+    "node_modules/domutils/lib/manipulation.js"(exports) {
+      init_esbuild_process_shim();
+      exports.removeElement = function(elem) {
+        if (elem.prev) elem.prev.next = elem.next;
+        if (elem.next) elem.next.prev = elem.prev;
+        if (elem.parent) {
+          var childs = elem.parent.children;
+          childs.splice(childs.lastIndexOf(elem), 1);
+        }
+      };
+      exports.replaceElement = function(elem, replacement) {
+        var prev = replacement.prev = elem.prev;
+        if (prev) {
+          prev.next = replacement;
+        }
+        var next = replacement.next = elem.next;
+        if (next) {
+          next.prev = replacement;
+        }
+        var parent = replacement.parent = elem.parent;
+        if (parent) {
+          var childs = parent.children;
+          childs[childs.lastIndexOf(elem)] = replacement;
+        }
+      };
+      exports.appendChild = function(elem, child) {
+        child.parent = elem;
+        if (elem.children.push(child) !== 1) {
+          var sibling = elem.children[elem.children.length - 2];
+          sibling.next = child;
+          child.prev = sibling;
+          child.next = null;
+        }
+      };
+      exports.append = function(elem, next) {
+        var parent = elem.parent, currNext = elem.next;
+        next.next = currNext;
+        next.prev = elem;
+        elem.next = next;
+        next.parent = parent;
+        if (currNext) {
+          currNext.prev = next;
+          if (parent) {
+            var childs = parent.children;
+            childs.splice(childs.lastIndexOf(currNext), 0, next);
+          }
+        } else if (parent) {
+          parent.children.push(next);
+        }
+      };
+      exports.prepend = function(elem, prev) {
+        var parent = elem.parent;
+        if (parent) {
+          var childs = parent.children;
+          childs.splice(childs.lastIndexOf(elem), 0, prev);
+        }
+        if (elem.prev) {
+          elem.prev.next = prev;
+        }
+        prev.parent = parent;
+        prev.prev = elem.prev;
+        prev.next = elem;
+        elem.prev = prev;
+      };
+    }
+  });
+
+  // node_modules/domutils/lib/querying.js
+  var require_querying = __commonJS({
+    "node_modules/domutils/lib/querying.js"(exports, module) {
+      init_esbuild_process_shim();
+      var isTag = require_domelementtype().isTag;
+      module.exports = {
+        filter: filter2,
+        find: find2,
+        findOneChild,
+        findOne,
+        existsOne,
+        findAll
+      };
+      function filter2(test, element, recurse, limit) {
+        if (!Array.isArray(element)) element = [element];
+        if (typeof limit !== "number" || !isFinite(limit)) {
+          limit = Infinity;
+        }
+        return find2(test, element, recurse !== false, limit);
+      }
+      function find2(test, elems, recurse, limit) {
+        var result2 = [], childs;
+        for (var i = 0, j = elems.length; i < j; i++) {
+          if (test(elems[i])) {
+            result2.push(elems[i]);
+            if (--limit <= 0) break;
+          }
+          childs = elems[i].children;
+          if (recurse && childs && childs.length > 0) {
+            childs = find2(test, childs, recurse, limit);
+            result2 = result2.concat(childs);
+            limit -= childs.length;
+            if (limit <= 0) break;
+          }
+        }
+        return result2;
+      }
+      function findOneChild(test, elems) {
+        for (var i = 0, l = elems.length; i < l; i++) {
+          if (test(elems[i])) return elems[i];
+        }
+        return null;
+      }
+      function findOne(test, elems) {
+        var elem = null;
+        for (var i = 0, l = elems.length; i < l && !elem; i++) {
+          if (!isTag(elems[i])) {
+            continue;
+          } else if (test(elems[i])) {
+            elem = elems[i];
+          } else if (elems[i].children.length > 0) {
+            elem = findOne(test, elems[i].children);
+          }
+        }
+        return elem;
+      }
+      function existsOne(test, elems) {
+        for (var i = 0, l = elems.length; i < l; i++) {
+          if (isTag(elems[i]) && (test(elems[i]) || elems[i].children.length > 0 && existsOne(test, elems[i].children))) {
+            return true;
+          }
+        }
+        return false;
+      }
+      function findAll(test, rootElems) {
+        var result2 = [];
+        var stack = rootElems.slice();
+        while (stack.length) {
+          var elem = stack.shift();
+          if (!isTag(elem)) continue;
+          if (elem.children && elem.children.length > 0) {
+            stack.unshift.apply(stack, elem.children);
+          }
+          if (test(elem)) result2.push(elem);
+        }
+        return result2;
+      }
+    }
+  });
+
+  // node_modules/domutils/lib/legacy.js
+  var require_legacy3 = __commonJS({
+    "node_modules/domutils/lib/legacy.js"(exports) {
+      init_esbuild_process_shim();
+      var ElementType4 = require_domelementtype();
+      var isTag = exports.isTag = ElementType4.isTag;
+      exports.testElement = function(options, element) {
+        for (var key in options) {
+          if (!options.hasOwnProperty(key)) ;
+          else if (key === "tag_name") {
+            if (!isTag(element) || !options.tag_name(element.name)) {
+              return false;
+            }
+          } else if (key === "tag_type") {
+            if (!options.tag_type(element.type)) return false;
+          } else if (key === "tag_contains") {
+            if (isTag(element) || !options.tag_contains(element.data)) {
+              return false;
+            }
+          } else if (!element.attribs || !options[key](element.attribs[key])) {
+            return false;
+          }
+        }
+        return true;
+      };
+      var Checks = {
+        tag_name: function(name) {
+          if (typeof name === "function") {
+            return function(elem) {
+              return isTag(elem) && name(elem.name);
+            };
+          } else if (name === "*") {
+            return isTag;
+          } else {
+            return function(elem) {
+              return isTag(elem) && elem.name === name;
+            };
+          }
+        },
+        tag_type: function(type) {
+          if (typeof type === "function") {
+            return function(elem) {
+              return type(elem.type);
+            };
+          } else {
+            return function(elem) {
+              return elem.type === type;
+            };
+          }
+        },
+        tag_contains: function(data) {
+          if (typeof data === "function") {
+            return function(elem) {
+              return !isTag(elem) && data(elem.data);
+            };
+          } else {
+            return function(elem) {
+              return !isTag(elem) && elem.data === data;
+            };
+          }
+        }
+      };
+      function getAttribCheck(attrib, value) {
+        if (typeof value === "function") {
+          return function(elem) {
+            return elem.attribs && value(elem.attribs[attrib]);
+          };
+        } else {
+          return function(elem) {
+            return elem.attribs && elem.attribs[attrib] === value;
+          };
+        }
+      }
+      function combineFuncs(a, b) {
+        return function(elem) {
+          return a(elem) || b(elem);
+        };
+      }
+      exports.getElements = function(options, element, recurse, limit) {
+        var funcs = Object.keys(options).map(function(key) {
+          var value = options[key];
+          return key in Checks ? Checks[key](value) : getAttribCheck(key, value);
+        });
+        return funcs.length === 0 ? [] : this.filter(
+          funcs.reduce(combineFuncs),
+          element,
+          recurse,
+          limit
+        );
+      };
+      exports.getElementById = function(id, element, recurse) {
+        if (!Array.isArray(element)) element = [element];
+        return this.findOne(getAttribCheck("id", id), element, recurse !== false);
+      };
+      exports.getElementsByTagName = function(name, element, recurse, limit) {
+        return this.filter(Checks.tag_name(name), element, recurse, limit);
+      };
+      exports.getElementsByTagType = function(type, element, recurse, limit) {
+        return this.filter(Checks.tag_type(type), element, recurse, limit);
+      };
+    }
+  });
+
+  // node_modules/domutils/lib/helpers.js
+  var require_helpers = __commonJS({
+    "node_modules/domutils/lib/helpers.js"(exports) {
+      init_esbuild_process_shim();
+      exports.removeSubsets = function(nodes) {
+        var idx = nodes.length, node, ancestor, replace;
+        while (--idx > -1) {
+          node = ancestor = nodes[idx];
+          nodes[idx] = null;
+          replace = true;
+          while (ancestor) {
+            if (nodes.indexOf(ancestor) > -1) {
+              replace = false;
+              nodes.splice(idx, 1);
+              break;
+            }
+            ancestor = ancestor.parent;
+          }
+          if (replace) {
+            nodes[idx] = node;
+          }
+        }
+        return nodes;
+      };
+      var POSITION = {
+        DISCONNECTED: 1,
+        PRECEDING: 2,
+        FOLLOWING: 4,
+        CONTAINS: 8,
+        CONTAINED_BY: 16
+      };
+      var comparePos = exports.compareDocumentPosition = function(nodeA, nodeB) {
+        var aParents = [];
+        var bParents = [];
+        var current, sharedParent, siblings, aSibling, bSibling, idx;
+        if (nodeA === nodeB) {
+          return 0;
+        }
+        current = nodeA;
+        while (current) {
+          aParents.unshift(current);
+          current = current.parent;
+        }
+        current = nodeB;
+        while (current) {
+          bParents.unshift(current);
+          current = current.parent;
+        }
+        idx = 0;
+        while (aParents[idx] === bParents[idx]) {
+          idx++;
+        }
+        if (idx === 0) {
+          return POSITION.DISCONNECTED;
+        }
+        sharedParent = aParents[idx - 1];
+        siblings = sharedParent.children;
+        aSibling = aParents[idx];
+        bSibling = bParents[idx];
+        if (siblings.indexOf(aSibling) > siblings.indexOf(bSibling)) {
+          if (sharedParent === nodeB) {
+            return POSITION.FOLLOWING | POSITION.CONTAINED_BY;
+          }
+          return POSITION.FOLLOWING;
+        } else {
+          if (sharedParent === nodeA) {
+            return POSITION.PRECEDING | POSITION.CONTAINS;
+          }
+          return POSITION.PRECEDING;
+        }
+      };
+      exports.uniqueSort = function(nodes) {
+        var idx = nodes.length, node, position;
+        nodes = nodes.slice();
+        while (--idx > -1) {
+          node = nodes[idx];
+          position = nodes.indexOf(node);
+          if (position > -1 && position < idx) {
+            nodes.splice(idx, 1);
+          }
+        }
+        nodes.sort(function(a, b) {
+          var relative = comparePos(a, b);
+          if (relative & POSITION.PRECEDING) {
+            return -1;
+          } else if (relative & POSITION.FOLLOWING) {
+            return 1;
+          }
+          return 0;
+        });
+        return nodes;
+      };
+    }
+  });
+
+  // node_modules/domutils/index.js
+  var require_domutils = __commonJS({
+    "node_modules/domutils/index.js"(exports, module) {
+      init_esbuild_process_shim();
+      var DomUtils = module.exports;
+      [
+        require_stringify(),
+        require_traversal(),
+        require_manipulation(),
+        require_querying(),
+        require_legacy3(),
+        require_helpers()
+      ].forEach(function(ext) {
+        Object.keys(ext).forEach(function(key) {
+          DomUtils[key] = ext[key].bind(DomUtils);
+        });
+      });
+    }
+  });
+
+  // src/dom.ts
+  var import_domelementtype, import_Parser, import_domhandler, import_domutils, htmlparser, parseDOM, createElement, createTextNode, cloneNode, appendChild, removeElement, firstChild, lastChild, nextSibling, nextNode, nodeNextBranch, getElementById, getElementsByTagName, normalizeDOM, prettyDOM, getInnerHTML, getOuterHTML;
+  var init_dom = __esm({
+    "src/dom.ts"() {
+      "use strict";
+      init_esbuild_process_shim();
+      import_domelementtype = __toESM(require_domelementtype());
+      import_Parser = __toESM(require_Parser());
+      import_domhandler = __toESM(require_domhandler());
+      import_domutils = __toESM(require_domutils());
+      htmlparser = { Parser: import_Parser.default, DomHandler: import_domhandler.default };
+      parseDOM = function(string, options) {
+        if (!options) {
+          options = {
+            decodeEntities: true,
+            lowerCaseTags: true,
+            xmlMode: true
+          };
+        }
+        let out = null;
+        const handler = new htmlparser.DomHandler(function(error, parsedDOM) {
+          if (error) {
+            throw error;
+          } else {
+            return out = parsedDOM;
+          }
+        });
+        const parser = new htmlparser.Parser(handler, options);
+        parser.write(string);
+        parser.done();
+        return out;
+      };
+      createElement = function(tagName, attribs) {
+        if (attribs == null) {
+          attribs = {};
+        }
+        return {
+          type: import_domelementtype.default.Tag,
+          name: tagName.toLowerCase(),
+          attribs,
+          children: []
+        };
+      };
+      createTextNode = (text) => ({
+        type: import_domelementtype.default.Text,
+        data: text
+      });
+      cloneNode = function(node) {
+        const clone2 = Object.assign({}, node);
+        if (clone2.children) {
+          clone2.children = [];
+          for (var each2 of Array.from(node.children)) {
+            import_domutils.default.appendChild(clone2, cloneNode(each2));
+          }
+        }
+        return clone2;
+      };
+      appendChild = (parent, child) => import_domutils.default.appendChild(parent, child);
+      removeElement = (element) => import_domutils.default.removeElement(element);
+      firstChild = (parent) => parent.children != null ? parent.children[0] : void 0;
+      lastChild = function(parent) {
+        let children;
+        if (children = parent.children) {
+          return children[children.length - 1];
+        }
+        return null;
+      };
+      nextSibling = (node) => node.next;
+      nextNode = function(node) {
+        let first2;
+        if (first2 = firstChild(node)) {
+          return first2;
+        } else {
+          let next = nextSibling(node);
+          if (next) {
+            return next;
+          } else {
+            let {
+              parent
+            } = node;
+            while (parent) {
+              next = nextSibling(parent);
+              if (next) {
+                return next;
+              }
+              ({
+                parent
+              } = parent);
+            }
+            return null;
+          }
+        }
+      };
+      nodeNextBranch = function(node) {
+        let next;
+        if (next = nextSibling(node)) {
+          return next;
+        } else {
+          let p = node.parent;
+          while (p) {
+            if (next = nextSibling(p)) {
+              return next;
+            }
+            p = p.parent;
+          }
+          return null;
+        }
+      };
+      getElementById = (id, element, recurse) => import_domutils.default.getElementById(id, element);
+      getElementsByTagName = (name, element, recurse, limit) => import_domutils.default.getElementsByTagName(name, element, recurse, limit);
+      normalizeDOM = function(element, skip) {
+        if (skip == null) {
+          skip = {};
+        }
+        if (skip[element.name]) {
+          return;
+        }
+        if ((element.children != null ? element.children.length : void 0) > 0) {
+          return Array.from(element.children.slice()).map((each2) => each2.type === import_domelementtype.default.Text ? removeElement(each2) : normalizeDOM(each2, skip));
+        }
+      };
+      prettyDOM = function(element, skip, trimEmpty, indent) {
+        if (skip == null) {
+          skip = {};
+        }
+        if (trimEmpty == null) {
+          trimEmpty = {};
+        }
+        if (indent == null) {
+          indent = "\n";
+        }
+        if (skip[element.name]) {
+          return;
+        }
+        if (element.children.length > 0) {
+          const childIndent = indent + "  ";
+          for (var each2 of Array.from(element.children.slice())) {
+            import_domutils.default.prepend(each2, createTextNode(childIndent));
+            prettyDOM(each2, skip, trimEmpty, childIndent);
+          }
+          return import_domutils.default.append(lastChild(element), createTextNode(indent));
+        }
+      };
+      getInnerHTML = (node, options) => import_domutils.default.getInnerHTML(node, options);
+      getOuterHTML = (node, options) => import_domutils.default.getOuterHTML(node, options);
+    }
+  });
+
+  // src/attributed-string-from-bml.ts
+  function fromInlineBMLString(inlineBMLString) {
+    let result2 = null;
+    const handler = new htmlparser2.DomHandler((error, dom) => {
+      if (error) {
+        return console.log(error);
+      } else {
+        return result2 = fromInlineBML(dom);
+      }
+    });
+    const parser = new htmlparser2.Parser(
+      handler,
+      {
+        decodeEntities: true,
+        lowerCaseTags: true
+      }
+    );
+    parser.write(inlineBMLString);
+    parser.done();
+    return result2;
+  }
+  function fromInlineBML(domArray) {
+    if (domArray.length === 0) {
+      new AttributedString();
+    }
+    if (domArray.length === 1 && domArray[0].type === import_domelementtype2.default.Text) {
+      return new AttributedString(domArray[0].data);
+    } else {
+      const attributedString = new AttributedString();
+      for (var each2 of Array.from(domArray)) {
+        addDOMNodeToAttributedString(each2, attributedString);
+      }
+      return attributedString;
+    }
+  }
+  function validateInlineBML(inlineBMLContainer) {
+    const end = nodeNextBranch(inlineBMLContainer);
+    let each2 = nextNode(inlineBMLContainer);
+    return (() => {
+      const result2 = [];
+      while (each2 !== end) {
+        var tagName;
+        if (tagName = each2.name) {
+          assert(bmlTags[tagName], `Unexpected tagName '${tagName}' in 'P'`);
+        }
+        result2.push(each2 = nextNode(each2));
+      }
+      return result2;
+    })();
+  }
+  function inlineBMLToText(inlineBMLContainer) {
+    if (inlineBMLContainer) {
+      const end = nodeNextBranch(inlineBMLContainer);
+      let each2 = nextNode(inlineBMLContainer);
+      const text = [];
+      while (each2 !== end) {
+        var {
+          type
+        } = each2;
+        if (type === import_domelementtype2.default.Text) {
+          text.push(each2.data);
+        } else if (type === import_domelementtype2.default.Tag && !firstChild(each2)) {
+          var tagName = each2.name;
+          if (tagName === "br") {
+            text.push(AttributedString.LineSeparatorCharacter);
+          } else if (tagName === "img") {
+            text.push(AttributedString.ObjectReplacementCharacter);
+          }
+        }
+        each2 = nextNode(each2);
+      }
+      return text.join("");
+    } else {
+      return "";
+    }
+  }
+  var import_domelementtype2, import_Parser2, import_domhandler2, htmlparser2, addDOMNodeToAttributedString;
+  var init_attributed_string_from_bml = __esm({
+    "src/attributed-string-from-bml.ts"() {
+      "use strict";
+      init_esbuild_process_shim();
+      init_attributed_string();
+      init_attributed_string_bml_tags();
+      init_item_serializer();
+      import_domelementtype2 = __toESM(require_domelementtype());
+      import_Parser2 = __toESM(require_Parser());
+      import_domhandler2 = __toESM(require_domhandler());
+      init_util();
+      init_dom();
+      htmlparser2 = { Parser: import_Parser2.default, DomHandler: import_domhandler2.default };
+      addDOMNodeToAttributedString = function(node, attributedString) {
+        const {
+          type
+        } = node;
+        if (type === import_domelementtype2.default.Text) {
+          return attributedString.appendText(new AttributedString(ItemSerializer.replaceParagraphBreaks(node.data, "")));
+        } else if (type === import_domelementtype2.default.Tag) {
+          const tagStart = attributedString.getLength();
+          let each2 = firstChild(node);
+          if (each2) {
+            while (each2) {
+              addDOMNodeToAttributedString(each2, attributedString);
+              each2 = each2.next;
+            }
+            if (bmlTags[node.name]) {
+              return attributedString.addAttributeInRange(node.name, node.attribs, tagStart, attributedString.getLength() - tagStart);
+            }
+          } else if (bmlTags[node.name]) {
+            if (node.name === "br") {
+              const lineBreak = new AttributedString(AttributedString.LineSeparatorCharacter);
+              lineBreak.addAttributeInRange("br", node.attribs, 0, 1);
+              return attributedString.appendText(lineBreak);
+            } else if (node.name === "img") {
+              const image = new AttributedString(AttributedString.ObjectReplacementCharacter);
+              image.addAttributeInRange("img", node.attribs, 0, 1);
+              return attributedString.appendText(image);
+            }
+          }
+        }
+      };
     }
   });
 
@@ -4315,8 +8122,8 @@ var birchoutline = (() => {
     "node_modules/underscore-plus/lib/underscore-plus.js"(exports, module) {
       init_esbuild_process_shim();
       (function() {
-        var isEqual2, isPlainObject, macModifierKeyMap, nonMacModifierKeyMap, plus, shiftKeyMap, splitKeyPath, _4, __slice = [].slice;
-        _4 = (init_index_all(), __toCommonJS(index_all_exports));
+        var isEqual2, isPlainObject, macModifierKeyMap, nonMacModifierKeyMap, plus, shiftKeyMap, splitKeyPath, _6, __slice = [].slice;
+        _6 = (init_index_all(), __toCommonJS(index_all_exports));
         macModifierKeyMap = {
           cmd: "\u2318",
           ctrl: "\u2303",
@@ -4372,7 +8179,7 @@ var birchoutline = (() => {
           return keyPathArray;
         };
         isPlainObject = function(value) {
-          return _4.isObject(value) && !_4.isArray(value);
+          return _6.isObject(value) && !_6.isArray(value);
         };
         plus = {
           adviseBefore: function(object2, methodName, advice) {
@@ -4430,11 +8237,11 @@ var birchoutline = (() => {
             });
           },
           deepClone: function(object2) {
-            if (_4.isArray(object2)) {
+            if (_6.isArray(object2)) {
               return object2.map(function(value) {
                 return plus.deepClone(value);
               });
-            } else if (_4.isObject(object2) && !_4.isFunction(object2)) {
+            } else if (_6.isObject(object2) && !_6.isFunction(object2)) {
               return plus.mapObject(object2, /* @__PURE__ */ (function(_this) {
                 return function(key, value) {
                   return [key, plus.deepClone(value)];
@@ -4469,7 +8276,7 @@ var birchoutline = (() => {
             }
             for (_i = 0, _len = array.length; _i < _len; _i++) {
               object2 = array[_i];
-              if (_4.isEqual(object2, target)) {
+              if (_6.isEqual(object2, target)) {
                 return true;
               }
             }
@@ -4559,7 +8366,7 @@ var birchoutline = (() => {
                   keys2.push(plus.humanizeKey(key, platform));
                 }
               }
-              keys2 = _4.uniq(_4.flatten(keys2));
+              keys2 = _6.uniq(_6.flatten(keys2));
               if (platform === "darwin") {
                 keys2 = keys2.join("");
               } else {
@@ -4570,8 +8377,8 @@ var birchoutline = (() => {
             return humanizedKeystrokes.join(" ");
           },
           isSubset: function(potentialSubset, potentialSuperset) {
-            return _4.every(potentialSubset, function(element) {
-              return _4.include(potentialSuperset, element);
+            return _6.every(potentialSubset, function(element) {
+              return _6.include(potentialSuperset, element);
             });
           },
           losslessInvert: function(hash) {
@@ -4726,7 +8533,7 @@ var birchoutline = (() => {
             return object2;
           },
           isEqual: function(a, b, aStack, bStack) {
-            if (_4.isArray(aStack) && _4.isArray(bStack)) {
+            if (_6.isArray(aStack) && _6.isArray(bStack)) {
               return isEqual2(a, b, aStack, bStack);
             } else {
               return isEqual2(a, b);
@@ -4737,7 +8544,7 @@ var birchoutline = (() => {
             a = arguments[0], b = arguments[1], properties = 3 <= arguments.length ? __slice.call(arguments, 2) : [];
             for (_i = 0, _len = properties.length; _i < _len; _i++) {
               property2 = properties[_i];
-              if (!_4.isEqual(a[property2], b[property2])) {
+              if (!_6.isEqual(a[property2], b[property2])) {
                 return false;
               }
             }
@@ -4753,10 +8560,10 @@ var birchoutline = (() => {
             bStack = [];
           }
           if (a === b) {
-            return _4.isEqual(a, b);
+            return _6.isEqual(a, b);
           }
-          if (_4.isFunction(a) || _4.isFunction(b)) {
-            return _4.isEqual(a, b);
+          if (_6.isFunction(a) || _6.isFunction(b)) {
+            return _6.isEqual(a, b);
           }
           stackIndex = aStack.length;
           while (stackIndex--) {
@@ -4767,11 +8574,11 @@ var birchoutline = (() => {
           aStack.push(a);
           bStack.push(b);
           equal = false;
-          if (_4.isFunction(a != null ? a.isEqual : void 0)) {
+          if (_6.isFunction(a != null ? a.isEqual : void 0)) {
             equal = a.isEqual(b, aStack, bStack);
-          } else if (_4.isFunction(b != null ? b.isEqual : void 0)) {
+          } else if (_6.isFunction(b != null ? b.isEqual : void 0)) {
             equal = b.isEqual(a, bStack, aStack);
-          } else if (_4.isArray(a) && _4.isArray(b) && a.length === b.length) {
+          } else if (_6.isArray(a) && _6.isArray(b) && a.length === b.length) {
             equal = true;
             for (i = _i = 0, _len = a.length; _i < _len; i = ++_i) {
               aElement = a[i];
@@ -4780,15 +8587,15 @@ var birchoutline = (() => {
                 break;
               }
             }
-          } else if (_4.isRegExp(a) && _4.isRegExp(b)) {
-            equal = _4.isEqual(a, b);
-          } else if (_4.isElement(a) && _4.isElement(b)) {
+          } else if (_6.isRegExp(a) && _6.isRegExp(b)) {
+            equal = _6.isEqual(a, b);
+          } else if (_6.isElement(a) && _6.isElement(b)) {
             equal = a === b;
-          } else if (_4.isObject(a) && _4.isObject(b)) {
+          } else if (_6.isObject(a) && _6.isObject(b)) {
             aCtor = a.constructor;
             bCtor = b.constructor;
-            aCtorValid = _4.isFunction(aCtor) && aCtor instanceof aCtor;
-            bCtorValid = _4.isFunction(bCtor) && bCtor instanceof bCtor;
+            aCtorValid = _6.isFunction(aCtor) && aCtor instanceof aCtor;
+            bCtorValid = _6.isFunction(bCtor) && bCtor instanceof bCtor;
             if (aCtor !== bCtor && !(aCtorValid && bCtorValid)) {
               equal = false;
             } else {
@@ -4796,11 +8603,11 @@ var birchoutline = (() => {
               equal = true;
               for (key in a) {
                 aValue = a[key];
-                if (!_4.has(a, key)) {
+                if (!_6.has(a, key)) {
                   continue;
                 }
                 aKeyCount++;
-                if (!(_4.has(b, key) && isEqual2(aValue, b[key], aStack, bStack))) {
+                if (!(_6.has(b, key) && isEqual2(aValue, b[key], aStack, bStack))) {
                   equal = false;
                   break;
                 }
@@ -4809,7 +8616,7 @@ var birchoutline = (() => {
                 bKeyCount = 0;
                 for (key in b) {
                   bValue = b[key];
-                  if (_4.has(b, key)) {
+                  if (_6.has(b, key)) {
                     bKeyCount++;
                   }
                 }
@@ -4817,758 +8624,486 @@ var birchoutline = (() => {
               }
             }
           } else {
-            equal = _4.isEqual(a, b);
+            equal = _6.isEqual(a, b);
           }
           aStack.pop();
           bStack.pop();
           return equal;
         };
-        module.exports = _4.extend({}, _4, plus);
+        module.exports = _6.extend({}, _6, plus);
       }).call(exports);
     }
   });
 
-  // src/span-buffer/span.ts
-  var require_span = __commonJS({
-    "src/span-buffer/span.ts"(exports, module) {
+  // src/attributed-string-to-bml.ts
+  function toInlineBMLString(attributedString) {
+    const p = createElement("p");
+    toInlineBMLInContainer(attributedString, p);
+    return getInnerHTML(
+      p,
+      {
+        decodeEntities: true,
+        lowerCaseTags: true,
+        xmlMode: true
+      }
+    );
+  }
+  function toInlineBMLInContainer(attributedString, container) {
+    const nodeRanges = calculateInitialNodeRanges(attributedString);
+    const nodeRangeStack = [
+      {
+        start: 0,
+        end: attributedString.getLength(),
+        node: container
+      }
+    ];
+    return buildFragmentFromNodeRanges(nodeRanges, nodeRangeStack);
+  }
+  var import_domelementtype3, import_underscore_plus, calculateInitialNodeRanges, seekTagRangeEnd, compareNodeRanges, buildFragmentFromNodeRanges;
+  var init_attributed_string_to_bml = __esm({
+    "src/attributed-string-to-bml.ts"() {
       "use strict";
       init_esbuild_process_shim();
-      var _4 = require_underscore_plus();
-      var Span = class {
-        constructor(string) {
-          if (string == null) {
-            string = "";
+      init_attributed_string();
+      init_attributed_string_bml_tags();
+      import_domelementtype3 = __toESM(require_domelementtype());
+      import_underscore_plus = __toESM(require_underscore_plus());
+      init_dom();
+      calculateInitialNodeRanges = function(attributedString) {
+        let nodeRanges = [];
+        if (attributedString.runBuffer) {
+          const tagsToRanges = {};
+          let runLocation = 0;
+          let runBuffer = 0;
+          for (var run of Array.from(attributedString.getRuns())) {
+            for (var attributeName in run.attributes) {
+              var attributeValue = run.attributes[attributeName];
+              var nodeRange = tagsToRanges[attributeName];
+              if (!nodeRange || nodeRange.end <= runLocation) {
+                var element;
+                if (bmlTags[attributeName]) {
+                  element = createElement(attributeName);
+                  if (typeof attributeValue === "string") {
+                    element.attribs["value"] = attributeValue;
+                  } else if (import_underscore_plus.default.isObject(attributeValue)) {
+                    for (var attrName in attributeValue) {
+                      var attrValue = attributeValue[attrName];
+                      element.attribs[attrName] = attrValue.toString();
+                    }
+                  }
+                } else {
+                  element = createElement("span");
+                  element.attribs[attributeName] = attributeValue.toString();
+                }
+                nodeRange = {
+                  node: element,
+                  start: runLocation,
+                  end: seekTagRangeEnd(attributeName, attributeValue, runBuffer, runLocation, attributedString)
+                };
+                tagsToRanges[attributeName] = nodeRange;
+                nodeRanges.push(nodeRange);
+              }
+            }
+            var text = run.getString();
+            if (text !== AttributedString.ObjectReplacementCharacter && text !== AttributedString.LineSeparatorCharacter) {
+              nodeRanges.push({
+                start: runLocation,
+                end: runLocation + run.getLength(),
+                node: createTextNode(text)
+              });
+            }
+            runLocation += run.getLength();
+            runBuffer++;
           }
-          this.string = string;
-          this.indexParent = null;
+          nodeRanges.sort(compareNodeRanges);
+        } else {
+          const string = attributedString.getString();
+          nodeRanges = [{
+            start: 0,
+            end: string.length,
+            node: createTextNode(string)
+          }];
         }
-        clone() {
-          return new this.constructor(this.string);
-        }
-        split(location) {
-          if (location === 0 || location === this.getLength()) {
-            return null;
+        return nodeRanges;
+      };
+      seekTagRangeEnd = function(tagName, seekTagAttributes, runBuffer, runLocation, attributedString) {
+        const attributeRuns = attributedString.getRuns();
+        const end = attributeRuns.length;
+        while (true) {
+          var run = attributeRuns[runBuffer++];
+          var runTagAttributes = run.attributes[tagName];
+          var equalAttributes = runTagAttributes === seekTagAttributes || import_underscore_plus.default.isEqual(runTagAttributes, seekTagAttributes);
+          if (!equalAttributes) {
+            return runLocation;
+          } else if (runBuffer === end) {
+            return runLocation + run.getLength();
           }
-          const clone2 = this.clone();
-          clone2.deleteRange(0, location);
-          this.deleteRange(location, this.getLength() - location);
-          return clone2;
+          runLocation += run.getLength();
         }
-        mergeWithSpan(span) {
-          return false;
+      };
+      compareNodeRanges = function(a, b) {
+        if (a.start < b.start) {
+          return -1;
+        } else if (a.start > b.start) {
+          return 1;
+        } else if (a.end !== b.end) {
+          return b.end - a.end;
+        } else {
+          const aNodeType = a.node.type;
+          const bNodeType = b.node.type;
+          if (aNodeType !== bNodeType) {
+            if (aNodeType === import_domelementtype3.default.Text) {
+              return 1;
+            } else if (bNodeType === import_domelementtype3.default.Text) {
+              return -1;
+            } else {
+              const aTagName = a.node.name;
+              const bTagName = b.node.name;
+              if (aTagName < bTagName) {
+                return -1;
+              } else if (aTagName > bTagName) {
+                return 1;
+              } else {
+                return 0;
+              }
+            }
+          } else {
+            return 0;
+          }
+        }
+      };
+      buildFragmentFromNodeRanges = function(nodeRanges, nodeRangeStack) {
+        let i = 0;
+        while (i < nodeRanges.length) {
+          var range2 = nodeRanges[i++];
+          var parentRange = nodeRangeStack.pop();
+          while (nodeRangeStack.length && parentRange.end <= range2.start) {
+            parentRange = nodeRangeStack.pop();
+          }
+          if (range2.end > parentRange.end) {
+            var splitStart = range2;
+            var splitEnd = {
+              end: splitStart.end,
+              start: parentRange.end,
+              node: cloneNode(splitStart.node)
+            };
+            splitStart.end = parentRange.end;
+            var j = nodeRanges.indexOf(parentRange);
+            while (compareNodeRanges(nodeRanges[j], splitEnd) < 0) {
+              j++;
+            }
+            nodeRanges.splice(j, 0, splitEnd);
+          }
+          appendChild(parentRange.node, range2.node);
+          nodeRangeStack.push(parentRange);
+          nodeRangeStack.push(range2);
+        }
+        return nodeRangeStack[0].node;
+      };
+    }
+  });
+
+  // src/attributed-string.ts
+  var AttributedString;
+  var init_attributed_string = __esm({
+    "src/attributed-string.ts"() {
+      "use strict";
+      init_esbuild_process_shim();
+      init_run_buffer();
+      init_attributed_string_from_bml();
+      init_attributed_string_to_bml();
+      AttributedString = class _AttributedString {
+        static initClass() {
+          this.prototype.string = null;
+          this.prototype.length = null;
+          Object.defineProperty(
+            this.prototype,
+            "length",
+            { get() {
+              return this.string.length;
+            } }
+          );
         }
         /*
-        Section: Characters
+        Section: Creating
         */
-        getLocation() {
-          return this.indexParent.getLocation(this) || 0;
+        // Public: Create a new AttributedString with the given text.
+        //
+        // - `text` Text content for the AttributedString.
+        constructor(text) {
+          if (text == null) {
+            text = "";
+          }
+          if (text instanceof _AttributedString) {
+            this.string = text.getString();
+            this.runBuffer = text.runBuffer != null ? text.runBuffer.clone() : void 0;
+          } else {
+            this.string = text;
+          }
+        }
+        // Public: Return a clone of this AttributedString. The attributes are
+        // shallow copied.
+        clone(location, length) {
+          if (location == null) {
+            location = 0;
+          }
+          if (length == null) {
+            length = -1;
+          }
+          if (length === -1) {
+            length = this.getLength() - location;
+          }
+          if (length === 0) {
+            return new _AttributedString();
+          } else {
+            const clone2 = new _AttributedString(this.string.substr(location, length));
+            if (this.runBuffer) {
+              const slice2 = this.runBuffer.sliceSpansToRange(location, length);
+              const insertRuns = [];
+              this.runBuffer.iterateRuns(slice2.spanIndex, slice2.count, (run) => insertRuns.push(run.clone()));
+              clone2._getRunIndex().replaceSpansFromLocation(0, insertRuns);
+            }
+            return clone2;
+          }
+        }
+        getString() {
+          return this.string.toString();
         }
         getLength() {
           return this.string.length;
         }
-        getEnd() {
-          return this.getLocation() + this.getLength();
+        substring(start, end) {
+          return this.string.substring(start, end);
         }
-        getString() {
-          return this.string;
+        substr(start, length) {
+          return this.string.substr(start, length);
         }
-        setString(string) {
-          if (string == null) {
-            string = "";
-          }
-          return replaceRange(0, this.getLength(), string);
+        charAt(position) {
+          return this.string.charAt(position);
         }
-        deleteRange(location, length) {
-          return this.replaceRange(location, length, "");
+        charCodeAt(position) {
+          return this.string.charCodeAt(position);
         }
-        insertString(location, string) {
-          return this.replaceRange(location, 0, string);
-        }
-        appendString(string) {
-          return this.insertString(this.getLength(), string);
-        }
-        replaceRange(location, length, string) {
-          const delta = string.length - length;
-          if (location === 0 && length === this.string.length) {
-            this.string = string;
-          } else {
-            this.string = this.string.substr(0, location) + string + this.string.slice(location + length);
-          }
-          if (delta) {
-            let each2 = this.indexParent;
-            while (each2) {
-              each2.length += delta;
-              each2 = each2.indexParent;
-            }
-          }
-          return this;
-        }
-        /*
-        Section: Y-Offset
-        */
-        getYOffset() {
-          return this.indexParent.getYOffset(this) || 0;
-        }
-        getHeight() {
-          return this.height != null ? this.height : 10;
-        }
-        setHeight(height) {
-          if (height == null) {
-            height = 0;
-          }
-          const delta = height - this.getHeight();
-          this.height = height;
-          if (delta) {
-            let each2 = this.indexParent;
-            while (each2) {
-              each2.height += delta;
-              each2 = each2.indexParent;
-            }
-          }
-          return this;
-        }
-        /*
-        Section: Spans
-        */
-        getRoot() {
-          let each2 = this.indexParent;
-          while (each2) {
-            if (each2.isRoot) {
-              return each2;
-            }
-            each2 = each2.indexParent;
-          }
-          return null;
-        }
-        getSpanIndex() {
-          return this.indexParent.getSpanIndex(this);
-        }
-        getSpanCount() {
-          return 1;
-        }
-        /*
-        Section: Debug
-        */
-        toString(extra) {
-          if (extra) {
-            return `(${this.getString()}/${extra})`;
-          } else {
-            return `(${this.getString()})`;
-          }
-        }
-      };
-      module.exports = Span;
-    }
-  });
-
-  // src/span-buffer/index.ts
-  var require_span_buffer = __commonJS({
-    "src/span-buffer/index.ts"(exports, module) {
-      "use strict";
-      init_esbuild_process_shim();
-      var SpanBranch = require_span_branch();
-      var SpanLeaf = require_span_leaf();
-      var { Emitter } = require_event_kit();
-      var { assert } = require_util();
-      var Span = require_span();
-      var SpanBuffer = class extends SpanBranch {
-        static initClass() {
-          this.prototype.isChanging = null;
-          Object.defineProperty(
-            this.prototype,
-            "isChanging",
-            { get() {
-              return this.changing !== 0;
-            } }
-          );
-        }
-        constructor(children) {
-          if (children == null) {
-            children = [new SpanLeaf([])];
-          }
-          super(children);
-          this.isRoot = true;
-          this.emitter = null;
-          this.changing = 0;
-          this.scheduledChangeEvent = null;
-          this.scheduledChangeEventFire = null;
-        }
-        clone() {
-          return super.clone();
-        }
-        destroy() {
-          if (!this.destroyed) {
-            this.destroyed = true;
-            return this.emitter != null ? this.emitter.emit("did-destroy") : void 0;
-          }
-        }
-        /*
-        Section: Events
-        */
-        _getEmitter() {
-          let emitter;
-          if (!(emitter = this.emitter)) {
-            this.emitter = emitter = new Emitter();
-          }
-          return emitter;
-        }
-        onDidBeginChanges(callback) {
-          return this._getEmitter().on("did-begin-changes", callback);
-        }
-        onWillChange(callback) {
-          return this._getEmitter().on("will-change", callback);
-        }
-        onDidChange(callback) {
-          return this._getEmitter().on("did-change", callback);
-        }
-        onDidEndChanges(callback) {
-          return this._getEmitter().on("did-end-changes", callback);
-        }
-        onDidDestroy(callback) {
-          return this._getEmitter().on("did-destroy", callback);
-        }
-        groupChanges(changeEvent, callback) {
-          this.beginChanges(changeEvent);
-          callback();
-          return this.endChanges();
-        }
-        beginChanges(changeEvent) {
-          this.changing++;
-          if (this.changing === 1) {
-            if (this.emitter != null) {
-              this.emitter.emit("did-begin-changes");
-            }
-          }
-          if (changeEvent) {
-            assert(!this.scheduledChangeEvent, "Can not have two scheduled change events");
-            this.emitter.emit("will-change", changeEvent);
-            this.scheduledChangeEvent = changeEvent;
-            return this.scheduledChangeEventFire = this.changing;
-          }
-        }
-        endChanges() {
-          if (this.scheduledChangeEvent && this.scheduledChangeEventFire === this.changing) {
-            this.emitter.emit("did-change", this.scheduledChangeEvent);
-            this.scheduledChangeEvent = null;
-            this.scheduledChangeEventFire = null;
-          }
-          this.changing--;
-          if (this.changing === 0) {
-            return this.emitter != null ? this.emitter.emit("did-end-changes") : void 0;
-          }
-        }
-        /*
-        Section: Characters
-        */
-        substr(location, length) {
-          return this.getString().substr(location, length);
-        }
+        // Public: Delete characters and attributes in range.
+        //
+        // - `location` Range start character index.
+        // - `length` Range length.
         deleteRange(location, length) {
           if (!length) {
             return;
           }
           return this.replaceRange(location, length, "");
         }
-        insertString(location, string) {
-          if (!string) {
+        // Public: Insert text into the string.
+        //
+        // - `location` Location to insert at.
+        // - `text` text to insert.
+        insertText(location, text) {
+          if (!text.length) {
             return;
           }
-          return this.replaceRange(location, 0, string);
+          return this.replaceRange(location, 0, text);
         }
-        replaceRange(location, length, string) {
-          let changeEvent;
-          if (location < 0 || location + length > this.getLength()) {
-            throw new Error(`Invalide text range: ${location}-${location + length}`);
+        // Public: Append text to the end of the string.
+        //
+        // - `text` text to insert.
+        appendText(text) {
+          return this.insertText(this.string.length, text);
+        }
+        // Public: Replace existing text range with new text.
+        //
+        // - `location` Replace range start character index.
+        // - `length` Replace range length.
+        // - `text` text to insert.
+        replaceRange(location, length, text) {
+          let insertString, textRunBuffer;
+          if (length === -1) {
+            length = this.getLength() - location;
           }
-          if (this.emitter && !this.scheduledChangeEvent) {
-            changeEvent = {
-              location,
-              replacedLength: length,
-              insertedString: string,
-              insertedSpans: [],
-              removedSpans: []
-            };
-          }
-          this.beginChanges(changeEvent);
-          if (this.getSpanCount() === 0) {
-            this.insertSpans(0, [this.createSpan(string)]);
-          } else {
-            let start = this.getSpanInfoAtLocation(location);
-            const spanLength = start.span.getLength();
-            if (start.location + length <= spanLength && length !== spanLength) {
-              start.span.replaceRange(start.location, length, string);
+          if (text instanceof _AttributedString) {
+            insertString = text.string;
+            if (this.runBuffer) {
+              textRunBuffer = text._getRunIndex();
             } else {
-              const slice2 = this.sliceSpansToRange(location, length);
-              if (start.location === 0 && string.length) {
-                start.span.replaceRange(0, start.span.getLength(), string);
-                this.removeSpans(slice2.spanIndex + 1, slice2.count - 1);
-              } else {
-                this.removeSpans(slice2.spanIndex, slice2.count);
-                if (string) {
-                  start = this.getSpanInfoAtLocation(location);
-                  start.span.appendString(string);
-                }
-              }
-            }
-          }
-          return this.endChanges();
-        }
-        getSpansInRange(location, length, chooseRight) {
-          if (chooseRight == null) {
-            chooseRight = false;
-          }
-          const range2 = this.getSpanRangeForCharacterRange(location, length, chooseRight);
-          return this.getSpans(range2.location, range2.length);
-        }
-        getSpanRangeForCharacterRange(location, length, chooseRight) {
-          if (chooseRight == null) {
-            chooseRight = false;
-          }
-          if (this.getSpanCount() === 0) {
-            return {
-              location: 0,
-              length: 0
-            };
-          }
-          const start = this.getSpanInfoAtLocation(location, chooseRight);
-          const end = this.getSpanInfoAtLocation(location + length, chooseRight);
-          if (end.location === 0 && end.spanIndex !== start.spanIndex) {
-            end.spanIndex--;
-          }
-          return {
-            location: start.spanIndex,
-            length: end.spanIndex - start.spanIndex + 1
-          };
-        }
-        getSpanInfoAtCharacterIndex(characterIndex) {
-          if (characterIndex < this.getLength()) {
-            return this.getSpanInfoAtLocation(characterIndex, true);
-          } else {
-            throw new Error(`Invalide character index: ${characterIndex}`);
-          }
-        }
-        getSpanInfoAtLocation(location, chooseRight) {
-          let spanInfo;
-          if (chooseRight == null) {
-            chooseRight = false;
-          }
-          if (location > this.getLength()) {
-            throw new Error(`Invalide cursor location: ${location}`);
-          }
-          if (chooseRight) {
-            if (location === this.getLength()) {
-              const lastSpanIndex = this.getSpanCount() - 1;
-              const lastSpan = this.getSpan(lastSpanIndex);
-              if (lastSpan) {
-                spanInfo = {
-                  span: lastSpan,
-                  location: lastSpan.getLength(),
-                  spanIndex: lastSpanIndex,
-                  spanLocation: location - lastSpan.getLength(),
-                  spanYOffset: lastSpan.getYOffset()
-                };
-              } else {
-                null;
-              }
-            } else {
-              spanInfo = super.getSpanInfoAtLocation(location + 1);
-              spanInfo.location--;
+              textRunBuffer = text.runBuffer;
             }
           } else {
-            spanInfo = super.getSpanInfoAtLocation(location);
+            insertString = text;
           }
-          return spanInfo;
-        }
-        sliceSpanAtLocation(location) {
-          let startSplit;
-          const start = this.getSpanInfoAtLocation(location);
-          if (startSplit = start.span.split(start.location)) {
-            this.insertSpans(start.spanIndex + 1, [startSplit]);
+          this.string = this.string.substr(0, location) + insertString + this.string.substr(location + length);
+          if (this.runBuffer != null) {
+            this.runBuffer.replaceRange(location, length, insertString);
           }
-          return start;
-        }
-        sliceSpansToRange(location, length) {
-          assert(length > 0);
-          const start = this.sliceSpanAtLocation(location);
-          if (start.location === start.span.getLength()) {
-            start.spanIndex++;
+          if (textRunBuffer && text.length) {
+            if (this.runBuffer) {
+              this.setAttributesInRange({}, location, text.length);
+            }
+            const insertRuns = [];
+            textRunBuffer.iterateRuns(0, textRunBuffer.getRunCount(), (run) => insertRuns.push(run.clone()));
+            return this._getRunIndex().replaceSpansFromLocation(location, insertRuns);
           }
-          const end = this.sliceSpanAtLocation(location + length);
-          return {
-            spanIndex: start.spanIndex,
-            count: end.spanIndex - start.spanIndex + 1
-          };
-        }
-        replaceSpansFromLocation(location, spans) {
-          let totalLength = 0;
-          for (var each2 of Array.from(spans)) {
-            totalLength += each2.getLength();
-          }
-          const slice2 = this.sliceSpansToRange(location, totalLength);
-          this.removeSpans(slice2.spanIndex, slice2.count);
-          return this.insertSpans(slice2.spanIndex, spans);
         }
         /*
-        Section: Y-Offset
+        Section: Attributes
         */
-        getSpansInYOffsetRange(topYOffset, bottomYOffset) {
-          const range2 = this.getSpanRangeForYOffsetRange(topYOffset, bottomYOffset);
-          return this.getSpans(range2.location, range2.length);
+        _getRunIndex() {
+          let runBuffer;
+          if (!(runBuffer = this.runBuffer)) {
+            this.runBuffer = runBuffer = new RunBuffer();
+            this.runBuffer.insertString(0, this.string.toString());
+          }
+          return runBuffer;
         }
-        getSpanRangeForYOffsetRange(topYOffset, bottomYOffset) {
-          if (this.getSpanCount() === 0) {
-            return {
-              location: 0,
-              length: 0
-            };
+        getRuns() {
+          if (this.runBuffer) {
+            return this.runBuffer.getRuns();
+          } else {
+            return [];
           }
-          const start = this.getSpanInfoAtYOffset(topYOffset);
-          const end = this.getSpanInfoAtYOffset(bottomYOffset);
-          if (end.location === 0 && end.spanIndex !== start.spanIndex) {
-            end.spanIndex--;
+        }
+        getFirstOccuranceOfAttribute(attribute, effectiveRange, longestEffectiveRange) {
+          for (var eachRun of Array.from(this.getRuns())) {
+            if (eachRun.attributes[attribute] != null) {
+              return this.getAttributeAtIndex(attribute, eachRun.getLocation(), effectiveRange, longestEffectiveRange);
+            }
           }
-          return {
-            location: start.spanIndex,
-            length: end.spanIndex - start.spanIndex + 1
-          };
+          return null;
+        }
+        // Public: Returns an {Object} with keys for each attribute at the given
+        // character index, and by reference the range over which the
+        // attributes apply.
+        //
+        // - `index` The character index.
+        // - `effectiveRange` (optional) {Object} whose `location` and `length`
+        //    properties are set to effective range of the attributes.
+        // - `longestEffectiveRange` (optional) {Object} whose `location` and `length`
+        //    properties are set to longest effective range of the attributes.
+        getAttributesAtIndex(index, effectiveRange, longestEffectiveRange) {
+          if (index >= this.length) {
+            throw new Error(`Invalide character index: ${index}`);
+          }
+          if (this.runBuffer) {
+            return this.runBuffer.getAttributesAtIndex(index, effectiveRange, longestEffectiveRange);
+          } else {
+            if (effectiveRange) {
+              effectiveRange.location = 0;
+              effectiveRange.length = this.length;
+            }
+            if (longestEffectiveRange) {
+              longestEffectiveRange.location = 0;
+              longestEffectiveRange.length = this.length;
+            }
+            return {};
+          }
+        }
+        // Public: Returns the value for an attribute with a given name of the
+        // character at a given character index, and by reference the range over which
+        // the attribute applies.
+        //
+        // - `attribute` Attribute {String} name.
+        // - `index` The character index.
+        // - `effectiveRange` (optional) {Object} whose `location` and `length`
+        //    properties are set to effective range of the attribute.
+        // - `longestEffectiveRange` (optional) {Object} whose `location` and `length`
+        //    properties are set to longest effective range of the attribute.
+        getAttributeAtIndex(attribute, index, effectiveRange, longestEffectiveRange) {
+          if (index >= this.length) {
+            throw new Error(`Invalide character index: ${index}`);
+          }
+          if (this.runBuffer) {
+            return this.runBuffer.getAttributeAtIndex(attribute, index, effectiveRange, longestEffectiveRange);
+          } else {
+            if (effectiveRange) {
+              effectiveRange.location = 0;
+              effectiveRange.length = this.length;
+            }
+            if (longestEffectiveRange) {
+              longestEffectiveRange.location = 0;
+              longestEffectiveRange.length = this.length;
+            }
+            return void 0;
+          }
+        }
+        // Sets the attributes for the characters in the given range to the
+        // given attributes. Replacing any existing attributes in the range.
+        //
+        // - `attributes` {Object} with keys and values for each attribute
+        // - `index` Start character index.
+        // - `length` Range length.
+        setAttributesInRange(attributes, index, length) {
+          return this._getRunIndex().setAttributesInRange(attributes, index, length);
+        }
+        // Public: Adds an attribute to the characters in the given range.
+        //
+        // - `attribute` The {String} attribute name.
+        // - `value` The attribute value.
+        // - `index` Start character index.
+        // - `length` Range length.
+        addAttributeInRange(attribute, value, index, length) {
+          return this._getRunIndex().addAttributeInRange(attribute, value, index, length);
+        }
+        // Public: Adds attributes to the characters in the given range.
+        //
+        // - `attributes` {Object} with keys and values for each attribute
+        // - `index` Start index.
+        // - `length` Range length.
+        addAttributesInRange(attributes, index, length) {
+          return this._getRunIndex().addAttributesInRange(attributes, index, length);
+        }
+        // Public: Removes the attribute from the given range.
+        //
+        // - `attribute` The {String} attribute name
+        // - `index` Start character index.
+        // - `length` Range length.
+        removeAttributeInRange(attribute, index, length) {
+          if (this.runBuffer) {
+            return this.runBuffer.removeAttributeInRange(attribute, index, length);
+          }
         }
         /*
-        Section: Spans
+        Section: Extracting a Substring
         */
-        createSpan(text) {
-          return new Span(text);
-        }
-        insertSpans(spanIndex, spans) {
-          let changeEvent;
-          if (spanIndex < 0 || spanIndex > this.getSpanCount()) {
-            throw new Error(`Invalide span index: ${spanIndex}`);
+        // Public: Returns an {AttributedString} object consisting of the characters
+        // and attributes within a given range in the receiver.
+        //
+        // - `location` (optional) Range start character index. Defaults to 0.
+        // - `length` (optional) Range length. Defaults to end of string.
+        attributedSubstringFromRange(location, length) {
+          if (location == null) {
+            location = 0;
           }
-          if (!spans.length) {
-            return;
+          if (length == null) {
+            length = -1;
           }
-          if (this.emitter) {
-            if (this.scheduledChangeEvent) {
-              this.scheduledChangeEvent.insertedSpans.concat(spans);
-            } else {
-              let left;
-              const insertedString = Array.from(spans).map((each2) => each2.getString()).join("");
-              changeEvent = {
-                location: (left = __guard__(this.getSpan(spanIndex), (x) => x.getLocation())) != null ? left : this.getLength(),
-                replacedLength: 0,
-                insertedString,
-                insertedSpans: spans.slice(0),
-                removedSpans: []
-              };
-            }
-          }
-          this.beginChanges(changeEvent);
-          super.insertSpans(spanIndex, spans);
-          return this.endChanges();
-        }
-        removeSpans(spanIndex, removeCount) {
-          let changeEvent;
-          if (spanIndex < 0 || spanIndex + removeCount > this.getSpanCount()) {
-            throw new Error(`Invalide span range: ${spanIndex}-${spanIndex + removeCount}`);
-          }
-          if (!removeCount) {
-            return;
-          }
-          if (this.emitter) {
-            if (this.scheduledChangeEvent) {
-              this.scheduledChangeEvent.removedSpans.concat(this.getSpans(spanIndex, removeCount));
-            } else {
-              let replacedLength = 0;
-              const removedSpans = [];
-              this.iterateSpans(spanIndex, removeCount, function(span) {
-                replacedLength += span.getLength();
-                return removedSpans.push(span);
-              });
-              changeEvent = {
-                location: this.getSpan(spanIndex).getLocation(),
-                replacedLength,
-                insertedString: "",
-                insertedSpans: [],
-                removedSpans: removedSpans.slice(0)
-              };
-            }
-          }
-          this.beginChanges(changeEvent);
-          super.removeSpans(spanIndex, removeCount);
-          return this.endChanges();
+          return this.clone(location, length);
         }
         /*
         Section: Debug
         */
+        // Public: Returns debug string for this item.
         toString() {
-          const spanStrings = [];
-          this.iterateSpans(0, this.getSpanCount(), (span) => spanStrings.push(span.toString()));
-          return `${spanStrings.join("")}`;
-        }
-      };
-      SpanBuffer.initClass();
-      module.exports = SpanBuffer;
-      function __guard__(value, transform) {
-        return typeof value !== "undefined" && value !== null ? transform(value) : void 0;
-      }
-    }
-  });
-
-  // src/run-buffer/run-span.ts
-  var require_run_span = __commonJS({
-    "src/run-buffer/run-span.ts"(exports, module) {
-      "use strict";
-      init_esbuild_process_shim();
-      var { assert, shallowObjectEqual } = require_util();
-      var Span = require_span();
-      var RunSpan = class extends Span {
-        static initClass() {
-          this.attributes = null;
-        }
-        constructor(text, attributes) {
-          if (attributes == null) {
-            attributes = {};
-          }
-          super(text);
-          this.attributes = attributes;
-        }
-        clone() {
-          const clone2 = super.clone();
-          clone2.attributes = Object.assign({}, this.attributes);
-          return clone2;
-        }
-        /*
-        tagName: null
-        Object.defineProperty @::, 'tagName',
-          get: -> 'run'
-        */
-        setAttributes(attributes) {
-          if (attributes == null) {
-            attributes = {};
-          }
-          return this.attributes = Object.assign({}, attributes);
-        }
-        //validateAttributes(@attributes)
-        addAttribute(attribute, value) {
-          return this.attributes[attribute] = value;
-        }
-        //validateAttributes(@attributes)
-        addAttributes(attributes) {
-          return (() => {
-            const result2 = [];
-            for (var k in attributes) {
-              var v = attributes[k];
-              result2.push(this.attributes[k] = v);
-            }
-            return result2;
-          })();
-        }
-        //validateAttributes(@attributes)
-        removeAttribute(attribute) {
-          return delete this.attributes[attribute];
-        }
-        mergeWithSpan(run) {
-          if (shallowObjectEqual(this.attributes, run.attributes)) {
-            this.insertString(this.getLength(), run.string);
-            return true;
+          if (this.runBuffer) {
+            return this.runBuffer.toString();
+          } else if (this.string) {
+            return `(${this.string})`;
           } else {
-            return false;
+            return "";
           }
-        }
-        toString() {
-          let name;
-          const sortedNames = (() => {
-            const result2 = [];
-            for (name in this.attributes) {
-              result2.push(name);
-            }
-            return result2;
-          })();
-          sortedNames.sort();
-          const nameValues = (() => {
-            const result1 = [];
-            for (name of Array.from(sortedNames)) {
-              result1.push(`${name}:${JSON.stringify(this.attributes[name])}`);
-            }
-            return result1;
-          })();
-          return super.toString(nameValues.join("/"));
         }
       };
-      RunSpan.initClass();
-      module.exports = RunSpan;
-    }
-  });
-
-  // src/run-buffer/index.ts
-  var require_run_buffer = __commonJS({
-    "src/run-buffer/index.ts"(exports, module) {
-      "use strict";
-      init_esbuild_process_shim();
-      var { shallowObjectEqual } = require_util();
-      var SpanBuffer = require_span_buffer();
-      var RunSpan = require_run_span();
-      var RunBuffer = class extends SpanBuffer {
-        constructor(children) {
-          super(children);
-        }
-        getRunCount() {
-          return this.spanCount;
-        }
-        getRun(index) {
-          return this.getSpan(index);
-        }
-        getRunIndex(child) {
-          return this.getSpanIndex(child);
-        }
-        getRuns(start, count) {
-          return this.getSpans(start, count);
-        }
-        iterateRuns(start, count, operation) {
-          return this.iterateSpans(start, count, operation);
-        }
-        insertRuns(start, lines) {
-          return this.insertSpans(start, lines);
-        }
-        removeRuns(start, removeCount) {
-          return this.removeSpans(start, removeCount);
-        }
-        sliceRunsToRange(location, length) {
-          return this.sliceSpansToRange(location, length);
-        }
-        createRun(text) {
-          return this.createSpan(text);
-        }
-        createSpan(text) {
-          return new RunSpan(text);
-        }
-        /*
-        Reading attributes
-        */
-        getAttributesAtIndex(characterIndex, effectiveRange, longestEffectiveRange) {
-          const start = this.getSpanInfoAtCharacterIndex(characterIndex);
-          const result2 = start.span.attributes;
-          if (effectiveRange) {
-            effectiveRange.location = start.spanLocation;
-            effectiveRange.length = start.span.getLength();
-          }
-          if (longestEffectiveRange) {
-            this._longestEffectiveRange(start.spanIndex, start.span, longestEffectiveRange, (run) => shallowObjectEqual(run.attributes, result2));
-          }
-          return result2;
-        }
-        getAttributeAtIndex(attribute, characterIndex, effectiveRange, longestEffectiveRange) {
-          const start = this.getSpanInfoAtCharacterIndex(characterIndex);
-          const result2 = start.span.attributes[attribute];
-          if (effectiveRange) {
-            effectiveRange.location = start.spanLocation;
-            effectiveRange.length = start.span.getLength();
-          }
-          if (longestEffectiveRange) {
-            this._longestEffectiveRange(start.spanIndex, start.span, longestEffectiveRange, (run) => run.attributes[attribute] === result2);
-          }
-          return result2;
-        }
-        _longestEffectiveRange(runIndex, attributeRun, range2, shouldExtendRunToInclude) {
-          let nextRun;
-          let nextIndex = runIndex - 1;
-          let currentRun = attributeRun;
-          while (nextIndex >= 0) {
-            nextRun = this.getRun(nextIndex);
-            if (shouldExtendRunToInclude(nextRun)) {
-              currentRun = nextRun;
-              nextIndex--;
-            } else {
-              break;
-            }
-          }
-          range2.location = currentRun.getLocation();
-          nextIndex = runIndex + 1;
-          currentRun = attributeRun;
-          while (nextIndex < this.getRunCount()) {
-            nextRun = this.getRun(nextIndex);
-            if (shouldExtendRunToInclude(nextRun)) {
-              currentRun = nextRun;
-              nextIndex++;
-            } else {
-              break;
-            }
-          }
-          range2.length = currentRun.getLocation() + currentRun.getLength() - range2.location;
-          return range2;
-        }
-        /*
-        Changing attributes
-        */
-        sliceAndIterateRunsByRange(location, length, operation) {
-          const slice2 = this.sliceRunsToRange(location, length);
-          return this.iterateSpans(slice2.spanIndex, slice2.count, operation);
-        }
-        setAttributesInRange(attributes, location, length) {
-          return this.sliceAndIterateRunsByRange(location, length, (run) => run.setAttributes(attributes));
-        }
-        addAttributeInRange(attribute, value, location, length) {
-          return this.sliceAndIterateRunsByRange(location, length, (run) => run.addAttribute(attribute, value));
-        }
-        addAttributesInRange(attributes, location, length) {
-          return this.sliceAndIterateRunsByRange(location, length, (run) => run.addAttributes(attributes));
-        }
-        removeAttributeInRange(attribute, location, length) {
-          return this.sliceAndIterateRunsByRange(location, length, (run) => run.removeAttribute(attribute));
-        }
-        /*
-        Changing characters and attributes
-        */
-        insertRunBuffer(runIndex, index) {
-        }
+      AttributedString.initClass();
+      AttributedString.ObjectReplacementCharacter = "\uFFFC";
+      AttributedString.LineSeparatorCharacter = "\u2028";
+      AttributedString.prototype.toInlineBMLString = function() {
+        return toInlineBMLString(this);
       };
-      module.exports = RunBuffer;
-    }
-  });
-
-  // src/attributed-string-bml-tags.ts
-  var require_attributed_string_bml_tags = __commonJS({
-    "src/attributed-string-bml-tags.ts"(exports, module) {
-      "use strict";
-      init_esbuild_process_shim();
-      module.exports = {
-        // Inline text semantics
-        "a": true,
-        "abbr": true,
-        "b": true,
-        "bdi": true,
-        "bdo": true,
-        "br": true,
-        "cite": true,
-        "code": true,
-        "data": true,
-        "dfn": true,
-        "em": true,
-        "i": true,
-        "kbd": true,
-        "mark": true,
-        "q": true,
-        "rp": true,
-        "rt": true,
-        "ruby": true,
-        "s": true,
-        "samp": true,
-        "small": true,
-        "span": true,
-        "strong": true,
-        "sub": true,
-        "sup": true,
-        "time": true,
-        "u": true,
-        "var": true,
-        "wbr": true,
-        // Image & multimedia
-        "audio": true,
-        "img": true,
-        "video": true,
-        // Edits
-        "del": true,
-        "ins": true
+      AttributedString.prototype.toInlineBMLInContainer = function(container) {
+        return toInlineBMLInContainer(this, container);
       };
+      AttributedString.fromInlineBMLString = fromInlineBMLString;
+      AttributedString.fromInlineBML = fromInlineBML;
+      AttributedString.validateInlineBML = validateInlineBML;
+      AttributedString.inlineBMLToText = inlineBMLToText;
     }
   });
 
@@ -12078,14 +15613,14 @@ var birchoutline = (() => {
   });
 
   // src/date-time.ts
-  var require_date_time = __commonJS({
-    "src/date-time.ts"(exports, module) {
+  var DateTimeParser, import_moment, DateTime;
+  var init_date_time = __esm({
+    "src/date-time.ts"() {
       "use strict";
       init_esbuild_process_shim();
-      var DateTime;
-      var DateTimeParser = require_date_time_parser();
-      var moment2 = require_moment();
-      module.exports = DateTime = class DateTime {
+      DateTimeParser = __toESM(require_date_time_parser());
+      import_moment = __toESM(require_moment());
+      DateTime = class DateTime2 {
         // Public: Parse the given string and return associated {Date}.
         //
         // - `string` The date/time {String}.
@@ -12093,9 +15628,9 @@ var birchoutline = (() => {
         // Returns {Date} or null.
         static parse(string) {
           try {
-            return DateTimeParser.parse(string, { moment: moment2 }).toDate();
+            return DateTimeParser.parse(string, { moment: import_moment.default }).toDate();
           } catch (e) {
-            const m = moment2(string, moment2.ISO_8601, true);
+            const m = (0, import_moment.default)(string, import_moment.default.ISO_8601, true);
             if (m.isValid()) {
               return m.toDate();
             } else {
@@ -12117,9 +15652,9 @@ var birchoutline = (() => {
             showSecondsIfNeeded = true;
           }
           try {
-            m = DateTimeParser.parse(dateOrString, { moment: moment2 });
+            m = DateTimeParser.parse(dateOrString, { moment: import_moment.default });
           } catch (e) {
-            m = moment2(dateOrString, moment2.ISO_8601, true);
+            m = (0, import_moment.default)(dateOrString, import_moment.default.ISO_8601, true);
             if (!m.isValid()) {
               return "invalid date";
             }
@@ -12133,6 +15668,2661 @@ var birchoutline = (() => {
           } else {
             return m.format("YYYY-MM-DD");
           }
+        }
+      };
+    }
+  });
+
+  // src/mutation.ts
+  var Mutation;
+  var init_mutation = __esm({
+    "src/mutation.ts"() {
+      "use strict";
+      init_esbuild_process_shim();
+      init_util();
+      Mutation = (function() {
+        Mutation = class Mutation2 {
+          static initClass() {
+            this.ATTRIBUTE_CHANGED = "attribute";
+            this.BODY_CHANGED = "body";
+            this.CHILDREN_CHANGED = "children";
+            this.prototype.target = null;
+            this.prototype.type = null;
+            this.prototype.attributeName = null;
+            this.prototype.attributeOldValue = null;
+            this.prototype.insertedTextLocation = null;
+            this.prototype.insertedTextLength = null;
+            this.prototype.replacedTextLength = null;
+            Object.defineProperty(
+              this.prototype,
+              "replacedTextLength",
+              { get() {
+                return this.replacedText.length;
+              } }
+            );
+            this.prototype.replacedText = null;
+            this.prototype.addedItems = null;
+            this.prototype.removedItems = null;
+            this.prototype.previousSibling = null;
+            this.prototype.nextSibling = null;
+          }
+          static createAttributeMutation(target, attributeName, attributeOldValue) {
+            assert(attributeName, "Expect valid attribute name");
+            const mutation = new Mutation2(target, Mutation2.ATTRIBUTE_CHANGED);
+            mutation.attributeName = attributeName;
+            mutation.attributeOldValue = attributeOldValue;
+            return mutation;
+          }
+          static createBodyMutation(target, insertedTextLocation, insertedTextLength, replacedText) {
+            assert(insertedTextLocation != null, "Expect valid insertedTextLocation");
+            assert(insertedTextLength != null, "Expect valid insertedTextLength");
+            const mutation = new Mutation2(target, Mutation2.BODY_CHANGED);
+            mutation.insertedTextLocation = insertedTextLocation;
+            mutation.insertedTextLength = insertedTextLength;
+            mutation.replacedText = replacedText;
+            return mutation;
+          }
+          static createChildrenMutation(target, addedItems, removedItems, previousSibling, nextSibling2) {
+            assert(addedItems.length > 0 || removedItems.length > 0, "Children added or removed");
+            const mutation = new Mutation2(target, Mutation2.CHILDREN_CHANGED);
+            mutation.addedItems = (addedItems != null ? addedItems.slice() : void 0) || [];
+            mutation.removedItems = (removedItems != null ? removedItems.slice() : void 0) || [];
+            mutation.previousSibling = previousSibling;
+            mutation.nextSibling = nextSibling2;
+            return mutation;
+          }
+          constructor(target, type) {
+            this.target = target;
+            this.type = type;
+            this.flattendedAddedItems = null;
+            this.flattenedRemovedItems = null;
+          }
+          copy() {
+            const mutation = new Mutation2(this.target, this.type);
+            mutation.attributeName = this.attributeName;
+            mutation.attributeNewValue = this.attributeNewValue;
+            mutation.attributeOldValue = this.attributeOldValue;
+            mutation.insertedTextLocation = this.insertedTextLocation;
+            mutation.insertedTextLength = this.insertedTextLength;
+            mutation.replacedText = this.replacedText != null ? this.replacedText.copy() : void 0;
+            mutation.addedItems = this.addedItems;
+            mutation.removedItems = this.removedItems;
+            mutation.previousSibling = this.previousSibling;
+            mutation.nextSibling = this.nextSibling;
+            return mutation;
+          }
+          getFlattendedAddedItems() {
+            if (!this.flattendedAddedItems) {
+              this.flattendedAddedItems = [];
+              for (var each2 of Array.from(this.addedItems)) {
+                this.flattendedAddedItems.push(each2);
+                if (each2.hasChildren) {
+                  for (var eachDescendant of Array.from(each2.descendants)) {
+                    this.flattendedAddedItems.push(eachDescendant);
+                  }
+                }
+              }
+            }
+            return this.flattendedAddedItems;
+          }
+          getFlattendedAddedItemIDs() {
+            return Array.from(this.getFlattendedAddedItems()).map((each2) => each2.id);
+          }
+          getFlattendedRemovedItems() {
+            if (!this.flattenedRemovedItems) {
+              this.flattenedRemovedItems = [];
+              for (var each2 of Array.from(this.removedItems)) {
+                this.flattenedRemovedItems.push(each2);
+                if (each2.hasChildren) {
+                  for (var eachDescendant of Array.from(each2.descendants)) {
+                    this.flattenedRemovedItems.push(eachDescendant);
+                  }
+                }
+              }
+            }
+            return this.flattenedRemovedItems;
+          }
+          getFlattendedRemovedItemIDs() {
+            return Array.from(this.getFlattendedRemovedItems()).map((each2) => each2.id);
+          }
+          performUndoOperation() {
+            switch (this.type) {
+              case Mutation2.ATTRIBUTE_CHANGED:
+                return this.target.setAttribute(this.attributeName, this.attributeOldValue);
+              case Mutation2.BODY_CHANGED:
+                return this.target.replaceBodyRange(this.insertedTextLocation, this.insertedTextLength, this.replacedText);
+              case Mutation2.CHILDREN_CHANGED:
+                if (this.addedItems.length) {
+                  this.target.removeChildren(this.addedItems);
+                }
+                if (this.removedItems.length) {
+                  return this.target.insertChildrenBefore(this.removedItems, this.nextSibling, true);
+                }
+                break;
+            }
+          }
+          coalesce(operation) {
+            if (!(operation instanceof Mutation2)) {
+              return false;
+            }
+            if (this.target !== operation.target) {
+              return false;
+            }
+            if (this.type !== operation.type) {
+              return false;
+            }
+            if (this.type !== Mutation2.BODY_CHANGED) {
+              return false;
+            }
+            const thisInsertedTextLocation = this.insertedTextLocation;
+            const thisInsertLength = this.insertedTextLength;
+            let thisInsertEnd = thisInsertedTextLocation + thisInsertLength;
+            thisInsertEnd = thisInsertedTextLocation + thisInsertLength;
+            const newInsertedTextLocation = operation.insertedTextLocation;
+            const newInsertedTextLength = operation.insertedTextLength;
+            const newReplaceLength = operation.replacedText.length;
+            const newReplaceEnd = newInsertedTextLocation + newReplaceLength;
+            const singleInsertAtEnd = newInsertedTextLocation === thisInsertEnd && newInsertedTextLength === 1 && newReplaceLength === 0;
+            const singleDeleteFromEnd = newReplaceEnd === thisInsertEnd && newInsertedTextLength === 0 && newReplaceLength === 1;
+            if (singleInsertAtEnd) {
+              this.insertedTextLength++;
+              return true;
+            } else if (singleDeleteFromEnd) {
+              if (newInsertedTextLocation < thisInsertedTextLocation) {
+                this.replacedText.insertText(0, operation.replacedText);
+                this.insertedTextLocation--;
+              } else {
+                this.insertedTextLength--;
+              }
+              return true;
+            } else {
+              return false;
+            }
+          }
+        };
+        Mutation.initClass();
+        return Mutation;
+      })();
+    }
+  });
+
+  // src/item.ts
+  var import_string_hash, Item;
+  var init_item = __esm({
+    "src/item.ts"() {
+      "use strict";
+      init_esbuild_process_shim();
+      init_attributed_string();
+      import_string_hash = __toESM(require_string_hash());
+      init_date_time();
+      init_mutation();
+      init_util();
+      Item = (function() {
+        Item = class Item2 {
+          static initClass() {
+            this.prototype.id = null;
+            this.prototype.contentID = null;
+            Object.defineProperty(
+              this.prototype,
+              "contentID",
+              {
+                get() {
+                  return (0, import_string_hash.default)(this.bodyString);
+                }
+              }
+            );
+            this.prototype.branchContentID = null;
+            Object.defineProperty(
+              this.prototype,
+              "branchContentID",
+              {
+                get() {
+                  if (!this.cachedBranchContentID) {
+                    const childBranchContentIDs = [this.contentID];
+                    let each2 = this.firstChild;
+                    while (each2) {
+                      childBranchContentIDs.push(each2.branchContentID);
+                      each2 = each2.nextSibling;
+                    }
+                    this.cachedBranchContentID = `${(0, import_string_hash.default)(childBranchContentIDs.join(""))}`;
+                  }
+                  return this.cachedBranchContentID;
+                }
+              }
+            );
+            this.prototype.outline = null;
+            this.prototype.isInOutline = false;
+            Object.defineProperty(
+              this.prototype,
+              "isInOutline",
+              {
+                get() {
+                  return this.inOutline;
+                },
+                set(isInOutline) {
+                  if (this.inOutline !== isInOutline) {
+                    if (isInOutline) {
+                      this.hasBeenInOutline = true;
+                      this.outline.idsToItems.set(this.id, this);
+                    } else {
+                      this.outline.idsToItems.delete(this.id);
+                    }
+                    this.inOutline = isInOutline;
+                    let each2 = this.firstChild;
+                    while (each2) {
+                      each2.isInOutline = isInOutline;
+                      each2 = each2.nextSibling;
+                    }
+                  }
+                  return this;
+                }
+              }
+            );
+            this.prototype.isOutlineRoot = null;
+            Object.defineProperty(
+              this.prototype,
+              "isOutlineRoot",
+              { get() {
+                return this === this.outline.root;
+              } }
+            );
+            this.prototype.localRoot = null;
+            Object.defineProperty(
+              this.prototype,
+              "localRoot",
+              {
+                get() {
+                  if (this.isInOutline) {
+                    return this.outline.root;
+                  } else {
+                    let each2 = this;
+                    while (each2.parent) {
+                      each2 = each2.parent;
+                    }
+                    return each2;
+                  }
+                }
+              }
+            );
+            this.prototype.depth = null;
+            Object.defineProperty(
+              this.prototype,
+              "depth",
+              {
+                get() {
+                  let depth2 = this.indent;
+                  let ancestor = this.parent;
+                  while (ancestor) {
+                    depth2 += ancestor.indent;
+                    ancestor = ancestor.parent;
+                  }
+                  return depth2;
+                }
+              }
+            );
+            this.prototype.row = null;
+            Object.defineProperty(
+              this.prototype,
+              "row",
+              {
+                get() {
+                  if (this.isOutlineRoot) {
+                    return -1;
+                  }
+                  let row = 0;
+                  let each2 = this.previousItem;
+                  while (each2) {
+                    row++;
+                    each2 = each2.previousItem;
+                  }
+                  return row;
+                }
+              }
+            );
+            this.prototype.parent = null;
+            this.prototype.firstChild = null;
+            this.prototype.lastChild = null;
+            this.prototype.previousSibling = null;
+            this.prototype.nextSibling = null;
+            this.prototype.previousBranch = null;
+            Object.defineProperty(
+              this.prototype,
+              "previousBranch",
+              { get() {
+                return this.previousSibling || this.previousItem;
+              } }
+            );
+            this.prototype.nextBranch = null;
+            Object.defineProperty(
+              this.prototype,
+              "nextBranch",
+              { get() {
+                return this.lastBranchItem.nextItem;
+              } }
+            );
+            this.prototype.ancestors = null;
+            Object.defineProperty(
+              this.prototype,
+              "ancestors",
+              {
+                get() {
+                  const ancestors = [];
+                  let each2 = this.parent;
+                  while (each2) {
+                    ancestors.unshift(each2);
+                    each2 = each2.parent;
+                  }
+                  return ancestors;
+                }
+              }
+            );
+            this.prototype.descendants = null;
+            Object.defineProperty(
+              this.prototype,
+              "descendants",
+              {
+                get() {
+                  const descendants = [];
+                  const end = this.nextBranch;
+                  let each2 = this.nextItem;
+                  while (each2 !== end) {
+                    descendants.push(each2);
+                    each2 = each2.nextItem;
+                  }
+                  return descendants;
+                }
+              }
+            );
+            this.prototype.lastDescendant = null;
+            Object.defineProperty(
+              this.prototype,
+              "lastDescendant",
+              {
+                get() {
+                  let each2 = this.lastChild;
+                  while (each2 != null ? each2.lastChild : void 0) {
+                    each2 = each2.lastChild;
+                  }
+                  return each2;
+                }
+              }
+            );
+            this.prototype.branchItems = null;
+            Object.defineProperty(
+              this.prototype,
+              "branchItems",
+              {
+                get() {
+                  const {
+                    descendants
+                  } = this;
+                  descendants.unshift(this);
+                  return descendants;
+                }
+              }
+            );
+            this.prototype.lastBranchItem = null;
+            Object.defineProperty(
+              this.prototype,
+              "lastBranchItem",
+              { get() {
+                return this.lastDescendant || this;
+              } }
+            );
+            this.prototype.previousItem = null;
+            Object.defineProperty(
+              this.prototype,
+              "previousItem",
+              {
+                get() {
+                  const {
+                    previousSibling
+                  } = this;
+                  if (previousSibling) {
+                    return previousSibling.lastBranchItem;
+                  } else {
+                    const {
+                      parent
+                    } = this;
+                    if (!parent || parent.isOutlineRoot) {
+                      return null;
+                    } else {
+                      return parent;
+                    }
+                  }
+                }
+              }
+            );
+            Object.defineProperty(
+              this.prototype,
+              "previousItemOrRoot",
+              { get() {
+                return this.previousItem || this.parent;
+              } }
+            );
+            this.prototype.nextItem = null;
+            Object.defineProperty(
+              this.prototype,
+              "nextItem",
+              {
+                get() {
+                  const {
+                    firstChild: firstChild2
+                  } = this;
+                  if (firstChild2) {
+                    return firstChild2;
+                  }
+                  let {
+                    nextSibling: nextSibling2
+                  } = this;
+                  if (nextSibling2) {
+                    return nextSibling2;
+                  }
+                  let {
+                    parent
+                  } = this;
+                  while (parent) {
+                    ({
+                      nextSibling: nextSibling2
+                    } = parent);
+                    if (nextSibling2) {
+                      return nextSibling2;
+                    }
+                    ({
+                      parent
+                    } = parent);
+                  }
+                  return null;
+                }
+              }
+            );
+            this.prototype.hasChildren = null;
+            Object.defineProperty(
+              this.prototype,
+              "hasChildren",
+              { get() {
+                return !!this.firstChild;
+              } }
+            );
+            this.prototype.children = null;
+            Object.defineProperty(
+              this.prototype,
+              "children",
+              {
+                get() {
+                  const children = [];
+                  let each2 = this.firstChild;
+                  while (each2) {
+                    children.push(each2);
+                    each2 = each2.nextSibling;
+                  }
+                  return children;
+                }
+              }
+            );
+            this.prototype.indent = null;
+            Object.defineProperty(
+              this.prototype,
+              "indent",
+              {
+                get() {
+                  let indent;
+                  if (indent = this.getAttribute("indent")) {
+                    return parseInt(indent, 10);
+                  } else if (this.parent) {
+                    return 1;
+                  } else {
+                    return 0;
+                  }
+                },
+                set(indent) {
+                  let nextSibling2, previousSibling;
+                  if (indent < 1) {
+                    indent = 1;
+                  }
+                  if (previousSibling = this.previousSibling) {
+                    assert(indent <= previousSibling.indent, "item indent must be less then or equal to previousSibling indent");
+                  }
+                  if (nextSibling2 = this.nextSibling) {
+                    assert(indent >= nextSibling2.indent, "item indent must be greater then or equal to nextSibling indent");
+                  }
+                  if (this.parent && indent === 1) {
+                    indent = null;
+                  } else if (indent < 1) {
+                    indent = null;
+                  }
+                  return this.setAttribute("indent", indent);
+                }
+              }
+            );
+            this.prototype.tagName = null;
+            Object.defineProperty(
+              this.prototype,
+              "tagName",
+              { get() {
+                return "item";
+              } }
+            );
+            this.prototype.attributes = null;
+            this.prototype.attributeNames = null;
+            Object.defineProperty(this.prototype, "attributeNames", {
+              get() {
+                if (this.attributes) {
+                  return Object.keys(this.attributes).sort();
+                } else {
+                  return [];
+                }
+              }
+            });
+            this.prototype.bodyString = null;
+            Object.defineProperty(
+              this.prototype,
+              "bodyString",
+              {
+                get() {
+                  return this.body.string.toString();
+                },
+                set(text) {
+                  if (text == null) {
+                    text = "";
+                  }
+                  return this.replaceBodyRange(0, -1, text);
+                }
+              }
+            );
+            this.prototype.bodyContentString = null;
+            Object.defineProperty(
+              this.prototype,
+              "bodyContentString",
+              {
+                get() {
+                  const range2 = {};
+                  if (this.bodyHighlightedAttributedString.getFirstOccuranceOfAttribute("content", null, range2) != null) {
+                    return this.bodyString.substr(range2.location, range2.length);
+                  } else {
+                    return this.bodyString;
+                  }
+                },
+                set(text) {
+                  if (text == null) {
+                    text = "";
+                  }
+                  const range2 = {};
+                  if (this.bodyHighlightedAttributedString.getFirstOccuranceOfAttribute("content", null, range2) != null) {
+                    return this.replaceBodyRange(range2.location, range2.length, text);
+                  } else {
+                    return this.bodyString = text;
+                  }
+                }
+              }
+            );
+            this.prototype.bodyHTMLString = null;
+            Object.defineProperty(
+              this.prototype,
+              "bodyHTMLString",
+              {
+                get() {
+                  return this.bodyAttributedString.toInlineBMLString();
+                },
+                set(html) {
+                  return this.bodyAttributedString = AttributedString.fromInlineBMLString(html);
+                }
+              }
+            );
+            this.prototype.bodyAttributedString = null;
+            Object.defineProperty(
+              this.prototype,
+              "bodyAttributedString",
+              {
+                get() {
+                  if (this.isOutlineRoot) {
+                    return new AttributedString();
+                  }
+                  return this.body;
+                },
+                set(attributedText) {
+                  return this.replaceBodyRange(0, -1, attributedText);
+                }
+              }
+            );
+            this.prototype.bodyHighlightedAttributedString = null;
+            Object.defineProperty(
+              this.prototype,
+              "bodyHighlightedAttributedString",
+              {
+                get() {
+                  return this.bodyHighlighted != null ? this.bodyHighlighted : this.body;
+                }
+              }
+            );
+          }
+          constructor(outline, text, id, remappedIDCallback) {
+            this.id = outline.nextOutlineUniqueItemID(id);
+            this.cachedBranchContentID = null;
+            this.outline = outline;
+            this.inOutline = false;
+            this.hasBeenInOutline = false;
+            this.bodyHighlighted = null;
+            if (text instanceof AttributedString) {
+              this.body = text;
+            } else {
+              this.body = new AttributedString(text);
+            }
+            outline.itemDidChangeBody(this, "");
+            if (id !== this.id) {
+              if (remappedIDCallback && id) {
+                remappedIDCallback(id, this.id, this);
+              }
+            }
+          }
+          clearCachedBranchContentID() {
+            let each2 = this;
+            return (() => {
+              const result2 = [];
+              while (each2) {
+                each2.cachedBranchContentID = null;
+                result2.push(each2 = each2.parent);
+              }
+              return result2;
+            })();
+          }
+          /*
+          Section: Clone
+          */
+          // Public: Clones this item.
+          //
+          // - `deep` (optional) defaults to true.
+          //
+          // Returns a duplicate {Item} with a new {::id}.
+          clone(deep, remappedIDCallback) {
+            return this.outline.cloneItem(this, deep, remappedIDCallback);
+          }
+          // Public: Determines if this item contains the given item.
+          //
+          // - `item` The {Item} to check for containment.
+          //
+          // Returns {Boolean}.
+          contains(item) {
+            let ancestor = item != null ? item.parent : void 0;
+            while (ancestor) {
+              if (ancestor === this) {
+                return true;
+              }
+              ancestor = ancestor.parent;
+            }
+            return false;
+          }
+          // Public: Given an array of items determines and returns the common
+          // ancestors of those items.
+          //
+          // - `items` {Array} of {Item}s.
+          //
+          // Returns a {Array} of common ancestor {Item}s.
+          static getCommonAncestors(items) {
+            let each2;
+            const commonAncestors = [];
+            const itemIDs = {};
+            for (each2 of Array.from(items)) {
+              itemIDs[each2.id] = true;
+            }
+            for (each2 of Array.from(items)) {
+              var p = each2.parent;
+              while (p && !itemIDs[p.id]) {
+                p = p.parent;
+              }
+              if (!p) {
+                commonAncestors.push(each2);
+              }
+            }
+            return commonAncestors;
+          }
+          // Build tree by processing items in order and builing structure based on
+          // item depth. Build efficiently, single call to insertChildrenBefore for
+          // each parent.
+          static buildItemHiearchy(items, parentStack) {
+            let siblings;
+            if (parentStack == null) {
+              parentStack = [];
+            }
+            Item2.removeItemsFromParents(items);
+            let roots = [];
+            const siblingsStack = [];
+            const insertSiblings = function(siblings2) {
+              if (siblings2.parent) {
+                const parentDepth = siblings2.parent.depth;
+                const siblingsDepth = siblings2.depth;
+                const siblingsIndent = siblingsDepth - parentDepth;
+                for (var each3 of Array.from(siblings2)) {
+                  each3.indent = siblingsIndent;
+                }
+                return siblings2.parent.insertChildrenBefore(siblings2, null, true);
+              } else {
+                return roots = roots.concat(siblings2);
+              }
+            };
+            for (var each2 of Array.from(items)) {
+              var eachDepth = each2.depth;
+              while ((siblings = siblingsStack[siblingsStack.length - 1]) && siblings.depth > eachDepth) {
+                insertSiblings(siblings);
+                siblingsStack.pop();
+              }
+              if (siblings && siblings.depth === eachDepth) {
+                siblings.push(each2);
+              } else {
+                var parent;
+                while ((parent = parentStack[parentStack.length - 1]) && parent.depth >= eachDepth) {
+                  parentStack.pop();
+                }
+                var newGroup = [each2];
+                newGroup.parent = parent;
+                newGroup.depth = eachDepth;
+                siblingsStack.push(newGroup);
+              }
+              parentStack.push(each2);
+            }
+            while (siblingsStack.length) {
+              siblings = siblingsStack[siblingsStack.length - 1];
+              insertSiblings(siblings);
+              siblingsStack.pop();
+            }
+            return roots;
+          }
+          static flattenItemHiearchy(items, removeFromParents) {
+            if (removeFromParents == null) {
+              removeFromParents = true;
+            }
+            const flattenedItems = [];
+            for (var each2 of Array.from(items)) {
+              flattenedItems.push(each2);
+              if (each2.hasChildren) {
+                for (var eachDescendant of Array.from(each2.descendants)) {
+                  flattenedItems.push(eachDescendant);
+                }
+              }
+            }
+            if (removeFromParents) {
+              this.removeItemsFromParents(flattenedItems);
+            }
+            return flattenedItems;
+          }
+          // Removes items efficiently in minimal number of mutations. Assumes that
+          // items are in continiguous outline order.
+          static removeItemsFromParents(items) {
+            let siblings = [];
+            let previous = null;
+            for (var each2 of Array.from(items)) {
+              if (each2.parent != null) {
+                if (!previous || previous.nextSibling === each2) {
+                  siblings.push(each2);
+                } else {
+                  if (siblings[0].parent != null) {
+                    siblings[0].parent.removeChildren(siblings);
+                  }
+                  siblings = [each2];
+                }
+                previous = each2;
+              }
+            }
+            if (siblings.length) {
+              if (siblings[0].parent != null) {
+                siblings[0].parent.removeChildren(siblings);
+              }
+            }
+          }
+          static itemsWithAncestors(items) {
+            const ancestorsAndItems = [];
+            const addedIDs = {};
+            for (var each2 of Array.from(items)) {
+              var index = ancestorsAndItems.length;
+              while (each2) {
+                if (addedIDs[each2.id]) {
+                  continue;
+                } else {
+                  ancestorsAndItems.splice(index, 0, each2);
+                  addedIDs[each2.id] = true;
+                }
+                each2 = each2.parent;
+              }
+            }
+            return ancestorsAndItems;
+          }
+          // Public: Insert the new children before the referenced sibling in this
+          // item's list of children. If referenceSibling isn't defined the new children are
+          // inserted at the end. This method resets the indent of children to match
+          // referenceSibling's indent or to 1.
+          //
+          // - `children` {Item} or {Array} of {Item}s to insert.
+          // - `referenceSibling` (optional) The referenced sibling {Item} to insert before.
+          insertChildrenBefore(children, referenceSibling, maintainIndentHack) {
+            let each2, left, mutation, previousSibling;
+            if (maintainIndentHack == null) {
+              maintainIndentHack = false;
+            }
+            if (!Array.isArray(children)) {
+              children = [children];
+            }
+            if (!children.length) {
+              return;
+            }
+            const {
+              isInOutline
+            } = this;
+            const {
+              outline
+            } = this;
+            const generateMutation = this.hasBeenInOutline && !outline.disableMutationEvents;
+            if (generateMutation) {
+              outline.undoManager.beginUndoGrouping();
+              outline.beginChanges();
+            }
+            Item2.removeItemsFromParents(children);
+            if (referenceSibling) {
+              assert(referenceSibling.parent === this, "referenceSibling must be child of this item");
+              ({
+                previousSibling
+              } = referenceSibling);
+            } else {
+              previousSibling = this.lastChild;
+            }
+            if (generateMutation) {
+              mutation = Mutation.createChildrenMutation(this, children, [], previousSibling, referenceSibling);
+              outline.willChange(mutation);
+              outline.recordChange(mutation);
+            }
+            const childIndent = (left = (previousSibling != null ? previousSibling.indent : void 0) != null ? previousSibling != null ? previousSibling.indent : void 0 : referenceSibling != null ? referenceSibling.indent : void 0) != null ? left : 1;
+            for (let i = 0; i < children.length; i++) {
+              each2 = children[i];
+              assert(each2.parent !== this, "insert items must not already be children");
+              assert(each2.outline === this.outline, "children must share same outline as parent");
+              if (!maintainIndentHack) {
+                if (childIndent !== 1) {
+                  each2.indent = childIndent;
+                } else if (each2.indent !== 0) {
+                  each2.removeAttribute("indent");
+                }
+              }
+              each2.previousSibling = children[i - 1];
+              each2.nextSibling = children[i + 1];
+              each2.parent = this;
+            }
+            const firstChild2 = children[0];
+            const lastChild2 = children[children.length - 1];
+            firstChild2.previousSibling = previousSibling;
+            if (previousSibling != null) {
+              previousSibling.nextSibling = firstChild2;
+            }
+            lastChild2.nextSibling = referenceSibling;
+            if (referenceSibling != null) {
+              referenceSibling.previousSibling = lastChild2;
+            }
+            if (!firstChild2.previousSibling) {
+              this.firstChild = firstChild2;
+            }
+            if (!lastChild2.nextSibling) {
+              this.lastChild = lastChild2;
+            }
+            this.clearCachedBranchContentID();
+            if (isInOutline) {
+              for (each2 of Array.from(children)) {
+                each2.isInOutline = true;
+              }
+            }
+            if (generateMutation) {
+              outline.didChange(mutation);
+              outline.endChanges();
+              outline.undoManager.endUndoGrouping();
+            }
+          }
+          // Public: Append the new children to this item's list of children.
+          //
+          // - `children` {Item} or {Array} of {Item}s to append.
+          appendChildren(children) {
+            this.insertChildrenBefore(children, null);
+          }
+          // Public: Remove the children from this item's list of children. When an
+          // item is removed its the parent's {::depth} is added to the removed item's
+          // {::indent}, preserving the removed items depth if needed later.
+          //
+          // - `children` {Item} or {Array} of child {Item}s to remove.
+          removeChildren(children) {
+            let mutation;
+            if (!Array.isArray(children)) {
+              children = [children];
+            }
+            if (!children.length) {
+              return;
+            }
+            const {
+              outline
+            } = this;
+            const {
+              undoManager
+            } = outline;
+            const generateMutation = this.hasBeenInOutline && !outline.disableMutationEvents;
+            const firstChild2 = children[0];
+            const lastChild2 = children[children.length - 1];
+            const {
+              previousSibling
+            } = firstChild2;
+            const {
+              nextSibling: nextSibling2
+            } = lastChild2;
+            if (generateMutation) {
+              outline.beginChanges();
+              outline.undoManager.beginUndoGrouping();
+              mutation = Mutation.createChildrenMutation(this, [], children, previousSibling, nextSibling2);
+              outline.willChange(mutation);
+              outline.recordChange(mutation);
+            }
+            if (previousSibling != null) {
+              previousSibling.nextSibling = nextSibling2;
+            }
+            if (nextSibling2 != null) {
+              nextSibling2.previousSibling = previousSibling;
+            }
+            if (firstChild2 === this.firstChild) {
+              this.firstChild = nextSibling2;
+            }
+            if (lastChild2 === this.lastChild) {
+              this.lastChild = previousSibling;
+            }
+            const {
+              depth: depth2
+            } = this;
+            for (var each2 of Array.from(children)) {
+              assert(each2.parent === this, "removed items must be children of this item");
+              var eachIndent = each2.indent;
+              each2.isInOutline = false;
+              each2.nextSibling = null;
+              each2.previousSibling = null;
+              each2.parent = null;
+              if (!undoManager.isUndoing && !undoManager.isRedoing) {
+                each2.indent = eachIndent + depth2;
+              }
+            }
+            this.clearCachedBranchContentID();
+            if (generateMutation) {
+              outline.didChange(mutation);
+              outline.endChanges();
+              outline.undoManager.endUndoGrouping();
+            }
+          }
+          // Public: Remove this item from it's parent item if it has a parent.
+          removeFromParent() {
+            if (this.parent != null) {
+              this.parent.removeChildren(this);
+            }
+          }
+          // Public: Return {Boolean} `true` if this item has the given attribute.
+          //
+          // - `name` The {String} attribute name.
+          hasAttribute(name) {
+            return (this.attributes != null ? this.attributes[name] : void 0) != null;
+          }
+          // Public: Return the value of the given attribute. If the attribute does not
+          // exist will return `null`. Attribute values are always stored as {String}s.
+          // Use the `class` and `array` parameters to parse the string values to other
+          // types before returning.
+          //
+          // - `name` The {String} attribute name.
+          // - `clazz` (optional) Class ({Number} or {Date}) to parse string values to objects of given class.
+          // - `array` (optional) {Boolean} true if should split comma separated string value to create an array.
+          //
+          // Returns attribute value.
+          getAttribute(name, clazz, array) {
+            let value;
+            if (value = this.attributes != null ? this.attributes[name] : void 0) {
+              value = Item2.attributeValueStringToObject(value, clazz, array);
+            }
+            return value;
+          }
+          // Public: Adds a new attribute or changes the value of an existing
+          // attribute. `id` is reserved and an exception is thrown if you try to set
+          // it. Setting an attribute to `null` or `undefined` removes the attribute.
+          // Generally all item attribute names should start with `data-` to avoid
+          // conflict with built in attribute names.
+          //
+          // Attribute values are always stored as {String}s so they will stay
+          // consistent through any serialization process. For example if you set an
+          // attribute to the Number `1.0` when you {::getAttribute} the value is the
+          // {String} `"1.0"`. See {::getAttribute} for options to automatically
+          // convert the stored {String} back to a {Number} or {Date}.
+          //
+          // - `name` The {String} attribute name.
+          // - `value` The new attribute value.
+          setAttribute(name, value) {
+            let mutation;
+            assert(name !== "id", "id is reserved attribute name");
+            if (value) {
+              value = Item2.objectToAttributeValueString(value);
+            }
+            const oldValue = this.getAttribute(name);
+            if (value === oldValue) {
+              return;
+            }
+            const {
+              outline
+            } = this;
+            const {
+              undoManager
+            } = outline;
+            const generateMutation = this.hasBeenInOutline && !outline.disableMutationEvents;
+            if (generateMutation) {
+              outline.undoManager.beginUndoGrouping();
+              outline.beginChanges();
+              mutation = Mutation.createAttributeMutation(this, name, oldValue);
+              outline.willChange(mutation);
+              outline.recordChange(mutation);
+            }
+            if (value != null) {
+              if (!this.attributes) {
+                this.attributes = {};
+              }
+              this.attributes[name] = value;
+            } else {
+              if (this.attributes) {
+                delete this.attributes[name];
+              }
+            }
+            undoManager.disableUndoRegistration();
+            outline.itemDidChangeAttribute(this, name, value, oldValue);
+            undoManager.enableUndoRegistration();
+            if (generateMutation) {
+              outline.didChange(mutation);
+              outline.endChanges();
+              outline.undoManager.endUndoGrouping();
+            }
+          }
+          // Public: Removes an item attribute.
+          //
+          // - `name` The {String} attribute name.
+          removeAttribute(name) {
+            if (this.hasAttribute(name)) {
+              return this.setAttribute(name, null);
+            }
+          }
+          static attributeValueStringToObject(value, clazz, array) {
+            if (array) {
+              value = value.split(/\s*,\s*/);
+              if (clazz) {
+                value = Array.from(value).map((each2) => Item2.attributeValueStringToObject(each2, clazz));
+              }
+              return value;
+            } else {
+              let left;
+              switch (clazz) {
+                case Number:
+                case "Number":
+                  return parseFloat(value);
+                case Boolean:
+                case "Boolean":
+                  if (value === "true") {
+                    return true;
+                  } else {
+                    return false;
+                  }
+                case Date:
+                case "Date":
+                  return (left = DateTime.parse(value)) != null ? left : "";
+                default:
+                  return value;
+              }
+            }
+          }
+          static objectToAttributeValueString(object2) {
+            switch (typeof object2) {
+              case "string":
+                return object2;
+              case "number":
+              case "boolean":
+                return object2.toString();
+              default:
+                if (object2 instanceof Date) {
+                  return object2.toISOString();
+                } else if (Array.isArray(object2)) {
+                  return Array.from(object2).map((each2) => Item2.objectToAttributeValueString(each2)).join(",");
+                } else if (object2) {
+                  return object2.toString();
+                } else {
+                  return object2;
+                }
+            }
+          }
+          bodyAttributedSubstringFromRange(location, length) {
+            return this.bodyAttributedString.attributedSubstringFromRange(location, length);
+          }
+          // Public: Returns an {Object} with keys for each attribute at the given
+          // character characterIndex, and by reference the range over which the
+          // attributes apply.
+          //
+          // - `characterIndex` The character index.
+          // - `effectiveRange` (optional) {Object} whose `location` and `length`
+          //    properties are set to effective range of the attributes.
+          // - `longestEffectiveRange` (optional) {Object} whose `location` and `length`
+          //    properties are set to longest effective range of the attributes.
+          getBodyAttributesAtIndex(characterIndex, effectiveRange, longestEffectiveRange) {
+            return this.bodyAttributedString.getAttributesAtIndex(characterIndex, effectiveRange, longestEffectiveRange);
+          }
+          // Public: Returns the value for an attribute with a given name of the
+          // character at a given characterIndex, and by reference the range over which
+          // the attribute applies.
+          //
+          // - `attribute` Attribute {String} name.
+          // - `characterIndex` The character index.
+          // - `effectiveRange` (optional) {Object} whose `location` and `length`
+          //    properties are set to effective range of the attribute.
+          // - `longestEffectiveRange` (optional) {Object} whose `location` and `length`
+          //    properties are set to longest effective range of the attribute.
+          getBodyAttributeAtIndex(attribute, characterIndex, effectiveRange, longestEffectiveRange) {
+            return this.bodyAttributedString.getAttributeAtIndex(attribute, characterIndex, effectiveRange, longestEffectiveRange);
+          }
+          // Sets the attributes for the characters in the given range to the
+          // given attributes. Replacing any existing attributes in the range.
+          //
+          // - `attributes` {Object} with keys and values for each attribute
+          // - `location` Start character index.
+          // - `length` Range length.
+          setBodyAttributesInRange(attributes, location, length) {
+            this.bodyAttributedString.setAttributesInRange(attributes, location, length);
+            const changedText = this.bodyAttributedSubstringFromRange(location, length);
+            changedText.setAttributesInRange(attributes, location, length);
+            this.replaceBodyRange(location, length, changedText);
+          }
+          // Public: Adds an attribute to the characters in the given range.
+          //
+          // - `attribute` The {String} attribute name.
+          // - `value` The attribute value.
+          // - `location` Start character index.
+          // - `length` Range length.
+          addBodyAttributeInRange(attribute, value, location, length) {
+            const attributes = {};
+            attributes[attribute] = value;
+            this.addBodyAttributesInRange(attributes, location, length);
+          }
+          // Public: Adds attributes to the characters in the given range.
+          //
+          // - `attributes` {Object} with keys and values for each attribute
+          // - `location` Start index.
+          // - `length` Range length.
+          addBodyAttributesInRange(attributes, location, length) {
+            for (var eachTagName in attributes) {
+              assert(eachTagName === eachTagName.toLowerCase(), "Tag Names Must be Lowercase");
+            }
+            const changedText = this.bodyAttributedSubstringFromRange(location, length);
+            changedText.addAttributesInRange(attributes, 0, length);
+            this.replaceBodyRange(location, length, changedText);
+          }
+          // Public: Removes the attribute from the given range.
+          //
+          // - `attribute` The {String} attribute name
+          // - `location` Start character index.
+          // - `length` Range length.
+          removeBodyAttributeInRange(attribute, location, length) {
+            this.removeBodyAttributesInRange([attribute], location, length);
+          }
+          removeBodyAttributesInRange(attributes, location, length) {
+            const changedText = this.bodyAttributedSubstringFromRange(location, length);
+            for (var each2 of Array.from(attributes)) {
+              changedText.removeAttributeInRange(each2, 0, length);
+            }
+            this.replaceBodyRange(location, length, changedText);
+          }
+          insertLineBreakInBody(index) {
+          }
+          insertImageInBody(index, image) {
+          }
+          // Public: Replace body text in the given range.
+          //
+          // - `location` Start character index.
+          // - `length` Range length.
+          // - `insertedText` {String} or {AttributedString}
+          replaceBodyRange(location, length, insertedText) {
+            let insertedString, mutation;
+            if (this.isOutlineRoot) {
+              return;
+            }
+            if (insertedText instanceof AttributedString) {
+              insertedString = insertedText.string;
+            } else {
+              insertedString = insertedText;
+            }
+            if (length === 0 && insertedString.length === 0) {
+              return;
+            }
+            const {
+              outline
+            } = this;
+            const {
+              undoManager
+            } = outline;
+            const {
+              bodyAttributedString
+            } = this;
+            const oldBody = bodyAttributedString.getString();
+            const generateMutation = this.hasBeenInOutline && !outline.disableMutationEvents;
+            assert(insertedString.indexOf("\n") === -1, "Item body text cannot contain newlines");
+            assert(location + length <= oldBody.length, "Replace range end must not be greater then body text");
+            if (generateMutation) {
+              const replacedText = bodyAttributedString.attributedSubstringFromRange(location, length);
+              if (replacedText.length === 0 && insertedText.length === 0) {
+                return;
+              }
+              outline.undoManager.beginUndoGrouping();
+              mutation = Mutation.createBodyMutation(this, location, insertedString.length, replacedText);
+              outline.beginChanges();
+              outline.willChange(mutation);
+              outline.recordChange(mutation);
+            }
+            bodyAttributedString.replaceRange(location, length, insertedText);
+            this.bodyHighlighted = null;
+            undoManager.disableUndoRegistration();
+            outline.itemDidChangeBody(this, oldBody);
+            undoManager.enableUndoRegistration();
+            this.clearCachedBranchContentID();
+            if (generateMutation) {
+              outline.didChange(mutation);
+              outline.endChanges();
+              undoManager.endUndoGrouping();
+            }
+          }
+          // Public: Append body text.
+          //
+          // - `text` {String} or {AttributedString}
+          appendBody(text) {
+            this.replaceBodyRange(this.bodyString.length, 0, text);
+          }
+          addBodyHighlightAttributeInRange(attribute, value, index, length) {
+            if (!this.bodyHighlighted) {
+              this.bodyHighlighted = this.bodyAttributedString.clone();
+            }
+            this.bodyHighlighted.addAttributeInRange(attribute, value, index, length);
+          }
+          addBodyHighlightAttributesInRange(attributes, index, length) {
+            if (!this.bodyHighlighted) {
+              this.bodyHighlighted = this.bodyAttributedString.clone();
+            }
+            this.bodyHighlighted.addAttributesInRange(attributes, index, length);
+          }
+          /*
+          Section: Debug
+          */
+          // Extended: Returns debug string for this item and it's descendants.
+          branchToString(depthString) {
+            if (depthString == null) {
+              depthString = "";
+            }
+            let {
+              indent
+            } = this;
+            while (indent) {
+              depthString += "  ";
+              indent--;
+            }
+            const results = [this.toString(depthString)];
+            for (var each2 of Array.from(this.children)) {
+              results.push(each2.branchToString(depthString));
+            }
+            return results.join("\n");
+          }
+          // Extended: Returns debug string for this item.
+          toString(depthString) {
+            return (depthString || "") + "(" + this.id + ") " + this.body.toString();
+          }
+        };
+        Item.initClass();
+        return Item;
+      })();
+    }
+  });
+
+  // src/serializations/item-references.ts
+  var item_references_exports = {};
+  __export(item_references_exports, {
+    beginSerialization: () => beginSerialization,
+    beginSerializeItem: () => beginSerializeItem,
+    deserializeItems: () => deserializeItems,
+    endSerialization: () => endSerialization,
+    endSerializeItem: () => endSerializeItem,
+    serializeItemBody: () => serializeItemBody
+  });
+  var beginSerialization, beginSerializeItem, serializeItemBody, endSerializeItem, endSerialization, deserializeItems;
+  var init_item_references = __esm({
+    "src/serializations/item-references.ts"() {
+      "use strict";
+      init_esbuild_process_shim();
+      init_outline();
+      init_item();
+      beginSerialization = function(items, options, context) {
+        let each2, expandedItemIDs;
+        const coverItems = Item.getCommonAncestors(items);
+        const expandedItemIDsSet = /* @__PURE__ */ new Set();
+        const serializedItems = [];
+        if (expandedItemIDs = options != null ? options.expandedItemIDs : void 0) {
+          for (each2 of Array.from(expandedItemIDs)) {
+            expandedItemIDsSet.add(each2);
+          }
+        }
+        let outline = null;
+        for (each2 of Array.from(items)) {
+          if (outline == null) {
+            ({
+              outline
+            } = each2);
+          }
+          serializedItems.push({
+            id: each2.id,
+            expanded: expandedItemIDsSet.has(each2.id)
+          });
+        }
+        return context.json = JSON.stringify({
+          outlineID: outline.id,
+          items: serializedItems
+        });
+      };
+      beginSerializeItem = function(item, options, context) {
+      };
+      serializeItemBody = function(item, bodyAttributedString, options, context) {
+      };
+      endSerializeItem = function(item, options, context) {
+      };
+      endSerialization = (options, context) => context.json;
+      deserializeItems = function(json, outline, options) {
+        json = JSON.parse(json);
+        const items = [];
+        const expandedItemIDs = [];
+        items.loadOptions = { expanded: expandedItemIDs };
+        const sourceOutline = Outline.getOutlineForID(json.outlineID);
+        if (sourceOutline) {
+          for (var each2 of Array.from(json.items)) {
+            var item;
+            if (item = sourceOutline.getItemForID(each2.id)) {
+              items.push(item);
+              if (each2.expanded) {
+                expandedItemIDs.push(each2.id);
+              }
+            }
+          }
+        }
+        return Item.getCommonAncestors(items);
+      };
+    }
+  });
+
+  // src/serializations/bml.ts
+  var bml_exports = {};
+  __export(bml_exports, {
+    beginSerialization: () => beginSerialization2,
+    beginSerializeItem: () => beginSerializeItem2,
+    deserializeItems: () => deserializeItems2,
+    endSerialization: () => endSerialization2,
+    endSerializeItem: () => endSerializeItem2,
+    serializeItemBody: () => serializeItemBody2
+  });
+  var beginSerialization2, beginSerializeItem2, serializeItemBody2, endSerializeItem2, endSerialization2, deserializeItems2, createItem;
+  var init_bml = __esm({
+    "src/serializations/bml.ts"() {
+      "use strict";
+      init_esbuild_process_shim();
+      init_attributed_string();
+      init_util();
+      init_birch();
+      init_item();
+      init_dom();
+      beginSerialization2 = function(items, options, context) {
+        context.html = createElement("html", { xmlns: "http://www.w3.org/1999/xhtml" });
+        context.elementStack = [];
+        context.topElement = function() {
+          return this.elementStack[this.elementStack.length - 1];
+        };
+        context.popElement = function() {
+          return this.elementStack.pop();
+        };
+        context.pushElement = function(element) {
+          return this.elementStack.push(element);
+        };
+        const head = createElement("head");
+        appendChild(context.html, head);
+        const expandedIDs = options != null ? options.expandedIDs : void 0;
+        if (expandedIDs != null ? expandedIDs.length : void 0) {
+          const expandedMeta = createElement(
+            "meta",
+            {
+              name: "expandedItems",
+              content: expandedIDs.join(" ")
+            }
+          );
+          appendChild(head, expandedMeta);
+        }
+        const encodingMeta = createElement("meta", { charset: "UTF-8" });
+        appendChild(head, encodingMeta);
+        const body = createElement("body");
+        appendChild(context.html, body);
+        const rootUL = createElement("ul", { id: Birch.RootID });
+        appendChild(body, rootUL);
+        return context.pushElement(rootUL);
+      };
+      beginSerializeItem2 = function(item, options, context) {
+        let parentElement = context.topElement();
+        if (parentElement.name === "li") {
+          context.popElement();
+          const ulElement = createElement("ul");
+          appendChild(parentElement, ulElement);
+          parentElement = ulElement;
+          context.pushElement(ulElement);
+        }
+        const liElement = createElement("li", { id: item.id });
+        for (var eachName of Array.from(item.attributeNames)) {
+          var eachValue = item.getAttribute(eachName);
+          if (eachName !== "indent" || eachValue !== "1") {
+            liElement.attribs[eachName] = eachValue;
+          }
+        }
+        appendChild(parentElement, liElement);
+        return context.pushElement(liElement);
+      };
+      serializeItemBody2 = function(item, bodyAttributedString, options, context) {
+        const liElement = context.topElement();
+        const pElement = createElement("p");
+        bodyAttributedString.toInlineBMLInContainer(pElement);
+        context.lastSerializedLI = liElement;
+        return appendChild(liElement, pElement);
+      };
+      endSerializeItem2 = (item, options, context) => context.popElement();
+      endSerialization2 = function(options, context) {
+        prettyDOM(context.html, { p: true });
+        const result2 = getOuterHTML(
+          context.html,
+          {
+            decodeEntities: true,
+            lowerCaseTags: true,
+            xmlMode: true
+          }
+        );
+        return "<!DOCTYPE html>\n" + result2;
+      };
+      deserializeItems2 = function(bmlString, outline, options) {
+        let left, left1, left2;
+        const parsedDOM = parseDOM(bmlString);
+        const htmlElement = getElementsByTagName("html", parsedDOM, false)[0];
+        const rootUL = (left = (left1 = (left2 = getElementById(Birch.RootID, parsedDOM)) != null ? left2 : getElementById("Birch.Root", parsedDOM)) != null ? left1 : getElementById("Birch", parsedDOM)) != null ? left : getElementById("Root", parsedDOM);
+        if (rootUL) {
+          rootUL.attribs["id"] = Birch.RootID;
+          normalizeDOM(rootUL, { "p": true });
+          const expandedItemIDs = {};
+          const flatItems = [];
+          let eachLI = firstChild(rootUL);
+          while (eachLI) {
+            createItem(outline, eachLI, 0, flatItems, function(oldID, newID) {
+              if (expandedItemIDs[oldID]) {
+                delete expandedItemIDs[oldID];
+              }
+              return expandedItemIDs[newID] = true;
+            });
+            eachLI = eachLI.next;
+          }
+          const items = Item.buildItemHiearchy(flatItems);
+          return items;
+        } else {
+          throw new Error('Could not find <ul id="Birch"> element.');
+        }
+      };
+      createItem = function(outline, liOrRootUL, depth2, flatItems, remapIDCallback) {
+        const tagName = liOrRootUL.name;
+        if (tagName === "li") {
+          const p = firstChild(liOrRootUL);
+          const pOrUL = lastChild(liOrRootUL);
+          const pTagName = p != null ? p.name : void 0;
+          const pOrULTagName = pOrUL != null ? pOrUL.name : void 0;
+          assert(pTagName === "p", `Expected 'P', but got ${pTagName}`);
+          if (pTagName === pOrULTagName) {
+            assert(pOrUL === p, "Expect single 'P' child in 'LI'");
+          } else {
+            assert(pOrULTagName === "ul", `Expected 'UL', but got ${pOrULTagName}`);
+            assert(pOrUL.prev === p, "Expected previous sibling of 'UL' to be 'P'");
+          }
+          AttributedString.validateInlineBML(p);
+        } else if (tagName === "ul") {
+          assert(liOrRootUL.id === Birch.RootID);
+        } else {
+          assert(false, `Expected 'LI' or 'UL', but got ${tagName}`);
+        }
+        const P = firstChild(liOrRootUL);
+        const UL = lastChild(liOrRootUL);
+        const text = AttributedString.fromInlineBML(P.children);
+        const item = outline.createItem(text, liOrRootUL.attribs["id"], remapIDCallback);
+        flatItems.push(item);
+        if (liOrRootUL.attribs) {
+          for (var attributeName of Array.from(Object.keys(liOrRootUL.attribs))) {
+            if (attributeName !== "id") {
+              item.setAttribute(attributeName, liOrRootUL.attribs[attributeName]);
+            }
+          }
+        }
+        const itemIndent = item.indent || 1;
+        depth2 = depth2 + itemIndent;
+        item.indent = depth2;
+        if (P !== UL) {
+          let eachLI = firstChild(UL);
+          while (eachLI) {
+            createItem(outline, eachLI, depth2, flatItems, remapIDCallback);
+            eachLI = eachLI.next;
+          }
+        }
+        return item;
+      };
+    }
+  });
+
+  // src/serializations/opml.ts
+  var opml_exports = {};
+  __export(opml_exports, {
+    beginSerialization: () => beginSerialization3,
+    beginSerializeItem: () => beginSerializeItem3,
+    deserializeItems: () => deserializeItems3,
+    endSerialization: () => endSerialization3,
+    endSerializeItem: () => endSerializeItem3,
+    serializeItemBody: () => serializeItemBody3
+  });
+  var import_Parser3, import_domhandler3, beginSerialization3, beginSerializeItem3, serializeItemBody3, endSerializeItem3, endSerialization3, deserializeItems3, createItem2;
+  var init_opml = __esm({
+    "src/serializations/opml.ts"() {
+      "use strict";
+      init_esbuild_process_shim();
+      import_Parser3 = __toESM(require_Parser());
+      import_domhandler3 = __toESM(require_domhandler());
+      init_util();
+      init_item();
+      init_dom();
+      beginSerialization3 = function(items, options, context) {
+        context.opml = createElement("opml", { version: "2.0" });
+        context.elementStack = [];
+        context.topElement = function() {
+          return this.elementStack[this.elementStack.length - 1];
+        };
+        context.popElement = function() {
+          return this.elementStack.pop();
+        };
+        context.pushElement = function(element) {
+          return this.elementStack.push(element);
+        };
+        const headElement = createElement("head");
+        const bodyElement = createElement("body");
+        appendChild(context.opml, headElement);
+        appendChild(context.opml, bodyElement);
+        return context.pushElement(bodyElement);
+      };
+      beginSerializeItem3 = function(item, options, context) {
+        const parentElement = context.topElement();
+        const outlineElement = createElement("outline", { id: item.id });
+        for (var eachName of Array.from(item.attributeNames)) {
+          if (eachName !== "id" && eachName !== "text") {
+            var eachValue = item.getAttribute(eachName);
+            if (eachName !== "indent" || eachValue !== "1") {
+              outlineElement.attribs[eachName] = eachValue;
+            }
+          }
+        }
+        appendChild(parentElement, outlineElement);
+        return context.pushElement(outlineElement);
+      };
+      serializeItemBody3 = function(item, bodyAttributedString, options, context) {
+        const outlineElement = context.topElement();
+        return outlineElement.attribs["text"] = bodyAttributedString.toInlineBMLString();
+      };
+      endSerializeItem3 = (item, options, context) => context.popElement();
+      endSerialization3 = function(options, context) {
+        prettyDOM(context.opml, { p: true });
+        return getOuterHTML(
+          context.opml,
+          {
+            decodeEntities: true,
+            lowerCaseTags: true,
+            xmlMode: true
+          }
+        );
+      };
+      deserializeItems3 = function(opmlString, outline, options) {
+        const parsedDOM = parseDOM(opmlString);
+        const opmlElement = getElementsByTagName("opml", parsedDOM, false)[0];
+        if (!opmlElement) {
+          throw new Error("Could not find <opml> element.");
+        }
+        const headElement = getElementsByTagName("head", opmlElement.children, false)[0];
+        const bodyElement = getElementsByTagName("body", opmlElement.children, false)[0];
+        if (bodyElement) {
+          normalizeDOM(bodyElement);
+          const flatItems = [];
+          let eachOutline = firstChild(bodyElement);
+          while (eachOutline) {
+            createItem2(outline, eachOutline, 0, flatItems);
+            eachOutline = eachOutline.next;
+          }
+          const items = Item.buildItemHiearchy(flatItems);
+          return items;
+        } else {
+          throw new Error("Could not find <body> element.");
+        }
+      };
+      createItem2 = function(outline, outlineElement, depth2, flatItems, remapIDCallback) {
+        assert(outlineElement.name === "outline", `Expected OUTLINE element but got ${outlineElement.tagName}`);
+        const item = outline.createItem("", outlineElement.attribs["id"]);
+        item.bodyHTMLString = outlineElement.attribs["text"] || "";
+        for (var each2 of Array.from(Object.keys(outlineElement.attribs))) {
+          if (each2 !== "id") {
+            item.setAttribute(each2, outlineElement.attribs[each2]);
+          }
+        }
+        const itemIndent = item.indent || 1;
+        depth2 = depth2 + itemIndent;
+        item.indent = depth2;
+        flatItems.push(item);
+        let eachOutline = firstChild(outlineElement);
+        return (() => {
+          const result2 = [];
+          while (eachOutline) {
+            createItem2(outline, eachOutline, depth2, flatItems, remapIDCallback);
+            result2.push(eachOutline = eachOutline.next);
+          }
+          return result2;
+        })();
+      };
+    }
+  });
+
+  // src/serializations/taskpaper/tags.ts
+  var tagWordStartCharsRegex, tagWordCharsRegex, tagWordRegexString, tagValueRegex, tagValueRegexString, tagRegexString, tagRegex, trailingTagsRegex, reservedTags, tagRange, encodeTag, addTag, removeTag, parseTags, syncTagAttributeToItemBody, encodesAttributeName, encodeNameForAttributeName;
+  var init_tags = __esm({
+    "src/serializations/taskpaper/tags.ts"() {
+      "use strict";
+      init_esbuild_process_shim();
+      init_item();
+      tagWordStartCharsRegex = /[A-Z_a-z\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u02FF\u0370-\u037D\u037F-\u1FFF\u200C-\u200D\u2070-\u218F\u2C00-\u2FEF\u3001-\uD7FF\uF900-\uFDCF\uFDF0-\uFFFD]/;
+      tagWordCharsRegex = /[\-.0-9\u00B7\u0300-\u036F\u203F-\u2040]/;
+      tagWordRegexString = `(?:${tagWordStartCharsRegex.source}|${tagWordCharsRegex.source})*`;
+      tagValueRegex = /\(((?:\\\(|\\\)|[^()])*)\)/;
+      tagValueRegexString = tagValueRegex.source;
+      tagRegexString = `(^|\\s+)@(${tagWordRegexString})(?:${tagValueRegexString})?(?=\\s|$)`;
+      tagRegex = new RegExp(tagRegexString, "g");
+      trailingTagsRegex = new RegExp(`(${tagRegexString})+\\s*$`, "g");
+      reservedTags = {
+        "data-id": true,
+        "data-text": true,
+        "data-type": true
+      };
+      tagRange = function(text, tag) {
+        let result2 = void 0;
+        tag = "data-" + tag;
+        parseTags(text, function(eachTag, eachValue, eachMatch) {
+          if (tag === eachTag) {
+            return result2 = {
+              location: eachMatch.index,
+              length: eachMatch[0].length
+            };
+          }
+        });
+        return result2;
+      };
+      encodeTag = function(tag, value) {
+        if (value) {
+          value = Item.objectToAttributeValueString(value);
+          value = value.replace(/\)/g, "\\)");
+          value = value.replace(/\(/g, "\\(");
+          return `@${tag}(${value})`;
+        } else {
+          return `@${tag}`;
+        }
+      };
+      addTag = function(item, tag, value) {
+        let tagString = encodeTag(tag, value);
+        let range2 = tagRange(item.bodyString, tag);
+        if (!range2) {
+          range2 = {
+            location: item.bodyString.length,
+            length: 0
+          };
+        }
+        if (range2.location > 0 && !/\s+$/.test(item.bodyString)) {
+          tagString = " " + tagString;
+        }
+        return item.replaceBodyRange(range2.location, range2.length, tagString);
+      };
+      removeTag = function(item, tag) {
+        let range2;
+        if (range2 = tagRange(item.bodyString, tag)) {
+          return item.replaceBodyRange(range2.location, range2.length, "");
+        }
+      };
+      parseTags = function(text, callback) {
+        let trailingMatch;
+        const tags = {};
+        if (text.indexOf("@") !== -1) {
+          let match;
+          let foundTag = false;
+          while (match = tagRegex.exec(text)) {
+            foundTag = true;
+            var leadingSpace = match[1];
+            var tag = "data-" + match[2];
+            var value = match[3] != null ? match[3] : "";
+            if (tags[tag] == null && encodesAttributeName(tag)) {
+              value = value.replace(/\\\)/g, ")");
+              value = value.replace(/\\\(/g, "(");
+              tags[tag] = value;
+              if (callback) {
+                callback(tag, value, match);
+              }
+            }
+          }
+          if (foundTag) {
+            trailingMatch = text.match(trailingTagsRegex);
+          }
+        }
+        return {
+          tags,
+          trailingMatch
+        };
+      };
+      syncTagAttributeToItemBody = function(item, attributeName, value) {
+        let tagName;
+        if (tagName = encodeNameForAttributeName(attributeName)) {
+          if (value != null) {
+            return addTag(item, tagName, value);
+          } else {
+            return removeTag(item, tagName);
+          }
+        }
+      };
+      encodesAttributeName = (attributeName) => !reservedTags[attributeName] && attributeName.indexOf("data-") === 0;
+      encodeNameForAttributeName = function(attributeName) {
+        if (encodesAttributeName(attributeName)) {
+          return attributeName.substr(5);
+        } else {
+          return null;
+        }
+      };
+    }
+  });
+
+  // src/serializations/taskpaper/smart-links.ts
+  var emailRegex, pathRegex, webRegex, highlightLinks;
+  var init_smart_links = __esm({
+    "src/serializations/taskpaper/smart-links.ts"() {
+      "use strict";
+      init_esbuild_process_shim();
+      emailRegex = /\b[A-Z0-9\._%+\-]+@[A-Z0-9\.\-]+\.[A-Z]{2,8}\b/gi;
+      pathRegex = /(?:^|\s)(\~?\.?\/(?:\\\s|[^\0 ])+)/gi;
+      webRegex = /\b(?:([a-z][\w\-]+:(?:\/{1,3}|[a-z0-9%.])|www\d{0,3}[.])(?:[^\s()<>]+|\([^\s()<>]+\))+(?:\([^\s()<>]+\)|[^`!()\[\]{};:'".,<>?«»“”‘’\s]))/gi;
+      highlightLinks = function(item) {
+        let linkIndex, linkText, match;
+        const {
+          bodyString
+        } = item;
+        if (bodyString.indexOf("@") !== -1) {
+          while (match = emailRegex.exec(bodyString)) {
+            linkIndex = match.index;
+            linkText = bodyString.substring(linkIndex, linkIndex + match[0].length);
+            if (bodyString[linkIndex - 1] !== ":") {
+              item.addBodyHighlightAttributesInRange({ link: "mailto:" + linkText }, linkIndex, linkText.length);
+            }
+          }
+        }
+        if (bodyString.indexOf("/") !== -1) {
+          while (match = pathRegex.exec(bodyString)) {
+            linkIndex = match.index;
+            linkText = match[1];
+            linkIndex += match[0].length - match[1].length;
+            item.addBodyHighlightAttributesInRange({ link: "path:" + linkText.replace(/\\ /g, " ") }, linkIndex, linkText.length);
+          }
+        }
+        return (() => {
+          const result2 = [];
+          while (match = webRegex.exec(bodyString)) {
+            linkIndex = match.index;
+            linkText = bodyString.substring(linkIndex, linkIndex + match[0].length);
+            var linkTarget = linkText;
+            if (linkText.indexOf("www") === 0) {
+              linkTarget = "http://" + linkText;
+            }
+            result2.push(item.addBodyHighlightAttributesInRange({ link: linkTarget }, linkIndex, linkText.length));
+          }
+          return result2;
+        })();
+      };
+    }
+  });
+
+  // src/serializations/taskpaper/types.ts
+  function __guard__2(value, transform) {
+    return typeof value !== "undefined" && value !== null ? transform(value) : void 0;
+  }
+  var taskRegex, projectRegex, parseType, syncTypeAttributeToItemBody;
+  var init_types = __esm({
+    "src/serializations/taskpaper/types.ts"() {
+      "use strict";
+      init_esbuild_process_shim();
+      init_tags();
+      taskRegex = /^\-\s/;
+      projectRegex = /:$/;
+      parseType = function(contentString) {
+        if (contentString.match(taskRegex)) {
+          return "task";
+        } else if (contentString.match(projectRegex)) {
+          return "project";
+        } else {
+          return "note";
+        }
+      };
+      syncTypeAttributeToItemBody = function(item, newType, oldType) {
+        let trailingTagsLength;
+        let left;
+        let left1;
+        switch (oldType) {
+          case "project":
+            trailingTagsLength = (left = __guard__2(parseTags(item.bodyString).trailingMatch, (x) => x[0].length)) != null ? left : 0;
+            item.replaceBodyRange(item.bodyString.length - (1 + trailingTagsLength), 1, "");
+            break;
+          case "task":
+            item.replaceBodyRange(0, 2, "");
+            break;
+        }
+        switch (newType) {
+          case "project":
+            trailingTagsLength = (left1 = __guard__2(parseTags(item.bodyString).trailingMatch, (x1) => x1[0].length)) != null ? left1 : 0;
+            return item.replaceBodyRange(item.bodyString.length - trailingTagsLength, 0, ":");
+          case "task":
+            return item.replaceBodyRange(0, 0, "- ");
+        }
+      };
+    }
+  });
+
+  // src/serializations/taskpaper/change-delegate.ts
+  var change_delegate_exports = {};
+  __export(change_delegate_exports, {
+    processItemDidChangeAttribute: () => processItemDidChangeAttribute,
+    processItemDidChangeBody: () => processItemDidChangeBody
+  });
+  var processItemDidChangeAttribute, processItemDidChangeBody, highlightItemBody;
+  var init_change_delegate = __esm({
+    "src/serializations/taskpaper/change-delegate.ts"() {
+      "use strict";
+      init_esbuild_process_shim();
+      init_smart_links();
+      init_types();
+      init_tags();
+      processItemDidChangeAttribute = function(item, attribute, value, oldValue) {
+        const startBodyString = item.bodyString;
+        if (attribute === "data-type") {
+          syncTypeAttributeToItemBody(item, value, oldValue);
+        } else if (encodesAttributeName(attribute)) {
+          syncTagAttributeToItemBody(item, attribute, value);
+        }
+        if (startBodyString !== item.bodyString) {
+          return highlightItemBody(item);
+        }
+      };
+      processItemDidChangeBody = function(item, oldBody) {
+        let contentString, tag;
+        const oldTags = parseTags(oldBody).tags;
+        const newTagMatches = [];
+        const parseResults = parseTags(item.bodyString, (tag2, value, match) => newTagMatches.push({
+          tag: tag2,
+          value,
+          match
+        }));
+        const newTags = parseResults.tags;
+        const {
+          bodyString
+        } = item;
+        if (parseResults.trailingMatch) {
+          contentString = bodyString.substr(0, bodyString.length - parseResults.trailingMatch[0].length);
+        } else {
+          contentString = bodyString;
+        }
+        const type = parseType(contentString);
+        item.setAttribute("data-type", type);
+        highlightItemBody(item, type, newTags, newTagMatches, contentString);
+        for (tag in oldTags) {
+          if (newTags[tag] == null) {
+            item.removeAttribute(tag);
+          }
+        }
+        return (() => {
+          const result2 = [];
+          for (tag in newTags) {
+            if (newTags[tag] !== oldTags[tag]) {
+              result2.push(item.setAttribute(tag, newTags[tag]));
+            } else {
+              result2.push(void 0);
+            }
+          }
+          return result2;
+        })();
+      };
+      highlightItemBody = function(item, type, tags, tagMatches, contentString) {
+        let length;
+        const {
+          bodyString
+        } = item;
+        if (!tags) {
+          tagMatches = [];
+          const parseResults = parseTags(bodyString, (tag2, value2, match2) => tagMatches.push({
+            tag: tag2,
+            value: value2,
+            match: match2
+          }));
+          ({
+            tags
+          } = parseResults);
+          if (parseResults.trailingMatch) {
+            contentString = bodyString.substr(0, bodyString.length - parseResults.trailingMatch[0].length);
+          } else {
+            contentString = bodyString;
+          }
+        }
+        for (var each2 of Array.from(tagMatches)) {
+          var {
+            tag
+          } = each2;
+          var {
+            value
+          } = each2;
+          var {
+            match
+          } = each2;
+          var leadingSpace = match[1];
+          var start = match.index + leadingSpace.length;
+          length = match[0].length - leadingSpace.length;
+          item.addBodyHighlightAttributeInRange("tag", tag, start, length);
+          var encodedTagName = encodeNameForAttributeName(tag);
+          var attributes = { tagname: tag, link: `filter://@${encodedTagName}` };
+          item.addBodyHighlightAttributesInRange(attributes, start, match[2].length + 1);
+          if (value != null ? value.length : void 0) {
+            if (value.indexOf(",") !== -1) {
+              var tagValueItemOffset = 0;
+              for (var eachTagValue of Array.from(value.split(","))) {
+                if (eachTagValue.length > 0) {
+                  var eachTagQuotedValue = `"${eachTagValue.trim()}"`;
+                  attributes = { tagvalue: eachTagValue, link: `filter://@${encodedTagName} contains[l] ${eachTagQuotedValue}` };
+                  item.addBodyHighlightAttributesInRange(attributes, start + 1 + match[2].length + 1 + tagValueItemOffset, eachTagValue.length);
+                }
+                tagValueItemOffset += eachTagValue.length + 1;
+              }
+            } else {
+              attributes = { tagvalue: value, link: `filter://@${encodedTagName} = "${value}"` };
+              item.addBodyHighlightAttributesInRange(attributes, start + 1 + match[2].length + 1, value.length);
+            }
+          }
+        }
+        if (type == null) {
+          type = parseType(contentString);
+        }
+        if (type === "task") {
+          item.addBodyHighlightAttributesInRange({ link: "button://toggledone", lead: "" }, 0, 1);
+          if (contentString.length > 2) {
+            item.addBodyHighlightAttributeInRange("content", "", 2, contentString.length - 2);
+          }
+        } else if (type === "project") {
+          if (contentString.length > 1) {
+            item.addBodyHighlightAttributeInRange("content", "", 0, contentString.length - 1);
+          }
+        } else {
+          if (contentString) {
+            item.addBodyHighlightAttributeInRange("content", "", 0, contentString.length);
+          }
+        }
+        return highlightLinks(item);
+      };
+    }
+  });
+
+  // src/serializations/text.ts
+  var text_exports = {};
+  __export(text_exports, {
+    beginSerialization: () => beginSerialization4,
+    beginSerializeItem: () => beginSerializeItem4,
+    deserializeItems: () => deserializeItems4,
+    emptyEncodeLastItem: () => emptyEncodeLastItem,
+    endSerialization: () => endSerialization4,
+    endSerializeItem: () => endSerializeItem4,
+    serializeItemBody: () => serializeItemBody4
+  });
+  var beginSerialization4, beginSerializeItem4, serializeItemBody4, endSerializeItem4, emptyEncodeLastItem, endSerialization4, deserializeItem, _parseLinesAndNormalizeIndentation, deserializeItems4;
+  var init_text = __esm({
+    "src/serializations/text.ts"() {
+      "use strict";
+      init_esbuild_process_shim();
+      init_util();
+      init_item();
+      beginSerialization4 = (items, options, context) => context.lines = [];
+      beginSerializeItem4 = function(item, options, context) {
+      };
+      serializeItemBody4 = (item, bodyAttributedString, options, context) => context.lines.push(repeat("	", item.depth - options.baseDepth) + bodyAttributedString.string);
+      endSerializeItem4 = function(item, options, context) {
+      };
+      emptyEncodeLastItem = (options, context) => context.lines.push("");
+      endSerialization4 = (options, context) => context.lines.join("\n");
+      deserializeItem = function(text, outline) {
+        const item = outline.createItem();
+        const indent = text.match(/^\t*/)[0].length + 1;
+        const body = text.substring(indent - 1);
+        item.indent = indent;
+        item.bodyString = body;
+        return item;
+      };
+      _parseLinesAndNormalizeIndentation = function(text) {
+        let lines = text.split("\n");
+        if (lines.length > 1) {
+          let length;
+          let spacesPerTab = Number.MAX_VALUE;
+          for (var each2 of Array.from(lines)) {
+            ({
+              length
+            } = each2);
+            var count = 0;
+            var i = 0;
+            while (i < length) {
+              var char = each2[i];
+              if (char === " ") {
+                count++;
+              } else if (char === "	") {
+                if (count > 0) {
+                  spacesPerTab = Math.min(spacesPerTab, count);
+                }
+                count = 0;
+              } else {
+                break;
+              }
+              i++;
+            }
+            if (count > 0) {
+              spacesPerTab = Math.min(spacesPerTab, count);
+            }
+          }
+          if (spacesPerTab !== Number.MAX_VALUE) {
+            text = lines.join("\n");
+            const leadingSpacesRegex = new RegExp("^( {" + spacesPerTab + "})+", "gm");
+            text = text.replace(leadingSpacesRegex, (matchText) => Array(1 + matchText.length / spacesPerTab).join("	"));
+            text = text.replace(/^\s+/gm, function(matchText) {
+              const index = matchText.indexOf(" ");
+              if (index !== -1) {
+                return matchText.substr(0, index);
+              } else {
+                return matchText;
+              }
+            });
+            lines = text.split("\n");
+          }
+        }
+        return lines;
+      };
+      deserializeItems4 = function(text, outline, options, deserializeItemCallback) {
+        let eachEmpty;
+        if (options == null) {
+          options = {};
+        }
+        if (deserializeItemCallback == null) {
+          deserializeItemCallback = deserializeItem;
+        }
+        const lines = _parseLinesAndNormalizeIndentation(text);
+        const flatItems = [];
+        let emptyLines = [];
+        for (var eachLine of Array.from(lines)) {
+          var eachItem = deserializeItemCallback(eachLine, outline);
+          flatItems.push(eachItem);
+          if (/^\s*$/.test(eachLine)) {
+            emptyLines.push(eachItem);
+          } else {
+            if (emptyLines.length) {
+              var eachItemIndent = eachItem.indent;
+              for (eachEmpty of Array.from(emptyLines)) {
+                if (eachEmpty.indent < eachItemIndent) {
+                  eachEmpty.indent = eachItemIndent;
+                }
+              }
+              emptyLines = [];
+            }
+          }
+        }
+        if (emptyLines.length) {
+          for (eachEmpty of Array.from(emptyLines)) {
+            eachEmpty.indent = 1;
+          }
+        }
+        const roots = Item.buildItemHiearchy(flatItems);
+        return roots;
+      };
+    }
+  });
+
+  // src/serializations/taskpaper/index.ts
+  var taskpaper_exports = {};
+  __export(taskpaper_exports, {
+    beginSerialization: () => beginSerialization5,
+    beginSerializeItem: () => beginSerializeItem5,
+    changeDelegate: () => change_delegate_exports,
+    deserializeItems: () => deserializeItems5,
+    emptyEncodeLastItem: () => emptyEncodeLastItem2,
+    endSerialization: () => endSerialization5,
+    endSerializeItem: () => endSerializeItem5,
+    itemPathTypes: () => itemPathTypes,
+    serializeItemBody: () => serializeItemBody5
+  });
+  var serializeItemBody5, deserializeItem2, deserializeItems5, beginSerialization5, beginSerializeItem5, endSerializeItem5, endSerialization5, emptyEncodeLastItem2, itemPathTypes;
+  var init_taskpaper = __esm({
+    "src/serializations/taskpaper/index.ts"() {
+      "use strict";
+      init_esbuild_process_shim();
+      init_tags();
+      init_change_delegate();
+      init_util();
+      init_text();
+      serializeItemBody5 = function(item, bodyAttributedString, options, context) {
+        let bodyString = bodyAttributedString.string;
+        if (item.outline.changeDelegate !== change_delegate_exports) {
+          const itemClone = item.clone();
+          let encodedAttributes = [];
+          for (var attributeName of Array.from(item.attributeNames)) {
+            if (encodesAttributeName(attributeName)) {
+              (void 0)(itemClone, attributeName, itemClone.getAttribute(attributeName));
+            }
+          }
+          if (encodedAttributes.length) {
+            encodedAttributes = encodedAttributes.join(" ");
+            if (bodyString.length) {
+              encodedAttributes = " " + encodedAttributes;
+            }
+            bodyString += encodedAttributes;
+          }
+        }
+        return context.lines.push(repeat("	", item.depth - options.baseDepth) + bodyString);
+      };
+      deserializeItem2 = function(itemString, outline) {
+        const item = outline.createItem();
+        const indent = itemString.match(/^\t*/)[0].length + 1;
+        let body = itemString.substring(indent - 1);
+        item.indent = indent;
+        item.bodyString = body;
+        if (item.outline.changeDelegate !== change_delegate_exports) {
+          let removedLength = 0;
+          parseTags(body, function(tag, value, match) {
+            item.setAttribute(tag, value);
+            const index = match.index - removedLength;
+            body = body.substring(0, index) + body.substring(index + match[0].length);
+            return removedLength += match[0].length;
+          });
+        }
+        return item;
+      };
+      deserializeItems5 = function(itemsString, outline, options) {
+        if (options == null) {
+          options = {};
+        }
+        return deserializeItems4(itemsString, outline, options, deserializeItem2);
+      };
+      beginSerialization5 = beginSerialization4;
+      beginSerializeItem5 = beginSerializeItem4;
+      endSerializeItem5 = endSerializeItem4;
+      endSerialization5 = endSerialization4;
+      emptyEncodeLastItem2 = emptyEncodeLastItem;
+      itemPathTypes = { "project": true, "task": true, "note": true };
+    }
+  });
+
+  // src/serializations/writeroom/index.ts
+  var writeroom_exports = {};
+  __export(writeroom_exports, {
+    beginSerialization: () => beginSerialization6,
+    beginSerializeItem: () => beginSerializeItem6,
+    deserializeItems: () => textDeserializeItems,
+    emptyEncodeLastItem: () => emptyEncodeLastItem3,
+    endSerialization: () => endSerialization6,
+    endSerializeItem: () => endSerializeItem6,
+    itemPathTypes: () => itemPathTypes2,
+    serializeItemBody: () => textSerializeItemBody
+  });
+  var beginSerialization6, beginSerializeItem6, textSerializeItemBody, endSerializeItem6, endSerialization6, emptyEncodeLastItem3, textDeserializeItems, itemPathTypes2;
+  var init_writeroom = __esm({
+    "src/serializations/writeroom/index.ts"() {
+      "use strict";
+      init_esbuild_process_shim();
+      init_util();
+      init_text();
+      beginSerialization6 = beginSerialization4;
+      beginSerializeItem6 = beginSerializeItem4;
+      textSerializeItemBody = serializeItemBody4;
+      endSerializeItem6 = endSerializeItem4;
+      endSerialization6 = endSerialization4;
+      emptyEncodeLastItem3 = emptyEncodeLastItem;
+      textDeserializeItems = deserializeItems4;
+      itemPathTypes2 = {};
+    }
+  });
+
+  // src/serializations/paths.ts
+  var paths_exports = {};
+  __export(paths_exports, {
+    deserializeItems: () => deserializeItems6
+  });
+  var deserializeItems6;
+  var init_paths = __esm({
+    "src/serializations/paths.ts"() {
+      "use strict";
+      init_esbuild_process_shim();
+      deserializeItems6 = function(pathList, outline, options) {
+        let filenames = pathList.split("\n");
+        if (options.type === "public.file-url") {
+          filenames = filenames.map((each3) => each3.replace("file://", ""));
+        }
+        const items = [];
+        for (var each2 of Array.from(filenames)) {
+          var item = outline.createItem();
+          item.bodyString = decodeURI(each2).trim().replace(/[ ]/g, "\\ ");
+          items.push(item);
+        }
+        return items;
+      };
+    }
+  });
+
+  // src/item-serializer.ts
+  function __guard__3(value, transform) {
+    return typeof value !== "undefined" && value !== null ? transform(value) : void 0;
+  }
+  var ItemSerializer;
+  var init_item_serializer = __esm({
+    "src/item-serializer.ts"() {
+      "use strict";
+      init_esbuild_process_shim();
+      ItemSerializer = class _ItemSerializer {
+        static initClass() {
+          this.ItemReferencesType = "application/json+item-ids";
+          this.BMLType = "text/bml+html";
+          this.BMLMimeType = this.BMLType;
+          this.OPMLType = "text/opml+xml";
+          this.OPMLMimeType = this.OPMLType;
+          this.TaskPaperType = "text/taskpaper";
+          this.TaskPaperMimeType = this.TaskPaperType;
+          this.WriteRoomType = "text/writeroom";
+          this.WriteRoomMimeType = this.WriteRoomType;
+          this.TEXTType = "text/plain";
+          this.TEXTMimeType = this.TEXTType;
+          this.UTIToTypeMap = {
+            "public.plain-text": this.TEXTType,
+            "public.utf8-plain-text": this.TEXTType,
+            "com.taskpaper.text": this.TaskPaperType,
+            "com.writeroom.text": this.WriteRoomType,
+            "com.hogbaysoftware.ItemReferencePboardType": this.ItemReferencesType,
+            "com.hogbaysoftware.BirchMarkupLanguagePboardType": this.BMLType
+          };
+          this.serializations = [];
+          this.paragraphBreakRegex = /\r\n?|[\n\f\u2B7F\u2029]/g;
+        }
+        constructor() {
+          throw new Error("This is a static class");
+        }
+        static registerSerialization(serialization) {
+          if (serialization.priority == null) {
+            serialization.priority = Number.Infinity;
+          }
+          this.serializations.push(serialization);
+          return this.serializations.sort((a, b) => a.priority - b.priority);
+        }
+        static getSerializationsForType(type) {
+          if (this.UTIToTypeMap[type]) {
+            type = this.UTIToTypeMap[type];
+          }
+          let results = Array.from(this.serializations).filter((each2) => Array.from(each2.types).includes(type)).map((each2) => each2.serialization);
+          if (results.length === 0) {
+            results = this.getSerializationsForType(_ItemSerializer.TEXTType);
+          }
+          return results;
+        }
+        static getSerializationsForExtension(extension) {
+          if (extension == null) {
+            extension = "";
+          }
+          extension = extension.toLowerCase();
+          let results = Array.from(this.serializations).filter((each2) => Array.from(each2.extensions).includes(extension)).map((each2) => each2.serialization);
+          if (results.length === 0) {
+            results = this.getSerializationsForType(_ItemSerializer.TEXTType);
+          }
+          return results;
+        }
+        /*
+        Section: Serialize & Deserialize Items
+        */
+        // Public: Serialize items into a supported format.
+        //
+        // - `items` {Item} {Array} to serialize.
+        // - `options` (optional) Serialization options.
+        //   * `type` (optional) {String} (default: ItemSerializer.BMLType)
+        //   * `startOffset` (optional) {Number} (default: 0) Offset into first into to start at.
+        //   * `endOffset` (optional) {Number} (default: lastItem.bodyString.length) Offset from end of last item to end at.
+        //   * `expandedItems` (optional) {Item} {Array} of expanded items
+        static serializeItems(items, options, legacyOptions) {
+          let each2;
+          if (options == null) {
+            options = {};
+          }
+          if (typeof options === "string") {
+            options = { type: options };
+          }
+          if (typeof legacyOptions === "string") {
+            options = { type: legacyOptions };
+          }
+          const firstItem = items[0];
+          let lastItem = items[items.length - 1];
+          if (options.type == null) {
+            options.type = (items[0] != null ? items[0].outline.type : void 0) != null ? items[0] != null ? items[0].outline.type : void 0 : _ItemSerializer.BMLType;
+          }
+          if (options.startOffset == null) {
+            options.startOffset = 0;
+          }
+          if (options.endOffset == null) {
+            options.endOffset = (lastItem != null ? lastItem.bodyString.length : void 0) != null ? lastItem != null ? lastItem.bodyString.length : void 0 : 0;
+          }
+          if (options.baseDepth == null) {
+            options.baseDepth = Number.MAX_VALUE;
+          }
+          const serialization = (() => {
+            const result2 = [];
+            for (each2 of Array.from(this.getSerializationsForType(options["type"]))) {
+              if (each2.beginSerialization) {
+                result2.push(each2);
+              }
+            }
+            return result2;
+          })()[0];
+          const {
+            startOffset
+          } = options;
+          let {
+            endOffset
+          } = options;
+          let emptyEncodeLastItem4 = false;
+          const context = {};
+          if (items.length > 1 && endOffset === 0) {
+            items.pop();
+            lastItem = items[items.length - 1];
+            endOffset = lastItem.bodyString.length;
+            emptyEncodeLastItem4 = true;
+          }
+          for (each2 of Array.from(items)) {
+            if (each2.depth < options.baseDepth) {
+              options.baseDepth = each2.depth;
+            }
+          }
+          serialization.beginSerialization(items, options, context);
+          if (items.length === 1) {
+            serialization.beginSerializeItem(items[0], options, context);
+            serialization.serializeItemBody(items[0], items[0].bodyAttributedSubstringFromRange(startOffset, endOffset - startOffset), options, context);
+            serialization.endSerializeItem(items[0], options, context);
+          } else {
+            const itemStack = [];
+            for (each2 of Array.from(items)) {
+              while (__guard__3(itemStack[itemStack.length - 1], (x) => x.depth) >= each2.depth) {
+                serialization.endSerializeItem(itemStack.pop(), options, context);
+              }
+              itemStack.push(each2);
+              serialization.beginSerializeItem(each2, options, context);
+              var itemBody = each2.bodyAttributedString;
+              if (each2 === firstItem) {
+                itemBody = itemBody.attributedSubstringFromRange(startOffset, itemBody.length - startOffset);
+              } else if (each2 === lastItem) {
+                itemBody = itemBody.attributedSubstringFromRange(0, endOffset);
+              }
+              serialization.serializeItemBody(each2, itemBody, options, context);
+            }
+            while (itemStack.length) {
+              serialization.endSerializeItem(itemStack.pop(), options, context);
+            }
+          }
+          if (emptyEncodeLastItem4) {
+            if (typeof serialization.emptyEncodeLastItem === "function") {
+              serialization.emptyEncodeLastItem(options, context);
+            }
+          }
+          return serialization.endSerialization(options, context);
+        }
+        // Public: Deserialize items from a supported format.
+        //
+        // - `itemsData` {String} to deserialize.
+        // - `outline` {Outline} to use when creating deserialized items.
+        // - `options` Deserialization options.
+        //   * `type` (optional) {String} (default: ItemSerializer.TEXTType)
+        //
+        // Returns {Array} of {Item}s.
+        static deserializeItems(serializedItems, outline, options) {
+          if (options == null) {
+            options = {};
+          }
+          if (typeof options === "string") {
+            options = { type: options };
+          }
+          if (options["type"] == null) {
+            options["type"] = outline.type != null ? outline.type : _ItemSerializer.BMLType;
+          }
+          const serialization = Array.from(this.getSerializationsForType(options["type"])).filter((each2) => each2.deserializeItems)[0];
+          return serialization.deserializeItems(this.replaceParagraphBreaks(serializedItems, "\n"), outline, options);
+        }
+        static replaceParagraphBreaks(text, replacement) {
+          if (replacement == null) {
+            replacement = "\n";
+          }
+          return text.replace(this.paragraphBreakRegex, replacement);
+        }
+      };
+      ItemSerializer.initClass();
+      ItemSerializer.registerSerialization({
+        priority: 0,
+        extensions: [],
+        types: [ItemSerializer.ItemReferencesType],
+        serialization: (init_item_references(), __toCommonJS(item_references_exports))
+      });
+      ItemSerializer.registerSerialization({
+        priority: 1,
+        extensions: ["bml"],
+        types: [ItemSerializer.BMLType],
+        serialization: (init_bml(), __toCommonJS(bml_exports))
+      });
+      ItemSerializer.registerSerialization({
+        priority: 2,
+        extensions: ["opml"],
+        types: [ItemSerializer.OPMLType],
+        serialization: (init_opml(), __toCommonJS(opml_exports))
+      });
+      ItemSerializer.registerSerialization({
+        priority: 3,
+        extensions: ["taskpaper"],
+        types: [ItemSerializer.TaskPaperType],
+        serialization: (init_taskpaper(), __toCommonJS(taskpaper_exports))
+      });
+      ItemSerializer.registerSerialization({
+        priority: 3,
+        extensions: ["writeroom"],
+        types: [ItemSerializer.WriteRoomType],
+        serialization: (init_writeroom(), __toCommonJS(writeroom_exports))
+      });
+      ItemSerializer.registerSerialization({
+        priority: 4,
+        extensions: [],
+        types: ["public.file-url", "NSFilenamesPboardType"],
+        serialization: (init_paths(), __toCommonJS(paths_exports))
+      });
+      ItemSerializer.registerSerialization({
+        priority: 5,
+        extensions: [],
+        types: [ItemSerializer.TEXTType],
+        serialization: (init_text(), __toCommonJS(text_exports))
+      });
+    }
+  });
+
+  // src/undo-manager.ts
+  function __guard__4(value, transform) {
+    return typeof value !== "undefined" && value !== null ? transform(value) : void 0;
+  }
+  var import_event_kit2, UndoManager;
+  var init_undo_manager = __esm({
+    "src/undo-manager.ts"() {
+      "use strict";
+      init_esbuild_process_shim();
+      import_event_kit2 = __toESM(require_event_kit());
+      init_util();
+      UndoManager = class UndoManager2 {
+        constructor() {
+          this.groupingLevel = 0;
+          this.disabledLevel = 0;
+          this.isRedoing = false;
+          this.isUndoing = false;
+          this.undoStack = [];
+          this.redoStack = [];
+          this.currentGroup = null;
+          this.emitter = new import_event_kit2.Emitter();
+          this.removeAllActions();
+        }
+        /*
+        Section: Event Subscription
+        */
+        onWillUndo(callback) {
+          return this.emitter.on("will-undo", callback);
+        }
+        onDidUndo(callback) {
+          return this.emitter.on("did-undo", callback);
+        }
+        onWillRedo(callback) {
+          return this.emitter.on("will-redo", callback);
+        }
+        onDidRedo(callback) {
+          return this.emitter.on("did-redo", callback);
+        }
+        onDidOpenUndoGroup(callback) {
+          return this.emitter.on("did-open-undo-group", callback);
+        }
+        onDidCloseUndoGroup(callback) {
+          return this.emitter.on("did-close-undo-group", callback);
+        }
+        /*
+        Section: Undo Grouping
+        */
+        beginUndoGrouping(metadata) {
+          this.groupingLevel++;
+          if (this.groupingLevel === 1) {
+            this.currentGroup = [];
+            this.currentGroup.metadata = metadata || {};
+            return this.emitter.emit("did-open-undo-group", this.currentGroup);
+          }
+        }
+        endUndoGrouping() {
+          if (this.groupingLevel > 0) {
+            this.groupingLevel--;
+            if (this.groupingLevel === 0) {
+              if (this.currentGroup.length > 0) {
+                if (this.isUndoing) {
+                  this.redoStack.push(this.currentGroup);
+                } else if (this.isRedoing) {
+                  this.undoStack.push(this.currentGroup);
+                } else {
+                  this.undoStack.push(this.currentGroup);
+                  this.redoStack = [];
+                }
+              }
+              this.emitter.emit("did-close-undo-group", this.currentGroup);
+              return this.currentGroup = null;
+            }
+          }
+        }
+        /*
+        Section: Undo Registration
+        */
+        isUndoRegistrationEnabled() {
+          return this.disabledLevel === 0;
+        }
+        disableUndoRegistration() {
+          return this.disabledLevel++;
+        }
+        enableUndoRegistration() {
+          return this.disabledLevel--;
+        }
+        registerUndoOperation(operation) {
+          if (!this.isUndoRegistrationEnabled()) {
+            return;
+          }
+          this.beginUndoGrouping();
+          this.currentGroup.unshift(operation);
+          return this.endUndoGrouping();
+        }
+        setActionName(actionName) {
+          return this.setUndoGroupMetadata("actionName", actionName.toLocaleString());
+        }
+        setUndoGroupMetadata(key, value) {
+          const {
+            undoStack
+          } = this;
+          const lastOrCurrentGoup = this.currentGroup || undoStack[undoStack.length - 1];
+          return lastOrCurrentGoup != null ? lastOrCurrentGoup.metadata[key] = value : void 0;
+        }
+        /*
+        Section: Undo / Redo
+        */
+        canUndo() {
+          return !this.isUndoing && !this.isRedoing && this.undoStack.length > 0;
+        }
+        canRedo() {
+          return !this.isUndoing && !this.isRedoing && this.redoStack.length > 0;
+        }
+        undo(context) {
+          assert(this.groupingLevel === 0, "Unclosed grouping");
+          assert(this.disabledLevel === 0, "Unclosed disable");
+          if (!this.canUndo()) {
+            return;
+          }
+          this.endUndoGrouping();
+          this.emitter.emit("will-undo");
+          this.isUndoing = true;
+          this.beginUndoGrouping(this.getUndoGroupMetadata());
+          this.undoStack.pop().forEach(function(each2) {
+            if (each2.performUndoOperation) {
+              return each2.performUndoOperation(context);
+            } else {
+              return each2(context);
+            }
+          });
+          this.endUndoGrouping();
+          this.isUndoing = false;
+          return this.emitter.emit("did-undo", this.getRedoGroupMetadata());
+        }
+        redo(context) {
+          assert(this.groupingLevel === 0, "Unclosed grouping");
+          assert(this.disabledLevel === 0, "Unclosed disable");
+          if (!this.canRedo()) {
+            return;
+          }
+          this.emitter.emit("will-redo");
+          this.isRedoing = true;
+          this.beginUndoGrouping(this.getRedoGroupMetadata());
+          this.redoStack.pop().forEach(function(each2) {
+            if (each2.performUndoOperation) {
+              return each2.performUndoOperation(context);
+            } else {
+              return each2(context);
+            }
+          });
+          this.endUndoGrouping();
+          this.isRedoing = false;
+          return this.emitter.emit("did-redo", this.getUndoGroupMetadata());
+        }
+        getUndoGroupMetadata() {
+          return __guard__4(this.undoStack[this.undoStack.length - 1], (x) => x.metadata);
+        }
+        getRedoGroupMetadata() {
+          return __guard__4(this.redoStack[this.redoStack.length - 1], (x) => x.metadata);
+        }
+        removeAllActions() {
+          assert(this.groupingLevel === 0, "Unclosed grouping");
+          assert(this.disabledLevel === 0, "Unclosed disable");
+          this.undoStack = [];
+          return this.redoStack = [];
         }
       };
     }
@@ -14845,19 +21035,25 @@ var birchoutline = (() => {
   });
 
   // src/item-path.ts
-  var require_item_path = __commonJS({
-    "src/item-path.ts"(exports, module) {
+  function __guardMethod__(obj, methodName, transform) {
+    if (typeof obj !== "undefined" && obj !== null && typeof obj[methodName] === "function") {
+      return transform(obj, methodName);
+    } else {
+      return void 0;
+    }
+  }
+  var ItemPathParser, ItemPath, shallowArrayEqual2;
+  var init_item_path = __esm({
+    "src/item-path.ts"() {
       "use strict";
       init_esbuild_process_shim();
-      var ItemPath;
-      var ItemPathParser = require_item_path_parser();
-      var DateTime = require_date_time();
-      var util = require_util();
-      var _4 = require_underscore_plus();
-      var {
-        shallowArrayEqual
-      } = util;
-      module.exports = ItemPath = class ItemPath2 {
+      init_item();
+      ItemPathParser = __toESM(require_item_path_parser());
+      init_util();
+      ({
+        shallowArrayEqual: shallowArrayEqual2
+      } = util_exports);
+      ItemPath = class ItemPath2 {
         static parse(path, startRule, types) {
           let parsedPath;
           if (startRule == null) {
@@ -15291,7 +21487,6 @@ var birchoutline = (() => {
           return "" + this.evaluatePathExpression(pathExpressionAST, item).length;
         }
         convertValueForModifier(value, modifier) {
-          const Item = require_item();
           if (modifier.element === "i") {
             if (modifier.list) {
               return (() => {
@@ -15331,13 +21526,13 @@ var birchoutline = (() => {
           switch (relation) {
             case "=":
               if (Array.isArray(left)) {
-                return shallowArrayEqual(left, right);
+                return shallowArrayEqual2(left, right);
               } else {
                 return left === right;
               }
             case "!=":
               if (Array.isArray(left)) {
-                return !shallowArrayEqual(left, right);
+                return !shallowArrayEqual2(left, right);
               } else {
                 return left !== right;
               }
@@ -15751,6392 +21946,6 @@ var birchoutline = (() => {
           return this.pathExpressionToString(this.pathExpressionAST);
         }
       };
-      function __guardMethod__(obj, methodName, transform) {
-        if (typeof obj !== "undefined" && obj !== null && typeof obj[methodName] === "function") {
-          return transform(obj, methodName);
-        } else {
-          return void 0;
-        }
-      }
-    }
-  });
-
-  // src/mutation.ts
-  var require_mutation = __commonJS({
-    "src/mutation.ts"(exports, module) {
-      "use strict";
-      init_esbuild_process_shim();
-      var Mutation;
-      var { assert } = require_util();
-      module.exports = Mutation = (function() {
-        Mutation = class Mutation2 {
-          static initClass() {
-            this.ATTRIBUTE_CHANGED = "attribute";
-            this.BODY_CHANGED = "body";
-            this.CHILDREN_CHANGED = "children";
-            this.prototype.target = null;
-            this.prototype.type = null;
-            this.prototype.attributeName = null;
-            this.prototype.attributeOldValue = null;
-            this.prototype.insertedTextLocation = null;
-            this.prototype.insertedTextLength = null;
-            this.prototype.replacedTextLength = null;
-            Object.defineProperty(
-              this.prototype,
-              "replacedTextLength",
-              { get() {
-                return this.replacedText.length;
-              } }
-            );
-            this.prototype.replacedText = null;
-            this.prototype.addedItems = null;
-            this.prototype.removedItems = null;
-            this.prototype.previousSibling = null;
-            this.prototype.nextSibling = null;
-          }
-          static createAttributeMutation(target, attributeName, attributeOldValue) {
-            assert(attributeName, "Expect valid attribute name");
-            const mutation = new Mutation2(target, Mutation2.ATTRIBUTE_CHANGED);
-            mutation.attributeName = attributeName;
-            mutation.attributeOldValue = attributeOldValue;
-            return mutation;
-          }
-          static createBodyMutation(target, insertedTextLocation, insertedTextLength, replacedText) {
-            assert(insertedTextLocation != null, "Expect valid insertedTextLocation");
-            assert(insertedTextLength != null, "Expect valid insertedTextLength");
-            const mutation = new Mutation2(target, Mutation2.BODY_CHANGED);
-            mutation.insertedTextLocation = insertedTextLocation;
-            mutation.insertedTextLength = insertedTextLength;
-            mutation.replacedText = replacedText;
-            return mutation;
-          }
-          static createChildrenMutation(target, addedItems, removedItems, previousSibling, nextSibling) {
-            assert(addedItems.length > 0 || removedItems.length > 0, "Children added or removed");
-            const mutation = new Mutation2(target, Mutation2.CHILDREN_CHANGED);
-            mutation.addedItems = (addedItems != null ? addedItems.slice() : void 0) || [];
-            mutation.removedItems = (removedItems != null ? removedItems.slice() : void 0) || [];
-            mutation.previousSibling = previousSibling;
-            mutation.nextSibling = nextSibling;
-            return mutation;
-          }
-          constructor(target, type) {
-            this.target = target;
-            this.type = type;
-            this.flattendedAddedItems = null;
-            this.flattenedRemovedItems = null;
-          }
-          copy() {
-            const mutation = new Mutation2(this.target, this.type);
-            mutation.attributeName = this.attributeName;
-            mutation.attributeNewValue = this.attributeNewValue;
-            mutation.attributeOldValue = this.attributeOldValue;
-            mutation.insertedTextLocation = this.insertedTextLocation;
-            mutation.insertedTextLength = this.insertedTextLength;
-            mutation.replacedText = this.replacedText != null ? this.replacedText.copy() : void 0;
-            mutation.addedItems = this.addedItems;
-            mutation.removedItems = this.removedItems;
-            mutation.previousSibling = this.previousSibling;
-            mutation.nextSibling = this.nextSibling;
-            return mutation;
-          }
-          getFlattendedAddedItems() {
-            if (!this.flattendedAddedItems) {
-              this.flattendedAddedItems = [];
-              for (var each2 of Array.from(this.addedItems)) {
-                this.flattendedAddedItems.push(each2);
-                if (each2.hasChildren) {
-                  for (var eachDescendant of Array.from(each2.descendants)) {
-                    this.flattendedAddedItems.push(eachDescendant);
-                  }
-                }
-              }
-            }
-            return this.flattendedAddedItems;
-          }
-          getFlattendedAddedItemIDs() {
-            return Array.from(this.getFlattendedAddedItems()).map((each2) => each2.id);
-          }
-          getFlattendedRemovedItems() {
-            if (!this.flattenedRemovedItems) {
-              this.flattenedRemovedItems = [];
-              for (var each2 of Array.from(this.removedItems)) {
-                this.flattenedRemovedItems.push(each2);
-                if (each2.hasChildren) {
-                  for (var eachDescendant of Array.from(each2.descendants)) {
-                    this.flattenedRemovedItems.push(eachDescendant);
-                  }
-                }
-              }
-            }
-            return this.flattenedRemovedItems;
-          }
-          getFlattendedRemovedItemIDs() {
-            return Array.from(this.getFlattendedRemovedItems()).map((each2) => each2.id);
-          }
-          performUndoOperation() {
-            switch (this.type) {
-              case Mutation2.ATTRIBUTE_CHANGED:
-                return this.target.setAttribute(this.attributeName, this.attributeOldValue);
-              case Mutation2.BODY_CHANGED:
-                return this.target.replaceBodyRange(this.insertedTextLocation, this.insertedTextLength, this.replacedText);
-              case Mutation2.CHILDREN_CHANGED:
-                if (this.addedItems.length) {
-                  this.target.removeChildren(this.addedItems);
-                }
-                if (this.removedItems.length) {
-                  return this.target.insertChildrenBefore(this.removedItems, this.nextSibling, true);
-                }
-                break;
-            }
-          }
-          coalesce(operation) {
-            if (!(operation instanceof Mutation2)) {
-              return false;
-            }
-            if (this.target !== operation.target) {
-              return false;
-            }
-            if (this.type !== operation.type) {
-              return false;
-            }
-            if (this.type !== Mutation2.BODY_CHANGED) {
-              return false;
-            }
-            const thisInsertedTextLocation = this.insertedTextLocation;
-            const thisInsertLength = this.insertedTextLength;
-            let thisInsertEnd = thisInsertedTextLocation + thisInsertLength;
-            thisInsertEnd = thisInsertedTextLocation + thisInsertLength;
-            const newInsertedTextLocation = operation.insertedTextLocation;
-            const newInsertedTextLength = operation.insertedTextLength;
-            const newReplaceLength = operation.replacedText.length;
-            const newReplaceEnd = newInsertedTextLocation + newReplaceLength;
-            const singleInsertAtEnd = newInsertedTextLocation === thisInsertEnd && newInsertedTextLength === 1 && newReplaceLength === 0;
-            const singleDeleteFromEnd = newReplaceEnd === thisInsertEnd && newInsertedTextLength === 0 && newReplaceLength === 1;
-            if (singleInsertAtEnd) {
-              this.insertedTextLength++;
-              return true;
-            } else if (singleDeleteFromEnd) {
-              if (newInsertedTextLocation < thisInsertedTextLocation) {
-                this.replacedText.insertText(0, operation.replacedText);
-                this.insertedTextLocation--;
-              } else {
-                this.insertedTextLength--;
-              }
-              return true;
-            } else {
-              return false;
-            }
-          }
-        };
-        Mutation.initClass();
-        return Mutation;
-      })();
-    }
-  });
-
-  // node_modules/ctph.js/ctph.js
-  var require_ctph = __commonJS({
-    "node_modules/ctph.js/ctph.js"(exports, module) {
-      init_esbuild_process_shim();
-      (function() {
-        var ctph = {};
-        var isBrowser = false;
-        if (typeof module !== "undefined" && module.exports) {
-          exports = module.exports = ctph;
-        } else {
-          this.ctph = ctph;
-          isBrowser = true;
-        }
-        var HASH_PRIME = 16777619;
-        var HASH_INIT = 671226215;
-        var B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-        function toUTF8Array(str) {
-          var utf8 = unescape(encodeURIComponent(str));
-          var arr = [];
-          for (var i = 0; i < utf8.length; i++) {
-            arr.push(utf8.charCodeAt(i));
-          }
-          return arr;
-        }
-        function fnv(base, b) {
-          return (base * HASH_PRIME ^ b) >>> 0;
-        }
-        function levenshtein(str1, str2) {
-          if (str1 === str2) return 0;
-          if (str1.length === 0) return str2.length;
-          if (str2.length === 0) return str1.length;
-          var prevRow = new Array(str2.length + 1), curCol, nextCol, i, j, tmp;
-          for (i = 0; i < prevRow.length; ++i) {
-            prevRow[i] = i;
-          }
-          for (i = 0; i < str1.length; ++i) {
-            nextCol = i + 1;
-            for (j = 0; j < str2.length; ++j) {
-              curCol = nextCol;
-              nextCol = prevRow[j] + (str1.charAt(i) === str2.charAt(j) ? 0 : 1);
-              tmp = curCol + 1;
-              if (nextCol > tmp) {
-                nextCol = tmp;
-              }
-              tmp = prevRow[j + 1] + 1;
-              if (nextCol > tmp) {
-                nextCol = tmp;
-              }
-              prevRow[j] = curCol;
-            }
-            prevRow[j] = nextCol;
-          }
-          return nextCol;
-        }
-        function RollHash() {
-          this.x = 0;
-          this.y = 0;
-          this.z = 0;
-          this.c = 0;
-          this.window = new Array(7);
-        }
-        RollHash.prototype.update = function(d) {
-          this.y -= this.x;
-          this.y += 7 * d;
-          this.x += d;
-          this.x -= this.window[this.c % 7] || 0;
-          this.window[this.c % 7] = d;
-          this.c++;
-          this.z = this.z << 5 >>> 0;
-          this.z = (this.z ^ d) >>> 0;
-        };
-        RollHash.prototype.sum = function() {
-          return this.x + this.y + this.z >>> 0;
-        };
-        function piecewiseHash(bytes, triggerValue) {
-          var signatures = ["", ""];
-          var h1 = HASH_INIT;
-          var h2 = HASH_INIT;
-          var rh = new RollHash();
-          for (var i = 0, len = bytes.length; i < len; i++) {
-            h1 = fnv(h1, bytes[i]);
-            h2 = fnv(h2, bytes[i]);
-            rh.update(bytes[i]);
-            if (i === len - 1 || rh.sum() % triggerValue === triggerValue - 1) {
-              signatures[0] += B64.charAt(h1 & 63);
-              h1 = HASH_INIT;
-            }
-            if (i === len - 1 || rh.sum() % (triggerValue * 2) === triggerValue * 2 - 1) {
-              signatures[1] += B64.charAt(h2 & 63);
-              h2 = HASH_INIT;
-            }
-          }
-          return signatures;
-        }
-        function digest(bytes) {
-          var minb = 3;
-          var bi = Math.ceil(Math.log(bytes.length / (64 * minb)) / Math.log(2));
-          bi = Math.max(3, bi);
-          var signatures = piecewiseHash(bytes, minb << bi);
-          while (bi > 0 && signatures[0].length < 32) {
-            signatures = piecewiseHash(bytes, minb << --bi);
-          }
-          return B64.charAt(bi) + ":" + signatures[0] + ":" + signatures[1];
-        }
-        function matchScore(s1, s2) {
-          var e = levenshtein(s1, s2);
-          var r = 1 - e / Math.max(s1.length, s2.length);
-          return r * 100;
-        }
-        ctph.digest = function(data) {
-          if (typeof data === "string") {
-            data = isBrowser ? toUTF8Array(data) : new Buffer(data).toJSON().data;
-          }
-          return digest(data);
-        };
-        ctph.similarity = function(d1, d2) {
-          var b1 = B64.indexOf(d1.charAt(0));
-          var b2 = B64.indexOf(d2.charAt(0));
-          if (b1 > b2) return arguments.callee(d2, d1);
-          if (Math.abs(b1 - b2) > 1) {
-            return 0;
-          } else if (b1 === b2) {
-            return matchScore(d1.split(":")[1], d2.split(":")[1]);
-          } else {
-            return matchScore(d1.split(":")[2], d2.split(":")[1]);
-          }
-        };
-      })();
-    }
-  });
-
-  // src/item.ts
-  var require_item = __commonJS({
-    "src/item.ts"(exports, module) {
-      "use strict";
-      init_esbuild_process_shim();
-      var Item;
-      var AttributedString = require_attributed_string();
-      var stringHash = require_string_hash();
-      var DateTime = require_date_time();
-      var ItemPath = require_item_path();
-      var Mutation = require_mutation();
-      var _4 = require_underscore_plus();
-      var { assert } = require_util();
-      var ctphHash = require_ctph();
-      module.exports = Item = (function() {
-        Item = class Item2 {
-          static initClass() {
-            this.prototype.id = null;
-            this.prototype.contentID = null;
-            Object.defineProperty(
-              this.prototype,
-              "contentID",
-              {
-                get() {
-                  return stringHash(this.bodyString);
-                }
-              }
-            );
-            this.prototype.branchContentID = null;
-            Object.defineProperty(
-              this.prototype,
-              "branchContentID",
-              {
-                get() {
-                  if (!this.cachedBranchContentID) {
-                    const childBranchContentIDs = [this.contentID];
-                    let each2 = this.firstChild;
-                    while (each2) {
-                      childBranchContentIDs.push(each2.branchContentID);
-                      each2 = each2.nextSibling;
-                    }
-                    this.cachedBranchContentID = `${stringHash(childBranchContentIDs.join(""))}`;
-                  }
-                  return this.cachedBranchContentID;
-                }
-              }
-            );
-            this.prototype.outline = null;
-            this.prototype.isInOutline = false;
-            Object.defineProperty(
-              this.prototype,
-              "isInOutline",
-              {
-                get() {
-                  return this.inOutline;
-                },
-                set(isInOutline) {
-                  if (this.inOutline !== isInOutline) {
-                    if (isInOutline) {
-                      this.hasBeenInOutline = true;
-                      this.outline.idsToItems.set(this.id, this);
-                    } else {
-                      this.outline.idsToItems.delete(this.id);
-                    }
-                    this.inOutline = isInOutline;
-                    let each2 = this.firstChild;
-                    while (each2) {
-                      each2.isInOutline = isInOutline;
-                      each2 = each2.nextSibling;
-                    }
-                  }
-                  return this;
-                }
-              }
-            );
-            this.prototype.isOutlineRoot = null;
-            Object.defineProperty(
-              this.prototype,
-              "isOutlineRoot",
-              { get() {
-                return this === this.outline.root;
-              } }
-            );
-            this.prototype.localRoot = null;
-            Object.defineProperty(
-              this.prototype,
-              "localRoot",
-              {
-                get() {
-                  if (this.isInOutline) {
-                    return this.outline.root;
-                  } else {
-                    let each2 = this;
-                    while (each2.parent) {
-                      each2 = each2.parent;
-                    }
-                    return each2;
-                  }
-                }
-              }
-            );
-            this.prototype.depth = null;
-            Object.defineProperty(
-              this.prototype,
-              "depth",
-              {
-                get() {
-                  let depth2 = this.indent;
-                  let ancestor = this.parent;
-                  while (ancestor) {
-                    depth2 += ancestor.indent;
-                    ancestor = ancestor.parent;
-                  }
-                  return depth2;
-                }
-              }
-            );
-            this.prototype.row = null;
-            Object.defineProperty(
-              this.prototype,
-              "row",
-              {
-                get() {
-                  if (this.isOutlineRoot) {
-                    return -1;
-                  }
-                  let row = 0;
-                  let each2 = this.previousItem;
-                  while (each2) {
-                    row++;
-                    each2 = each2.previousItem;
-                  }
-                  return row;
-                }
-              }
-            );
-            this.prototype.parent = null;
-            this.prototype.firstChild = null;
-            this.prototype.lastChild = null;
-            this.prototype.previousSibling = null;
-            this.prototype.nextSibling = null;
-            this.prototype.previousBranch = null;
-            Object.defineProperty(
-              this.prototype,
-              "previousBranch",
-              { get() {
-                return this.previousSibling || this.previousItem;
-              } }
-            );
-            this.prototype.nextBranch = null;
-            Object.defineProperty(
-              this.prototype,
-              "nextBranch",
-              { get() {
-                return this.lastBranchItem.nextItem;
-              } }
-            );
-            this.prototype.ancestors = null;
-            Object.defineProperty(
-              this.prototype,
-              "ancestors",
-              {
-                get() {
-                  const ancestors = [];
-                  let each2 = this.parent;
-                  while (each2) {
-                    ancestors.unshift(each2);
-                    each2 = each2.parent;
-                  }
-                  return ancestors;
-                }
-              }
-            );
-            this.prototype.descendants = null;
-            Object.defineProperty(
-              this.prototype,
-              "descendants",
-              {
-                get() {
-                  const descendants = [];
-                  const end = this.nextBranch;
-                  let each2 = this.nextItem;
-                  while (each2 !== end) {
-                    descendants.push(each2);
-                    each2 = each2.nextItem;
-                  }
-                  return descendants;
-                }
-              }
-            );
-            this.prototype.lastDescendant = null;
-            Object.defineProperty(
-              this.prototype,
-              "lastDescendant",
-              {
-                get() {
-                  let each2 = this.lastChild;
-                  while (each2 != null ? each2.lastChild : void 0) {
-                    each2 = each2.lastChild;
-                  }
-                  return each2;
-                }
-              }
-            );
-            this.prototype.branchItems = null;
-            Object.defineProperty(
-              this.prototype,
-              "branchItems",
-              {
-                get() {
-                  const {
-                    descendants
-                  } = this;
-                  descendants.unshift(this);
-                  return descendants;
-                }
-              }
-            );
-            this.prototype.lastBranchItem = null;
-            Object.defineProperty(
-              this.prototype,
-              "lastBranchItem",
-              { get() {
-                return this.lastDescendant || this;
-              } }
-            );
-            this.prototype.previousItem = null;
-            Object.defineProperty(
-              this.prototype,
-              "previousItem",
-              {
-                get() {
-                  const {
-                    previousSibling
-                  } = this;
-                  if (previousSibling) {
-                    return previousSibling.lastBranchItem;
-                  } else {
-                    const {
-                      parent
-                    } = this;
-                    if (!parent || parent.isOutlineRoot) {
-                      return null;
-                    } else {
-                      return parent;
-                    }
-                  }
-                }
-              }
-            );
-            Object.defineProperty(
-              this.prototype,
-              "previousItemOrRoot",
-              { get() {
-                return this.previousItem || this.parent;
-              } }
-            );
-            this.prototype.nextItem = null;
-            Object.defineProperty(
-              this.prototype,
-              "nextItem",
-              {
-                get() {
-                  const {
-                    firstChild
-                  } = this;
-                  if (firstChild) {
-                    return firstChild;
-                  }
-                  let {
-                    nextSibling
-                  } = this;
-                  if (nextSibling) {
-                    return nextSibling;
-                  }
-                  let {
-                    parent
-                  } = this;
-                  while (parent) {
-                    ({
-                      nextSibling
-                    } = parent);
-                    if (nextSibling) {
-                      return nextSibling;
-                    }
-                    ({
-                      parent
-                    } = parent);
-                  }
-                  return null;
-                }
-              }
-            );
-            this.prototype.hasChildren = null;
-            Object.defineProperty(
-              this.prototype,
-              "hasChildren",
-              { get() {
-                return !!this.firstChild;
-              } }
-            );
-            this.prototype.children = null;
-            Object.defineProperty(
-              this.prototype,
-              "children",
-              {
-                get() {
-                  const children = [];
-                  let each2 = this.firstChild;
-                  while (each2) {
-                    children.push(each2);
-                    each2 = each2.nextSibling;
-                  }
-                  return children;
-                }
-              }
-            );
-            this.prototype.indent = null;
-            Object.defineProperty(
-              this.prototype,
-              "indent",
-              {
-                get() {
-                  let indent;
-                  if (indent = this.getAttribute("indent")) {
-                    return parseInt(indent, 10);
-                  } else if (this.parent) {
-                    return 1;
-                  } else {
-                    return 0;
-                  }
-                },
-                set(indent) {
-                  let nextSibling, previousSibling;
-                  if (indent < 1) {
-                    indent = 1;
-                  }
-                  if (previousSibling = this.previousSibling) {
-                    assert(indent <= previousSibling.indent, "item indent must be less then or equal to previousSibling indent");
-                  }
-                  if (nextSibling = this.nextSibling) {
-                    assert(indent >= nextSibling.indent, "item indent must be greater then or equal to nextSibling indent");
-                  }
-                  if (this.parent && indent === 1) {
-                    indent = null;
-                  } else if (indent < 1) {
-                    indent = null;
-                  }
-                  return this.setAttribute("indent", indent);
-                }
-              }
-            );
-            this.prototype.tagName = null;
-            Object.defineProperty(
-              this.prototype,
-              "tagName",
-              { get() {
-                return "item";
-              } }
-            );
-            this.prototype.attributes = null;
-            this.prototype.attributeNames = null;
-            Object.defineProperty(this.prototype, "attributeNames", {
-              get() {
-                if (this.attributes) {
-                  return Object.keys(this.attributes).sort();
-                } else {
-                  return [];
-                }
-              }
-            });
-            this.prototype.bodyString = null;
-            Object.defineProperty(
-              this.prototype,
-              "bodyString",
-              {
-                get() {
-                  return this.body.string.toString();
-                },
-                set(text) {
-                  if (text == null) {
-                    text = "";
-                  }
-                  return this.replaceBodyRange(0, -1, text);
-                }
-              }
-            );
-            this.prototype.bodyContentString = null;
-            Object.defineProperty(
-              this.prototype,
-              "bodyContentString",
-              {
-                get() {
-                  const range2 = {};
-                  if (this.bodyHighlightedAttributedString.getFirstOccuranceOfAttribute("content", null, range2) != null) {
-                    return this.bodyString.substr(range2.location, range2.length);
-                  } else {
-                    return this.bodyString;
-                  }
-                },
-                set(text) {
-                  if (text == null) {
-                    text = "";
-                  }
-                  const range2 = {};
-                  if (this.bodyHighlightedAttributedString.getFirstOccuranceOfAttribute("content", null, range2) != null) {
-                    return this.replaceBodyRange(range2.location, range2.length, text);
-                  } else {
-                    return this.bodyString = text;
-                  }
-                }
-              }
-            );
-            this.prototype.bodyHTMLString = null;
-            Object.defineProperty(
-              this.prototype,
-              "bodyHTMLString",
-              {
-                get() {
-                  return this.bodyAttributedString.toInlineBMLString();
-                },
-                set(html) {
-                  return this.bodyAttributedString = AttributedString.fromInlineBMLString(html);
-                }
-              }
-            );
-            this.prototype.bodyAttributedString = null;
-            Object.defineProperty(
-              this.prototype,
-              "bodyAttributedString",
-              {
-                get() {
-                  if (this.isOutlineRoot) {
-                    return new AttributedString();
-                  }
-                  return this.body;
-                },
-                set(attributedText) {
-                  return this.replaceBodyRange(0, -1, attributedText);
-                }
-              }
-            );
-            this.prototype.bodyHighlightedAttributedString = null;
-            Object.defineProperty(
-              this.prototype,
-              "bodyHighlightedAttributedString",
-              {
-                get() {
-                  return this.bodyHighlighted != null ? this.bodyHighlighted : this.body;
-                }
-              }
-            );
-          }
-          constructor(outline, text, id, remappedIDCallback) {
-            this.id = outline.nextOutlineUniqueItemID(id);
-            this.cachedBranchContentID = null;
-            this.outline = outline;
-            this.inOutline = false;
-            this.hasBeenInOutline = false;
-            this.bodyHighlighted = null;
-            if (text instanceof AttributedString) {
-              this.body = text;
-            } else {
-              this.body = new AttributedString(text);
-            }
-            outline.itemDidChangeBody(this, "");
-            if (id !== this.id) {
-              if (remappedIDCallback && id) {
-                remappedIDCallback(id, this.id, this);
-              }
-            }
-          }
-          clearCachedBranchContentID() {
-            let each2 = this;
-            return (() => {
-              const result2 = [];
-              while (each2) {
-                each2.cachedBranchContentID = null;
-                result2.push(each2 = each2.parent);
-              }
-              return result2;
-            })();
-          }
-          /*
-          Section: Clone
-          */
-          // Public: Clones this item.
-          //
-          // - `deep` (optional) defaults to true.
-          //
-          // Returns a duplicate {Item} with a new {::id}.
-          clone(deep, remappedIDCallback) {
-            return this.outline.cloneItem(this, deep, remappedIDCallback);
-          }
-          // Public: Determines if this item contains the given item.
-          //
-          // - `item` The {Item} to check for containment.
-          //
-          // Returns {Boolean}.
-          contains(item) {
-            let ancestor = item != null ? item.parent : void 0;
-            while (ancestor) {
-              if (ancestor === this) {
-                return true;
-              }
-              ancestor = ancestor.parent;
-            }
-            return false;
-          }
-          // Public: Given an array of items determines and returns the common
-          // ancestors of those items.
-          //
-          // - `items` {Array} of {Item}s.
-          //
-          // Returns a {Array} of common ancestor {Item}s.
-          static getCommonAncestors(items) {
-            let each2;
-            const commonAncestors = [];
-            const itemIDs = {};
-            for (each2 of Array.from(items)) {
-              itemIDs[each2.id] = true;
-            }
-            for (each2 of Array.from(items)) {
-              var p = each2.parent;
-              while (p && !itemIDs[p.id]) {
-                p = p.parent;
-              }
-              if (!p) {
-                commonAncestors.push(each2);
-              }
-            }
-            return commonAncestors;
-          }
-          // Build tree by processing items in order and builing structure based on
-          // item depth. Build efficiently, single call to insertChildrenBefore for
-          // each parent.
-          static buildItemHiearchy(items, parentStack) {
-            let siblings;
-            if (parentStack == null) {
-              parentStack = [];
-            }
-            Item2.removeItemsFromParents(items);
-            let roots = [];
-            const siblingsStack = [];
-            const insertSiblings = function(siblings2) {
-              if (siblings2.parent) {
-                const parentDepth = siblings2.parent.depth;
-                const siblingsDepth = siblings2.depth;
-                const siblingsIndent = siblingsDepth - parentDepth;
-                for (var each3 of Array.from(siblings2)) {
-                  each3.indent = siblingsIndent;
-                }
-                return siblings2.parent.insertChildrenBefore(siblings2, null, true);
-              } else {
-                return roots = roots.concat(siblings2);
-              }
-            };
-            for (var each2 of Array.from(items)) {
-              var eachDepth = each2.depth;
-              while ((siblings = siblingsStack[siblingsStack.length - 1]) && siblings.depth > eachDepth) {
-                insertSiblings(siblings);
-                siblingsStack.pop();
-              }
-              if (siblings && siblings.depth === eachDepth) {
-                siblings.push(each2);
-              } else {
-                var parent;
-                while ((parent = parentStack[parentStack.length - 1]) && parent.depth >= eachDepth) {
-                  parentStack.pop();
-                }
-                var newGroup = [each2];
-                newGroup.parent = parent;
-                newGroup.depth = eachDepth;
-                siblingsStack.push(newGroup);
-              }
-              parentStack.push(each2);
-            }
-            while (siblingsStack.length) {
-              siblings = siblingsStack[siblingsStack.length - 1];
-              insertSiblings(siblings);
-              siblingsStack.pop();
-            }
-            return roots;
-          }
-          static flattenItemHiearchy(items, removeFromParents) {
-            if (removeFromParents == null) {
-              removeFromParents = true;
-            }
-            const flattenedItems = [];
-            for (var each2 of Array.from(items)) {
-              flattenedItems.push(each2);
-              if (each2.hasChildren) {
-                for (var eachDescendant of Array.from(each2.descendants)) {
-                  flattenedItems.push(eachDescendant);
-                }
-              }
-            }
-            if (removeFromParents) {
-              this.removeItemsFromParents(flattenedItems);
-            }
-            return flattenedItems;
-          }
-          // Removes items efficiently in minimal number of mutations. Assumes that
-          // items are in continiguous outline order.
-          static removeItemsFromParents(items) {
-            let siblings = [];
-            let previous = null;
-            for (var each2 of Array.from(items)) {
-              if (each2.parent != null) {
-                if (!previous || previous.nextSibling === each2) {
-                  siblings.push(each2);
-                } else {
-                  if (siblings[0].parent != null) {
-                    siblings[0].parent.removeChildren(siblings);
-                  }
-                  siblings = [each2];
-                }
-                previous = each2;
-              }
-            }
-            if (siblings.length) {
-              if (siblings[0].parent != null) {
-                siblings[0].parent.removeChildren(siblings);
-              }
-            }
-          }
-          static itemsWithAncestors(items) {
-            const ancestorsAndItems = [];
-            const addedIDs = {};
-            for (var each2 of Array.from(items)) {
-              var index = ancestorsAndItems.length;
-              while (each2) {
-                if (addedIDs[each2.id]) {
-                  continue;
-                } else {
-                  ancestorsAndItems.splice(index, 0, each2);
-                  addedIDs[each2.id] = true;
-                }
-                each2 = each2.parent;
-              }
-            }
-            return ancestorsAndItems;
-          }
-          // Public: Insert the new children before the referenced sibling in this
-          // item's list of children. If referenceSibling isn't defined the new children are
-          // inserted at the end. This method resets the indent of children to match
-          // referenceSibling's indent or to 1.
-          //
-          // - `children` {Item} or {Array} of {Item}s to insert.
-          // - `referenceSibling` (optional) The referenced sibling {Item} to insert before.
-          insertChildrenBefore(children, referenceSibling, maintainIndentHack) {
-            let each2, left, mutation, previousSibling;
-            if (maintainIndentHack == null) {
-              maintainIndentHack = false;
-            }
-            if (!Array.isArray(children)) {
-              children = [children];
-            }
-            if (!children.length) {
-              return;
-            }
-            const {
-              isInOutline
-            } = this;
-            const {
-              outline
-            } = this;
-            const generateMutation = this.hasBeenInOutline && !outline.disableMutationEvents;
-            if (generateMutation) {
-              outline.undoManager.beginUndoGrouping();
-              outline.beginChanges();
-            }
-            Item2.removeItemsFromParents(children);
-            if (referenceSibling) {
-              assert(referenceSibling.parent === this, "referenceSibling must be child of this item");
-              ({
-                previousSibling
-              } = referenceSibling);
-            } else {
-              previousSibling = this.lastChild;
-            }
-            if (generateMutation) {
-              mutation = Mutation.createChildrenMutation(this, children, [], previousSibling, referenceSibling);
-              outline.willChange(mutation);
-              outline.recordChange(mutation);
-            }
-            const childIndent = (left = (previousSibling != null ? previousSibling.indent : void 0) != null ? previousSibling != null ? previousSibling.indent : void 0 : referenceSibling != null ? referenceSibling.indent : void 0) != null ? left : 1;
-            for (let i = 0; i < children.length; i++) {
-              each2 = children[i];
-              assert(each2.parent !== this, "insert items must not already be children");
-              assert(each2.outline === this.outline, "children must share same outline as parent");
-              if (!maintainIndentHack) {
-                if (childIndent !== 1) {
-                  each2.indent = childIndent;
-                } else if (each2.indent !== 0) {
-                  each2.removeAttribute("indent");
-                }
-              }
-              each2.previousSibling = children[i - 1];
-              each2.nextSibling = children[i + 1];
-              each2.parent = this;
-            }
-            const firstChild = children[0];
-            const lastChild = children[children.length - 1];
-            firstChild.previousSibling = previousSibling;
-            if (previousSibling != null) {
-              previousSibling.nextSibling = firstChild;
-            }
-            lastChild.nextSibling = referenceSibling;
-            if (referenceSibling != null) {
-              referenceSibling.previousSibling = lastChild;
-            }
-            if (!firstChild.previousSibling) {
-              this.firstChild = firstChild;
-            }
-            if (!lastChild.nextSibling) {
-              this.lastChild = lastChild;
-            }
-            this.clearCachedBranchContentID();
-            if (isInOutline) {
-              for (each2 of Array.from(children)) {
-                each2.isInOutline = true;
-              }
-            }
-            if (generateMutation) {
-              outline.didChange(mutation);
-              outline.endChanges();
-              outline.undoManager.endUndoGrouping();
-            }
-          }
-          // Public: Append the new children to this item's list of children.
-          //
-          // - `children` {Item} or {Array} of {Item}s to append.
-          appendChildren(children) {
-            this.insertChildrenBefore(children, null);
-          }
-          // Public: Remove the children from this item's list of children. When an
-          // item is removed its the parent's {::depth} is added to the removed item's
-          // {::indent}, preserving the removed items depth if needed later.
-          //
-          // - `children` {Item} or {Array} of child {Item}s to remove.
-          removeChildren(children) {
-            let mutation;
-            if (!Array.isArray(children)) {
-              children = [children];
-            }
-            if (!children.length) {
-              return;
-            }
-            const {
-              outline
-            } = this;
-            const {
-              undoManager
-            } = outline;
-            const generateMutation = this.hasBeenInOutline && !outline.disableMutationEvents;
-            const firstChild = children[0];
-            const lastChild = children[children.length - 1];
-            const {
-              previousSibling
-            } = firstChild;
-            const {
-              nextSibling
-            } = lastChild;
-            if (generateMutation) {
-              outline.beginChanges();
-              outline.undoManager.beginUndoGrouping();
-              mutation = Mutation.createChildrenMutation(this, [], children, previousSibling, nextSibling);
-              outline.willChange(mutation);
-              outline.recordChange(mutation);
-            }
-            if (previousSibling != null) {
-              previousSibling.nextSibling = nextSibling;
-            }
-            if (nextSibling != null) {
-              nextSibling.previousSibling = previousSibling;
-            }
-            if (firstChild === this.firstChild) {
-              this.firstChild = nextSibling;
-            }
-            if (lastChild === this.lastChild) {
-              this.lastChild = previousSibling;
-            }
-            const {
-              depth: depth2
-            } = this;
-            for (var each2 of Array.from(children)) {
-              assert(each2.parent === this, "removed items must be children of this item");
-              var eachIndent = each2.indent;
-              each2.isInOutline = false;
-              each2.nextSibling = null;
-              each2.previousSibling = null;
-              each2.parent = null;
-              if (!undoManager.isUndoing && !undoManager.isRedoing) {
-                each2.indent = eachIndent + depth2;
-              }
-            }
-            this.clearCachedBranchContentID();
-            if (generateMutation) {
-              outline.didChange(mutation);
-              outline.endChanges();
-              outline.undoManager.endUndoGrouping();
-            }
-          }
-          // Public: Remove this item from it's parent item if it has a parent.
-          removeFromParent() {
-            if (this.parent != null) {
-              this.parent.removeChildren(this);
-            }
-          }
-          // Public: Return {Boolean} `true` if this item has the given attribute.
-          //
-          // - `name` The {String} attribute name.
-          hasAttribute(name) {
-            return (this.attributes != null ? this.attributes[name] : void 0) != null;
-          }
-          // Public: Return the value of the given attribute. If the attribute does not
-          // exist will return `null`. Attribute values are always stored as {String}s.
-          // Use the `class` and `array` parameters to parse the string values to other
-          // types before returning.
-          //
-          // - `name` The {String} attribute name.
-          // - `clazz` (optional) Class ({Number} or {Date}) to parse string values to objects of given class.
-          // - `array` (optional) {Boolean} true if should split comma separated string value to create an array.
-          //
-          // Returns attribute value.
-          getAttribute(name, clazz, array) {
-            let value;
-            if (value = this.attributes != null ? this.attributes[name] : void 0) {
-              value = Item2.attributeValueStringToObject(value, clazz, array);
-            }
-            return value;
-          }
-          // Public: Adds a new attribute or changes the value of an existing
-          // attribute. `id` is reserved and an exception is thrown if you try to set
-          // it. Setting an attribute to `null` or `undefined` removes the attribute.
-          // Generally all item attribute names should start with `data-` to avoid
-          // conflict with built in attribute names.
-          //
-          // Attribute values are always stored as {String}s so they will stay
-          // consistent through any serialization process. For example if you set an
-          // attribute to the Number `1.0` when you {::getAttribute} the value is the
-          // {String} `"1.0"`. See {::getAttribute} for options to automatically
-          // convert the stored {String} back to a {Number} or {Date}.
-          //
-          // - `name` The {String} attribute name.
-          // - `value` The new attribute value.
-          setAttribute(name, value) {
-            let mutation;
-            assert(name !== "id", "id is reserved attribute name");
-            if (value) {
-              value = Item2.objectToAttributeValueString(value);
-            }
-            const oldValue = this.getAttribute(name);
-            if (value === oldValue) {
-              return;
-            }
-            const {
-              outline
-            } = this;
-            const {
-              undoManager
-            } = outline;
-            const generateMutation = this.hasBeenInOutline && !outline.disableMutationEvents;
-            if (generateMutation) {
-              outline.undoManager.beginUndoGrouping();
-              outline.beginChanges();
-              mutation = Mutation.createAttributeMutation(this, name, oldValue);
-              outline.willChange(mutation);
-              outline.recordChange(mutation);
-            }
-            if (value != null) {
-              if (!this.attributes) {
-                this.attributes = {};
-              }
-              this.attributes[name] = value;
-            } else {
-              if (this.attributes) {
-                delete this.attributes[name];
-              }
-            }
-            undoManager.disableUndoRegistration();
-            outline.itemDidChangeAttribute(this, name, value, oldValue);
-            undoManager.enableUndoRegistration();
-            if (generateMutation) {
-              outline.didChange(mutation);
-              outline.endChanges();
-              outline.undoManager.endUndoGrouping();
-            }
-          }
-          // Public: Removes an item attribute.
-          //
-          // - `name` The {String} attribute name.
-          removeAttribute(name) {
-            if (this.hasAttribute(name)) {
-              return this.setAttribute(name, null);
-            }
-          }
-          static attributeValueStringToObject(value, clazz, array) {
-            if (array) {
-              value = value.split(/\s*,\s*/);
-              if (clazz) {
-                value = Array.from(value).map((each2) => Item2.attributeValueStringToObject(each2, clazz));
-              }
-              return value;
-            } else {
-              let left;
-              switch (clazz) {
-                case Number:
-                case "Number":
-                  return parseFloat(value);
-                case Boolean:
-                case "Boolean":
-                  if (value === "true") {
-                    return true;
-                  } else {
-                    return false;
-                  }
-                case Date:
-                case "Date":
-                  return (left = DateTime.parse(value)) != null ? left : "";
-                default:
-                  return value;
-              }
-            }
-          }
-          static objectToAttributeValueString(object2) {
-            switch (typeof object2) {
-              case "string":
-                return object2;
-              case "number":
-              case "boolean":
-                return object2.toString();
-              default:
-                if (object2 instanceof Date) {
-                  return object2.toISOString();
-                } else if (Array.isArray(object2)) {
-                  return Array.from(object2).map((each2) => Item2.objectToAttributeValueString(each2)).join(",");
-                } else if (object2) {
-                  return object2.toString();
-                } else {
-                  return object2;
-                }
-            }
-          }
-          bodyAttributedSubstringFromRange(location, length) {
-            return this.bodyAttributedString.attributedSubstringFromRange(location, length);
-          }
-          // Public: Returns an {Object} with keys for each attribute at the given
-          // character characterIndex, and by reference the range over which the
-          // attributes apply.
-          //
-          // - `characterIndex` The character index.
-          // - `effectiveRange` (optional) {Object} whose `location` and `length`
-          //    properties are set to effective range of the attributes.
-          // - `longestEffectiveRange` (optional) {Object} whose `location` and `length`
-          //    properties are set to longest effective range of the attributes.
-          getBodyAttributesAtIndex(characterIndex, effectiveRange, longestEffectiveRange) {
-            return this.bodyAttributedString.getAttributesAtIndex(characterIndex, effectiveRange, longestEffectiveRange);
-          }
-          // Public: Returns the value for an attribute with a given name of the
-          // character at a given characterIndex, and by reference the range over which
-          // the attribute applies.
-          //
-          // - `attribute` Attribute {String} name.
-          // - `characterIndex` The character index.
-          // - `effectiveRange` (optional) {Object} whose `location` and `length`
-          //    properties are set to effective range of the attribute.
-          // - `longestEffectiveRange` (optional) {Object} whose `location` and `length`
-          //    properties are set to longest effective range of the attribute.
-          getBodyAttributeAtIndex(attribute, characterIndex, effectiveRange, longestEffectiveRange) {
-            return this.bodyAttributedString.getAttributeAtIndex(attribute, characterIndex, effectiveRange, longestEffectiveRange);
-          }
-          // Sets the attributes for the characters in the given range to the
-          // given attributes. Replacing any existing attributes in the range.
-          //
-          // - `attributes` {Object} with keys and values for each attribute
-          // - `location` Start character index.
-          // - `length` Range length.
-          setBodyAttributesInRange(attributes, location, length) {
-            this.bodyAttributedString.setAttributesInRange(attributes, location, length);
-            const changedText = this.bodyAttributedSubstringFromRange(location, length);
-            changedText.setAttributesInRange(attributes, location, length);
-            this.replaceBodyRange(location, length, changedText);
-          }
-          // Public: Adds an attribute to the characters in the given range.
-          //
-          // - `attribute` The {String} attribute name.
-          // - `value` The attribute value.
-          // - `location` Start character index.
-          // - `length` Range length.
-          addBodyAttributeInRange(attribute, value, location, length) {
-            const attributes = {};
-            attributes[attribute] = value;
-            this.addBodyAttributesInRange(attributes, location, length);
-          }
-          // Public: Adds attributes to the characters in the given range.
-          //
-          // - `attributes` {Object} with keys and values for each attribute
-          // - `location` Start index.
-          // - `length` Range length.
-          addBodyAttributesInRange(attributes, location, length) {
-            for (var eachTagName in attributes) {
-              assert(eachTagName === eachTagName.toLowerCase(), "Tag Names Must be Lowercase");
-            }
-            const changedText = this.bodyAttributedSubstringFromRange(location, length);
-            changedText.addAttributesInRange(attributes, 0, length);
-            this.replaceBodyRange(location, length, changedText);
-          }
-          // Public: Removes the attribute from the given range.
-          //
-          // - `attribute` The {String} attribute name
-          // - `location` Start character index.
-          // - `length` Range length.
-          removeBodyAttributeInRange(attribute, location, length) {
-            this.removeBodyAttributesInRange([attribute], location, length);
-          }
-          removeBodyAttributesInRange(attributes, location, length) {
-            const changedText = this.bodyAttributedSubstringFromRange(location, length);
-            for (var each2 of Array.from(attributes)) {
-              changedText.removeAttributeInRange(each2, 0, length);
-            }
-            this.replaceBodyRange(location, length, changedText);
-          }
-          insertLineBreakInBody(index) {
-          }
-          insertImageInBody(index, image) {
-          }
-          // Public: Replace body text in the given range.
-          //
-          // - `location` Start character index.
-          // - `length` Range length.
-          // - `insertedText` {String} or {AttributedString}
-          replaceBodyRange(location, length, insertedText) {
-            let insertedString, mutation;
-            if (this.isOutlineRoot) {
-              return;
-            }
-            if (insertedText instanceof AttributedString) {
-              insertedString = insertedText.string;
-            } else {
-              insertedString = insertedText;
-            }
-            if (length === 0 && insertedString.length === 0) {
-              return;
-            }
-            const {
-              outline
-            } = this;
-            const {
-              undoManager
-            } = outline;
-            const {
-              bodyAttributedString
-            } = this;
-            const oldBody = bodyAttributedString.getString();
-            const generateMutation = this.hasBeenInOutline && !outline.disableMutationEvents;
-            assert(insertedString.indexOf("\n") === -1, "Item body text cannot contain newlines");
-            assert(location + length <= oldBody.length, "Replace range end must not be greater then body text");
-            if (generateMutation) {
-              const replacedText = bodyAttributedString.attributedSubstringFromRange(location, length);
-              if (replacedText.length === 0 && insertedText.length === 0) {
-                return;
-              }
-              outline.undoManager.beginUndoGrouping();
-              mutation = Mutation.createBodyMutation(this, location, insertedString.length, replacedText);
-              outline.beginChanges();
-              outline.willChange(mutation);
-              outline.recordChange(mutation);
-            }
-            bodyAttributedString.replaceRange(location, length, insertedText);
-            this.bodyHighlighted = null;
-            undoManager.disableUndoRegistration();
-            outline.itemDidChangeBody(this, oldBody);
-            undoManager.enableUndoRegistration();
-            this.clearCachedBranchContentID();
-            if (generateMutation) {
-              outline.didChange(mutation);
-              outline.endChanges();
-              undoManager.endUndoGrouping();
-            }
-          }
-          // Public: Append body text.
-          //
-          // - `text` {String} or {AttributedString}
-          appendBody(text) {
-            this.replaceBodyRange(this.bodyString.length, 0, text);
-          }
-          addBodyHighlightAttributeInRange(attribute, value, index, length) {
-            if (!this.bodyHighlighted) {
-              this.bodyHighlighted = this.bodyAttributedString.clone();
-            }
-            this.bodyHighlighted.addAttributeInRange(attribute, value, index, length);
-          }
-          addBodyHighlightAttributesInRange(attributes, index, length) {
-            if (!this.bodyHighlighted) {
-              this.bodyHighlighted = this.bodyAttributedString.clone();
-            }
-            this.bodyHighlighted.addAttributesInRange(attributes, index, length);
-          }
-          /*
-          Section: Debug
-          */
-          // Extended: Returns debug string for this item and it's descendants.
-          branchToString(depthString) {
-            if (depthString == null) {
-              depthString = "";
-            }
-            let {
-              indent
-            } = this;
-            while (indent) {
-              depthString += "  ";
-              indent--;
-            }
-            const results = [this.toString(depthString)];
-            for (var each2 of Array.from(this.children)) {
-              results.push(each2.branchToString(depthString));
-            }
-            return results.join("\n");
-          }
-          // Extended: Returns debug string for this item.
-          toString(depthString) {
-            return (depthString || "") + "(" + this.id + ") " + this.body.toString();
-          }
-        };
-        Item.initClass();
-        return Item;
-      })();
-    }
-  });
-
-  // src/serializations/item-references.ts
-  var require_item_references = __commonJS({
-    "src/serializations/item-references.ts"(exports, module) {
-      "use strict";
-      init_esbuild_process_shim();
-      var _4 = require_underscore_plus();
-      var Item = require_item();
-      var beginSerialization = function(items, options, context) {
-        let each2, expandedItemIDs;
-        const coverItems = Item.getCommonAncestors(items);
-        const expandedItemIDsSet = /* @__PURE__ */ new Set();
-        const serializedItems = [];
-        if (expandedItemIDs = options != null ? options.expandedItemIDs : void 0) {
-          for (each2 of Array.from(expandedItemIDs)) {
-            expandedItemIDsSet.add(each2);
-          }
-        }
-        let outline = null;
-        for (each2 of Array.from(items)) {
-          if (outline == null) {
-            ({
-              outline
-            } = each2);
-          }
-          serializedItems.push({
-            id: each2.id,
-            expanded: expandedItemIDsSet.has(each2.id)
-          });
-        }
-        return context.json = JSON.stringify({
-          outlineID: outline.id,
-          items: serializedItems
-        });
-      };
-      var beginSerializeItem = function(item, options, context) {
-      };
-      var serializeItemBody = function(item, bodyAttributedString, options, context) {
-      };
-      var endSerializeItem = function(item, options, context) {
-      };
-      var endSerialization = (options, context) => context.json;
-      var deserializeItems = function(json, outline, options) {
-        const Outline = require_outline();
-        json = JSON.parse(json);
-        const items = [];
-        const expandedItemIDs = [];
-        items.loadOptions = { expanded: expandedItemIDs };
-        const sourceOutline = Outline.getOutlineForID(json.outlineID);
-        if (sourceOutline) {
-          for (var each2 of Array.from(json.items)) {
-            var item;
-            if (item = sourceOutline.getItemForID(each2.id)) {
-              items.push(item);
-              if (each2.expanded) {
-                expandedItemIDs.push(each2.id);
-              }
-            }
-          }
-        }
-        return Item.getCommonAncestors(items);
-      };
-      module.exports = {
-        beginSerialization,
-        beginSerializeItem,
-        serializeItemBody,
-        endSerializeItem,
-        endSerialization,
-        deserializeItems
-      };
-    }
-  });
-
-  // node_modules/domelementtype/index.js
-  var require_domelementtype = __commonJS({
-    "node_modules/domelementtype/index.js"(exports, module) {
-      init_esbuild_process_shim();
-      module.exports = {
-        Text: "text",
-        //Text
-        Directive: "directive",
-        //<? ... ?>
-        Comment: "comment",
-        //<!-- ... -->
-        Script: "script",
-        //<script> tags
-        Style: "style",
-        //<style> tags
-        Tag: "tag",
-        //Any tag
-        CDATA: "cdata",
-        //<![CDATA[ ... ]]>
-        Doctype: "doctype",
-        isTag: function(elem) {
-          return elem.type === "tag" || elem.type === "script" || elem.type === "style";
-        }
-      };
-    }
-  });
-
-  // node_modules/entities/maps/decode.json
-  var require_decode = __commonJS({
-    "node_modules/entities/maps/decode.json"(exports, module) {
-      module.exports = { "0": 65533, "128": 8364, "130": 8218, "131": 402, "132": 8222, "133": 8230, "134": 8224, "135": 8225, "136": 710, "137": 8240, "138": 352, "139": 8249, "140": 338, "142": 381, "145": 8216, "146": 8217, "147": 8220, "148": 8221, "149": 8226, "150": 8211, "151": 8212, "152": 732, "153": 8482, "154": 353, "155": 8250, "156": 339, "158": 382, "159": 376 };
-    }
-  });
-
-  // node_modules/entities/lib/decode_codepoint.js
-  var require_decode_codepoint = __commonJS({
-    "node_modules/entities/lib/decode_codepoint.js"(exports, module) {
-      init_esbuild_process_shim();
-      var decodeMap = require_decode();
-      module.exports = decodeCodePoint;
-      function decodeCodePoint(codePoint) {
-        if (codePoint >= 55296 && codePoint <= 57343 || codePoint > 1114111) {
-          return "\uFFFD";
-        }
-        if (codePoint in decodeMap) {
-          codePoint = decodeMap[codePoint];
-        }
-        var output = "";
-        if (codePoint > 65535) {
-          codePoint -= 65536;
-          output += String.fromCharCode(codePoint >>> 10 & 1023 | 55296);
-          codePoint = 56320 | codePoint & 1023;
-        }
-        output += String.fromCharCode(codePoint);
-        return output;
-      }
-    }
-  });
-
-  // node_modules/entities/maps/entities.json
-  var require_entities = __commonJS({
-    "node_modules/entities/maps/entities.json"(exports, module) {
-      module.exports = { Aacute: "\xC1", aacute: "\xE1", Abreve: "\u0102", abreve: "\u0103", ac: "\u223E", acd: "\u223F", acE: "\u223E\u0333", Acirc: "\xC2", acirc: "\xE2", acute: "\xB4", Acy: "\u0410", acy: "\u0430", AElig: "\xC6", aelig: "\xE6", af: "\u2061", Afr: "\u{1D504}", afr: "\u{1D51E}", Agrave: "\xC0", agrave: "\xE0", alefsym: "\u2135", aleph: "\u2135", Alpha: "\u0391", alpha: "\u03B1", Amacr: "\u0100", amacr: "\u0101", amalg: "\u2A3F", amp: "&", AMP: "&", andand: "\u2A55", And: "\u2A53", and: "\u2227", andd: "\u2A5C", andslope: "\u2A58", andv: "\u2A5A", ang: "\u2220", ange: "\u29A4", angle: "\u2220", angmsdaa: "\u29A8", angmsdab: "\u29A9", angmsdac: "\u29AA", angmsdad: "\u29AB", angmsdae: "\u29AC", angmsdaf: "\u29AD", angmsdag: "\u29AE", angmsdah: "\u29AF", angmsd: "\u2221", angrt: "\u221F", angrtvb: "\u22BE", angrtvbd: "\u299D", angsph: "\u2222", angst: "\xC5", angzarr: "\u237C", Aogon: "\u0104", aogon: "\u0105", Aopf: "\u{1D538}", aopf: "\u{1D552}", apacir: "\u2A6F", ap: "\u2248", apE: "\u2A70", ape: "\u224A", apid: "\u224B", apos: "'", ApplyFunction: "\u2061", approx: "\u2248", approxeq: "\u224A", Aring: "\xC5", aring: "\xE5", Ascr: "\u{1D49C}", ascr: "\u{1D4B6}", Assign: "\u2254", ast: "*", asymp: "\u2248", asympeq: "\u224D", Atilde: "\xC3", atilde: "\xE3", Auml: "\xC4", auml: "\xE4", awconint: "\u2233", awint: "\u2A11", backcong: "\u224C", backepsilon: "\u03F6", backprime: "\u2035", backsim: "\u223D", backsimeq: "\u22CD", Backslash: "\u2216", Barv: "\u2AE7", barvee: "\u22BD", barwed: "\u2305", Barwed: "\u2306", barwedge: "\u2305", bbrk: "\u23B5", bbrktbrk: "\u23B6", bcong: "\u224C", Bcy: "\u0411", bcy: "\u0431", bdquo: "\u201E", becaus: "\u2235", because: "\u2235", Because: "\u2235", bemptyv: "\u29B0", bepsi: "\u03F6", bernou: "\u212C", Bernoullis: "\u212C", Beta: "\u0392", beta: "\u03B2", beth: "\u2136", between: "\u226C", Bfr: "\u{1D505}", bfr: "\u{1D51F}", bigcap: "\u22C2", bigcirc: "\u25EF", bigcup: "\u22C3", bigodot: "\u2A00", bigoplus: "\u2A01", bigotimes: "\u2A02", bigsqcup: "\u2A06", bigstar: "\u2605", bigtriangledown: "\u25BD", bigtriangleup: "\u25B3", biguplus: "\u2A04", bigvee: "\u22C1", bigwedge: "\u22C0", bkarow: "\u290D", blacklozenge: "\u29EB", blacksquare: "\u25AA", blacktriangle: "\u25B4", blacktriangledown: "\u25BE", blacktriangleleft: "\u25C2", blacktriangleright: "\u25B8", blank: "\u2423", blk12: "\u2592", blk14: "\u2591", blk34: "\u2593", block: "\u2588", bne: "=\u20E5", bnequiv: "\u2261\u20E5", bNot: "\u2AED", bnot: "\u2310", Bopf: "\u{1D539}", bopf: "\u{1D553}", bot: "\u22A5", bottom: "\u22A5", bowtie: "\u22C8", boxbox: "\u29C9", boxdl: "\u2510", boxdL: "\u2555", boxDl: "\u2556", boxDL: "\u2557", boxdr: "\u250C", boxdR: "\u2552", boxDr: "\u2553", boxDR: "\u2554", boxh: "\u2500", boxH: "\u2550", boxhd: "\u252C", boxHd: "\u2564", boxhD: "\u2565", boxHD: "\u2566", boxhu: "\u2534", boxHu: "\u2567", boxhU: "\u2568", boxHU: "\u2569", boxminus: "\u229F", boxplus: "\u229E", boxtimes: "\u22A0", boxul: "\u2518", boxuL: "\u255B", boxUl: "\u255C", boxUL: "\u255D", boxur: "\u2514", boxuR: "\u2558", boxUr: "\u2559", boxUR: "\u255A", boxv: "\u2502", boxV: "\u2551", boxvh: "\u253C", boxvH: "\u256A", boxVh: "\u256B", boxVH: "\u256C", boxvl: "\u2524", boxvL: "\u2561", boxVl: "\u2562", boxVL: "\u2563", boxvr: "\u251C", boxvR: "\u255E", boxVr: "\u255F", boxVR: "\u2560", bprime: "\u2035", breve: "\u02D8", Breve: "\u02D8", brvbar: "\xA6", bscr: "\u{1D4B7}", Bscr: "\u212C", bsemi: "\u204F", bsim: "\u223D", bsime: "\u22CD", bsolb: "\u29C5", bsol: "\\", bsolhsub: "\u27C8", bull: "\u2022", bullet: "\u2022", bump: "\u224E", bumpE: "\u2AAE", bumpe: "\u224F", Bumpeq: "\u224E", bumpeq: "\u224F", Cacute: "\u0106", cacute: "\u0107", capand: "\u2A44", capbrcup: "\u2A49", capcap: "\u2A4B", cap: "\u2229", Cap: "\u22D2", capcup: "\u2A47", capdot: "\u2A40", CapitalDifferentialD: "\u2145", caps: "\u2229\uFE00", caret: "\u2041", caron: "\u02C7", Cayleys: "\u212D", ccaps: "\u2A4D", Ccaron: "\u010C", ccaron: "\u010D", Ccedil: "\xC7", ccedil: "\xE7", Ccirc: "\u0108", ccirc: "\u0109", Cconint: "\u2230", ccups: "\u2A4C", ccupssm: "\u2A50", Cdot: "\u010A", cdot: "\u010B", cedil: "\xB8", Cedilla: "\xB8", cemptyv: "\u29B2", cent: "\xA2", centerdot: "\xB7", CenterDot: "\xB7", cfr: "\u{1D520}", Cfr: "\u212D", CHcy: "\u0427", chcy: "\u0447", check: "\u2713", checkmark: "\u2713", Chi: "\u03A7", chi: "\u03C7", circ: "\u02C6", circeq: "\u2257", circlearrowleft: "\u21BA", circlearrowright: "\u21BB", circledast: "\u229B", circledcirc: "\u229A", circleddash: "\u229D", CircleDot: "\u2299", circledR: "\xAE", circledS: "\u24C8", CircleMinus: "\u2296", CirclePlus: "\u2295", CircleTimes: "\u2297", cir: "\u25CB", cirE: "\u29C3", cire: "\u2257", cirfnint: "\u2A10", cirmid: "\u2AEF", cirscir: "\u29C2", ClockwiseContourIntegral: "\u2232", CloseCurlyDoubleQuote: "\u201D", CloseCurlyQuote: "\u2019", clubs: "\u2663", clubsuit: "\u2663", colon: ":", Colon: "\u2237", Colone: "\u2A74", colone: "\u2254", coloneq: "\u2254", comma: ",", commat: "@", comp: "\u2201", compfn: "\u2218", complement: "\u2201", complexes: "\u2102", cong: "\u2245", congdot: "\u2A6D", Congruent: "\u2261", conint: "\u222E", Conint: "\u222F", ContourIntegral: "\u222E", copf: "\u{1D554}", Copf: "\u2102", coprod: "\u2210", Coproduct: "\u2210", copy: "\xA9", COPY: "\xA9", copysr: "\u2117", CounterClockwiseContourIntegral: "\u2233", crarr: "\u21B5", cross: "\u2717", Cross: "\u2A2F", Cscr: "\u{1D49E}", cscr: "\u{1D4B8}", csub: "\u2ACF", csube: "\u2AD1", csup: "\u2AD0", csupe: "\u2AD2", ctdot: "\u22EF", cudarrl: "\u2938", cudarrr: "\u2935", cuepr: "\u22DE", cuesc: "\u22DF", cularr: "\u21B6", cularrp: "\u293D", cupbrcap: "\u2A48", cupcap: "\u2A46", CupCap: "\u224D", cup: "\u222A", Cup: "\u22D3", cupcup: "\u2A4A", cupdot: "\u228D", cupor: "\u2A45", cups: "\u222A\uFE00", curarr: "\u21B7", curarrm: "\u293C", curlyeqprec: "\u22DE", curlyeqsucc: "\u22DF", curlyvee: "\u22CE", curlywedge: "\u22CF", curren: "\xA4", curvearrowleft: "\u21B6", curvearrowright: "\u21B7", cuvee: "\u22CE", cuwed: "\u22CF", cwconint: "\u2232", cwint: "\u2231", cylcty: "\u232D", dagger: "\u2020", Dagger: "\u2021", daleth: "\u2138", darr: "\u2193", Darr: "\u21A1", dArr: "\u21D3", dash: "\u2010", Dashv: "\u2AE4", dashv: "\u22A3", dbkarow: "\u290F", dblac: "\u02DD", Dcaron: "\u010E", dcaron: "\u010F", Dcy: "\u0414", dcy: "\u0434", ddagger: "\u2021", ddarr: "\u21CA", DD: "\u2145", dd: "\u2146", DDotrahd: "\u2911", ddotseq: "\u2A77", deg: "\xB0", Del: "\u2207", Delta: "\u0394", delta: "\u03B4", demptyv: "\u29B1", dfisht: "\u297F", Dfr: "\u{1D507}", dfr: "\u{1D521}", dHar: "\u2965", dharl: "\u21C3", dharr: "\u21C2", DiacriticalAcute: "\xB4", DiacriticalDot: "\u02D9", DiacriticalDoubleAcute: "\u02DD", DiacriticalGrave: "`", DiacriticalTilde: "\u02DC", diam: "\u22C4", diamond: "\u22C4", Diamond: "\u22C4", diamondsuit: "\u2666", diams: "\u2666", die: "\xA8", DifferentialD: "\u2146", digamma: "\u03DD", disin: "\u22F2", div: "\xF7", divide: "\xF7", divideontimes: "\u22C7", divonx: "\u22C7", DJcy: "\u0402", djcy: "\u0452", dlcorn: "\u231E", dlcrop: "\u230D", dollar: "$", Dopf: "\u{1D53B}", dopf: "\u{1D555}", Dot: "\xA8", dot: "\u02D9", DotDot: "\u20DC", doteq: "\u2250", doteqdot: "\u2251", DotEqual: "\u2250", dotminus: "\u2238", dotplus: "\u2214", dotsquare: "\u22A1", doublebarwedge: "\u2306", DoubleContourIntegral: "\u222F", DoubleDot: "\xA8", DoubleDownArrow: "\u21D3", DoubleLeftArrow: "\u21D0", DoubleLeftRightArrow: "\u21D4", DoubleLeftTee: "\u2AE4", DoubleLongLeftArrow: "\u27F8", DoubleLongLeftRightArrow: "\u27FA", DoubleLongRightArrow: "\u27F9", DoubleRightArrow: "\u21D2", DoubleRightTee: "\u22A8", DoubleUpArrow: "\u21D1", DoubleUpDownArrow: "\u21D5", DoubleVerticalBar: "\u2225", DownArrowBar: "\u2913", downarrow: "\u2193", DownArrow: "\u2193", Downarrow: "\u21D3", DownArrowUpArrow: "\u21F5", DownBreve: "\u0311", downdownarrows: "\u21CA", downharpoonleft: "\u21C3", downharpoonright: "\u21C2", DownLeftRightVector: "\u2950", DownLeftTeeVector: "\u295E", DownLeftVectorBar: "\u2956", DownLeftVector: "\u21BD", DownRightTeeVector: "\u295F", DownRightVectorBar: "\u2957", DownRightVector: "\u21C1", DownTeeArrow: "\u21A7", DownTee: "\u22A4", drbkarow: "\u2910", drcorn: "\u231F", drcrop: "\u230C", Dscr: "\u{1D49F}", dscr: "\u{1D4B9}", DScy: "\u0405", dscy: "\u0455", dsol: "\u29F6", Dstrok: "\u0110", dstrok: "\u0111", dtdot: "\u22F1", dtri: "\u25BF", dtrif: "\u25BE", duarr: "\u21F5", duhar: "\u296F", dwangle: "\u29A6", DZcy: "\u040F", dzcy: "\u045F", dzigrarr: "\u27FF", Eacute: "\xC9", eacute: "\xE9", easter: "\u2A6E", Ecaron: "\u011A", ecaron: "\u011B", Ecirc: "\xCA", ecirc: "\xEA", ecir: "\u2256", ecolon: "\u2255", Ecy: "\u042D", ecy: "\u044D", eDDot: "\u2A77", Edot: "\u0116", edot: "\u0117", eDot: "\u2251", ee: "\u2147", efDot: "\u2252", Efr: "\u{1D508}", efr: "\u{1D522}", eg: "\u2A9A", Egrave: "\xC8", egrave: "\xE8", egs: "\u2A96", egsdot: "\u2A98", el: "\u2A99", Element: "\u2208", elinters: "\u23E7", ell: "\u2113", els: "\u2A95", elsdot: "\u2A97", Emacr: "\u0112", emacr: "\u0113", empty: "\u2205", emptyset: "\u2205", EmptySmallSquare: "\u25FB", emptyv: "\u2205", EmptyVerySmallSquare: "\u25AB", emsp13: "\u2004", emsp14: "\u2005", emsp: "\u2003", ENG: "\u014A", eng: "\u014B", ensp: "\u2002", Eogon: "\u0118", eogon: "\u0119", Eopf: "\u{1D53C}", eopf: "\u{1D556}", epar: "\u22D5", eparsl: "\u29E3", eplus: "\u2A71", epsi: "\u03B5", Epsilon: "\u0395", epsilon: "\u03B5", epsiv: "\u03F5", eqcirc: "\u2256", eqcolon: "\u2255", eqsim: "\u2242", eqslantgtr: "\u2A96", eqslantless: "\u2A95", Equal: "\u2A75", equals: "=", EqualTilde: "\u2242", equest: "\u225F", Equilibrium: "\u21CC", equiv: "\u2261", equivDD: "\u2A78", eqvparsl: "\u29E5", erarr: "\u2971", erDot: "\u2253", escr: "\u212F", Escr: "\u2130", esdot: "\u2250", Esim: "\u2A73", esim: "\u2242", Eta: "\u0397", eta: "\u03B7", ETH: "\xD0", eth: "\xF0", Euml: "\xCB", euml: "\xEB", euro: "\u20AC", excl: "!", exist: "\u2203", Exists: "\u2203", expectation: "\u2130", exponentiale: "\u2147", ExponentialE: "\u2147", fallingdotseq: "\u2252", Fcy: "\u0424", fcy: "\u0444", female: "\u2640", ffilig: "\uFB03", fflig: "\uFB00", ffllig: "\uFB04", Ffr: "\u{1D509}", ffr: "\u{1D523}", filig: "\uFB01", FilledSmallSquare: "\u25FC", FilledVerySmallSquare: "\u25AA", fjlig: "fj", flat: "\u266D", fllig: "\uFB02", fltns: "\u25B1", fnof: "\u0192", Fopf: "\u{1D53D}", fopf: "\u{1D557}", forall: "\u2200", ForAll: "\u2200", fork: "\u22D4", forkv: "\u2AD9", Fouriertrf: "\u2131", fpartint: "\u2A0D", frac12: "\xBD", frac13: "\u2153", frac14: "\xBC", frac15: "\u2155", frac16: "\u2159", frac18: "\u215B", frac23: "\u2154", frac25: "\u2156", frac34: "\xBE", frac35: "\u2157", frac38: "\u215C", frac45: "\u2158", frac56: "\u215A", frac58: "\u215D", frac78: "\u215E", frasl: "\u2044", frown: "\u2322", fscr: "\u{1D4BB}", Fscr: "\u2131", gacute: "\u01F5", Gamma: "\u0393", gamma: "\u03B3", Gammad: "\u03DC", gammad: "\u03DD", gap: "\u2A86", Gbreve: "\u011E", gbreve: "\u011F", Gcedil: "\u0122", Gcirc: "\u011C", gcirc: "\u011D", Gcy: "\u0413", gcy: "\u0433", Gdot: "\u0120", gdot: "\u0121", ge: "\u2265", gE: "\u2267", gEl: "\u2A8C", gel: "\u22DB", geq: "\u2265", geqq: "\u2267", geqslant: "\u2A7E", gescc: "\u2AA9", ges: "\u2A7E", gesdot: "\u2A80", gesdoto: "\u2A82", gesdotol: "\u2A84", gesl: "\u22DB\uFE00", gesles: "\u2A94", Gfr: "\u{1D50A}", gfr: "\u{1D524}", gg: "\u226B", Gg: "\u22D9", ggg: "\u22D9", gimel: "\u2137", GJcy: "\u0403", gjcy: "\u0453", gla: "\u2AA5", gl: "\u2277", glE: "\u2A92", glj: "\u2AA4", gnap: "\u2A8A", gnapprox: "\u2A8A", gne: "\u2A88", gnE: "\u2269", gneq: "\u2A88", gneqq: "\u2269", gnsim: "\u22E7", Gopf: "\u{1D53E}", gopf: "\u{1D558}", grave: "`", GreaterEqual: "\u2265", GreaterEqualLess: "\u22DB", GreaterFullEqual: "\u2267", GreaterGreater: "\u2AA2", GreaterLess: "\u2277", GreaterSlantEqual: "\u2A7E", GreaterTilde: "\u2273", Gscr: "\u{1D4A2}", gscr: "\u210A", gsim: "\u2273", gsime: "\u2A8E", gsiml: "\u2A90", gtcc: "\u2AA7", gtcir: "\u2A7A", gt: ">", GT: ">", Gt: "\u226B", gtdot: "\u22D7", gtlPar: "\u2995", gtquest: "\u2A7C", gtrapprox: "\u2A86", gtrarr: "\u2978", gtrdot: "\u22D7", gtreqless: "\u22DB", gtreqqless: "\u2A8C", gtrless: "\u2277", gtrsim: "\u2273", gvertneqq: "\u2269\uFE00", gvnE: "\u2269\uFE00", Hacek: "\u02C7", hairsp: "\u200A", half: "\xBD", hamilt: "\u210B", HARDcy: "\u042A", hardcy: "\u044A", harrcir: "\u2948", harr: "\u2194", hArr: "\u21D4", harrw: "\u21AD", Hat: "^", hbar: "\u210F", Hcirc: "\u0124", hcirc: "\u0125", hearts: "\u2665", heartsuit: "\u2665", hellip: "\u2026", hercon: "\u22B9", hfr: "\u{1D525}", Hfr: "\u210C", HilbertSpace: "\u210B", hksearow: "\u2925", hkswarow: "\u2926", hoarr: "\u21FF", homtht: "\u223B", hookleftarrow: "\u21A9", hookrightarrow: "\u21AA", hopf: "\u{1D559}", Hopf: "\u210D", horbar: "\u2015", HorizontalLine: "\u2500", hscr: "\u{1D4BD}", Hscr: "\u210B", hslash: "\u210F", Hstrok: "\u0126", hstrok: "\u0127", HumpDownHump: "\u224E", HumpEqual: "\u224F", hybull: "\u2043", hyphen: "\u2010", Iacute: "\xCD", iacute: "\xED", ic: "\u2063", Icirc: "\xCE", icirc: "\xEE", Icy: "\u0418", icy: "\u0438", Idot: "\u0130", IEcy: "\u0415", iecy: "\u0435", iexcl: "\xA1", iff: "\u21D4", ifr: "\u{1D526}", Ifr: "\u2111", Igrave: "\xCC", igrave: "\xEC", ii: "\u2148", iiiint: "\u2A0C", iiint: "\u222D", iinfin: "\u29DC", iiota: "\u2129", IJlig: "\u0132", ijlig: "\u0133", Imacr: "\u012A", imacr: "\u012B", image: "\u2111", ImaginaryI: "\u2148", imagline: "\u2110", imagpart: "\u2111", imath: "\u0131", Im: "\u2111", imof: "\u22B7", imped: "\u01B5", Implies: "\u21D2", incare: "\u2105", in: "\u2208", infin: "\u221E", infintie: "\u29DD", inodot: "\u0131", intcal: "\u22BA", int: "\u222B", Int: "\u222C", integers: "\u2124", Integral: "\u222B", intercal: "\u22BA", Intersection: "\u22C2", intlarhk: "\u2A17", intprod: "\u2A3C", InvisibleComma: "\u2063", InvisibleTimes: "\u2062", IOcy: "\u0401", iocy: "\u0451", Iogon: "\u012E", iogon: "\u012F", Iopf: "\u{1D540}", iopf: "\u{1D55A}", Iota: "\u0399", iota: "\u03B9", iprod: "\u2A3C", iquest: "\xBF", iscr: "\u{1D4BE}", Iscr: "\u2110", isin: "\u2208", isindot: "\u22F5", isinE: "\u22F9", isins: "\u22F4", isinsv: "\u22F3", isinv: "\u2208", it: "\u2062", Itilde: "\u0128", itilde: "\u0129", Iukcy: "\u0406", iukcy: "\u0456", Iuml: "\xCF", iuml: "\xEF", Jcirc: "\u0134", jcirc: "\u0135", Jcy: "\u0419", jcy: "\u0439", Jfr: "\u{1D50D}", jfr: "\u{1D527}", jmath: "\u0237", Jopf: "\u{1D541}", jopf: "\u{1D55B}", Jscr: "\u{1D4A5}", jscr: "\u{1D4BF}", Jsercy: "\u0408", jsercy: "\u0458", Jukcy: "\u0404", jukcy: "\u0454", Kappa: "\u039A", kappa: "\u03BA", kappav: "\u03F0", Kcedil: "\u0136", kcedil: "\u0137", Kcy: "\u041A", kcy: "\u043A", Kfr: "\u{1D50E}", kfr: "\u{1D528}", kgreen: "\u0138", KHcy: "\u0425", khcy: "\u0445", KJcy: "\u040C", kjcy: "\u045C", Kopf: "\u{1D542}", kopf: "\u{1D55C}", Kscr: "\u{1D4A6}", kscr: "\u{1D4C0}", lAarr: "\u21DA", Lacute: "\u0139", lacute: "\u013A", laemptyv: "\u29B4", lagran: "\u2112", Lambda: "\u039B", lambda: "\u03BB", lang: "\u27E8", Lang: "\u27EA", langd: "\u2991", langle: "\u27E8", lap: "\u2A85", Laplacetrf: "\u2112", laquo: "\xAB", larrb: "\u21E4", larrbfs: "\u291F", larr: "\u2190", Larr: "\u219E", lArr: "\u21D0", larrfs: "\u291D", larrhk: "\u21A9", larrlp: "\u21AB", larrpl: "\u2939", larrsim: "\u2973", larrtl: "\u21A2", latail: "\u2919", lAtail: "\u291B", lat: "\u2AAB", late: "\u2AAD", lates: "\u2AAD\uFE00", lbarr: "\u290C", lBarr: "\u290E", lbbrk: "\u2772", lbrace: "{", lbrack: "[", lbrke: "\u298B", lbrksld: "\u298F", lbrkslu: "\u298D", Lcaron: "\u013D", lcaron: "\u013E", Lcedil: "\u013B", lcedil: "\u013C", lceil: "\u2308", lcub: "{", Lcy: "\u041B", lcy: "\u043B", ldca: "\u2936", ldquo: "\u201C", ldquor: "\u201E", ldrdhar: "\u2967", ldrushar: "\u294B", ldsh: "\u21B2", le: "\u2264", lE: "\u2266", LeftAngleBracket: "\u27E8", LeftArrowBar: "\u21E4", leftarrow: "\u2190", LeftArrow: "\u2190", Leftarrow: "\u21D0", LeftArrowRightArrow: "\u21C6", leftarrowtail: "\u21A2", LeftCeiling: "\u2308", LeftDoubleBracket: "\u27E6", LeftDownTeeVector: "\u2961", LeftDownVectorBar: "\u2959", LeftDownVector: "\u21C3", LeftFloor: "\u230A", leftharpoondown: "\u21BD", leftharpoonup: "\u21BC", leftleftarrows: "\u21C7", leftrightarrow: "\u2194", LeftRightArrow: "\u2194", Leftrightarrow: "\u21D4", leftrightarrows: "\u21C6", leftrightharpoons: "\u21CB", leftrightsquigarrow: "\u21AD", LeftRightVector: "\u294E", LeftTeeArrow: "\u21A4", LeftTee: "\u22A3", LeftTeeVector: "\u295A", leftthreetimes: "\u22CB", LeftTriangleBar: "\u29CF", LeftTriangle: "\u22B2", LeftTriangleEqual: "\u22B4", LeftUpDownVector: "\u2951", LeftUpTeeVector: "\u2960", LeftUpVectorBar: "\u2958", LeftUpVector: "\u21BF", LeftVectorBar: "\u2952", LeftVector: "\u21BC", lEg: "\u2A8B", leg: "\u22DA", leq: "\u2264", leqq: "\u2266", leqslant: "\u2A7D", lescc: "\u2AA8", les: "\u2A7D", lesdot: "\u2A7F", lesdoto: "\u2A81", lesdotor: "\u2A83", lesg: "\u22DA\uFE00", lesges: "\u2A93", lessapprox: "\u2A85", lessdot: "\u22D6", lesseqgtr: "\u22DA", lesseqqgtr: "\u2A8B", LessEqualGreater: "\u22DA", LessFullEqual: "\u2266", LessGreater: "\u2276", lessgtr: "\u2276", LessLess: "\u2AA1", lesssim: "\u2272", LessSlantEqual: "\u2A7D", LessTilde: "\u2272", lfisht: "\u297C", lfloor: "\u230A", Lfr: "\u{1D50F}", lfr: "\u{1D529}", lg: "\u2276", lgE: "\u2A91", lHar: "\u2962", lhard: "\u21BD", lharu: "\u21BC", lharul: "\u296A", lhblk: "\u2584", LJcy: "\u0409", ljcy: "\u0459", llarr: "\u21C7", ll: "\u226A", Ll: "\u22D8", llcorner: "\u231E", Lleftarrow: "\u21DA", llhard: "\u296B", lltri: "\u25FA", Lmidot: "\u013F", lmidot: "\u0140", lmoustache: "\u23B0", lmoust: "\u23B0", lnap: "\u2A89", lnapprox: "\u2A89", lne: "\u2A87", lnE: "\u2268", lneq: "\u2A87", lneqq: "\u2268", lnsim: "\u22E6", loang: "\u27EC", loarr: "\u21FD", lobrk: "\u27E6", longleftarrow: "\u27F5", LongLeftArrow: "\u27F5", Longleftarrow: "\u27F8", longleftrightarrow: "\u27F7", LongLeftRightArrow: "\u27F7", Longleftrightarrow: "\u27FA", longmapsto: "\u27FC", longrightarrow: "\u27F6", LongRightArrow: "\u27F6", Longrightarrow: "\u27F9", looparrowleft: "\u21AB", looparrowright: "\u21AC", lopar: "\u2985", Lopf: "\u{1D543}", lopf: "\u{1D55D}", loplus: "\u2A2D", lotimes: "\u2A34", lowast: "\u2217", lowbar: "_", LowerLeftArrow: "\u2199", LowerRightArrow: "\u2198", loz: "\u25CA", lozenge: "\u25CA", lozf: "\u29EB", lpar: "(", lparlt: "\u2993", lrarr: "\u21C6", lrcorner: "\u231F", lrhar: "\u21CB", lrhard: "\u296D", lrm: "\u200E", lrtri: "\u22BF", lsaquo: "\u2039", lscr: "\u{1D4C1}", Lscr: "\u2112", lsh: "\u21B0", Lsh: "\u21B0", lsim: "\u2272", lsime: "\u2A8D", lsimg: "\u2A8F", lsqb: "[", lsquo: "\u2018", lsquor: "\u201A", Lstrok: "\u0141", lstrok: "\u0142", ltcc: "\u2AA6", ltcir: "\u2A79", lt: "<", LT: "<", Lt: "\u226A", ltdot: "\u22D6", lthree: "\u22CB", ltimes: "\u22C9", ltlarr: "\u2976", ltquest: "\u2A7B", ltri: "\u25C3", ltrie: "\u22B4", ltrif: "\u25C2", ltrPar: "\u2996", lurdshar: "\u294A", luruhar: "\u2966", lvertneqq: "\u2268\uFE00", lvnE: "\u2268\uFE00", macr: "\xAF", male: "\u2642", malt: "\u2720", maltese: "\u2720", Map: "\u2905", map: "\u21A6", mapsto: "\u21A6", mapstodown: "\u21A7", mapstoleft: "\u21A4", mapstoup: "\u21A5", marker: "\u25AE", mcomma: "\u2A29", Mcy: "\u041C", mcy: "\u043C", mdash: "\u2014", mDDot: "\u223A", measuredangle: "\u2221", MediumSpace: "\u205F", Mellintrf: "\u2133", Mfr: "\u{1D510}", mfr: "\u{1D52A}", mho: "\u2127", micro: "\xB5", midast: "*", midcir: "\u2AF0", mid: "\u2223", middot: "\xB7", minusb: "\u229F", minus: "\u2212", minusd: "\u2238", minusdu: "\u2A2A", MinusPlus: "\u2213", mlcp: "\u2ADB", mldr: "\u2026", mnplus: "\u2213", models: "\u22A7", Mopf: "\u{1D544}", mopf: "\u{1D55E}", mp: "\u2213", mscr: "\u{1D4C2}", Mscr: "\u2133", mstpos: "\u223E", Mu: "\u039C", mu: "\u03BC", multimap: "\u22B8", mumap: "\u22B8", nabla: "\u2207", Nacute: "\u0143", nacute: "\u0144", nang: "\u2220\u20D2", nap: "\u2249", napE: "\u2A70\u0338", napid: "\u224B\u0338", napos: "\u0149", napprox: "\u2249", natural: "\u266E", naturals: "\u2115", natur: "\u266E", nbsp: "\xA0", nbump: "\u224E\u0338", nbumpe: "\u224F\u0338", ncap: "\u2A43", Ncaron: "\u0147", ncaron: "\u0148", Ncedil: "\u0145", ncedil: "\u0146", ncong: "\u2247", ncongdot: "\u2A6D\u0338", ncup: "\u2A42", Ncy: "\u041D", ncy: "\u043D", ndash: "\u2013", nearhk: "\u2924", nearr: "\u2197", neArr: "\u21D7", nearrow: "\u2197", ne: "\u2260", nedot: "\u2250\u0338", NegativeMediumSpace: "\u200B", NegativeThickSpace: "\u200B", NegativeThinSpace: "\u200B", NegativeVeryThinSpace: "\u200B", nequiv: "\u2262", nesear: "\u2928", nesim: "\u2242\u0338", NestedGreaterGreater: "\u226B", NestedLessLess: "\u226A", NewLine: "\n", nexist: "\u2204", nexists: "\u2204", Nfr: "\u{1D511}", nfr: "\u{1D52B}", ngE: "\u2267\u0338", nge: "\u2271", ngeq: "\u2271", ngeqq: "\u2267\u0338", ngeqslant: "\u2A7E\u0338", nges: "\u2A7E\u0338", nGg: "\u22D9\u0338", ngsim: "\u2275", nGt: "\u226B\u20D2", ngt: "\u226F", ngtr: "\u226F", nGtv: "\u226B\u0338", nharr: "\u21AE", nhArr: "\u21CE", nhpar: "\u2AF2", ni: "\u220B", nis: "\u22FC", nisd: "\u22FA", niv: "\u220B", NJcy: "\u040A", njcy: "\u045A", nlarr: "\u219A", nlArr: "\u21CD", nldr: "\u2025", nlE: "\u2266\u0338", nle: "\u2270", nleftarrow: "\u219A", nLeftarrow: "\u21CD", nleftrightarrow: "\u21AE", nLeftrightarrow: "\u21CE", nleq: "\u2270", nleqq: "\u2266\u0338", nleqslant: "\u2A7D\u0338", nles: "\u2A7D\u0338", nless: "\u226E", nLl: "\u22D8\u0338", nlsim: "\u2274", nLt: "\u226A\u20D2", nlt: "\u226E", nltri: "\u22EA", nltrie: "\u22EC", nLtv: "\u226A\u0338", nmid: "\u2224", NoBreak: "\u2060", NonBreakingSpace: "\xA0", nopf: "\u{1D55F}", Nopf: "\u2115", Not: "\u2AEC", not: "\xAC", NotCongruent: "\u2262", NotCupCap: "\u226D", NotDoubleVerticalBar: "\u2226", NotElement: "\u2209", NotEqual: "\u2260", NotEqualTilde: "\u2242\u0338", NotExists: "\u2204", NotGreater: "\u226F", NotGreaterEqual: "\u2271", NotGreaterFullEqual: "\u2267\u0338", NotGreaterGreater: "\u226B\u0338", NotGreaterLess: "\u2279", NotGreaterSlantEqual: "\u2A7E\u0338", NotGreaterTilde: "\u2275", NotHumpDownHump: "\u224E\u0338", NotHumpEqual: "\u224F\u0338", notin: "\u2209", notindot: "\u22F5\u0338", notinE: "\u22F9\u0338", notinva: "\u2209", notinvb: "\u22F7", notinvc: "\u22F6", NotLeftTriangleBar: "\u29CF\u0338", NotLeftTriangle: "\u22EA", NotLeftTriangleEqual: "\u22EC", NotLess: "\u226E", NotLessEqual: "\u2270", NotLessGreater: "\u2278", NotLessLess: "\u226A\u0338", NotLessSlantEqual: "\u2A7D\u0338", NotLessTilde: "\u2274", NotNestedGreaterGreater: "\u2AA2\u0338", NotNestedLessLess: "\u2AA1\u0338", notni: "\u220C", notniva: "\u220C", notnivb: "\u22FE", notnivc: "\u22FD", NotPrecedes: "\u2280", NotPrecedesEqual: "\u2AAF\u0338", NotPrecedesSlantEqual: "\u22E0", NotReverseElement: "\u220C", NotRightTriangleBar: "\u29D0\u0338", NotRightTriangle: "\u22EB", NotRightTriangleEqual: "\u22ED", NotSquareSubset: "\u228F\u0338", NotSquareSubsetEqual: "\u22E2", NotSquareSuperset: "\u2290\u0338", NotSquareSupersetEqual: "\u22E3", NotSubset: "\u2282\u20D2", NotSubsetEqual: "\u2288", NotSucceeds: "\u2281", NotSucceedsEqual: "\u2AB0\u0338", NotSucceedsSlantEqual: "\u22E1", NotSucceedsTilde: "\u227F\u0338", NotSuperset: "\u2283\u20D2", NotSupersetEqual: "\u2289", NotTilde: "\u2241", NotTildeEqual: "\u2244", NotTildeFullEqual: "\u2247", NotTildeTilde: "\u2249", NotVerticalBar: "\u2224", nparallel: "\u2226", npar: "\u2226", nparsl: "\u2AFD\u20E5", npart: "\u2202\u0338", npolint: "\u2A14", npr: "\u2280", nprcue: "\u22E0", nprec: "\u2280", npreceq: "\u2AAF\u0338", npre: "\u2AAF\u0338", nrarrc: "\u2933\u0338", nrarr: "\u219B", nrArr: "\u21CF", nrarrw: "\u219D\u0338", nrightarrow: "\u219B", nRightarrow: "\u21CF", nrtri: "\u22EB", nrtrie: "\u22ED", nsc: "\u2281", nsccue: "\u22E1", nsce: "\u2AB0\u0338", Nscr: "\u{1D4A9}", nscr: "\u{1D4C3}", nshortmid: "\u2224", nshortparallel: "\u2226", nsim: "\u2241", nsime: "\u2244", nsimeq: "\u2244", nsmid: "\u2224", nspar: "\u2226", nsqsube: "\u22E2", nsqsupe: "\u22E3", nsub: "\u2284", nsubE: "\u2AC5\u0338", nsube: "\u2288", nsubset: "\u2282\u20D2", nsubseteq: "\u2288", nsubseteqq: "\u2AC5\u0338", nsucc: "\u2281", nsucceq: "\u2AB0\u0338", nsup: "\u2285", nsupE: "\u2AC6\u0338", nsupe: "\u2289", nsupset: "\u2283\u20D2", nsupseteq: "\u2289", nsupseteqq: "\u2AC6\u0338", ntgl: "\u2279", Ntilde: "\xD1", ntilde: "\xF1", ntlg: "\u2278", ntriangleleft: "\u22EA", ntrianglelefteq: "\u22EC", ntriangleright: "\u22EB", ntrianglerighteq: "\u22ED", Nu: "\u039D", nu: "\u03BD", num: "#", numero: "\u2116", numsp: "\u2007", nvap: "\u224D\u20D2", nvdash: "\u22AC", nvDash: "\u22AD", nVdash: "\u22AE", nVDash: "\u22AF", nvge: "\u2265\u20D2", nvgt: ">\u20D2", nvHarr: "\u2904", nvinfin: "\u29DE", nvlArr: "\u2902", nvle: "\u2264\u20D2", nvlt: "<\u20D2", nvltrie: "\u22B4\u20D2", nvrArr: "\u2903", nvrtrie: "\u22B5\u20D2", nvsim: "\u223C\u20D2", nwarhk: "\u2923", nwarr: "\u2196", nwArr: "\u21D6", nwarrow: "\u2196", nwnear: "\u2927", Oacute: "\xD3", oacute: "\xF3", oast: "\u229B", Ocirc: "\xD4", ocirc: "\xF4", ocir: "\u229A", Ocy: "\u041E", ocy: "\u043E", odash: "\u229D", Odblac: "\u0150", odblac: "\u0151", odiv: "\u2A38", odot: "\u2299", odsold: "\u29BC", OElig: "\u0152", oelig: "\u0153", ofcir: "\u29BF", Ofr: "\u{1D512}", ofr: "\u{1D52C}", ogon: "\u02DB", Ograve: "\xD2", ograve: "\xF2", ogt: "\u29C1", ohbar: "\u29B5", ohm: "\u03A9", oint: "\u222E", olarr: "\u21BA", olcir: "\u29BE", olcross: "\u29BB", oline: "\u203E", olt: "\u29C0", Omacr: "\u014C", omacr: "\u014D", Omega: "\u03A9", omega: "\u03C9", Omicron: "\u039F", omicron: "\u03BF", omid: "\u29B6", ominus: "\u2296", Oopf: "\u{1D546}", oopf: "\u{1D560}", opar: "\u29B7", OpenCurlyDoubleQuote: "\u201C", OpenCurlyQuote: "\u2018", operp: "\u29B9", oplus: "\u2295", orarr: "\u21BB", Or: "\u2A54", or: "\u2228", ord: "\u2A5D", order: "\u2134", orderof: "\u2134", ordf: "\xAA", ordm: "\xBA", origof: "\u22B6", oror: "\u2A56", orslope: "\u2A57", orv: "\u2A5B", oS: "\u24C8", Oscr: "\u{1D4AA}", oscr: "\u2134", Oslash: "\xD8", oslash: "\xF8", osol: "\u2298", Otilde: "\xD5", otilde: "\xF5", otimesas: "\u2A36", Otimes: "\u2A37", otimes: "\u2297", Ouml: "\xD6", ouml: "\xF6", ovbar: "\u233D", OverBar: "\u203E", OverBrace: "\u23DE", OverBracket: "\u23B4", OverParenthesis: "\u23DC", para: "\xB6", parallel: "\u2225", par: "\u2225", parsim: "\u2AF3", parsl: "\u2AFD", part: "\u2202", PartialD: "\u2202", Pcy: "\u041F", pcy: "\u043F", percnt: "%", period: ".", permil: "\u2030", perp: "\u22A5", pertenk: "\u2031", Pfr: "\u{1D513}", pfr: "\u{1D52D}", Phi: "\u03A6", phi: "\u03C6", phiv: "\u03D5", phmmat: "\u2133", phone: "\u260E", Pi: "\u03A0", pi: "\u03C0", pitchfork: "\u22D4", piv: "\u03D6", planck: "\u210F", planckh: "\u210E", plankv: "\u210F", plusacir: "\u2A23", plusb: "\u229E", pluscir: "\u2A22", plus: "+", plusdo: "\u2214", plusdu: "\u2A25", pluse: "\u2A72", PlusMinus: "\xB1", plusmn: "\xB1", plussim: "\u2A26", plustwo: "\u2A27", pm: "\xB1", Poincareplane: "\u210C", pointint: "\u2A15", popf: "\u{1D561}", Popf: "\u2119", pound: "\xA3", prap: "\u2AB7", Pr: "\u2ABB", pr: "\u227A", prcue: "\u227C", precapprox: "\u2AB7", prec: "\u227A", preccurlyeq: "\u227C", Precedes: "\u227A", PrecedesEqual: "\u2AAF", PrecedesSlantEqual: "\u227C", PrecedesTilde: "\u227E", preceq: "\u2AAF", precnapprox: "\u2AB9", precneqq: "\u2AB5", precnsim: "\u22E8", pre: "\u2AAF", prE: "\u2AB3", precsim: "\u227E", prime: "\u2032", Prime: "\u2033", primes: "\u2119", prnap: "\u2AB9", prnE: "\u2AB5", prnsim: "\u22E8", prod: "\u220F", Product: "\u220F", profalar: "\u232E", profline: "\u2312", profsurf: "\u2313", prop: "\u221D", Proportional: "\u221D", Proportion: "\u2237", propto: "\u221D", prsim: "\u227E", prurel: "\u22B0", Pscr: "\u{1D4AB}", pscr: "\u{1D4C5}", Psi: "\u03A8", psi: "\u03C8", puncsp: "\u2008", Qfr: "\u{1D514}", qfr: "\u{1D52E}", qint: "\u2A0C", qopf: "\u{1D562}", Qopf: "\u211A", qprime: "\u2057", Qscr: "\u{1D4AC}", qscr: "\u{1D4C6}", quaternions: "\u210D", quatint: "\u2A16", quest: "?", questeq: "\u225F", quot: '"', QUOT: '"', rAarr: "\u21DB", race: "\u223D\u0331", Racute: "\u0154", racute: "\u0155", radic: "\u221A", raemptyv: "\u29B3", rang: "\u27E9", Rang: "\u27EB", rangd: "\u2992", range: "\u29A5", rangle: "\u27E9", raquo: "\xBB", rarrap: "\u2975", rarrb: "\u21E5", rarrbfs: "\u2920", rarrc: "\u2933", rarr: "\u2192", Rarr: "\u21A0", rArr: "\u21D2", rarrfs: "\u291E", rarrhk: "\u21AA", rarrlp: "\u21AC", rarrpl: "\u2945", rarrsim: "\u2974", Rarrtl: "\u2916", rarrtl: "\u21A3", rarrw: "\u219D", ratail: "\u291A", rAtail: "\u291C", ratio: "\u2236", rationals: "\u211A", rbarr: "\u290D", rBarr: "\u290F", RBarr: "\u2910", rbbrk: "\u2773", rbrace: "}", rbrack: "]", rbrke: "\u298C", rbrksld: "\u298E", rbrkslu: "\u2990", Rcaron: "\u0158", rcaron: "\u0159", Rcedil: "\u0156", rcedil: "\u0157", rceil: "\u2309", rcub: "}", Rcy: "\u0420", rcy: "\u0440", rdca: "\u2937", rdldhar: "\u2969", rdquo: "\u201D", rdquor: "\u201D", rdsh: "\u21B3", real: "\u211C", realine: "\u211B", realpart: "\u211C", reals: "\u211D", Re: "\u211C", rect: "\u25AD", reg: "\xAE", REG: "\xAE", ReverseElement: "\u220B", ReverseEquilibrium: "\u21CB", ReverseUpEquilibrium: "\u296F", rfisht: "\u297D", rfloor: "\u230B", rfr: "\u{1D52F}", Rfr: "\u211C", rHar: "\u2964", rhard: "\u21C1", rharu: "\u21C0", rharul: "\u296C", Rho: "\u03A1", rho: "\u03C1", rhov: "\u03F1", RightAngleBracket: "\u27E9", RightArrowBar: "\u21E5", rightarrow: "\u2192", RightArrow: "\u2192", Rightarrow: "\u21D2", RightArrowLeftArrow: "\u21C4", rightarrowtail: "\u21A3", RightCeiling: "\u2309", RightDoubleBracket: "\u27E7", RightDownTeeVector: "\u295D", RightDownVectorBar: "\u2955", RightDownVector: "\u21C2", RightFloor: "\u230B", rightharpoondown: "\u21C1", rightharpoonup: "\u21C0", rightleftarrows: "\u21C4", rightleftharpoons: "\u21CC", rightrightarrows: "\u21C9", rightsquigarrow: "\u219D", RightTeeArrow: "\u21A6", RightTee: "\u22A2", RightTeeVector: "\u295B", rightthreetimes: "\u22CC", RightTriangleBar: "\u29D0", RightTriangle: "\u22B3", RightTriangleEqual: "\u22B5", RightUpDownVector: "\u294F", RightUpTeeVector: "\u295C", RightUpVectorBar: "\u2954", RightUpVector: "\u21BE", RightVectorBar: "\u2953", RightVector: "\u21C0", ring: "\u02DA", risingdotseq: "\u2253", rlarr: "\u21C4", rlhar: "\u21CC", rlm: "\u200F", rmoustache: "\u23B1", rmoust: "\u23B1", rnmid: "\u2AEE", roang: "\u27ED", roarr: "\u21FE", robrk: "\u27E7", ropar: "\u2986", ropf: "\u{1D563}", Ropf: "\u211D", roplus: "\u2A2E", rotimes: "\u2A35", RoundImplies: "\u2970", rpar: ")", rpargt: "\u2994", rppolint: "\u2A12", rrarr: "\u21C9", Rrightarrow: "\u21DB", rsaquo: "\u203A", rscr: "\u{1D4C7}", Rscr: "\u211B", rsh: "\u21B1", Rsh: "\u21B1", rsqb: "]", rsquo: "\u2019", rsquor: "\u2019", rthree: "\u22CC", rtimes: "\u22CA", rtri: "\u25B9", rtrie: "\u22B5", rtrif: "\u25B8", rtriltri: "\u29CE", RuleDelayed: "\u29F4", ruluhar: "\u2968", rx: "\u211E", Sacute: "\u015A", sacute: "\u015B", sbquo: "\u201A", scap: "\u2AB8", Scaron: "\u0160", scaron: "\u0161", Sc: "\u2ABC", sc: "\u227B", sccue: "\u227D", sce: "\u2AB0", scE: "\u2AB4", Scedil: "\u015E", scedil: "\u015F", Scirc: "\u015C", scirc: "\u015D", scnap: "\u2ABA", scnE: "\u2AB6", scnsim: "\u22E9", scpolint: "\u2A13", scsim: "\u227F", Scy: "\u0421", scy: "\u0441", sdotb: "\u22A1", sdot: "\u22C5", sdote: "\u2A66", searhk: "\u2925", searr: "\u2198", seArr: "\u21D8", searrow: "\u2198", sect: "\xA7", semi: ";", seswar: "\u2929", setminus: "\u2216", setmn: "\u2216", sext: "\u2736", Sfr: "\u{1D516}", sfr: "\u{1D530}", sfrown: "\u2322", sharp: "\u266F", SHCHcy: "\u0429", shchcy: "\u0449", SHcy: "\u0428", shcy: "\u0448", ShortDownArrow: "\u2193", ShortLeftArrow: "\u2190", shortmid: "\u2223", shortparallel: "\u2225", ShortRightArrow: "\u2192", ShortUpArrow: "\u2191", shy: "\xAD", Sigma: "\u03A3", sigma: "\u03C3", sigmaf: "\u03C2", sigmav: "\u03C2", sim: "\u223C", simdot: "\u2A6A", sime: "\u2243", simeq: "\u2243", simg: "\u2A9E", simgE: "\u2AA0", siml: "\u2A9D", simlE: "\u2A9F", simne: "\u2246", simplus: "\u2A24", simrarr: "\u2972", slarr: "\u2190", SmallCircle: "\u2218", smallsetminus: "\u2216", smashp: "\u2A33", smeparsl: "\u29E4", smid: "\u2223", smile: "\u2323", smt: "\u2AAA", smte: "\u2AAC", smtes: "\u2AAC\uFE00", SOFTcy: "\u042C", softcy: "\u044C", solbar: "\u233F", solb: "\u29C4", sol: "/", Sopf: "\u{1D54A}", sopf: "\u{1D564}", spades: "\u2660", spadesuit: "\u2660", spar: "\u2225", sqcap: "\u2293", sqcaps: "\u2293\uFE00", sqcup: "\u2294", sqcups: "\u2294\uFE00", Sqrt: "\u221A", sqsub: "\u228F", sqsube: "\u2291", sqsubset: "\u228F", sqsubseteq: "\u2291", sqsup: "\u2290", sqsupe: "\u2292", sqsupset: "\u2290", sqsupseteq: "\u2292", square: "\u25A1", Square: "\u25A1", SquareIntersection: "\u2293", SquareSubset: "\u228F", SquareSubsetEqual: "\u2291", SquareSuperset: "\u2290", SquareSupersetEqual: "\u2292", SquareUnion: "\u2294", squarf: "\u25AA", squ: "\u25A1", squf: "\u25AA", srarr: "\u2192", Sscr: "\u{1D4AE}", sscr: "\u{1D4C8}", ssetmn: "\u2216", ssmile: "\u2323", sstarf: "\u22C6", Star: "\u22C6", star: "\u2606", starf: "\u2605", straightepsilon: "\u03F5", straightphi: "\u03D5", strns: "\xAF", sub: "\u2282", Sub: "\u22D0", subdot: "\u2ABD", subE: "\u2AC5", sube: "\u2286", subedot: "\u2AC3", submult: "\u2AC1", subnE: "\u2ACB", subne: "\u228A", subplus: "\u2ABF", subrarr: "\u2979", subset: "\u2282", Subset: "\u22D0", subseteq: "\u2286", subseteqq: "\u2AC5", SubsetEqual: "\u2286", subsetneq: "\u228A", subsetneqq: "\u2ACB", subsim: "\u2AC7", subsub: "\u2AD5", subsup: "\u2AD3", succapprox: "\u2AB8", succ: "\u227B", succcurlyeq: "\u227D", Succeeds: "\u227B", SucceedsEqual: "\u2AB0", SucceedsSlantEqual: "\u227D", SucceedsTilde: "\u227F", succeq: "\u2AB0", succnapprox: "\u2ABA", succneqq: "\u2AB6", succnsim: "\u22E9", succsim: "\u227F", SuchThat: "\u220B", sum: "\u2211", Sum: "\u2211", sung: "\u266A", sup1: "\xB9", sup2: "\xB2", sup3: "\xB3", sup: "\u2283", Sup: "\u22D1", supdot: "\u2ABE", supdsub: "\u2AD8", supE: "\u2AC6", supe: "\u2287", supedot: "\u2AC4", Superset: "\u2283", SupersetEqual: "\u2287", suphsol: "\u27C9", suphsub: "\u2AD7", suplarr: "\u297B", supmult: "\u2AC2", supnE: "\u2ACC", supne: "\u228B", supplus: "\u2AC0", supset: "\u2283", Supset: "\u22D1", supseteq: "\u2287", supseteqq: "\u2AC6", supsetneq: "\u228B", supsetneqq: "\u2ACC", supsim: "\u2AC8", supsub: "\u2AD4", supsup: "\u2AD6", swarhk: "\u2926", swarr: "\u2199", swArr: "\u21D9", swarrow: "\u2199", swnwar: "\u292A", szlig: "\xDF", Tab: "	", target: "\u2316", Tau: "\u03A4", tau: "\u03C4", tbrk: "\u23B4", Tcaron: "\u0164", tcaron: "\u0165", Tcedil: "\u0162", tcedil: "\u0163", Tcy: "\u0422", tcy: "\u0442", tdot: "\u20DB", telrec: "\u2315", Tfr: "\u{1D517}", tfr: "\u{1D531}", there4: "\u2234", therefore: "\u2234", Therefore: "\u2234", Theta: "\u0398", theta: "\u03B8", thetasym: "\u03D1", thetav: "\u03D1", thickapprox: "\u2248", thicksim: "\u223C", ThickSpace: "\u205F\u200A", ThinSpace: "\u2009", thinsp: "\u2009", thkap: "\u2248", thksim: "\u223C", THORN: "\xDE", thorn: "\xFE", tilde: "\u02DC", Tilde: "\u223C", TildeEqual: "\u2243", TildeFullEqual: "\u2245", TildeTilde: "\u2248", timesbar: "\u2A31", timesb: "\u22A0", times: "\xD7", timesd: "\u2A30", tint: "\u222D", toea: "\u2928", topbot: "\u2336", topcir: "\u2AF1", top: "\u22A4", Topf: "\u{1D54B}", topf: "\u{1D565}", topfork: "\u2ADA", tosa: "\u2929", tprime: "\u2034", trade: "\u2122", TRADE: "\u2122", triangle: "\u25B5", triangledown: "\u25BF", triangleleft: "\u25C3", trianglelefteq: "\u22B4", triangleq: "\u225C", triangleright: "\u25B9", trianglerighteq: "\u22B5", tridot: "\u25EC", trie: "\u225C", triminus: "\u2A3A", TripleDot: "\u20DB", triplus: "\u2A39", trisb: "\u29CD", tritime: "\u2A3B", trpezium: "\u23E2", Tscr: "\u{1D4AF}", tscr: "\u{1D4C9}", TScy: "\u0426", tscy: "\u0446", TSHcy: "\u040B", tshcy: "\u045B", Tstrok: "\u0166", tstrok: "\u0167", twixt: "\u226C", twoheadleftarrow: "\u219E", twoheadrightarrow: "\u21A0", Uacute: "\xDA", uacute: "\xFA", uarr: "\u2191", Uarr: "\u219F", uArr: "\u21D1", Uarrocir: "\u2949", Ubrcy: "\u040E", ubrcy: "\u045E", Ubreve: "\u016C", ubreve: "\u016D", Ucirc: "\xDB", ucirc: "\xFB", Ucy: "\u0423", ucy: "\u0443", udarr: "\u21C5", Udblac: "\u0170", udblac: "\u0171", udhar: "\u296E", ufisht: "\u297E", Ufr: "\u{1D518}", ufr: "\u{1D532}", Ugrave: "\xD9", ugrave: "\xF9", uHar: "\u2963", uharl: "\u21BF", uharr: "\u21BE", uhblk: "\u2580", ulcorn: "\u231C", ulcorner: "\u231C", ulcrop: "\u230F", ultri: "\u25F8", Umacr: "\u016A", umacr: "\u016B", uml: "\xA8", UnderBar: "_", UnderBrace: "\u23DF", UnderBracket: "\u23B5", UnderParenthesis: "\u23DD", Union: "\u22C3", UnionPlus: "\u228E", Uogon: "\u0172", uogon: "\u0173", Uopf: "\u{1D54C}", uopf: "\u{1D566}", UpArrowBar: "\u2912", uparrow: "\u2191", UpArrow: "\u2191", Uparrow: "\u21D1", UpArrowDownArrow: "\u21C5", updownarrow: "\u2195", UpDownArrow: "\u2195", Updownarrow: "\u21D5", UpEquilibrium: "\u296E", upharpoonleft: "\u21BF", upharpoonright: "\u21BE", uplus: "\u228E", UpperLeftArrow: "\u2196", UpperRightArrow: "\u2197", upsi: "\u03C5", Upsi: "\u03D2", upsih: "\u03D2", Upsilon: "\u03A5", upsilon: "\u03C5", UpTeeArrow: "\u21A5", UpTee: "\u22A5", upuparrows: "\u21C8", urcorn: "\u231D", urcorner: "\u231D", urcrop: "\u230E", Uring: "\u016E", uring: "\u016F", urtri: "\u25F9", Uscr: "\u{1D4B0}", uscr: "\u{1D4CA}", utdot: "\u22F0", Utilde: "\u0168", utilde: "\u0169", utri: "\u25B5", utrif: "\u25B4", uuarr: "\u21C8", Uuml: "\xDC", uuml: "\xFC", uwangle: "\u29A7", vangrt: "\u299C", varepsilon: "\u03F5", varkappa: "\u03F0", varnothing: "\u2205", varphi: "\u03D5", varpi: "\u03D6", varpropto: "\u221D", varr: "\u2195", vArr: "\u21D5", varrho: "\u03F1", varsigma: "\u03C2", varsubsetneq: "\u228A\uFE00", varsubsetneqq: "\u2ACB\uFE00", varsupsetneq: "\u228B\uFE00", varsupsetneqq: "\u2ACC\uFE00", vartheta: "\u03D1", vartriangleleft: "\u22B2", vartriangleright: "\u22B3", vBar: "\u2AE8", Vbar: "\u2AEB", vBarv: "\u2AE9", Vcy: "\u0412", vcy: "\u0432", vdash: "\u22A2", vDash: "\u22A8", Vdash: "\u22A9", VDash: "\u22AB", Vdashl: "\u2AE6", veebar: "\u22BB", vee: "\u2228", Vee: "\u22C1", veeeq: "\u225A", vellip: "\u22EE", verbar: "|", Verbar: "\u2016", vert: "|", Vert: "\u2016", VerticalBar: "\u2223", VerticalLine: "|", VerticalSeparator: "\u2758", VerticalTilde: "\u2240", VeryThinSpace: "\u200A", Vfr: "\u{1D519}", vfr: "\u{1D533}", vltri: "\u22B2", vnsub: "\u2282\u20D2", vnsup: "\u2283\u20D2", Vopf: "\u{1D54D}", vopf: "\u{1D567}", vprop: "\u221D", vrtri: "\u22B3", Vscr: "\u{1D4B1}", vscr: "\u{1D4CB}", vsubnE: "\u2ACB\uFE00", vsubne: "\u228A\uFE00", vsupnE: "\u2ACC\uFE00", vsupne: "\u228B\uFE00", Vvdash: "\u22AA", vzigzag: "\u299A", Wcirc: "\u0174", wcirc: "\u0175", wedbar: "\u2A5F", wedge: "\u2227", Wedge: "\u22C0", wedgeq: "\u2259", weierp: "\u2118", Wfr: "\u{1D51A}", wfr: "\u{1D534}", Wopf: "\u{1D54E}", wopf: "\u{1D568}", wp: "\u2118", wr: "\u2240", wreath: "\u2240", Wscr: "\u{1D4B2}", wscr: "\u{1D4CC}", xcap: "\u22C2", xcirc: "\u25EF", xcup: "\u22C3", xdtri: "\u25BD", Xfr: "\u{1D51B}", xfr: "\u{1D535}", xharr: "\u27F7", xhArr: "\u27FA", Xi: "\u039E", xi: "\u03BE", xlarr: "\u27F5", xlArr: "\u27F8", xmap: "\u27FC", xnis: "\u22FB", xodot: "\u2A00", Xopf: "\u{1D54F}", xopf: "\u{1D569}", xoplus: "\u2A01", xotime: "\u2A02", xrarr: "\u27F6", xrArr: "\u27F9", Xscr: "\u{1D4B3}", xscr: "\u{1D4CD}", xsqcup: "\u2A06", xuplus: "\u2A04", xutri: "\u25B3", xvee: "\u22C1", xwedge: "\u22C0", Yacute: "\xDD", yacute: "\xFD", YAcy: "\u042F", yacy: "\u044F", Ycirc: "\u0176", ycirc: "\u0177", Ycy: "\u042B", ycy: "\u044B", yen: "\xA5", Yfr: "\u{1D51C}", yfr: "\u{1D536}", YIcy: "\u0407", yicy: "\u0457", Yopf: "\u{1D550}", yopf: "\u{1D56A}", Yscr: "\u{1D4B4}", yscr: "\u{1D4CE}", YUcy: "\u042E", yucy: "\u044E", yuml: "\xFF", Yuml: "\u0178", Zacute: "\u0179", zacute: "\u017A", Zcaron: "\u017D", zcaron: "\u017E", Zcy: "\u0417", zcy: "\u0437", Zdot: "\u017B", zdot: "\u017C", zeetrf: "\u2128", ZeroWidthSpace: "\u200B", Zeta: "\u0396", zeta: "\u03B6", zfr: "\u{1D537}", Zfr: "\u2128", ZHcy: "\u0416", zhcy: "\u0436", zigrarr: "\u21DD", zopf: "\u{1D56B}", Zopf: "\u2124", Zscr: "\u{1D4B5}", zscr: "\u{1D4CF}", zwj: "\u200D", zwnj: "\u200C" };
-    }
-  });
-
-  // node_modules/entities/maps/legacy.json
-  var require_legacy = __commonJS({
-    "node_modules/entities/maps/legacy.json"(exports, module) {
-      module.exports = { Aacute: "\xC1", aacute: "\xE1", Acirc: "\xC2", acirc: "\xE2", acute: "\xB4", AElig: "\xC6", aelig: "\xE6", Agrave: "\xC0", agrave: "\xE0", amp: "&", AMP: "&", Aring: "\xC5", aring: "\xE5", Atilde: "\xC3", atilde: "\xE3", Auml: "\xC4", auml: "\xE4", brvbar: "\xA6", Ccedil: "\xC7", ccedil: "\xE7", cedil: "\xB8", cent: "\xA2", copy: "\xA9", COPY: "\xA9", curren: "\xA4", deg: "\xB0", divide: "\xF7", Eacute: "\xC9", eacute: "\xE9", Ecirc: "\xCA", ecirc: "\xEA", Egrave: "\xC8", egrave: "\xE8", ETH: "\xD0", eth: "\xF0", Euml: "\xCB", euml: "\xEB", frac12: "\xBD", frac14: "\xBC", frac34: "\xBE", gt: ">", GT: ">", Iacute: "\xCD", iacute: "\xED", Icirc: "\xCE", icirc: "\xEE", iexcl: "\xA1", Igrave: "\xCC", igrave: "\xEC", iquest: "\xBF", Iuml: "\xCF", iuml: "\xEF", laquo: "\xAB", lt: "<", LT: "<", macr: "\xAF", micro: "\xB5", middot: "\xB7", nbsp: "\xA0", not: "\xAC", Ntilde: "\xD1", ntilde: "\xF1", Oacute: "\xD3", oacute: "\xF3", Ocirc: "\xD4", ocirc: "\xF4", Ograve: "\xD2", ograve: "\xF2", ordf: "\xAA", ordm: "\xBA", Oslash: "\xD8", oslash: "\xF8", Otilde: "\xD5", otilde: "\xF5", Ouml: "\xD6", ouml: "\xF6", para: "\xB6", plusmn: "\xB1", pound: "\xA3", quot: '"', QUOT: '"', raquo: "\xBB", reg: "\xAE", REG: "\xAE", sect: "\xA7", shy: "\xAD", sup1: "\xB9", sup2: "\xB2", sup3: "\xB3", szlig: "\xDF", THORN: "\xDE", thorn: "\xFE", times: "\xD7", Uacute: "\xDA", uacute: "\xFA", Ucirc: "\xDB", ucirc: "\xFB", Ugrave: "\xD9", ugrave: "\xF9", uml: "\xA8", Uuml: "\xDC", uuml: "\xFC", Yacute: "\xDD", yacute: "\xFD", yen: "\xA5", yuml: "\xFF" };
-    }
-  });
-
-  // node_modules/entities/maps/xml.json
-  var require_xml = __commonJS({
-    "node_modules/entities/maps/xml.json"(exports, module) {
-      module.exports = { amp: "&", apos: "'", gt: ">", lt: "<", quot: '"' };
-    }
-  });
-
-  // node_modules/htmlparser2/lib/Tokenizer.js
-  var require_Tokenizer = __commonJS({
-    "node_modules/htmlparser2/lib/Tokenizer.js"(exports, module) {
-      init_esbuild_process_shim();
-      module.exports = Tokenizer;
-      var decodeCodePoint = require_decode_codepoint();
-      var entityMap = require_entities();
-      var legacyMap = require_legacy();
-      var xmlMap = require_xml();
-      var i = 0;
-      var TEXT = i++;
-      var BEFORE_TAG_NAME = i++;
-      var IN_TAG_NAME = i++;
-      var IN_SELF_CLOSING_TAG = i++;
-      var BEFORE_CLOSING_TAG_NAME = i++;
-      var IN_CLOSING_TAG_NAME = i++;
-      var AFTER_CLOSING_TAG_NAME = i++;
-      var BEFORE_ATTRIBUTE_NAME = i++;
-      var IN_ATTRIBUTE_NAME = i++;
-      var AFTER_ATTRIBUTE_NAME = i++;
-      var BEFORE_ATTRIBUTE_VALUE = i++;
-      var IN_ATTRIBUTE_VALUE_DQ = i++;
-      var IN_ATTRIBUTE_VALUE_SQ = i++;
-      var IN_ATTRIBUTE_VALUE_NQ = i++;
-      var BEFORE_DECLARATION = i++;
-      var IN_DECLARATION = i++;
-      var IN_PROCESSING_INSTRUCTION = i++;
-      var BEFORE_COMMENT = i++;
-      var IN_COMMENT = i++;
-      var AFTER_COMMENT_1 = i++;
-      var AFTER_COMMENT_2 = i++;
-      var BEFORE_CDATA_1 = i++;
-      var BEFORE_CDATA_2 = i++;
-      var BEFORE_CDATA_3 = i++;
-      var BEFORE_CDATA_4 = i++;
-      var BEFORE_CDATA_5 = i++;
-      var BEFORE_CDATA_6 = i++;
-      var IN_CDATA = i++;
-      var AFTER_CDATA_1 = i++;
-      var AFTER_CDATA_2 = i++;
-      var BEFORE_SPECIAL = i++;
-      var BEFORE_SPECIAL_END = i++;
-      var BEFORE_SCRIPT_1 = i++;
-      var BEFORE_SCRIPT_2 = i++;
-      var BEFORE_SCRIPT_3 = i++;
-      var BEFORE_SCRIPT_4 = i++;
-      var BEFORE_SCRIPT_5 = i++;
-      var AFTER_SCRIPT_1 = i++;
-      var AFTER_SCRIPT_2 = i++;
-      var AFTER_SCRIPT_3 = i++;
-      var AFTER_SCRIPT_4 = i++;
-      var AFTER_SCRIPT_5 = i++;
-      var BEFORE_STYLE_1 = i++;
-      var BEFORE_STYLE_2 = i++;
-      var BEFORE_STYLE_3 = i++;
-      var BEFORE_STYLE_4 = i++;
-      var AFTER_STYLE_1 = i++;
-      var AFTER_STYLE_2 = i++;
-      var AFTER_STYLE_3 = i++;
-      var AFTER_STYLE_4 = i++;
-      var BEFORE_ENTITY = i++;
-      var BEFORE_NUMERIC_ENTITY = i++;
-      var IN_NAMED_ENTITY = i++;
-      var IN_NUMERIC_ENTITY = i++;
-      var IN_HEX_ENTITY = i++;
-      var j = 0;
-      var SPECIAL_NONE = j++;
-      var SPECIAL_SCRIPT = j++;
-      var SPECIAL_STYLE = j++;
-      function whitespace(c) {
-        return c === " " || c === "\n" || c === "	" || c === "\f" || c === "\r";
-      }
-      function ifElseState(upper, SUCCESS, FAILURE) {
-        var lower = upper.toLowerCase();
-        if (upper === lower) {
-          return function(c) {
-            if (c === lower) {
-              this._state = SUCCESS;
-            } else {
-              this._state = FAILURE;
-              this._index--;
-            }
-          };
-        } else {
-          return function(c) {
-            if (c === lower || c === upper) {
-              this._state = SUCCESS;
-            } else {
-              this._state = FAILURE;
-              this._index--;
-            }
-          };
-        }
-      }
-      function consumeSpecialNameChar(upper, NEXT_STATE) {
-        var lower = upper.toLowerCase();
-        return function(c) {
-          if (c === lower || c === upper) {
-            this._state = NEXT_STATE;
-          } else {
-            this._state = IN_TAG_NAME;
-            this._index--;
-          }
-        };
-      }
-      function Tokenizer(options, cbs) {
-        this._state = TEXT;
-        this._buffer = "";
-        this._sectionStart = 0;
-        this._index = 0;
-        this._bufferOffset = 0;
-        this._baseState = TEXT;
-        this._special = SPECIAL_NONE;
-        this._cbs = cbs;
-        this._running = true;
-        this._ended = false;
-        this._xmlMode = !!(options && options.xmlMode);
-        this._decodeEntities = !!(options && options.decodeEntities);
-      }
-      Tokenizer.prototype._stateText = function(c) {
-        if (c === "<") {
-          if (this._index > this._sectionStart) {
-            this._cbs.ontext(this._getSection());
-          }
-          this._state = BEFORE_TAG_NAME;
-          this._sectionStart = this._index;
-        } else if (this._decodeEntities && this._special === SPECIAL_NONE && c === "&") {
-          if (this._index > this._sectionStart) {
-            this._cbs.ontext(this._getSection());
-          }
-          this._baseState = TEXT;
-          this._state = BEFORE_ENTITY;
-          this._sectionStart = this._index;
-        }
-      };
-      Tokenizer.prototype._stateBeforeTagName = function(c) {
-        if (c === "/") {
-          this._state = BEFORE_CLOSING_TAG_NAME;
-        } else if (c === "<") {
-          this._cbs.ontext(this._getSection());
-          this._sectionStart = this._index;
-        } else if (c === ">" || this._special !== SPECIAL_NONE || whitespace(c)) {
-          this._state = TEXT;
-        } else if (c === "!") {
-          this._state = BEFORE_DECLARATION;
-          this._sectionStart = this._index + 1;
-        } else if (c === "?") {
-          this._state = IN_PROCESSING_INSTRUCTION;
-          this._sectionStart = this._index + 1;
-        } else {
-          this._state = !this._xmlMode && (c === "s" || c === "S") ? BEFORE_SPECIAL : IN_TAG_NAME;
-          this._sectionStart = this._index;
-        }
-      };
-      Tokenizer.prototype._stateInTagName = function(c) {
-        if (c === "/" || c === ">" || whitespace(c)) {
-          this._emitToken("onopentagname");
-          this._state = BEFORE_ATTRIBUTE_NAME;
-          this._index--;
-        }
-      };
-      Tokenizer.prototype._stateBeforeCloseingTagName = function(c) {
-        if (whitespace(c)) ;
-        else if (c === ">") {
-          this._state = TEXT;
-        } else if (this._special !== SPECIAL_NONE) {
-          if (c === "s" || c === "S") {
-            this._state = BEFORE_SPECIAL_END;
-          } else {
-            this._state = TEXT;
-            this._index--;
-          }
-        } else {
-          this._state = IN_CLOSING_TAG_NAME;
-          this._sectionStart = this._index;
-        }
-      };
-      Tokenizer.prototype._stateInCloseingTagName = function(c) {
-        if (c === ">" || whitespace(c)) {
-          this._emitToken("onclosetag");
-          this._state = AFTER_CLOSING_TAG_NAME;
-          this._index--;
-        }
-      };
-      Tokenizer.prototype._stateAfterCloseingTagName = function(c) {
-        if (c === ">") {
-          this._state = TEXT;
-          this._sectionStart = this._index + 1;
-        }
-      };
-      Tokenizer.prototype._stateBeforeAttributeName = function(c) {
-        if (c === ">") {
-          this._cbs.onopentagend();
-          this._state = TEXT;
-          this._sectionStart = this._index + 1;
-        } else if (c === "/") {
-          this._state = IN_SELF_CLOSING_TAG;
-        } else if (!whitespace(c)) {
-          this._state = IN_ATTRIBUTE_NAME;
-          this._sectionStart = this._index;
-        }
-      };
-      Tokenizer.prototype._stateInSelfClosingTag = function(c) {
-        if (c === ">") {
-          this._cbs.onselfclosingtag();
-          this._state = TEXT;
-          this._sectionStart = this._index + 1;
-        } else if (!whitespace(c)) {
-          this._state = BEFORE_ATTRIBUTE_NAME;
-          this._index--;
-        }
-      };
-      Tokenizer.prototype._stateInAttributeName = function(c) {
-        if (c === "=" || c === "/" || c === ">" || whitespace(c)) {
-          this._cbs.onattribname(this._getSection());
-          this._sectionStart = -1;
-          this._state = AFTER_ATTRIBUTE_NAME;
-          this._index--;
-        }
-      };
-      Tokenizer.prototype._stateAfterAttributeName = function(c) {
-        if (c === "=") {
-          this._state = BEFORE_ATTRIBUTE_VALUE;
-        } else if (c === "/" || c === ">") {
-          this._cbs.onattribend();
-          this._state = BEFORE_ATTRIBUTE_NAME;
-          this._index--;
-        } else if (!whitespace(c)) {
-          this._cbs.onattribend();
-          this._state = IN_ATTRIBUTE_NAME;
-          this._sectionStart = this._index;
-        }
-      };
-      Tokenizer.prototype._stateBeforeAttributeValue = function(c) {
-        if (c === '"') {
-          this._state = IN_ATTRIBUTE_VALUE_DQ;
-          this._sectionStart = this._index + 1;
-        } else if (c === "'") {
-          this._state = IN_ATTRIBUTE_VALUE_SQ;
-          this._sectionStart = this._index + 1;
-        } else if (!whitespace(c)) {
-          this._state = IN_ATTRIBUTE_VALUE_NQ;
-          this._sectionStart = this._index;
-          this._index--;
-        }
-      };
-      Tokenizer.prototype._stateInAttributeValueDoubleQuotes = function(c) {
-        if (c === '"') {
-          this._emitToken("onattribdata");
-          this._cbs.onattribend();
-          this._state = BEFORE_ATTRIBUTE_NAME;
-        } else if (this._decodeEntities && c === "&") {
-          this._emitToken("onattribdata");
-          this._baseState = this._state;
-          this._state = BEFORE_ENTITY;
-          this._sectionStart = this._index;
-        }
-      };
-      Tokenizer.prototype._stateInAttributeValueSingleQuotes = function(c) {
-        if (c === "'") {
-          this._emitToken("onattribdata");
-          this._cbs.onattribend();
-          this._state = BEFORE_ATTRIBUTE_NAME;
-        } else if (this._decodeEntities && c === "&") {
-          this._emitToken("onattribdata");
-          this._baseState = this._state;
-          this._state = BEFORE_ENTITY;
-          this._sectionStart = this._index;
-        }
-      };
-      Tokenizer.prototype._stateInAttributeValueNoQuotes = function(c) {
-        if (whitespace(c) || c === ">") {
-          this._emitToken("onattribdata");
-          this._cbs.onattribend();
-          this._state = BEFORE_ATTRIBUTE_NAME;
-          this._index--;
-        } else if (this._decodeEntities && c === "&") {
-          this._emitToken("onattribdata");
-          this._baseState = this._state;
-          this._state = BEFORE_ENTITY;
-          this._sectionStart = this._index;
-        }
-      };
-      Tokenizer.prototype._stateBeforeDeclaration = function(c) {
-        this._state = c === "[" ? BEFORE_CDATA_1 : c === "-" ? BEFORE_COMMENT : IN_DECLARATION;
-      };
-      Tokenizer.prototype._stateInDeclaration = function(c) {
-        if (c === ">") {
-          this._cbs.ondeclaration(this._getSection());
-          this._state = TEXT;
-          this._sectionStart = this._index + 1;
-        }
-      };
-      Tokenizer.prototype._stateInProcessingInstruction = function(c) {
-        if (c === ">") {
-          this._cbs.onprocessinginstruction(this._getSection());
-          this._state = TEXT;
-          this._sectionStart = this._index + 1;
-        }
-      };
-      Tokenizer.prototype._stateBeforeComment = function(c) {
-        if (c === "-") {
-          this._state = IN_COMMENT;
-          this._sectionStart = this._index + 1;
-        } else {
-          this._state = IN_DECLARATION;
-        }
-      };
-      Tokenizer.prototype._stateInComment = function(c) {
-        if (c === "-") this._state = AFTER_COMMENT_1;
-      };
-      Tokenizer.prototype._stateAfterComment1 = function(c) {
-        if (c === "-") {
-          this._state = AFTER_COMMENT_2;
-        } else {
-          this._state = IN_COMMENT;
-        }
-      };
-      Tokenizer.prototype._stateAfterComment2 = function(c) {
-        if (c === ">") {
-          this._cbs.oncomment(
-            this._buffer.substring(this._sectionStart, this._index - 2)
-          );
-          this._state = TEXT;
-          this._sectionStart = this._index + 1;
-        } else if (c !== "-") {
-          this._state = IN_COMMENT;
-        }
-      };
-      Tokenizer.prototype._stateBeforeCdata1 = ifElseState(
-        "C",
-        BEFORE_CDATA_2,
-        IN_DECLARATION
-      );
-      Tokenizer.prototype._stateBeforeCdata2 = ifElseState(
-        "D",
-        BEFORE_CDATA_3,
-        IN_DECLARATION
-      );
-      Tokenizer.prototype._stateBeforeCdata3 = ifElseState(
-        "A",
-        BEFORE_CDATA_4,
-        IN_DECLARATION
-      );
-      Tokenizer.prototype._stateBeforeCdata4 = ifElseState(
-        "T",
-        BEFORE_CDATA_5,
-        IN_DECLARATION
-      );
-      Tokenizer.prototype._stateBeforeCdata5 = ifElseState(
-        "A",
-        BEFORE_CDATA_6,
-        IN_DECLARATION
-      );
-      Tokenizer.prototype._stateBeforeCdata6 = function(c) {
-        if (c === "[") {
-          this._state = IN_CDATA;
-          this._sectionStart = this._index + 1;
-        } else {
-          this._state = IN_DECLARATION;
-          this._index--;
-        }
-      };
-      Tokenizer.prototype._stateInCdata = function(c) {
-        if (c === "]") this._state = AFTER_CDATA_1;
-      };
-      Tokenizer.prototype._stateAfterCdata1 = function(c) {
-        if (c === "]") this._state = AFTER_CDATA_2;
-        else this._state = IN_CDATA;
-      };
-      Tokenizer.prototype._stateAfterCdata2 = function(c) {
-        if (c === ">") {
-          this._cbs.oncdata(
-            this._buffer.substring(this._sectionStart, this._index - 2)
-          );
-          this._state = TEXT;
-          this._sectionStart = this._index + 1;
-        } else if (c !== "]") {
-          this._state = IN_CDATA;
-        }
-      };
-      Tokenizer.prototype._stateBeforeSpecial = function(c) {
-        if (c === "c" || c === "C") {
-          this._state = BEFORE_SCRIPT_1;
-        } else if (c === "t" || c === "T") {
-          this._state = BEFORE_STYLE_1;
-        } else {
-          this._state = IN_TAG_NAME;
-          this._index--;
-        }
-      };
-      Tokenizer.prototype._stateBeforeSpecialEnd = function(c) {
-        if (this._special === SPECIAL_SCRIPT && (c === "c" || c === "C")) {
-          this._state = AFTER_SCRIPT_1;
-        } else if (this._special === SPECIAL_STYLE && (c === "t" || c === "T")) {
-          this._state = AFTER_STYLE_1;
-        } else this._state = TEXT;
-      };
-      Tokenizer.prototype._stateBeforeScript1 = consumeSpecialNameChar(
-        "R",
-        BEFORE_SCRIPT_2
-      );
-      Tokenizer.prototype._stateBeforeScript2 = consumeSpecialNameChar(
-        "I",
-        BEFORE_SCRIPT_3
-      );
-      Tokenizer.prototype._stateBeforeScript3 = consumeSpecialNameChar(
-        "P",
-        BEFORE_SCRIPT_4
-      );
-      Tokenizer.prototype._stateBeforeScript4 = consumeSpecialNameChar(
-        "T",
-        BEFORE_SCRIPT_5
-      );
-      Tokenizer.prototype._stateBeforeScript5 = function(c) {
-        if (c === "/" || c === ">" || whitespace(c)) {
-          this._special = SPECIAL_SCRIPT;
-        }
-        this._state = IN_TAG_NAME;
-        this._index--;
-      };
-      Tokenizer.prototype._stateAfterScript1 = ifElseState("R", AFTER_SCRIPT_2, TEXT);
-      Tokenizer.prototype._stateAfterScript2 = ifElseState("I", AFTER_SCRIPT_3, TEXT);
-      Tokenizer.prototype._stateAfterScript3 = ifElseState("P", AFTER_SCRIPT_4, TEXT);
-      Tokenizer.prototype._stateAfterScript4 = ifElseState("T", AFTER_SCRIPT_5, TEXT);
-      Tokenizer.prototype._stateAfterScript5 = function(c) {
-        if (c === ">" || whitespace(c)) {
-          this._special = SPECIAL_NONE;
-          this._state = IN_CLOSING_TAG_NAME;
-          this._sectionStart = this._index - 6;
-          this._index--;
-        } else this._state = TEXT;
-      };
-      Tokenizer.prototype._stateBeforeStyle1 = consumeSpecialNameChar(
-        "Y",
-        BEFORE_STYLE_2
-      );
-      Tokenizer.prototype._stateBeforeStyle2 = consumeSpecialNameChar(
-        "L",
-        BEFORE_STYLE_3
-      );
-      Tokenizer.prototype._stateBeforeStyle3 = consumeSpecialNameChar(
-        "E",
-        BEFORE_STYLE_4
-      );
-      Tokenizer.prototype._stateBeforeStyle4 = function(c) {
-        if (c === "/" || c === ">" || whitespace(c)) {
-          this._special = SPECIAL_STYLE;
-        }
-        this._state = IN_TAG_NAME;
-        this._index--;
-      };
-      Tokenizer.prototype._stateAfterStyle1 = ifElseState("Y", AFTER_STYLE_2, TEXT);
-      Tokenizer.prototype._stateAfterStyle2 = ifElseState("L", AFTER_STYLE_3, TEXT);
-      Tokenizer.prototype._stateAfterStyle3 = ifElseState("E", AFTER_STYLE_4, TEXT);
-      Tokenizer.prototype._stateAfterStyle4 = function(c) {
-        if (c === ">" || whitespace(c)) {
-          this._special = SPECIAL_NONE;
-          this._state = IN_CLOSING_TAG_NAME;
-          this._sectionStart = this._index - 5;
-          this._index--;
-        } else this._state = TEXT;
-      };
-      Tokenizer.prototype._stateBeforeEntity = ifElseState(
-        "#",
-        BEFORE_NUMERIC_ENTITY,
-        IN_NAMED_ENTITY
-      );
-      Tokenizer.prototype._stateBeforeNumericEntity = ifElseState(
-        "X",
-        IN_HEX_ENTITY,
-        IN_NUMERIC_ENTITY
-      );
-      Tokenizer.prototype._parseNamedEntityStrict = function() {
-        if (this._sectionStart + 1 < this._index) {
-          var entity = this._buffer.substring(
-            this._sectionStart + 1,
-            this._index
-          ), map2 = this._xmlMode ? xmlMap : entityMap;
-          if (map2.hasOwnProperty(entity)) {
-            this._emitPartial(map2[entity]);
-            this._sectionStart = this._index + 1;
-          }
-        }
-      };
-      Tokenizer.prototype._parseLegacyEntity = function() {
-        var start = this._sectionStart + 1, limit = this._index - start;
-        if (limit > 6) limit = 6;
-        while (limit >= 2) {
-          var entity = this._buffer.substr(start, limit);
-          if (legacyMap.hasOwnProperty(entity)) {
-            this._emitPartial(legacyMap[entity]);
-            this._sectionStart += limit + 1;
-            return;
-          } else {
-            limit--;
-          }
-        }
-      };
-      Tokenizer.prototype._stateInNamedEntity = function(c) {
-        if (c === ";") {
-          this._parseNamedEntityStrict();
-          if (this._sectionStart + 1 < this._index && !this._xmlMode) {
-            this._parseLegacyEntity();
-          }
-          this._state = this._baseState;
-        } else if ((c < "a" || c > "z") && (c < "A" || c > "Z") && (c < "0" || c > "9")) {
-          if (this._xmlMode) ;
-          else if (this._sectionStart + 1 === this._index) ;
-          else if (this._baseState !== TEXT) {
-            if (c !== "=") {
-              this._parseNamedEntityStrict();
-            }
-          } else {
-            this._parseLegacyEntity();
-          }
-          this._state = this._baseState;
-          this._index--;
-        }
-      };
-      Tokenizer.prototype._decodeNumericEntity = function(offset, base) {
-        var sectionStart = this._sectionStart + offset;
-        if (sectionStart !== this._index) {
-          var entity = this._buffer.substring(sectionStart, this._index);
-          var parsed = parseInt(entity, base);
-          this._emitPartial(decodeCodePoint(parsed));
-          this._sectionStart = this._index;
-        } else {
-          this._sectionStart--;
-        }
-        this._state = this._baseState;
-      };
-      Tokenizer.prototype._stateInNumericEntity = function(c) {
-        if (c === ";") {
-          this._decodeNumericEntity(2, 10);
-          this._sectionStart++;
-        } else if (c < "0" || c > "9") {
-          if (!this._xmlMode) {
-            this._decodeNumericEntity(2, 10);
-          } else {
-            this._state = this._baseState;
-          }
-          this._index--;
-        }
-      };
-      Tokenizer.prototype._stateInHexEntity = function(c) {
-        if (c === ";") {
-          this._decodeNumericEntity(3, 16);
-          this._sectionStart++;
-        } else if ((c < "a" || c > "f") && (c < "A" || c > "F") && (c < "0" || c > "9")) {
-          if (!this._xmlMode) {
-            this._decodeNumericEntity(3, 16);
-          } else {
-            this._state = this._baseState;
-          }
-          this._index--;
-        }
-      };
-      Tokenizer.prototype._cleanup = function() {
-        if (this._sectionStart < 0) {
-          this._buffer = "";
-          this._bufferOffset += this._index;
-          this._index = 0;
-        } else if (this._running) {
-          if (this._state === TEXT) {
-            if (this._sectionStart !== this._index) {
-              this._cbs.ontext(this._buffer.substr(this._sectionStart));
-            }
-            this._buffer = "";
-            this._bufferOffset += this._index;
-            this._index = 0;
-          } else if (this._sectionStart === this._index) {
-            this._buffer = "";
-            this._bufferOffset += this._index;
-            this._index = 0;
-          } else {
-            this._buffer = this._buffer.substr(this._sectionStart);
-            this._index -= this._sectionStart;
-            this._bufferOffset += this._sectionStart;
-          }
-          this._sectionStart = 0;
-        }
-      };
-      Tokenizer.prototype.write = function(chunk2) {
-        if (this._ended) this._cbs.onerror(Error(".write() after done!"));
-        this._buffer += chunk2;
-        this._parse();
-      };
-      Tokenizer.prototype._parse = function() {
-        while (this._index < this._buffer.length && this._running) {
-          var c = this._buffer.charAt(this._index);
-          if (this._state === TEXT) {
-            this._stateText(c);
-          } else if (this._state === BEFORE_TAG_NAME) {
-            this._stateBeforeTagName(c);
-          } else if (this._state === IN_TAG_NAME) {
-            this._stateInTagName(c);
-          } else if (this._state === BEFORE_CLOSING_TAG_NAME) {
-            this._stateBeforeCloseingTagName(c);
-          } else if (this._state === IN_CLOSING_TAG_NAME) {
-            this._stateInCloseingTagName(c);
-          } else if (this._state === AFTER_CLOSING_TAG_NAME) {
-            this._stateAfterCloseingTagName(c);
-          } else if (this._state === IN_SELF_CLOSING_TAG) {
-            this._stateInSelfClosingTag(c);
-          } else if (this._state === BEFORE_ATTRIBUTE_NAME) {
-            this._stateBeforeAttributeName(c);
-          } else if (this._state === IN_ATTRIBUTE_NAME) {
-            this._stateInAttributeName(c);
-          } else if (this._state === AFTER_ATTRIBUTE_NAME) {
-            this._stateAfterAttributeName(c);
-          } else if (this._state === BEFORE_ATTRIBUTE_VALUE) {
-            this._stateBeforeAttributeValue(c);
-          } else if (this._state === IN_ATTRIBUTE_VALUE_DQ) {
-            this._stateInAttributeValueDoubleQuotes(c);
-          } else if (this._state === IN_ATTRIBUTE_VALUE_SQ) {
-            this._stateInAttributeValueSingleQuotes(c);
-          } else if (this._state === IN_ATTRIBUTE_VALUE_NQ) {
-            this._stateInAttributeValueNoQuotes(c);
-          } else if (this._state === BEFORE_DECLARATION) {
-            this._stateBeforeDeclaration(c);
-          } else if (this._state === IN_DECLARATION) {
-            this._stateInDeclaration(c);
-          } else if (this._state === IN_PROCESSING_INSTRUCTION) {
-            this._stateInProcessingInstruction(c);
-          } else if (this._state === BEFORE_COMMENT) {
-            this._stateBeforeComment(c);
-          } else if (this._state === IN_COMMENT) {
-            this._stateInComment(c);
-          } else if (this._state === AFTER_COMMENT_1) {
-            this._stateAfterComment1(c);
-          } else if (this._state === AFTER_COMMENT_2) {
-            this._stateAfterComment2(c);
-          } else if (this._state === BEFORE_CDATA_1) {
-            this._stateBeforeCdata1(c);
-          } else if (this._state === BEFORE_CDATA_2) {
-            this._stateBeforeCdata2(c);
-          } else if (this._state === BEFORE_CDATA_3) {
-            this._stateBeforeCdata3(c);
-          } else if (this._state === BEFORE_CDATA_4) {
-            this._stateBeforeCdata4(c);
-          } else if (this._state === BEFORE_CDATA_5) {
-            this._stateBeforeCdata5(c);
-          } else if (this._state === BEFORE_CDATA_6) {
-            this._stateBeforeCdata6(c);
-          } else if (this._state === IN_CDATA) {
-            this._stateInCdata(c);
-          } else if (this._state === AFTER_CDATA_1) {
-            this._stateAfterCdata1(c);
-          } else if (this._state === AFTER_CDATA_2) {
-            this._stateAfterCdata2(c);
-          } else if (this._state === BEFORE_SPECIAL) {
-            this._stateBeforeSpecial(c);
-          } else if (this._state === BEFORE_SPECIAL_END) {
-            this._stateBeforeSpecialEnd(c);
-          } else if (this._state === BEFORE_SCRIPT_1) {
-            this._stateBeforeScript1(c);
-          } else if (this._state === BEFORE_SCRIPT_2) {
-            this._stateBeforeScript2(c);
-          } else if (this._state === BEFORE_SCRIPT_3) {
-            this._stateBeforeScript3(c);
-          } else if (this._state === BEFORE_SCRIPT_4) {
-            this._stateBeforeScript4(c);
-          } else if (this._state === BEFORE_SCRIPT_5) {
-            this._stateBeforeScript5(c);
-          } else if (this._state === AFTER_SCRIPT_1) {
-            this._stateAfterScript1(c);
-          } else if (this._state === AFTER_SCRIPT_2) {
-            this._stateAfterScript2(c);
-          } else if (this._state === AFTER_SCRIPT_3) {
-            this._stateAfterScript3(c);
-          } else if (this._state === AFTER_SCRIPT_4) {
-            this._stateAfterScript4(c);
-          } else if (this._state === AFTER_SCRIPT_5) {
-            this._stateAfterScript5(c);
-          } else if (this._state === BEFORE_STYLE_1) {
-            this._stateBeforeStyle1(c);
-          } else if (this._state === BEFORE_STYLE_2) {
-            this._stateBeforeStyle2(c);
-          } else if (this._state === BEFORE_STYLE_3) {
-            this._stateBeforeStyle3(c);
-          } else if (this._state === BEFORE_STYLE_4) {
-            this._stateBeforeStyle4(c);
-          } else if (this._state === AFTER_STYLE_1) {
-            this._stateAfterStyle1(c);
-          } else if (this._state === AFTER_STYLE_2) {
-            this._stateAfterStyle2(c);
-          } else if (this._state === AFTER_STYLE_3) {
-            this._stateAfterStyle3(c);
-          } else if (this._state === AFTER_STYLE_4) {
-            this._stateAfterStyle4(c);
-          } else if (this._state === BEFORE_ENTITY) {
-            this._stateBeforeEntity(c);
-          } else if (this._state === BEFORE_NUMERIC_ENTITY) {
-            this._stateBeforeNumericEntity(c);
-          } else if (this._state === IN_NAMED_ENTITY) {
-            this._stateInNamedEntity(c);
-          } else if (this._state === IN_NUMERIC_ENTITY) {
-            this._stateInNumericEntity(c);
-          } else if (this._state === IN_HEX_ENTITY) {
-            this._stateInHexEntity(c);
-          } else {
-            this._cbs.onerror(Error("unknown _state"), this._state);
-          }
-          this._index++;
-        }
-        this._cleanup();
-      };
-      Tokenizer.prototype.pause = function() {
-        this._running = false;
-      };
-      Tokenizer.prototype.resume = function() {
-        this._running = true;
-        if (this._index < this._buffer.length) {
-          this._parse();
-        }
-        if (this._ended) {
-          this._finish();
-        }
-      };
-      Tokenizer.prototype.end = function(chunk2) {
-        if (this._ended) this._cbs.onerror(Error(".end() after done!"));
-        if (chunk2) this.write(chunk2);
-        this._ended = true;
-        if (this._running) this._finish();
-      };
-      Tokenizer.prototype._finish = function() {
-        if (this._sectionStart < this._index) {
-          this._handleTrailingData();
-        }
-        this._cbs.onend();
-      };
-      Tokenizer.prototype._handleTrailingData = function() {
-        var data = this._buffer.substr(this._sectionStart);
-        if (this._state === IN_CDATA || this._state === AFTER_CDATA_1 || this._state === AFTER_CDATA_2) {
-          this._cbs.oncdata(data);
-        } else if (this._state === IN_COMMENT || this._state === AFTER_COMMENT_1 || this._state === AFTER_COMMENT_2) {
-          this._cbs.oncomment(data);
-        } else if (this._state === IN_NAMED_ENTITY && !this._xmlMode) {
-          this._parseLegacyEntity();
-          if (this._sectionStart < this._index) {
-            this._state = this._baseState;
-            this._handleTrailingData();
-          }
-        } else if (this._state === IN_NUMERIC_ENTITY && !this._xmlMode) {
-          this._decodeNumericEntity(2, 10);
-          if (this._sectionStart < this._index) {
-            this._state = this._baseState;
-            this._handleTrailingData();
-          }
-        } else if (this._state === IN_HEX_ENTITY && !this._xmlMode) {
-          this._decodeNumericEntity(3, 16);
-          if (this._sectionStart < this._index) {
-            this._state = this._baseState;
-            this._handleTrailingData();
-          }
-        } else if (this._state !== IN_TAG_NAME && this._state !== BEFORE_ATTRIBUTE_NAME && this._state !== BEFORE_ATTRIBUTE_VALUE && this._state !== AFTER_ATTRIBUTE_NAME && this._state !== IN_ATTRIBUTE_NAME && this._state !== IN_ATTRIBUTE_VALUE_SQ && this._state !== IN_ATTRIBUTE_VALUE_DQ && this._state !== IN_ATTRIBUTE_VALUE_NQ && this._state !== IN_CLOSING_TAG_NAME) {
-          this._cbs.ontext(data);
-        }
-      };
-      Tokenizer.prototype.reset = function() {
-        Tokenizer.call(
-          this,
-          { xmlMode: this._xmlMode, decodeEntities: this._decodeEntities },
-          this._cbs
-        );
-      };
-      Tokenizer.prototype.getAbsoluteIndex = function() {
-        return this._bufferOffset + this._index;
-      };
-      Tokenizer.prototype._getSection = function() {
-        return this._buffer.substring(this._sectionStart, this._index);
-      };
-      Tokenizer.prototype._emitToken = function(name) {
-        this._cbs[name](this._getSection());
-        this._sectionStart = -1;
-      };
-      Tokenizer.prototype._emitPartial = function(value) {
-        if (this._baseState !== TEXT) {
-          this._cbs.onattribdata(value);
-        } else {
-          this._cbs.ontext(value);
-        }
-      };
-    }
-  });
-
-  // node_modules/inherits/inherits_browser.js
-  var require_inherits_browser = __commonJS({
-    "node_modules/inherits/inherits_browser.js"(exports, module) {
-      init_esbuild_process_shim();
-      if (typeof Object.create === "function") {
-        module.exports = function inherits(ctor2, superCtor) {
-          if (superCtor) {
-            ctor2.super_ = superCtor;
-            ctor2.prototype = Object.create(superCtor.prototype, {
-              constructor: {
-                value: ctor2,
-                enumerable: false,
-                writable: true,
-                configurable: true
-              }
-            });
-          }
-        };
-      } else {
-        module.exports = function inherits(ctor2, superCtor) {
-          if (superCtor) {
-            ctor2.super_ = superCtor;
-            var TempCtor = function() {
-            };
-            TempCtor.prototype = superCtor.prototype;
-            ctor2.prototype = new TempCtor();
-            ctor2.prototype.constructor = ctor2;
-          }
-        };
-      }
-    }
-  });
-
-  // node_modules/events/events.js
-  var require_events = __commonJS({
-    "node_modules/events/events.js"(exports, module) {
-      "use strict";
-      init_esbuild_process_shim();
-      var R = typeof Reflect === "object" ? Reflect : null;
-      var ReflectApply = R && typeof R.apply === "function" ? R.apply : function ReflectApply2(target, receiver, args) {
-        return Function.prototype.apply.call(target, receiver, args);
-      };
-      var ReflectOwnKeys;
-      if (R && typeof R.ownKeys === "function") {
-        ReflectOwnKeys = R.ownKeys;
-      } else if (Object.getOwnPropertySymbols) {
-        ReflectOwnKeys = function ReflectOwnKeys2(target) {
-          return Object.getOwnPropertyNames(target).concat(Object.getOwnPropertySymbols(target));
-        };
-      } else {
-        ReflectOwnKeys = function ReflectOwnKeys2(target) {
-          return Object.getOwnPropertyNames(target);
-        };
-      }
-      function ProcessEmitWarning(warning) {
-        if (console && console.warn) console.warn(warning);
-      }
-      var NumberIsNaN = Number.isNaN || function NumberIsNaN2(value) {
-        return value !== value;
-      };
-      function EventEmitter() {
-        EventEmitter.init.call(this);
-      }
-      module.exports = EventEmitter;
-      module.exports.once = once;
-      EventEmitter.EventEmitter = EventEmitter;
-      EventEmitter.prototype._events = void 0;
-      EventEmitter.prototype._eventsCount = 0;
-      EventEmitter.prototype._maxListeners = void 0;
-      var defaultMaxListeners = 10;
-      function checkListener(listener) {
-        if (typeof listener !== "function") {
-          throw new TypeError('The "listener" argument must be of type Function. Received type ' + typeof listener);
-        }
-      }
-      Object.defineProperty(EventEmitter, "defaultMaxListeners", {
-        enumerable: true,
-        get: function() {
-          return defaultMaxListeners;
-        },
-        set: function(arg) {
-          if (typeof arg !== "number" || arg < 0 || NumberIsNaN(arg)) {
-            throw new RangeError('The value of "defaultMaxListeners" is out of range. It must be a non-negative number. Received ' + arg + ".");
-          }
-          defaultMaxListeners = arg;
-        }
-      });
-      EventEmitter.init = function() {
-        if (this._events === void 0 || this._events === Object.getPrototypeOf(this)._events) {
-          this._events = /* @__PURE__ */ Object.create(null);
-          this._eventsCount = 0;
-        }
-        this._maxListeners = this._maxListeners || void 0;
-      };
-      EventEmitter.prototype.setMaxListeners = function setMaxListeners(n) {
-        if (typeof n !== "number" || n < 0 || NumberIsNaN(n)) {
-          throw new RangeError('The value of "n" is out of range. It must be a non-negative number. Received ' + n + ".");
-        }
-        this._maxListeners = n;
-        return this;
-      };
-      function _getMaxListeners(that) {
-        if (that._maxListeners === void 0)
-          return EventEmitter.defaultMaxListeners;
-        return that._maxListeners;
-      }
-      EventEmitter.prototype.getMaxListeners = function getMaxListeners() {
-        return _getMaxListeners(this);
-      };
-      EventEmitter.prototype.emit = function emit(type) {
-        var args = [];
-        for (var i = 1; i < arguments.length; i++) args.push(arguments[i]);
-        var doError = type === "error";
-        var events = this._events;
-        if (events !== void 0)
-          doError = doError && events.error === void 0;
-        else if (!doError)
-          return false;
-        if (doError) {
-          var er;
-          if (args.length > 0)
-            er = args[0];
-          if (er instanceof Error) {
-            throw er;
-          }
-          var err = new Error("Unhandled error." + (er ? " (" + er.message + ")" : ""));
-          err.context = er;
-          throw err;
-        }
-        var handler = events[type];
-        if (handler === void 0)
-          return false;
-        if (typeof handler === "function") {
-          ReflectApply(handler, this, args);
-        } else {
-          var len = handler.length;
-          var listeners = arrayClone(handler, len);
-          for (var i = 0; i < len; ++i)
-            ReflectApply(listeners[i], this, args);
-        }
-        return true;
-      };
-      function _addListener(target, type, listener, prepend) {
-        var m;
-        var events;
-        var existing;
-        checkListener(listener);
-        events = target._events;
-        if (events === void 0) {
-          events = target._events = /* @__PURE__ */ Object.create(null);
-          target._eventsCount = 0;
-        } else {
-          if (events.newListener !== void 0) {
-            target.emit(
-              "newListener",
-              type,
-              listener.listener ? listener.listener : listener
-            );
-            events = target._events;
-          }
-          existing = events[type];
-        }
-        if (existing === void 0) {
-          existing = events[type] = listener;
-          ++target._eventsCount;
-        } else {
-          if (typeof existing === "function") {
-            existing = events[type] = prepend ? [listener, existing] : [existing, listener];
-          } else if (prepend) {
-            existing.unshift(listener);
-          } else {
-            existing.push(listener);
-          }
-          m = _getMaxListeners(target);
-          if (m > 0 && existing.length > m && !existing.warned) {
-            existing.warned = true;
-            var w = new Error("Possible EventEmitter memory leak detected. " + existing.length + " " + String(type) + " listeners added. Use emitter.setMaxListeners() to increase limit");
-            w.name = "MaxListenersExceededWarning";
-            w.emitter = target;
-            w.type = type;
-            w.count = existing.length;
-            ProcessEmitWarning(w);
-          }
-        }
-        return target;
-      }
-      EventEmitter.prototype.addListener = function addListener(type, listener) {
-        return _addListener(this, type, listener, false);
-      };
-      EventEmitter.prototype.on = EventEmitter.prototype.addListener;
-      EventEmitter.prototype.prependListener = function prependListener(type, listener) {
-        return _addListener(this, type, listener, true);
-      };
-      function onceWrapper() {
-        if (!this.fired) {
-          this.target.removeListener(this.type, this.wrapFn);
-          this.fired = true;
-          if (arguments.length === 0)
-            return this.listener.call(this.target);
-          return this.listener.apply(this.target, arguments);
-        }
-      }
-      function _onceWrap(target, type, listener) {
-        var state = { fired: false, wrapFn: void 0, target, type, listener };
-        var wrapped = onceWrapper.bind(state);
-        wrapped.listener = listener;
-        state.wrapFn = wrapped;
-        return wrapped;
-      }
-      EventEmitter.prototype.once = function once2(type, listener) {
-        checkListener(listener);
-        this.on(type, _onceWrap(this, type, listener));
-        return this;
-      };
-      EventEmitter.prototype.prependOnceListener = function prependOnceListener(type, listener) {
-        checkListener(listener);
-        this.prependListener(type, _onceWrap(this, type, listener));
-        return this;
-      };
-      EventEmitter.prototype.removeListener = function removeListener(type, listener) {
-        var list, events, position, i, originalListener;
-        checkListener(listener);
-        events = this._events;
-        if (events === void 0)
-          return this;
-        list = events[type];
-        if (list === void 0)
-          return this;
-        if (list === listener || list.listener === listener) {
-          if (--this._eventsCount === 0)
-            this._events = /* @__PURE__ */ Object.create(null);
-          else {
-            delete events[type];
-            if (events.removeListener)
-              this.emit("removeListener", type, list.listener || listener);
-          }
-        } else if (typeof list !== "function") {
-          position = -1;
-          for (i = list.length - 1; i >= 0; i--) {
-            if (list[i] === listener || list[i].listener === listener) {
-              originalListener = list[i].listener;
-              position = i;
-              break;
-            }
-          }
-          if (position < 0)
-            return this;
-          if (position === 0)
-            list.shift();
-          else {
-            spliceOne(list, position);
-          }
-          if (list.length === 1)
-            events[type] = list[0];
-          if (events.removeListener !== void 0)
-            this.emit("removeListener", type, originalListener || listener);
-        }
-        return this;
-      };
-      EventEmitter.prototype.off = EventEmitter.prototype.removeListener;
-      EventEmitter.prototype.removeAllListeners = function removeAllListeners(type) {
-        var listeners, events, i;
-        events = this._events;
-        if (events === void 0)
-          return this;
-        if (events.removeListener === void 0) {
-          if (arguments.length === 0) {
-            this._events = /* @__PURE__ */ Object.create(null);
-            this._eventsCount = 0;
-          } else if (events[type] !== void 0) {
-            if (--this._eventsCount === 0)
-              this._events = /* @__PURE__ */ Object.create(null);
-            else
-              delete events[type];
-          }
-          return this;
-        }
-        if (arguments.length === 0) {
-          var keys2 = Object.keys(events);
-          var key;
-          for (i = 0; i < keys2.length; ++i) {
-            key = keys2[i];
-            if (key === "removeListener") continue;
-            this.removeAllListeners(key);
-          }
-          this.removeAllListeners("removeListener");
-          this._events = /* @__PURE__ */ Object.create(null);
-          this._eventsCount = 0;
-          return this;
-        }
-        listeners = events[type];
-        if (typeof listeners === "function") {
-          this.removeListener(type, listeners);
-        } else if (listeners !== void 0) {
-          for (i = listeners.length - 1; i >= 0; i--) {
-            this.removeListener(type, listeners[i]);
-          }
-        }
-        return this;
-      };
-      function _listeners(target, type, unwrap) {
-        var events = target._events;
-        if (events === void 0)
-          return [];
-        var evlistener = events[type];
-        if (evlistener === void 0)
-          return [];
-        if (typeof evlistener === "function")
-          return unwrap ? [evlistener.listener || evlistener] : [evlistener];
-        return unwrap ? unwrapListeners(evlistener) : arrayClone(evlistener, evlistener.length);
-      }
-      EventEmitter.prototype.listeners = function listeners(type) {
-        return _listeners(this, type, true);
-      };
-      EventEmitter.prototype.rawListeners = function rawListeners(type) {
-        return _listeners(this, type, false);
-      };
-      EventEmitter.listenerCount = function(emitter, type) {
-        if (typeof emitter.listenerCount === "function") {
-          return emitter.listenerCount(type);
-        } else {
-          return listenerCount.call(emitter, type);
-        }
-      };
-      EventEmitter.prototype.listenerCount = listenerCount;
-      function listenerCount(type) {
-        var events = this._events;
-        if (events !== void 0) {
-          var evlistener = events[type];
-          if (typeof evlistener === "function") {
-            return 1;
-          } else if (evlistener !== void 0) {
-            return evlistener.length;
-          }
-        }
-        return 0;
-      }
-      EventEmitter.prototype.eventNames = function eventNames() {
-        return this._eventsCount > 0 ? ReflectOwnKeys(this._events) : [];
-      };
-      function arrayClone(arr, n) {
-        var copy = new Array(n);
-        for (var i = 0; i < n; ++i)
-          copy[i] = arr[i];
-        return copy;
-      }
-      function spliceOne(list, index) {
-        for (; index + 1 < list.length; index++)
-          list[index] = list[index + 1];
-        list.pop();
-      }
-      function unwrapListeners(arr) {
-        var ret = new Array(arr.length);
-        for (var i = 0; i < ret.length; ++i) {
-          ret[i] = arr[i].listener || arr[i];
-        }
-        return ret;
-      }
-      function once(emitter, name) {
-        return new Promise(function(resolve, reject2) {
-          function errorListener(err) {
-            emitter.removeListener(name, resolver);
-            reject2(err);
-          }
-          function resolver() {
-            if (typeof emitter.removeListener === "function") {
-              emitter.removeListener("error", errorListener);
-            }
-            resolve([].slice.call(arguments));
-          }
-          ;
-          eventTargetAgnosticAddListener(emitter, name, resolver, { once: true });
-          if (name !== "error") {
-            addErrorHandlerIfEventEmitter(emitter, errorListener, { once: true });
-          }
-        });
-      }
-      function addErrorHandlerIfEventEmitter(emitter, handler, flags) {
-        if (typeof emitter.on === "function") {
-          eventTargetAgnosticAddListener(emitter, "error", handler, flags);
-        }
-      }
-      function eventTargetAgnosticAddListener(emitter, name, listener, flags) {
-        if (typeof emitter.on === "function") {
-          if (flags.once) {
-            emitter.once(name, listener);
-          } else {
-            emitter.on(name, listener);
-          }
-        } else if (typeof emitter.addEventListener === "function") {
-          emitter.addEventListener(name, function wrapListener(arg) {
-            if (flags.once) {
-              emitter.removeEventListener(name, wrapListener);
-            }
-            listener(arg);
-          });
-        } else {
-          throw new TypeError('The "emitter" argument must be of type EventEmitter. Received type ' + typeof emitter);
-        }
-      }
-    }
-  });
-
-  // node_modules/htmlparser2/lib/Parser.js
-  var require_Parser = __commonJS({
-    "node_modules/htmlparser2/lib/Parser.js"(exports, module) {
-      init_esbuild_process_shim();
-      var Tokenizer = require_Tokenizer();
-      var formTags = {
-        input: true,
-        option: true,
-        optgroup: true,
-        select: true,
-        button: true,
-        datalist: true,
-        textarea: true
-      };
-      var openImpliesClose = {
-        tr: { tr: true, th: true, td: true },
-        th: { th: true },
-        td: { thead: true, th: true, td: true },
-        body: { head: true, link: true, script: true },
-        li: { li: true },
-        p: { p: true },
-        h1: { p: true },
-        h2: { p: true },
-        h3: { p: true },
-        h4: { p: true },
-        h5: { p: true },
-        h6: { p: true },
-        select: formTags,
-        input: formTags,
-        output: formTags,
-        button: formTags,
-        datalist: formTags,
-        textarea: formTags,
-        option: { option: true },
-        optgroup: { optgroup: true }
-      };
-      var voidElements = {
-        __proto__: null,
-        area: true,
-        base: true,
-        basefont: true,
-        br: true,
-        col: true,
-        command: true,
-        embed: true,
-        frame: true,
-        hr: true,
-        img: true,
-        input: true,
-        isindex: true,
-        keygen: true,
-        link: true,
-        meta: true,
-        param: true,
-        source: true,
-        track: true,
-        wbr: true
-      };
-      var foreignContextElements = {
-        __proto__: null,
-        math: true,
-        svg: true
-      };
-      var htmlIntegrationElements = {
-        __proto__: null,
-        mi: true,
-        mo: true,
-        mn: true,
-        ms: true,
-        mtext: true,
-        "annotation-xml": true,
-        foreignObject: true,
-        desc: true,
-        title: true
-      };
-      var re_nameEnd = /\s|\//;
-      function Parser(cbs, options) {
-        this._options = options || {};
-        this._cbs = cbs || {};
-        this._tagname = "";
-        this._attribname = "";
-        this._attribvalue = "";
-        this._attribs = null;
-        this._stack = [];
-        this._foreignContext = [];
-        this.startIndex = 0;
-        this.endIndex = null;
-        this._lowerCaseTagNames = "lowerCaseTags" in this._options ? !!this._options.lowerCaseTags : !this._options.xmlMode;
-        this._lowerCaseAttributeNames = "lowerCaseAttributeNames" in this._options ? !!this._options.lowerCaseAttributeNames : !this._options.xmlMode;
-        if (this._options.Tokenizer) {
-          Tokenizer = this._options.Tokenizer;
-        }
-        this._tokenizer = new Tokenizer(this._options, this);
-        if (this._cbs.onparserinit) this._cbs.onparserinit(this);
-      }
-      require_inherits_browser()(Parser, require_events().EventEmitter);
-      Parser.prototype._updatePosition = function(initialOffset) {
-        if (this.endIndex === null) {
-          if (this._tokenizer._sectionStart <= initialOffset) {
-            this.startIndex = 0;
-          } else {
-            this.startIndex = this._tokenizer._sectionStart - initialOffset;
-          }
-        } else this.startIndex = this.endIndex + 1;
-        this.endIndex = this._tokenizer.getAbsoluteIndex();
-      };
-      Parser.prototype.ontext = function(data) {
-        this._updatePosition(1);
-        this.endIndex--;
-        if (this._cbs.ontext) this._cbs.ontext(data);
-      };
-      Parser.prototype.onopentagname = function(name) {
-        if (this._lowerCaseTagNames) {
-          name = name.toLowerCase();
-        }
-        this._tagname = name;
-        if (!this._options.xmlMode && name in openImpliesClose) {
-          for (var el; (el = this._stack[this._stack.length - 1]) in openImpliesClose[name]; this.onclosetag(el)) ;
-        }
-        if (this._options.xmlMode || !(name in voidElements)) {
-          this._stack.push(name);
-          if (name in foreignContextElements) this._foreignContext.push(true);
-          else if (name in htmlIntegrationElements)
-            this._foreignContext.push(false);
-        }
-        if (this._cbs.onopentagname) this._cbs.onopentagname(name);
-        if (this._cbs.onopentag) this._attribs = {};
-      };
-      Parser.prototype.onopentagend = function() {
-        this._updatePosition(1);
-        if (this._attribs) {
-          if (this._cbs.onopentag)
-            this._cbs.onopentag(this._tagname, this._attribs);
-          this._attribs = null;
-        }
-        if (!this._options.xmlMode && this._cbs.onclosetag && this._tagname in voidElements) {
-          this._cbs.onclosetag(this._tagname);
-        }
-        this._tagname = "";
-      };
-      Parser.prototype.onclosetag = function(name) {
-        this._updatePosition(1);
-        if (this._lowerCaseTagNames) {
-          name = name.toLowerCase();
-        }
-        if (name in foreignContextElements || name in htmlIntegrationElements) {
-          this._foreignContext.pop();
-        }
-        if (this._stack.length && (!(name in voidElements) || this._options.xmlMode)) {
-          var pos = this._stack.lastIndexOf(name);
-          if (pos !== -1) {
-            if (this._cbs.onclosetag) {
-              pos = this._stack.length - pos;
-              while (pos--) this._cbs.onclosetag(this._stack.pop());
-            } else this._stack.length = pos;
-          } else if (name === "p" && !this._options.xmlMode) {
-            this.onopentagname(name);
-            this._closeCurrentTag();
-          }
-        } else if (!this._options.xmlMode && (name === "br" || name === "p")) {
-          this.onopentagname(name);
-          this._closeCurrentTag();
-        }
-      };
-      Parser.prototype.onselfclosingtag = function() {
-        if (this._options.xmlMode || this._options.recognizeSelfClosing || this._foreignContext[this._foreignContext.length - 1]) {
-          this._closeCurrentTag();
-        } else {
-          this.onopentagend();
-        }
-      };
-      Parser.prototype._closeCurrentTag = function() {
-        var name = this._tagname;
-        this.onopentagend();
-        if (this._stack[this._stack.length - 1] === name) {
-          if (this._cbs.onclosetag) {
-            this._cbs.onclosetag(name);
-          }
-          this._stack.pop();
-        }
-      };
-      Parser.prototype.onattribname = function(name) {
-        if (this._lowerCaseAttributeNames) {
-          name = name.toLowerCase();
-        }
-        this._attribname = name;
-      };
-      Parser.prototype.onattribdata = function(value) {
-        this._attribvalue += value;
-      };
-      Parser.prototype.onattribend = function() {
-        if (this._cbs.onattribute)
-          this._cbs.onattribute(this._attribname, this._attribvalue);
-        if (this._attribs && !Object.prototype.hasOwnProperty.call(this._attribs, this._attribname)) {
-          this._attribs[this._attribname] = this._attribvalue;
-        }
-        this._attribname = "";
-        this._attribvalue = "";
-      };
-      Parser.prototype._getInstructionName = function(value) {
-        var idx = value.search(re_nameEnd), name = idx < 0 ? value : value.substr(0, idx);
-        if (this._lowerCaseTagNames) {
-          name = name.toLowerCase();
-        }
-        return name;
-      };
-      Parser.prototype.ondeclaration = function(value) {
-        if (this._cbs.onprocessinginstruction) {
-          var name = this._getInstructionName(value);
-          this._cbs.onprocessinginstruction("!" + name, "!" + value);
-        }
-      };
-      Parser.prototype.onprocessinginstruction = function(value) {
-        if (this._cbs.onprocessinginstruction) {
-          var name = this._getInstructionName(value);
-          this._cbs.onprocessinginstruction("?" + name, "?" + value);
-        }
-      };
-      Parser.prototype.oncomment = function(value) {
-        this._updatePosition(4);
-        if (this._cbs.oncomment) this._cbs.oncomment(value);
-        if (this._cbs.oncommentend) this._cbs.oncommentend();
-      };
-      Parser.prototype.oncdata = function(value) {
-        this._updatePosition(1);
-        if (this._options.xmlMode || this._options.recognizeCDATA) {
-          if (this._cbs.oncdatastart) this._cbs.oncdatastart();
-          if (this._cbs.ontext) this._cbs.ontext(value);
-          if (this._cbs.oncdataend) this._cbs.oncdataend();
-        } else {
-          this.oncomment("[CDATA[" + value + "]]");
-        }
-      };
-      Parser.prototype.onerror = function(err) {
-        if (this._cbs.onerror) this._cbs.onerror(err);
-      };
-      Parser.prototype.onend = function() {
-        if (this._cbs.onclosetag) {
-          for (var i = this._stack.length; i > 0; this._cbs.onclosetag(this._stack[--i])) ;
-        }
-        if (this._cbs.onend) this._cbs.onend();
-      };
-      Parser.prototype.reset = function() {
-        if (this._cbs.onreset) this._cbs.onreset();
-        this._tokenizer.reset();
-        this._tagname = "";
-        this._attribname = "";
-        this._attribs = null;
-        this._stack = [];
-        if (this._cbs.onparserinit) this._cbs.onparserinit(this);
-      };
-      Parser.prototype.parseComplete = function(data) {
-        this.reset();
-        this.end(data);
-      };
-      Parser.prototype.write = function(chunk2) {
-        this._tokenizer.write(chunk2);
-      };
-      Parser.prototype.end = function(chunk2) {
-        this._tokenizer.end(chunk2);
-      };
-      Parser.prototype.pause = function() {
-        this._tokenizer.pause();
-      };
-      Parser.prototype.resume = function() {
-        this._tokenizer.resume();
-      };
-      Parser.prototype.parseChunk = Parser.prototype.write;
-      Parser.prototype.done = Parser.prototype.end;
-      module.exports = Parser;
-    }
-  });
-
-  // node_modules/domhandler/lib/node.js
-  var require_node = __commonJS({
-    "node_modules/domhandler/lib/node.js"(exports, module) {
-      init_esbuild_process_shim();
-      var NodePrototype = module.exports = {
-        get firstChild() {
-          var children = this.children;
-          return children && children[0] || null;
-        },
-        get lastChild() {
-          var children = this.children;
-          return children && children[children.length - 1] || null;
-        },
-        get nodeType() {
-          return nodeTypes[this.type] || nodeTypes.element;
-        }
-      };
-      var domLvl1 = {
-        tagName: "name",
-        childNodes: "children",
-        parentNode: "parent",
-        previousSibling: "prev",
-        nextSibling: "next",
-        nodeValue: "data"
-      };
-      var nodeTypes = {
-        element: 1,
-        text: 3,
-        cdata: 4,
-        comment: 8
-      };
-      Object.keys(domLvl1).forEach(function(key) {
-        var shorthand = domLvl1[key];
-        Object.defineProperty(NodePrototype, key, {
-          get: function() {
-            return this[shorthand] || null;
-          },
-          set: function(val) {
-            this[shorthand] = val;
-            return val;
-          }
-        });
-      });
-    }
-  });
-
-  // node_modules/domhandler/lib/element.js
-  var require_element = __commonJS({
-    "node_modules/domhandler/lib/element.js"(exports, module) {
-      init_esbuild_process_shim();
-      var NodePrototype = require_node();
-      var ElementPrototype = module.exports = Object.create(NodePrototype);
-      var domLvl1 = {
-        tagName: "name"
-      };
-      Object.keys(domLvl1).forEach(function(key) {
-        var shorthand = domLvl1[key];
-        Object.defineProperty(ElementPrototype, key, {
-          get: function() {
-            return this[shorthand] || null;
-          },
-          set: function(val) {
-            this[shorthand] = val;
-            return val;
-          }
-        });
-      });
-    }
-  });
-
-  // node_modules/domhandler/index.js
-  var require_domhandler = __commonJS({
-    "node_modules/domhandler/index.js"(exports, module) {
-      init_esbuild_process_shim();
-      var ElementType = require_domelementtype();
-      var re_whitespace = /\s+/g;
-      var NodePrototype = require_node();
-      var ElementPrototype = require_element();
-      function DomHandler(callback, options, elementCB) {
-        if (typeof callback === "object") {
-          elementCB = options;
-          options = callback;
-          callback = null;
-        } else if (typeof options === "function") {
-          elementCB = options;
-          options = defaultOpts;
-        }
-        this._callback = callback;
-        this._options = options || defaultOpts;
-        this._elementCB = elementCB;
-        this.dom = [];
-        this._done = false;
-        this._tagStack = [];
-        this._parser = this._parser || null;
-      }
-      var defaultOpts = {
-        normalizeWhitespace: false,
-        //Replace all whitespace with single spaces
-        withStartIndices: false,
-        //Add startIndex properties to nodes
-        withEndIndices: false
-        //Add endIndex properties to nodes
-      };
-      DomHandler.prototype.onparserinit = function(parser) {
-        this._parser = parser;
-      };
-      DomHandler.prototype.onreset = function() {
-        DomHandler.call(this, this._callback, this._options, this._elementCB);
-      };
-      DomHandler.prototype.onend = function() {
-        if (this._done) return;
-        this._done = true;
-        this._parser = null;
-        this._handleCallback(null);
-      };
-      DomHandler.prototype._handleCallback = DomHandler.prototype.onerror = function(error) {
-        if (typeof this._callback === "function") {
-          this._callback(error, this.dom);
-        } else {
-          if (error) throw error;
-        }
-      };
-      DomHandler.prototype.onclosetag = function() {
-        var elem = this._tagStack.pop();
-        if (this._options.withEndIndices && elem) {
-          elem.endIndex = this._parser.endIndex;
-        }
-        if (this._elementCB) this._elementCB(elem);
-      };
-      DomHandler.prototype._createDomElement = function(properties) {
-        if (!this._options.withDomLvl1) return properties;
-        var element;
-        if (properties.type === "tag") {
-          element = Object.create(ElementPrototype);
-        } else {
-          element = Object.create(NodePrototype);
-        }
-        for (var key in properties) {
-          if (properties.hasOwnProperty(key)) {
-            element[key] = properties[key];
-          }
-        }
-        return element;
-      };
-      DomHandler.prototype._addDomElement = function(element) {
-        var parent = this._tagStack[this._tagStack.length - 1];
-        var siblings = parent ? parent.children : this.dom;
-        var previousSibling = siblings[siblings.length - 1];
-        element.next = null;
-        if (this._options.withStartIndices) {
-          element.startIndex = this._parser.startIndex;
-        }
-        if (this._options.withEndIndices) {
-          element.endIndex = this._parser.endIndex;
-        }
-        if (previousSibling) {
-          element.prev = previousSibling;
-          previousSibling.next = element;
-        } else {
-          element.prev = null;
-        }
-        siblings.push(element);
-        element.parent = parent || null;
-      };
-      DomHandler.prototype.onopentag = function(name, attribs) {
-        var properties = {
-          type: name === "script" ? ElementType.Script : name === "style" ? ElementType.Style : ElementType.Tag,
-          name,
-          attribs,
-          children: []
-        };
-        var element = this._createDomElement(properties);
-        this._addDomElement(element);
-        this._tagStack.push(element);
-      };
-      DomHandler.prototype.ontext = function(data) {
-        var normalize = this._options.normalizeWhitespace || this._options.ignoreWhitespace;
-        var lastTag;
-        if (!this._tagStack.length && this.dom.length && (lastTag = this.dom[this.dom.length - 1]).type === ElementType.Text) {
-          if (normalize) {
-            lastTag.data = (lastTag.data + data).replace(re_whitespace, " ");
-          } else {
-            lastTag.data += data;
-          }
-        } else {
-          if (this._tagStack.length && (lastTag = this._tagStack[this._tagStack.length - 1]) && (lastTag = lastTag.children[lastTag.children.length - 1]) && lastTag.type === ElementType.Text) {
-            if (normalize) {
-              lastTag.data = (lastTag.data + data).replace(re_whitespace, " ");
-            } else {
-              lastTag.data += data;
-            }
-          } else {
-            if (normalize) {
-              data = data.replace(re_whitespace, " ");
-            }
-            var element = this._createDomElement({
-              data,
-              type: ElementType.Text
-            });
-            this._addDomElement(element);
-          }
-        }
-      };
-      DomHandler.prototype.oncomment = function(data) {
-        var lastTag = this._tagStack[this._tagStack.length - 1];
-        if (lastTag && lastTag.type === ElementType.Comment) {
-          lastTag.data += data;
-          return;
-        }
-        var properties = {
-          data,
-          type: ElementType.Comment
-        };
-        var element = this._createDomElement(properties);
-        this._addDomElement(element);
-        this._tagStack.push(element);
-      };
-      DomHandler.prototype.oncdatastart = function() {
-        var properties = {
-          children: [{
-            data: "",
-            type: ElementType.Text
-          }],
-          type: ElementType.CDATA
-        };
-        var element = this._createDomElement(properties);
-        this._addDomElement(element);
-        this._tagStack.push(element);
-      };
-      DomHandler.prototype.oncommentend = DomHandler.prototype.oncdataend = function() {
-        this._tagStack.pop();
-      };
-      DomHandler.prototype.onprocessinginstruction = function(name, data) {
-        var element = this._createDomElement({
-          name,
-          data,
-          type: ElementType.Directive
-        });
-        this._addDomElement(element);
-      };
-      module.exports = DomHandler;
-    }
-  });
-
-  // node_modules/dom-serializer/node_modules/domelementtype/lib/index.js
-  var require_lib = __commonJS({
-    "node_modules/dom-serializer/node_modules/domelementtype/lib/index.js"(exports) {
-      "use strict";
-      init_esbuild_process_shim();
-      Object.defineProperty(exports, "__esModule", { value: true });
-      exports.Doctype = exports.CDATA = exports.Tag = exports.Style = exports.Script = exports.Comment = exports.Directive = exports.Text = exports.Root = exports.isTag = exports.ElementType = void 0;
-      var ElementType;
-      (function(ElementType2) {
-        ElementType2["Root"] = "root";
-        ElementType2["Text"] = "text";
-        ElementType2["Directive"] = "directive";
-        ElementType2["Comment"] = "comment";
-        ElementType2["Script"] = "script";
-        ElementType2["Style"] = "style";
-        ElementType2["Tag"] = "tag";
-        ElementType2["CDATA"] = "cdata";
-        ElementType2["Doctype"] = "doctype";
-      })(ElementType = exports.ElementType || (exports.ElementType = {}));
-      function isTag(elem) {
-        return elem.type === ElementType.Tag || elem.type === ElementType.Script || elem.type === ElementType.Style;
-      }
-      exports.isTag = isTag;
-      exports.Root = ElementType.Root;
-      exports.Text = ElementType.Text;
-      exports.Directive = ElementType.Directive;
-      exports.Comment = ElementType.Comment;
-      exports.Script = ElementType.Script;
-      exports.Style = ElementType.Style;
-      exports.Tag = ElementType.Tag;
-      exports.CDATA = ElementType.CDATA;
-      exports.Doctype = ElementType.Doctype;
-    }
-  });
-
-  // node_modules/dom-serializer/node_modules/entities/lib/maps/entities.json
-  var require_entities2 = __commonJS({
-    "node_modules/dom-serializer/node_modules/entities/lib/maps/entities.json"(exports, module) {
-      module.exports = { Aacute: "\xC1", aacute: "\xE1", Abreve: "\u0102", abreve: "\u0103", ac: "\u223E", acd: "\u223F", acE: "\u223E\u0333", Acirc: "\xC2", acirc: "\xE2", acute: "\xB4", Acy: "\u0410", acy: "\u0430", AElig: "\xC6", aelig: "\xE6", af: "\u2061", Afr: "\u{1D504}", afr: "\u{1D51E}", Agrave: "\xC0", agrave: "\xE0", alefsym: "\u2135", aleph: "\u2135", Alpha: "\u0391", alpha: "\u03B1", Amacr: "\u0100", amacr: "\u0101", amalg: "\u2A3F", amp: "&", AMP: "&", andand: "\u2A55", And: "\u2A53", and: "\u2227", andd: "\u2A5C", andslope: "\u2A58", andv: "\u2A5A", ang: "\u2220", ange: "\u29A4", angle: "\u2220", angmsdaa: "\u29A8", angmsdab: "\u29A9", angmsdac: "\u29AA", angmsdad: "\u29AB", angmsdae: "\u29AC", angmsdaf: "\u29AD", angmsdag: "\u29AE", angmsdah: "\u29AF", angmsd: "\u2221", angrt: "\u221F", angrtvb: "\u22BE", angrtvbd: "\u299D", angsph: "\u2222", angst: "\xC5", angzarr: "\u237C", Aogon: "\u0104", aogon: "\u0105", Aopf: "\u{1D538}", aopf: "\u{1D552}", apacir: "\u2A6F", ap: "\u2248", apE: "\u2A70", ape: "\u224A", apid: "\u224B", apos: "'", ApplyFunction: "\u2061", approx: "\u2248", approxeq: "\u224A", Aring: "\xC5", aring: "\xE5", Ascr: "\u{1D49C}", ascr: "\u{1D4B6}", Assign: "\u2254", ast: "*", asymp: "\u2248", asympeq: "\u224D", Atilde: "\xC3", atilde: "\xE3", Auml: "\xC4", auml: "\xE4", awconint: "\u2233", awint: "\u2A11", backcong: "\u224C", backepsilon: "\u03F6", backprime: "\u2035", backsim: "\u223D", backsimeq: "\u22CD", Backslash: "\u2216", Barv: "\u2AE7", barvee: "\u22BD", barwed: "\u2305", Barwed: "\u2306", barwedge: "\u2305", bbrk: "\u23B5", bbrktbrk: "\u23B6", bcong: "\u224C", Bcy: "\u0411", bcy: "\u0431", bdquo: "\u201E", becaus: "\u2235", because: "\u2235", Because: "\u2235", bemptyv: "\u29B0", bepsi: "\u03F6", bernou: "\u212C", Bernoullis: "\u212C", Beta: "\u0392", beta: "\u03B2", beth: "\u2136", between: "\u226C", Bfr: "\u{1D505}", bfr: "\u{1D51F}", bigcap: "\u22C2", bigcirc: "\u25EF", bigcup: "\u22C3", bigodot: "\u2A00", bigoplus: "\u2A01", bigotimes: "\u2A02", bigsqcup: "\u2A06", bigstar: "\u2605", bigtriangledown: "\u25BD", bigtriangleup: "\u25B3", biguplus: "\u2A04", bigvee: "\u22C1", bigwedge: "\u22C0", bkarow: "\u290D", blacklozenge: "\u29EB", blacksquare: "\u25AA", blacktriangle: "\u25B4", blacktriangledown: "\u25BE", blacktriangleleft: "\u25C2", blacktriangleright: "\u25B8", blank: "\u2423", blk12: "\u2592", blk14: "\u2591", blk34: "\u2593", block: "\u2588", bne: "=\u20E5", bnequiv: "\u2261\u20E5", bNot: "\u2AED", bnot: "\u2310", Bopf: "\u{1D539}", bopf: "\u{1D553}", bot: "\u22A5", bottom: "\u22A5", bowtie: "\u22C8", boxbox: "\u29C9", boxdl: "\u2510", boxdL: "\u2555", boxDl: "\u2556", boxDL: "\u2557", boxdr: "\u250C", boxdR: "\u2552", boxDr: "\u2553", boxDR: "\u2554", boxh: "\u2500", boxH: "\u2550", boxhd: "\u252C", boxHd: "\u2564", boxhD: "\u2565", boxHD: "\u2566", boxhu: "\u2534", boxHu: "\u2567", boxhU: "\u2568", boxHU: "\u2569", boxminus: "\u229F", boxplus: "\u229E", boxtimes: "\u22A0", boxul: "\u2518", boxuL: "\u255B", boxUl: "\u255C", boxUL: "\u255D", boxur: "\u2514", boxuR: "\u2558", boxUr: "\u2559", boxUR: "\u255A", boxv: "\u2502", boxV: "\u2551", boxvh: "\u253C", boxvH: "\u256A", boxVh: "\u256B", boxVH: "\u256C", boxvl: "\u2524", boxvL: "\u2561", boxVl: "\u2562", boxVL: "\u2563", boxvr: "\u251C", boxvR: "\u255E", boxVr: "\u255F", boxVR: "\u2560", bprime: "\u2035", breve: "\u02D8", Breve: "\u02D8", brvbar: "\xA6", bscr: "\u{1D4B7}", Bscr: "\u212C", bsemi: "\u204F", bsim: "\u223D", bsime: "\u22CD", bsolb: "\u29C5", bsol: "\\", bsolhsub: "\u27C8", bull: "\u2022", bullet: "\u2022", bump: "\u224E", bumpE: "\u2AAE", bumpe: "\u224F", Bumpeq: "\u224E", bumpeq: "\u224F", Cacute: "\u0106", cacute: "\u0107", capand: "\u2A44", capbrcup: "\u2A49", capcap: "\u2A4B", cap: "\u2229", Cap: "\u22D2", capcup: "\u2A47", capdot: "\u2A40", CapitalDifferentialD: "\u2145", caps: "\u2229\uFE00", caret: "\u2041", caron: "\u02C7", Cayleys: "\u212D", ccaps: "\u2A4D", Ccaron: "\u010C", ccaron: "\u010D", Ccedil: "\xC7", ccedil: "\xE7", Ccirc: "\u0108", ccirc: "\u0109", Cconint: "\u2230", ccups: "\u2A4C", ccupssm: "\u2A50", Cdot: "\u010A", cdot: "\u010B", cedil: "\xB8", Cedilla: "\xB8", cemptyv: "\u29B2", cent: "\xA2", centerdot: "\xB7", CenterDot: "\xB7", cfr: "\u{1D520}", Cfr: "\u212D", CHcy: "\u0427", chcy: "\u0447", check: "\u2713", checkmark: "\u2713", Chi: "\u03A7", chi: "\u03C7", circ: "\u02C6", circeq: "\u2257", circlearrowleft: "\u21BA", circlearrowright: "\u21BB", circledast: "\u229B", circledcirc: "\u229A", circleddash: "\u229D", CircleDot: "\u2299", circledR: "\xAE", circledS: "\u24C8", CircleMinus: "\u2296", CirclePlus: "\u2295", CircleTimes: "\u2297", cir: "\u25CB", cirE: "\u29C3", cire: "\u2257", cirfnint: "\u2A10", cirmid: "\u2AEF", cirscir: "\u29C2", ClockwiseContourIntegral: "\u2232", CloseCurlyDoubleQuote: "\u201D", CloseCurlyQuote: "\u2019", clubs: "\u2663", clubsuit: "\u2663", colon: ":", Colon: "\u2237", Colone: "\u2A74", colone: "\u2254", coloneq: "\u2254", comma: ",", commat: "@", comp: "\u2201", compfn: "\u2218", complement: "\u2201", complexes: "\u2102", cong: "\u2245", congdot: "\u2A6D", Congruent: "\u2261", conint: "\u222E", Conint: "\u222F", ContourIntegral: "\u222E", copf: "\u{1D554}", Copf: "\u2102", coprod: "\u2210", Coproduct: "\u2210", copy: "\xA9", COPY: "\xA9", copysr: "\u2117", CounterClockwiseContourIntegral: "\u2233", crarr: "\u21B5", cross: "\u2717", Cross: "\u2A2F", Cscr: "\u{1D49E}", cscr: "\u{1D4B8}", csub: "\u2ACF", csube: "\u2AD1", csup: "\u2AD0", csupe: "\u2AD2", ctdot: "\u22EF", cudarrl: "\u2938", cudarrr: "\u2935", cuepr: "\u22DE", cuesc: "\u22DF", cularr: "\u21B6", cularrp: "\u293D", cupbrcap: "\u2A48", cupcap: "\u2A46", CupCap: "\u224D", cup: "\u222A", Cup: "\u22D3", cupcup: "\u2A4A", cupdot: "\u228D", cupor: "\u2A45", cups: "\u222A\uFE00", curarr: "\u21B7", curarrm: "\u293C", curlyeqprec: "\u22DE", curlyeqsucc: "\u22DF", curlyvee: "\u22CE", curlywedge: "\u22CF", curren: "\xA4", curvearrowleft: "\u21B6", curvearrowright: "\u21B7", cuvee: "\u22CE", cuwed: "\u22CF", cwconint: "\u2232", cwint: "\u2231", cylcty: "\u232D", dagger: "\u2020", Dagger: "\u2021", daleth: "\u2138", darr: "\u2193", Darr: "\u21A1", dArr: "\u21D3", dash: "\u2010", Dashv: "\u2AE4", dashv: "\u22A3", dbkarow: "\u290F", dblac: "\u02DD", Dcaron: "\u010E", dcaron: "\u010F", Dcy: "\u0414", dcy: "\u0434", ddagger: "\u2021", ddarr: "\u21CA", DD: "\u2145", dd: "\u2146", DDotrahd: "\u2911", ddotseq: "\u2A77", deg: "\xB0", Del: "\u2207", Delta: "\u0394", delta: "\u03B4", demptyv: "\u29B1", dfisht: "\u297F", Dfr: "\u{1D507}", dfr: "\u{1D521}", dHar: "\u2965", dharl: "\u21C3", dharr: "\u21C2", DiacriticalAcute: "\xB4", DiacriticalDot: "\u02D9", DiacriticalDoubleAcute: "\u02DD", DiacriticalGrave: "`", DiacriticalTilde: "\u02DC", diam: "\u22C4", diamond: "\u22C4", Diamond: "\u22C4", diamondsuit: "\u2666", diams: "\u2666", die: "\xA8", DifferentialD: "\u2146", digamma: "\u03DD", disin: "\u22F2", div: "\xF7", divide: "\xF7", divideontimes: "\u22C7", divonx: "\u22C7", DJcy: "\u0402", djcy: "\u0452", dlcorn: "\u231E", dlcrop: "\u230D", dollar: "$", Dopf: "\u{1D53B}", dopf: "\u{1D555}", Dot: "\xA8", dot: "\u02D9", DotDot: "\u20DC", doteq: "\u2250", doteqdot: "\u2251", DotEqual: "\u2250", dotminus: "\u2238", dotplus: "\u2214", dotsquare: "\u22A1", doublebarwedge: "\u2306", DoubleContourIntegral: "\u222F", DoubleDot: "\xA8", DoubleDownArrow: "\u21D3", DoubleLeftArrow: "\u21D0", DoubleLeftRightArrow: "\u21D4", DoubleLeftTee: "\u2AE4", DoubleLongLeftArrow: "\u27F8", DoubleLongLeftRightArrow: "\u27FA", DoubleLongRightArrow: "\u27F9", DoubleRightArrow: "\u21D2", DoubleRightTee: "\u22A8", DoubleUpArrow: "\u21D1", DoubleUpDownArrow: "\u21D5", DoubleVerticalBar: "\u2225", DownArrowBar: "\u2913", downarrow: "\u2193", DownArrow: "\u2193", Downarrow: "\u21D3", DownArrowUpArrow: "\u21F5", DownBreve: "\u0311", downdownarrows: "\u21CA", downharpoonleft: "\u21C3", downharpoonright: "\u21C2", DownLeftRightVector: "\u2950", DownLeftTeeVector: "\u295E", DownLeftVectorBar: "\u2956", DownLeftVector: "\u21BD", DownRightTeeVector: "\u295F", DownRightVectorBar: "\u2957", DownRightVector: "\u21C1", DownTeeArrow: "\u21A7", DownTee: "\u22A4", drbkarow: "\u2910", drcorn: "\u231F", drcrop: "\u230C", Dscr: "\u{1D49F}", dscr: "\u{1D4B9}", DScy: "\u0405", dscy: "\u0455", dsol: "\u29F6", Dstrok: "\u0110", dstrok: "\u0111", dtdot: "\u22F1", dtri: "\u25BF", dtrif: "\u25BE", duarr: "\u21F5", duhar: "\u296F", dwangle: "\u29A6", DZcy: "\u040F", dzcy: "\u045F", dzigrarr: "\u27FF", Eacute: "\xC9", eacute: "\xE9", easter: "\u2A6E", Ecaron: "\u011A", ecaron: "\u011B", Ecirc: "\xCA", ecirc: "\xEA", ecir: "\u2256", ecolon: "\u2255", Ecy: "\u042D", ecy: "\u044D", eDDot: "\u2A77", Edot: "\u0116", edot: "\u0117", eDot: "\u2251", ee: "\u2147", efDot: "\u2252", Efr: "\u{1D508}", efr: "\u{1D522}", eg: "\u2A9A", Egrave: "\xC8", egrave: "\xE8", egs: "\u2A96", egsdot: "\u2A98", el: "\u2A99", Element: "\u2208", elinters: "\u23E7", ell: "\u2113", els: "\u2A95", elsdot: "\u2A97", Emacr: "\u0112", emacr: "\u0113", empty: "\u2205", emptyset: "\u2205", EmptySmallSquare: "\u25FB", emptyv: "\u2205", EmptyVerySmallSquare: "\u25AB", emsp13: "\u2004", emsp14: "\u2005", emsp: "\u2003", ENG: "\u014A", eng: "\u014B", ensp: "\u2002", Eogon: "\u0118", eogon: "\u0119", Eopf: "\u{1D53C}", eopf: "\u{1D556}", epar: "\u22D5", eparsl: "\u29E3", eplus: "\u2A71", epsi: "\u03B5", Epsilon: "\u0395", epsilon: "\u03B5", epsiv: "\u03F5", eqcirc: "\u2256", eqcolon: "\u2255", eqsim: "\u2242", eqslantgtr: "\u2A96", eqslantless: "\u2A95", Equal: "\u2A75", equals: "=", EqualTilde: "\u2242", equest: "\u225F", Equilibrium: "\u21CC", equiv: "\u2261", equivDD: "\u2A78", eqvparsl: "\u29E5", erarr: "\u2971", erDot: "\u2253", escr: "\u212F", Escr: "\u2130", esdot: "\u2250", Esim: "\u2A73", esim: "\u2242", Eta: "\u0397", eta: "\u03B7", ETH: "\xD0", eth: "\xF0", Euml: "\xCB", euml: "\xEB", euro: "\u20AC", excl: "!", exist: "\u2203", Exists: "\u2203", expectation: "\u2130", exponentiale: "\u2147", ExponentialE: "\u2147", fallingdotseq: "\u2252", Fcy: "\u0424", fcy: "\u0444", female: "\u2640", ffilig: "\uFB03", fflig: "\uFB00", ffllig: "\uFB04", Ffr: "\u{1D509}", ffr: "\u{1D523}", filig: "\uFB01", FilledSmallSquare: "\u25FC", FilledVerySmallSquare: "\u25AA", fjlig: "fj", flat: "\u266D", fllig: "\uFB02", fltns: "\u25B1", fnof: "\u0192", Fopf: "\u{1D53D}", fopf: "\u{1D557}", forall: "\u2200", ForAll: "\u2200", fork: "\u22D4", forkv: "\u2AD9", Fouriertrf: "\u2131", fpartint: "\u2A0D", frac12: "\xBD", frac13: "\u2153", frac14: "\xBC", frac15: "\u2155", frac16: "\u2159", frac18: "\u215B", frac23: "\u2154", frac25: "\u2156", frac34: "\xBE", frac35: "\u2157", frac38: "\u215C", frac45: "\u2158", frac56: "\u215A", frac58: "\u215D", frac78: "\u215E", frasl: "\u2044", frown: "\u2322", fscr: "\u{1D4BB}", Fscr: "\u2131", gacute: "\u01F5", Gamma: "\u0393", gamma: "\u03B3", Gammad: "\u03DC", gammad: "\u03DD", gap: "\u2A86", Gbreve: "\u011E", gbreve: "\u011F", Gcedil: "\u0122", Gcirc: "\u011C", gcirc: "\u011D", Gcy: "\u0413", gcy: "\u0433", Gdot: "\u0120", gdot: "\u0121", ge: "\u2265", gE: "\u2267", gEl: "\u2A8C", gel: "\u22DB", geq: "\u2265", geqq: "\u2267", geqslant: "\u2A7E", gescc: "\u2AA9", ges: "\u2A7E", gesdot: "\u2A80", gesdoto: "\u2A82", gesdotol: "\u2A84", gesl: "\u22DB\uFE00", gesles: "\u2A94", Gfr: "\u{1D50A}", gfr: "\u{1D524}", gg: "\u226B", Gg: "\u22D9", ggg: "\u22D9", gimel: "\u2137", GJcy: "\u0403", gjcy: "\u0453", gla: "\u2AA5", gl: "\u2277", glE: "\u2A92", glj: "\u2AA4", gnap: "\u2A8A", gnapprox: "\u2A8A", gne: "\u2A88", gnE: "\u2269", gneq: "\u2A88", gneqq: "\u2269", gnsim: "\u22E7", Gopf: "\u{1D53E}", gopf: "\u{1D558}", grave: "`", GreaterEqual: "\u2265", GreaterEqualLess: "\u22DB", GreaterFullEqual: "\u2267", GreaterGreater: "\u2AA2", GreaterLess: "\u2277", GreaterSlantEqual: "\u2A7E", GreaterTilde: "\u2273", Gscr: "\u{1D4A2}", gscr: "\u210A", gsim: "\u2273", gsime: "\u2A8E", gsiml: "\u2A90", gtcc: "\u2AA7", gtcir: "\u2A7A", gt: ">", GT: ">", Gt: "\u226B", gtdot: "\u22D7", gtlPar: "\u2995", gtquest: "\u2A7C", gtrapprox: "\u2A86", gtrarr: "\u2978", gtrdot: "\u22D7", gtreqless: "\u22DB", gtreqqless: "\u2A8C", gtrless: "\u2277", gtrsim: "\u2273", gvertneqq: "\u2269\uFE00", gvnE: "\u2269\uFE00", Hacek: "\u02C7", hairsp: "\u200A", half: "\xBD", hamilt: "\u210B", HARDcy: "\u042A", hardcy: "\u044A", harrcir: "\u2948", harr: "\u2194", hArr: "\u21D4", harrw: "\u21AD", Hat: "^", hbar: "\u210F", Hcirc: "\u0124", hcirc: "\u0125", hearts: "\u2665", heartsuit: "\u2665", hellip: "\u2026", hercon: "\u22B9", hfr: "\u{1D525}", Hfr: "\u210C", HilbertSpace: "\u210B", hksearow: "\u2925", hkswarow: "\u2926", hoarr: "\u21FF", homtht: "\u223B", hookleftarrow: "\u21A9", hookrightarrow: "\u21AA", hopf: "\u{1D559}", Hopf: "\u210D", horbar: "\u2015", HorizontalLine: "\u2500", hscr: "\u{1D4BD}", Hscr: "\u210B", hslash: "\u210F", Hstrok: "\u0126", hstrok: "\u0127", HumpDownHump: "\u224E", HumpEqual: "\u224F", hybull: "\u2043", hyphen: "\u2010", Iacute: "\xCD", iacute: "\xED", ic: "\u2063", Icirc: "\xCE", icirc: "\xEE", Icy: "\u0418", icy: "\u0438", Idot: "\u0130", IEcy: "\u0415", iecy: "\u0435", iexcl: "\xA1", iff: "\u21D4", ifr: "\u{1D526}", Ifr: "\u2111", Igrave: "\xCC", igrave: "\xEC", ii: "\u2148", iiiint: "\u2A0C", iiint: "\u222D", iinfin: "\u29DC", iiota: "\u2129", IJlig: "\u0132", ijlig: "\u0133", Imacr: "\u012A", imacr: "\u012B", image: "\u2111", ImaginaryI: "\u2148", imagline: "\u2110", imagpart: "\u2111", imath: "\u0131", Im: "\u2111", imof: "\u22B7", imped: "\u01B5", Implies: "\u21D2", incare: "\u2105", in: "\u2208", infin: "\u221E", infintie: "\u29DD", inodot: "\u0131", intcal: "\u22BA", int: "\u222B", Int: "\u222C", integers: "\u2124", Integral: "\u222B", intercal: "\u22BA", Intersection: "\u22C2", intlarhk: "\u2A17", intprod: "\u2A3C", InvisibleComma: "\u2063", InvisibleTimes: "\u2062", IOcy: "\u0401", iocy: "\u0451", Iogon: "\u012E", iogon: "\u012F", Iopf: "\u{1D540}", iopf: "\u{1D55A}", Iota: "\u0399", iota: "\u03B9", iprod: "\u2A3C", iquest: "\xBF", iscr: "\u{1D4BE}", Iscr: "\u2110", isin: "\u2208", isindot: "\u22F5", isinE: "\u22F9", isins: "\u22F4", isinsv: "\u22F3", isinv: "\u2208", it: "\u2062", Itilde: "\u0128", itilde: "\u0129", Iukcy: "\u0406", iukcy: "\u0456", Iuml: "\xCF", iuml: "\xEF", Jcirc: "\u0134", jcirc: "\u0135", Jcy: "\u0419", jcy: "\u0439", Jfr: "\u{1D50D}", jfr: "\u{1D527}", jmath: "\u0237", Jopf: "\u{1D541}", jopf: "\u{1D55B}", Jscr: "\u{1D4A5}", jscr: "\u{1D4BF}", Jsercy: "\u0408", jsercy: "\u0458", Jukcy: "\u0404", jukcy: "\u0454", Kappa: "\u039A", kappa: "\u03BA", kappav: "\u03F0", Kcedil: "\u0136", kcedil: "\u0137", Kcy: "\u041A", kcy: "\u043A", Kfr: "\u{1D50E}", kfr: "\u{1D528}", kgreen: "\u0138", KHcy: "\u0425", khcy: "\u0445", KJcy: "\u040C", kjcy: "\u045C", Kopf: "\u{1D542}", kopf: "\u{1D55C}", Kscr: "\u{1D4A6}", kscr: "\u{1D4C0}", lAarr: "\u21DA", Lacute: "\u0139", lacute: "\u013A", laemptyv: "\u29B4", lagran: "\u2112", Lambda: "\u039B", lambda: "\u03BB", lang: "\u27E8", Lang: "\u27EA", langd: "\u2991", langle: "\u27E8", lap: "\u2A85", Laplacetrf: "\u2112", laquo: "\xAB", larrb: "\u21E4", larrbfs: "\u291F", larr: "\u2190", Larr: "\u219E", lArr: "\u21D0", larrfs: "\u291D", larrhk: "\u21A9", larrlp: "\u21AB", larrpl: "\u2939", larrsim: "\u2973", larrtl: "\u21A2", latail: "\u2919", lAtail: "\u291B", lat: "\u2AAB", late: "\u2AAD", lates: "\u2AAD\uFE00", lbarr: "\u290C", lBarr: "\u290E", lbbrk: "\u2772", lbrace: "{", lbrack: "[", lbrke: "\u298B", lbrksld: "\u298F", lbrkslu: "\u298D", Lcaron: "\u013D", lcaron: "\u013E", Lcedil: "\u013B", lcedil: "\u013C", lceil: "\u2308", lcub: "{", Lcy: "\u041B", lcy: "\u043B", ldca: "\u2936", ldquo: "\u201C", ldquor: "\u201E", ldrdhar: "\u2967", ldrushar: "\u294B", ldsh: "\u21B2", le: "\u2264", lE: "\u2266", LeftAngleBracket: "\u27E8", LeftArrowBar: "\u21E4", leftarrow: "\u2190", LeftArrow: "\u2190", Leftarrow: "\u21D0", LeftArrowRightArrow: "\u21C6", leftarrowtail: "\u21A2", LeftCeiling: "\u2308", LeftDoubleBracket: "\u27E6", LeftDownTeeVector: "\u2961", LeftDownVectorBar: "\u2959", LeftDownVector: "\u21C3", LeftFloor: "\u230A", leftharpoondown: "\u21BD", leftharpoonup: "\u21BC", leftleftarrows: "\u21C7", leftrightarrow: "\u2194", LeftRightArrow: "\u2194", Leftrightarrow: "\u21D4", leftrightarrows: "\u21C6", leftrightharpoons: "\u21CB", leftrightsquigarrow: "\u21AD", LeftRightVector: "\u294E", LeftTeeArrow: "\u21A4", LeftTee: "\u22A3", LeftTeeVector: "\u295A", leftthreetimes: "\u22CB", LeftTriangleBar: "\u29CF", LeftTriangle: "\u22B2", LeftTriangleEqual: "\u22B4", LeftUpDownVector: "\u2951", LeftUpTeeVector: "\u2960", LeftUpVectorBar: "\u2958", LeftUpVector: "\u21BF", LeftVectorBar: "\u2952", LeftVector: "\u21BC", lEg: "\u2A8B", leg: "\u22DA", leq: "\u2264", leqq: "\u2266", leqslant: "\u2A7D", lescc: "\u2AA8", les: "\u2A7D", lesdot: "\u2A7F", lesdoto: "\u2A81", lesdotor: "\u2A83", lesg: "\u22DA\uFE00", lesges: "\u2A93", lessapprox: "\u2A85", lessdot: "\u22D6", lesseqgtr: "\u22DA", lesseqqgtr: "\u2A8B", LessEqualGreater: "\u22DA", LessFullEqual: "\u2266", LessGreater: "\u2276", lessgtr: "\u2276", LessLess: "\u2AA1", lesssim: "\u2272", LessSlantEqual: "\u2A7D", LessTilde: "\u2272", lfisht: "\u297C", lfloor: "\u230A", Lfr: "\u{1D50F}", lfr: "\u{1D529}", lg: "\u2276", lgE: "\u2A91", lHar: "\u2962", lhard: "\u21BD", lharu: "\u21BC", lharul: "\u296A", lhblk: "\u2584", LJcy: "\u0409", ljcy: "\u0459", llarr: "\u21C7", ll: "\u226A", Ll: "\u22D8", llcorner: "\u231E", Lleftarrow: "\u21DA", llhard: "\u296B", lltri: "\u25FA", Lmidot: "\u013F", lmidot: "\u0140", lmoustache: "\u23B0", lmoust: "\u23B0", lnap: "\u2A89", lnapprox: "\u2A89", lne: "\u2A87", lnE: "\u2268", lneq: "\u2A87", lneqq: "\u2268", lnsim: "\u22E6", loang: "\u27EC", loarr: "\u21FD", lobrk: "\u27E6", longleftarrow: "\u27F5", LongLeftArrow: "\u27F5", Longleftarrow: "\u27F8", longleftrightarrow: "\u27F7", LongLeftRightArrow: "\u27F7", Longleftrightarrow: "\u27FA", longmapsto: "\u27FC", longrightarrow: "\u27F6", LongRightArrow: "\u27F6", Longrightarrow: "\u27F9", looparrowleft: "\u21AB", looparrowright: "\u21AC", lopar: "\u2985", Lopf: "\u{1D543}", lopf: "\u{1D55D}", loplus: "\u2A2D", lotimes: "\u2A34", lowast: "\u2217", lowbar: "_", LowerLeftArrow: "\u2199", LowerRightArrow: "\u2198", loz: "\u25CA", lozenge: "\u25CA", lozf: "\u29EB", lpar: "(", lparlt: "\u2993", lrarr: "\u21C6", lrcorner: "\u231F", lrhar: "\u21CB", lrhard: "\u296D", lrm: "\u200E", lrtri: "\u22BF", lsaquo: "\u2039", lscr: "\u{1D4C1}", Lscr: "\u2112", lsh: "\u21B0", Lsh: "\u21B0", lsim: "\u2272", lsime: "\u2A8D", lsimg: "\u2A8F", lsqb: "[", lsquo: "\u2018", lsquor: "\u201A", Lstrok: "\u0141", lstrok: "\u0142", ltcc: "\u2AA6", ltcir: "\u2A79", lt: "<", LT: "<", Lt: "\u226A", ltdot: "\u22D6", lthree: "\u22CB", ltimes: "\u22C9", ltlarr: "\u2976", ltquest: "\u2A7B", ltri: "\u25C3", ltrie: "\u22B4", ltrif: "\u25C2", ltrPar: "\u2996", lurdshar: "\u294A", luruhar: "\u2966", lvertneqq: "\u2268\uFE00", lvnE: "\u2268\uFE00", macr: "\xAF", male: "\u2642", malt: "\u2720", maltese: "\u2720", Map: "\u2905", map: "\u21A6", mapsto: "\u21A6", mapstodown: "\u21A7", mapstoleft: "\u21A4", mapstoup: "\u21A5", marker: "\u25AE", mcomma: "\u2A29", Mcy: "\u041C", mcy: "\u043C", mdash: "\u2014", mDDot: "\u223A", measuredangle: "\u2221", MediumSpace: "\u205F", Mellintrf: "\u2133", Mfr: "\u{1D510}", mfr: "\u{1D52A}", mho: "\u2127", micro: "\xB5", midast: "*", midcir: "\u2AF0", mid: "\u2223", middot: "\xB7", minusb: "\u229F", minus: "\u2212", minusd: "\u2238", minusdu: "\u2A2A", MinusPlus: "\u2213", mlcp: "\u2ADB", mldr: "\u2026", mnplus: "\u2213", models: "\u22A7", Mopf: "\u{1D544}", mopf: "\u{1D55E}", mp: "\u2213", mscr: "\u{1D4C2}", Mscr: "\u2133", mstpos: "\u223E", Mu: "\u039C", mu: "\u03BC", multimap: "\u22B8", mumap: "\u22B8", nabla: "\u2207", Nacute: "\u0143", nacute: "\u0144", nang: "\u2220\u20D2", nap: "\u2249", napE: "\u2A70\u0338", napid: "\u224B\u0338", napos: "\u0149", napprox: "\u2249", natural: "\u266E", naturals: "\u2115", natur: "\u266E", nbsp: "\xA0", nbump: "\u224E\u0338", nbumpe: "\u224F\u0338", ncap: "\u2A43", Ncaron: "\u0147", ncaron: "\u0148", Ncedil: "\u0145", ncedil: "\u0146", ncong: "\u2247", ncongdot: "\u2A6D\u0338", ncup: "\u2A42", Ncy: "\u041D", ncy: "\u043D", ndash: "\u2013", nearhk: "\u2924", nearr: "\u2197", neArr: "\u21D7", nearrow: "\u2197", ne: "\u2260", nedot: "\u2250\u0338", NegativeMediumSpace: "\u200B", NegativeThickSpace: "\u200B", NegativeThinSpace: "\u200B", NegativeVeryThinSpace: "\u200B", nequiv: "\u2262", nesear: "\u2928", nesim: "\u2242\u0338", NestedGreaterGreater: "\u226B", NestedLessLess: "\u226A", NewLine: "\n", nexist: "\u2204", nexists: "\u2204", Nfr: "\u{1D511}", nfr: "\u{1D52B}", ngE: "\u2267\u0338", nge: "\u2271", ngeq: "\u2271", ngeqq: "\u2267\u0338", ngeqslant: "\u2A7E\u0338", nges: "\u2A7E\u0338", nGg: "\u22D9\u0338", ngsim: "\u2275", nGt: "\u226B\u20D2", ngt: "\u226F", ngtr: "\u226F", nGtv: "\u226B\u0338", nharr: "\u21AE", nhArr: "\u21CE", nhpar: "\u2AF2", ni: "\u220B", nis: "\u22FC", nisd: "\u22FA", niv: "\u220B", NJcy: "\u040A", njcy: "\u045A", nlarr: "\u219A", nlArr: "\u21CD", nldr: "\u2025", nlE: "\u2266\u0338", nle: "\u2270", nleftarrow: "\u219A", nLeftarrow: "\u21CD", nleftrightarrow: "\u21AE", nLeftrightarrow: "\u21CE", nleq: "\u2270", nleqq: "\u2266\u0338", nleqslant: "\u2A7D\u0338", nles: "\u2A7D\u0338", nless: "\u226E", nLl: "\u22D8\u0338", nlsim: "\u2274", nLt: "\u226A\u20D2", nlt: "\u226E", nltri: "\u22EA", nltrie: "\u22EC", nLtv: "\u226A\u0338", nmid: "\u2224", NoBreak: "\u2060", NonBreakingSpace: "\xA0", nopf: "\u{1D55F}", Nopf: "\u2115", Not: "\u2AEC", not: "\xAC", NotCongruent: "\u2262", NotCupCap: "\u226D", NotDoubleVerticalBar: "\u2226", NotElement: "\u2209", NotEqual: "\u2260", NotEqualTilde: "\u2242\u0338", NotExists: "\u2204", NotGreater: "\u226F", NotGreaterEqual: "\u2271", NotGreaterFullEqual: "\u2267\u0338", NotGreaterGreater: "\u226B\u0338", NotGreaterLess: "\u2279", NotGreaterSlantEqual: "\u2A7E\u0338", NotGreaterTilde: "\u2275", NotHumpDownHump: "\u224E\u0338", NotHumpEqual: "\u224F\u0338", notin: "\u2209", notindot: "\u22F5\u0338", notinE: "\u22F9\u0338", notinva: "\u2209", notinvb: "\u22F7", notinvc: "\u22F6", NotLeftTriangleBar: "\u29CF\u0338", NotLeftTriangle: "\u22EA", NotLeftTriangleEqual: "\u22EC", NotLess: "\u226E", NotLessEqual: "\u2270", NotLessGreater: "\u2278", NotLessLess: "\u226A\u0338", NotLessSlantEqual: "\u2A7D\u0338", NotLessTilde: "\u2274", NotNestedGreaterGreater: "\u2AA2\u0338", NotNestedLessLess: "\u2AA1\u0338", notni: "\u220C", notniva: "\u220C", notnivb: "\u22FE", notnivc: "\u22FD", NotPrecedes: "\u2280", NotPrecedesEqual: "\u2AAF\u0338", NotPrecedesSlantEqual: "\u22E0", NotReverseElement: "\u220C", NotRightTriangleBar: "\u29D0\u0338", NotRightTriangle: "\u22EB", NotRightTriangleEqual: "\u22ED", NotSquareSubset: "\u228F\u0338", NotSquareSubsetEqual: "\u22E2", NotSquareSuperset: "\u2290\u0338", NotSquareSupersetEqual: "\u22E3", NotSubset: "\u2282\u20D2", NotSubsetEqual: "\u2288", NotSucceeds: "\u2281", NotSucceedsEqual: "\u2AB0\u0338", NotSucceedsSlantEqual: "\u22E1", NotSucceedsTilde: "\u227F\u0338", NotSuperset: "\u2283\u20D2", NotSupersetEqual: "\u2289", NotTilde: "\u2241", NotTildeEqual: "\u2244", NotTildeFullEqual: "\u2247", NotTildeTilde: "\u2249", NotVerticalBar: "\u2224", nparallel: "\u2226", npar: "\u2226", nparsl: "\u2AFD\u20E5", npart: "\u2202\u0338", npolint: "\u2A14", npr: "\u2280", nprcue: "\u22E0", nprec: "\u2280", npreceq: "\u2AAF\u0338", npre: "\u2AAF\u0338", nrarrc: "\u2933\u0338", nrarr: "\u219B", nrArr: "\u21CF", nrarrw: "\u219D\u0338", nrightarrow: "\u219B", nRightarrow: "\u21CF", nrtri: "\u22EB", nrtrie: "\u22ED", nsc: "\u2281", nsccue: "\u22E1", nsce: "\u2AB0\u0338", Nscr: "\u{1D4A9}", nscr: "\u{1D4C3}", nshortmid: "\u2224", nshortparallel: "\u2226", nsim: "\u2241", nsime: "\u2244", nsimeq: "\u2244", nsmid: "\u2224", nspar: "\u2226", nsqsube: "\u22E2", nsqsupe: "\u22E3", nsub: "\u2284", nsubE: "\u2AC5\u0338", nsube: "\u2288", nsubset: "\u2282\u20D2", nsubseteq: "\u2288", nsubseteqq: "\u2AC5\u0338", nsucc: "\u2281", nsucceq: "\u2AB0\u0338", nsup: "\u2285", nsupE: "\u2AC6\u0338", nsupe: "\u2289", nsupset: "\u2283\u20D2", nsupseteq: "\u2289", nsupseteqq: "\u2AC6\u0338", ntgl: "\u2279", Ntilde: "\xD1", ntilde: "\xF1", ntlg: "\u2278", ntriangleleft: "\u22EA", ntrianglelefteq: "\u22EC", ntriangleright: "\u22EB", ntrianglerighteq: "\u22ED", Nu: "\u039D", nu: "\u03BD", num: "#", numero: "\u2116", numsp: "\u2007", nvap: "\u224D\u20D2", nvdash: "\u22AC", nvDash: "\u22AD", nVdash: "\u22AE", nVDash: "\u22AF", nvge: "\u2265\u20D2", nvgt: ">\u20D2", nvHarr: "\u2904", nvinfin: "\u29DE", nvlArr: "\u2902", nvle: "\u2264\u20D2", nvlt: "<\u20D2", nvltrie: "\u22B4\u20D2", nvrArr: "\u2903", nvrtrie: "\u22B5\u20D2", nvsim: "\u223C\u20D2", nwarhk: "\u2923", nwarr: "\u2196", nwArr: "\u21D6", nwarrow: "\u2196", nwnear: "\u2927", Oacute: "\xD3", oacute: "\xF3", oast: "\u229B", Ocirc: "\xD4", ocirc: "\xF4", ocir: "\u229A", Ocy: "\u041E", ocy: "\u043E", odash: "\u229D", Odblac: "\u0150", odblac: "\u0151", odiv: "\u2A38", odot: "\u2299", odsold: "\u29BC", OElig: "\u0152", oelig: "\u0153", ofcir: "\u29BF", Ofr: "\u{1D512}", ofr: "\u{1D52C}", ogon: "\u02DB", Ograve: "\xD2", ograve: "\xF2", ogt: "\u29C1", ohbar: "\u29B5", ohm: "\u03A9", oint: "\u222E", olarr: "\u21BA", olcir: "\u29BE", olcross: "\u29BB", oline: "\u203E", olt: "\u29C0", Omacr: "\u014C", omacr: "\u014D", Omega: "\u03A9", omega: "\u03C9", Omicron: "\u039F", omicron: "\u03BF", omid: "\u29B6", ominus: "\u2296", Oopf: "\u{1D546}", oopf: "\u{1D560}", opar: "\u29B7", OpenCurlyDoubleQuote: "\u201C", OpenCurlyQuote: "\u2018", operp: "\u29B9", oplus: "\u2295", orarr: "\u21BB", Or: "\u2A54", or: "\u2228", ord: "\u2A5D", order: "\u2134", orderof: "\u2134", ordf: "\xAA", ordm: "\xBA", origof: "\u22B6", oror: "\u2A56", orslope: "\u2A57", orv: "\u2A5B", oS: "\u24C8", Oscr: "\u{1D4AA}", oscr: "\u2134", Oslash: "\xD8", oslash: "\xF8", osol: "\u2298", Otilde: "\xD5", otilde: "\xF5", otimesas: "\u2A36", Otimes: "\u2A37", otimes: "\u2297", Ouml: "\xD6", ouml: "\xF6", ovbar: "\u233D", OverBar: "\u203E", OverBrace: "\u23DE", OverBracket: "\u23B4", OverParenthesis: "\u23DC", para: "\xB6", parallel: "\u2225", par: "\u2225", parsim: "\u2AF3", parsl: "\u2AFD", part: "\u2202", PartialD: "\u2202", Pcy: "\u041F", pcy: "\u043F", percnt: "%", period: ".", permil: "\u2030", perp: "\u22A5", pertenk: "\u2031", Pfr: "\u{1D513}", pfr: "\u{1D52D}", Phi: "\u03A6", phi: "\u03C6", phiv: "\u03D5", phmmat: "\u2133", phone: "\u260E", Pi: "\u03A0", pi: "\u03C0", pitchfork: "\u22D4", piv: "\u03D6", planck: "\u210F", planckh: "\u210E", plankv: "\u210F", plusacir: "\u2A23", plusb: "\u229E", pluscir: "\u2A22", plus: "+", plusdo: "\u2214", plusdu: "\u2A25", pluse: "\u2A72", PlusMinus: "\xB1", plusmn: "\xB1", plussim: "\u2A26", plustwo: "\u2A27", pm: "\xB1", Poincareplane: "\u210C", pointint: "\u2A15", popf: "\u{1D561}", Popf: "\u2119", pound: "\xA3", prap: "\u2AB7", Pr: "\u2ABB", pr: "\u227A", prcue: "\u227C", precapprox: "\u2AB7", prec: "\u227A", preccurlyeq: "\u227C", Precedes: "\u227A", PrecedesEqual: "\u2AAF", PrecedesSlantEqual: "\u227C", PrecedesTilde: "\u227E", preceq: "\u2AAF", precnapprox: "\u2AB9", precneqq: "\u2AB5", precnsim: "\u22E8", pre: "\u2AAF", prE: "\u2AB3", precsim: "\u227E", prime: "\u2032", Prime: "\u2033", primes: "\u2119", prnap: "\u2AB9", prnE: "\u2AB5", prnsim: "\u22E8", prod: "\u220F", Product: "\u220F", profalar: "\u232E", profline: "\u2312", profsurf: "\u2313", prop: "\u221D", Proportional: "\u221D", Proportion: "\u2237", propto: "\u221D", prsim: "\u227E", prurel: "\u22B0", Pscr: "\u{1D4AB}", pscr: "\u{1D4C5}", Psi: "\u03A8", psi: "\u03C8", puncsp: "\u2008", Qfr: "\u{1D514}", qfr: "\u{1D52E}", qint: "\u2A0C", qopf: "\u{1D562}", Qopf: "\u211A", qprime: "\u2057", Qscr: "\u{1D4AC}", qscr: "\u{1D4C6}", quaternions: "\u210D", quatint: "\u2A16", quest: "?", questeq: "\u225F", quot: '"', QUOT: '"', rAarr: "\u21DB", race: "\u223D\u0331", Racute: "\u0154", racute: "\u0155", radic: "\u221A", raemptyv: "\u29B3", rang: "\u27E9", Rang: "\u27EB", rangd: "\u2992", range: "\u29A5", rangle: "\u27E9", raquo: "\xBB", rarrap: "\u2975", rarrb: "\u21E5", rarrbfs: "\u2920", rarrc: "\u2933", rarr: "\u2192", Rarr: "\u21A0", rArr: "\u21D2", rarrfs: "\u291E", rarrhk: "\u21AA", rarrlp: "\u21AC", rarrpl: "\u2945", rarrsim: "\u2974", Rarrtl: "\u2916", rarrtl: "\u21A3", rarrw: "\u219D", ratail: "\u291A", rAtail: "\u291C", ratio: "\u2236", rationals: "\u211A", rbarr: "\u290D", rBarr: "\u290F", RBarr: "\u2910", rbbrk: "\u2773", rbrace: "}", rbrack: "]", rbrke: "\u298C", rbrksld: "\u298E", rbrkslu: "\u2990", Rcaron: "\u0158", rcaron: "\u0159", Rcedil: "\u0156", rcedil: "\u0157", rceil: "\u2309", rcub: "}", Rcy: "\u0420", rcy: "\u0440", rdca: "\u2937", rdldhar: "\u2969", rdquo: "\u201D", rdquor: "\u201D", rdsh: "\u21B3", real: "\u211C", realine: "\u211B", realpart: "\u211C", reals: "\u211D", Re: "\u211C", rect: "\u25AD", reg: "\xAE", REG: "\xAE", ReverseElement: "\u220B", ReverseEquilibrium: "\u21CB", ReverseUpEquilibrium: "\u296F", rfisht: "\u297D", rfloor: "\u230B", rfr: "\u{1D52F}", Rfr: "\u211C", rHar: "\u2964", rhard: "\u21C1", rharu: "\u21C0", rharul: "\u296C", Rho: "\u03A1", rho: "\u03C1", rhov: "\u03F1", RightAngleBracket: "\u27E9", RightArrowBar: "\u21E5", rightarrow: "\u2192", RightArrow: "\u2192", Rightarrow: "\u21D2", RightArrowLeftArrow: "\u21C4", rightarrowtail: "\u21A3", RightCeiling: "\u2309", RightDoubleBracket: "\u27E7", RightDownTeeVector: "\u295D", RightDownVectorBar: "\u2955", RightDownVector: "\u21C2", RightFloor: "\u230B", rightharpoondown: "\u21C1", rightharpoonup: "\u21C0", rightleftarrows: "\u21C4", rightleftharpoons: "\u21CC", rightrightarrows: "\u21C9", rightsquigarrow: "\u219D", RightTeeArrow: "\u21A6", RightTee: "\u22A2", RightTeeVector: "\u295B", rightthreetimes: "\u22CC", RightTriangleBar: "\u29D0", RightTriangle: "\u22B3", RightTriangleEqual: "\u22B5", RightUpDownVector: "\u294F", RightUpTeeVector: "\u295C", RightUpVectorBar: "\u2954", RightUpVector: "\u21BE", RightVectorBar: "\u2953", RightVector: "\u21C0", ring: "\u02DA", risingdotseq: "\u2253", rlarr: "\u21C4", rlhar: "\u21CC", rlm: "\u200F", rmoustache: "\u23B1", rmoust: "\u23B1", rnmid: "\u2AEE", roang: "\u27ED", roarr: "\u21FE", robrk: "\u27E7", ropar: "\u2986", ropf: "\u{1D563}", Ropf: "\u211D", roplus: "\u2A2E", rotimes: "\u2A35", RoundImplies: "\u2970", rpar: ")", rpargt: "\u2994", rppolint: "\u2A12", rrarr: "\u21C9", Rrightarrow: "\u21DB", rsaquo: "\u203A", rscr: "\u{1D4C7}", Rscr: "\u211B", rsh: "\u21B1", Rsh: "\u21B1", rsqb: "]", rsquo: "\u2019", rsquor: "\u2019", rthree: "\u22CC", rtimes: "\u22CA", rtri: "\u25B9", rtrie: "\u22B5", rtrif: "\u25B8", rtriltri: "\u29CE", RuleDelayed: "\u29F4", ruluhar: "\u2968", rx: "\u211E", Sacute: "\u015A", sacute: "\u015B", sbquo: "\u201A", scap: "\u2AB8", Scaron: "\u0160", scaron: "\u0161", Sc: "\u2ABC", sc: "\u227B", sccue: "\u227D", sce: "\u2AB0", scE: "\u2AB4", Scedil: "\u015E", scedil: "\u015F", Scirc: "\u015C", scirc: "\u015D", scnap: "\u2ABA", scnE: "\u2AB6", scnsim: "\u22E9", scpolint: "\u2A13", scsim: "\u227F", Scy: "\u0421", scy: "\u0441", sdotb: "\u22A1", sdot: "\u22C5", sdote: "\u2A66", searhk: "\u2925", searr: "\u2198", seArr: "\u21D8", searrow: "\u2198", sect: "\xA7", semi: ";", seswar: "\u2929", setminus: "\u2216", setmn: "\u2216", sext: "\u2736", Sfr: "\u{1D516}", sfr: "\u{1D530}", sfrown: "\u2322", sharp: "\u266F", SHCHcy: "\u0429", shchcy: "\u0449", SHcy: "\u0428", shcy: "\u0448", ShortDownArrow: "\u2193", ShortLeftArrow: "\u2190", shortmid: "\u2223", shortparallel: "\u2225", ShortRightArrow: "\u2192", ShortUpArrow: "\u2191", shy: "\xAD", Sigma: "\u03A3", sigma: "\u03C3", sigmaf: "\u03C2", sigmav: "\u03C2", sim: "\u223C", simdot: "\u2A6A", sime: "\u2243", simeq: "\u2243", simg: "\u2A9E", simgE: "\u2AA0", siml: "\u2A9D", simlE: "\u2A9F", simne: "\u2246", simplus: "\u2A24", simrarr: "\u2972", slarr: "\u2190", SmallCircle: "\u2218", smallsetminus: "\u2216", smashp: "\u2A33", smeparsl: "\u29E4", smid: "\u2223", smile: "\u2323", smt: "\u2AAA", smte: "\u2AAC", smtes: "\u2AAC\uFE00", SOFTcy: "\u042C", softcy: "\u044C", solbar: "\u233F", solb: "\u29C4", sol: "/", Sopf: "\u{1D54A}", sopf: "\u{1D564}", spades: "\u2660", spadesuit: "\u2660", spar: "\u2225", sqcap: "\u2293", sqcaps: "\u2293\uFE00", sqcup: "\u2294", sqcups: "\u2294\uFE00", Sqrt: "\u221A", sqsub: "\u228F", sqsube: "\u2291", sqsubset: "\u228F", sqsubseteq: "\u2291", sqsup: "\u2290", sqsupe: "\u2292", sqsupset: "\u2290", sqsupseteq: "\u2292", square: "\u25A1", Square: "\u25A1", SquareIntersection: "\u2293", SquareSubset: "\u228F", SquareSubsetEqual: "\u2291", SquareSuperset: "\u2290", SquareSupersetEqual: "\u2292", SquareUnion: "\u2294", squarf: "\u25AA", squ: "\u25A1", squf: "\u25AA", srarr: "\u2192", Sscr: "\u{1D4AE}", sscr: "\u{1D4C8}", ssetmn: "\u2216", ssmile: "\u2323", sstarf: "\u22C6", Star: "\u22C6", star: "\u2606", starf: "\u2605", straightepsilon: "\u03F5", straightphi: "\u03D5", strns: "\xAF", sub: "\u2282", Sub: "\u22D0", subdot: "\u2ABD", subE: "\u2AC5", sube: "\u2286", subedot: "\u2AC3", submult: "\u2AC1", subnE: "\u2ACB", subne: "\u228A", subplus: "\u2ABF", subrarr: "\u2979", subset: "\u2282", Subset: "\u22D0", subseteq: "\u2286", subseteqq: "\u2AC5", SubsetEqual: "\u2286", subsetneq: "\u228A", subsetneqq: "\u2ACB", subsim: "\u2AC7", subsub: "\u2AD5", subsup: "\u2AD3", succapprox: "\u2AB8", succ: "\u227B", succcurlyeq: "\u227D", Succeeds: "\u227B", SucceedsEqual: "\u2AB0", SucceedsSlantEqual: "\u227D", SucceedsTilde: "\u227F", succeq: "\u2AB0", succnapprox: "\u2ABA", succneqq: "\u2AB6", succnsim: "\u22E9", succsim: "\u227F", SuchThat: "\u220B", sum: "\u2211", Sum: "\u2211", sung: "\u266A", sup1: "\xB9", sup2: "\xB2", sup3: "\xB3", sup: "\u2283", Sup: "\u22D1", supdot: "\u2ABE", supdsub: "\u2AD8", supE: "\u2AC6", supe: "\u2287", supedot: "\u2AC4", Superset: "\u2283", SupersetEqual: "\u2287", suphsol: "\u27C9", suphsub: "\u2AD7", suplarr: "\u297B", supmult: "\u2AC2", supnE: "\u2ACC", supne: "\u228B", supplus: "\u2AC0", supset: "\u2283", Supset: "\u22D1", supseteq: "\u2287", supseteqq: "\u2AC6", supsetneq: "\u228B", supsetneqq: "\u2ACC", supsim: "\u2AC8", supsub: "\u2AD4", supsup: "\u2AD6", swarhk: "\u2926", swarr: "\u2199", swArr: "\u21D9", swarrow: "\u2199", swnwar: "\u292A", szlig: "\xDF", Tab: "	", target: "\u2316", Tau: "\u03A4", tau: "\u03C4", tbrk: "\u23B4", Tcaron: "\u0164", tcaron: "\u0165", Tcedil: "\u0162", tcedil: "\u0163", Tcy: "\u0422", tcy: "\u0442", tdot: "\u20DB", telrec: "\u2315", Tfr: "\u{1D517}", tfr: "\u{1D531}", there4: "\u2234", therefore: "\u2234", Therefore: "\u2234", Theta: "\u0398", theta: "\u03B8", thetasym: "\u03D1", thetav: "\u03D1", thickapprox: "\u2248", thicksim: "\u223C", ThickSpace: "\u205F\u200A", ThinSpace: "\u2009", thinsp: "\u2009", thkap: "\u2248", thksim: "\u223C", THORN: "\xDE", thorn: "\xFE", tilde: "\u02DC", Tilde: "\u223C", TildeEqual: "\u2243", TildeFullEqual: "\u2245", TildeTilde: "\u2248", timesbar: "\u2A31", timesb: "\u22A0", times: "\xD7", timesd: "\u2A30", tint: "\u222D", toea: "\u2928", topbot: "\u2336", topcir: "\u2AF1", top: "\u22A4", Topf: "\u{1D54B}", topf: "\u{1D565}", topfork: "\u2ADA", tosa: "\u2929", tprime: "\u2034", trade: "\u2122", TRADE: "\u2122", triangle: "\u25B5", triangledown: "\u25BF", triangleleft: "\u25C3", trianglelefteq: "\u22B4", triangleq: "\u225C", triangleright: "\u25B9", trianglerighteq: "\u22B5", tridot: "\u25EC", trie: "\u225C", triminus: "\u2A3A", TripleDot: "\u20DB", triplus: "\u2A39", trisb: "\u29CD", tritime: "\u2A3B", trpezium: "\u23E2", Tscr: "\u{1D4AF}", tscr: "\u{1D4C9}", TScy: "\u0426", tscy: "\u0446", TSHcy: "\u040B", tshcy: "\u045B", Tstrok: "\u0166", tstrok: "\u0167", twixt: "\u226C", twoheadleftarrow: "\u219E", twoheadrightarrow: "\u21A0", Uacute: "\xDA", uacute: "\xFA", uarr: "\u2191", Uarr: "\u219F", uArr: "\u21D1", Uarrocir: "\u2949", Ubrcy: "\u040E", ubrcy: "\u045E", Ubreve: "\u016C", ubreve: "\u016D", Ucirc: "\xDB", ucirc: "\xFB", Ucy: "\u0423", ucy: "\u0443", udarr: "\u21C5", Udblac: "\u0170", udblac: "\u0171", udhar: "\u296E", ufisht: "\u297E", Ufr: "\u{1D518}", ufr: "\u{1D532}", Ugrave: "\xD9", ugrave: "\xF9", uHar: "\u2963", uharl: "\u21BF", uharr: "\u21BE", uhblk: "\u2580", ulcorn: "\u231C", ulcorner: "\u231C", ulcrop: "\u230F", ultri: "\u25F8", Umacr: "\u016A", umacr: "\u016B", uml: "\xA8", UnderBar: "_", UnderBrace: "\u23DF", UnderBracket: "\u23B5", UnderParenthesis: "\u23DD", Union: "\u22C3", UnionPlus: "\u228E", Uogon: "\u0172", uogon: "\u0173", Uopf: "\u{1D54C}", uopf: "\u{1D566}", UpArrowBar: "\u2912", uparrow: "\u2191", UpArrow: "\u2191", Uparrow: "\u21D1", UpArrowDownArrow: "\u21C5", updownarrow: "\u2195", UpDownArrow: "\u2195", Updownarrow: "\u21D5", UpEquilibrium: "\u296E", upharpoonleft: "\u21BF", upharpoonright: "\u21BE", uplus: "\u228E", UpperLeftArrow: "\u2196", UpperRightArrow: "\u2197", upsi: "\u03C5", Upsi: "\u03D2", upsih: "\u03D2", Upsilon: "\u03A5", upsilon: "\u03C5", UpTeeArrow: "\u21A5", UpTee: "\u22A5", upuparrows: "\u21C8", urcorn: "\u231D", urcorner: "\u231D", urcrop: "\u230E", Uring: "\u016E", uring: "\u016F", urtri: "\u25F9", Uscr: "\u{1D4B0}", uscr: "\u{1D4CA}", utdot: "\u22F0", Utilde: "\u0168", utilde: "\u0169", utri: "\u25B5", utrif: "\u25B4", uuarr: "\u21C8", Uuml: "\xDC", uuml: "\xFC", uwangle: "\u29A7", vangrt: "\u299C", varepsilon: "\u03F5", varkappa: "\u03F0", varnothing: "\u2205", varphi: "\u03D5", varpi: "\u03D6", varpropto: "\u221D", varr: "\u2195", vArr: "\u21D5", varrho: "\u03F1", varsigma: "\u03C2", varsubsetneq: "\u228A\uFE00", varsubsetneqq: "\u2ACB\uFE00", varsupsetneq: "\u228B\uFE00", varsupsetneqq: "\u2ACC\uFE00", vartheta: "\u03D1", vartriangleleft: "\u22B2", vartriangleright: "\u22B3", vBar: "\u2AE8", Vbar: "\u2AEB", vBarv: "\u2AE9", Vcy: "\u0412", vcy: "\u0432", vdash: "\u22A2", vDash: "\u22A8", Vdash: "\u22A9", VDash: "\u22AB", Vdashl: "\u2AE6", veebar: "\u22BB", vee: "\u2228", Vee: "\u22C1", veeeq: "\u225A", vellip: "\u22EE", verbar: "|", Verbar: "\u2016", vert: "|", Vert: "\u2016", VerticalBar: "\u2223", VerticalLine: "|", VerticalSeparator: "\u2758", VerticalTilde: "\u2240", VeryThinSpace: "\u200A", Vfr: "\u{1D519}", vfr: "\u{1D533}", vltri: "\u22B2", vnsub: "\u2282\u20D2", vnsup: "\u2283\u20D2", Vopf: "\u{1D54D}", vopf: "\u{1D567}", vprop: "\u221D", vrtri: "\u22B3", Vscr: "\u{1D4B1}", vscr: "\u{1D4CB}", vsubnE: "\u2ACB\uFE00", vsubne: "\u228A\uFE00", vsupnE: "\u2ACC\uFE00", vsupne: "\u228B\uFE00", Vvdash: "\u22AA", vzigzag: "\u299A", Wcirc: "\u0174", wcirc: "\u0175", wedbar: "\u2A5F", wedge: "\u2227", Wedge: "\u22C0", wedgeq: "\u2259", weierp: "\u2118", Wfr: "\u{1D51A}", wfr: "\u{1D534}", Wopf: "\u{1D54E}", wopf: "\u{1D568}", wp: "\u2118", wr: "\u2240", wreath: "\u2240", Wscr: "\u{1D4B2}", wscr: "\u{1D4CC}", xcap: "\u22C2", xcirc: "\u25EF", xcup: "\u22C3", xdtri: "\u25BD", Xfr: "\u{1D51B}", xfr: "\u{1D535}", xharr: "\u27F7", xhArr: "\u27FA", Xi: "\u039E", xi: "\u03BE", xlarr: "\u27F5", xlArr: "\u27F8", xmap: "\u27FC", xnis: "\u22FB", xodot: "\u2A00", Xopf: "\u{1D54F}", xopf: "\u{1D569}", xoplus: "\u2A01", xotime: "\u2A02", xrarr: "\u27F6", xrArr: "\u27F9", Xscr: "\u{1D4B3}", xscr: "\u{1D4CD}", xsqcup: "\u2A06", xuplus: "\u2A04", xutri: "\u25B3", xvee: "\u22C1", xwedge: "\u22C0", Yacute: "\xDD", yacute: "\xFD", YAcy: "\u042F", yacy: "\u044F", Ycirc: "\u0176", ycirc: "\u0177", Ycy: "\u042B", ycy: "\u044B", yen: "\xA5", Yfr: "\u{1D51C}", yfr: "\u{1D536}", YIcy: "\u0407", yicy: "\u0457", Yopf: "\u{1D550}", yopf: "\u{1D56A}", Yscr: "\u{1D4B4}", yscr: "\u{1D4CE}", YUcy: "\u042E", yucy: "\u044E", yuml: "\xFF", Yuml: "\u0178", Zacute: "\u0179", zacute: "\u017A", Zcaron: "\u017D", zcaron: "\u017E", Zcy: "\u0417", zcy: "\u0437", Zdot: "\u017B", zdot: "\u017C", zeetrf: "\u2128", ZeroWidthSpace: "\u200B", Zeta: "\u0396", zeta: "\u03B6", zfr: "\u{1D537}", Zfr: "\u2128", ZHcy: "\u0416", zhcy: "\u0436", zigrarr: "\u21DD", zopf: "\u{1D56B}", Zopf: "\u2124", Zscr: "\u{1D4B5}", zscr: "\u{1D4CF}", zwj: "\u200D", zwnj: "\u200C" };
-    }
-  });
-
-  // node_modules/dom-serializer/node_modules/entities/lib/maps/legacy.json
-  var require_legacy2 = __commonJS({
-    "node_modules/dom-serializer/node_modules/entities/lib/maps/legacy.json"(exports, module) {
-      module.exports = { Aacute: "\xC1", aacute: "\xE1", Acirc: "\xC2", acirc: "\xE2", acute: "\xB4", AElig: "\xC6", aelig: "\xE6", Agrave: "\xC0", agrave: "\xE0", amp: "&", AMP: "&", Aring: "\xC5", aring: "\xE5", Atilde: "\xC3", atilde: "\xE3", Auml: "\xC4", auml: "\xE4", brvbar: "\xA6", Ccedil: "\xC7", ccedil: "\xE7", cedil: "\xB8", cent: "\xA2", copy: "\xA9", COPY: "\xA9", curren: "\xA4", deg: "\xB0", divide: "\xF7", Eacute: "\xC9", eacute: "\xE9", Ecirc: "\xCA", ecirc: "\xEA", Egrave: "\xC8", egrave: "\xE8", ETH: "\xD0", eth: "\xF0", Euml: "\xCB", euml: "\xEB", frac12: "\xBD", frac14: "\xBC", frac34: "\xBE", gt: ">", GT: ">", Iacute: "\xCD", iacute: "\xED", Icirc: "\xCE", icirc: "\xEE", iexcl: "\xA1", Igrave: "\xCC", igrave: "\xEC", iquest: "\xBF", Iuml: "\xCF", iuml: "\xEF", laquo: "\xAB", lt: "<", LT: "<", macr: "\xAF", micro: "\xB5", middot: "\xB7", nbsp: "\xA0", not: "\xAC", Ntilde: "\xD1", ntilde: "\xF1", Oacute: "\xD3", oacute: "\xF3", Ocirc: "\xD4", ocirc: "\xF4", Ograve: "\xD2", ograve: "\xF2", ordf: "\xAA", ordm: "\xBA", Oslash: "\xD8", oslash: "\xF8", Otilde: "\xD5", otilde: "\xF5", Ouml: "\xD6", ouml: "\xF6", para: "\xB6", plusmn: "\xB1", pound: "\xA3", quot: '"', QUOT: '"', raquo: "\xBB", reg: "\xAE", REG: "\xAE", sect: "\xA7", shy: "\xAD", sup1: "\xB9", sup2: "\xB2", sup3: "\xB3", szlig: "\xDF", THORN: "\xDE", thorn: "\xFE", times: "\xD7", Uacute: "\xDA", uacute: "\xFA", Ucirc: "\xDB", ucirc: "\xFB", Ugrave: "\xD9", ugrave: "\xF9", uml: "\xA8", Uuml: "\xDC", uuml: "\xFC", Yacute: "\xDD", yacute: "\xFD", yen: "\xA5", yuml: "\xFF" };
-    }
-  });
-
-  // node_modules/dom-serializer/node_modules/entities/lib/maps/xml.json
-  var require_xml2 = __commonJS({
-    "node_modules/dom-serializer/node_modules/entities/lib/maps/xml.json"(exports, module) {
-      module.exports = { amp: "&", apos: "'", gt: ">", lt: "<", quot: '"' };
-    }
-  });
-
-  // node_modules/dom-serializer/node_modules/entities/lib/maps/decode.json
-  var require_decode2 = __commonJS({
-    "node_modules/dom-serializer/node_modules/entities/lib/maps/decode.json"(exports, module) {
-      module.exports = { "0": 65533, "128": 8364, "130": 8218, "131": 402, "132": 8222, "133": 8230, "134": 8224, "135": 8225, "136": 710, "137": 8240, "138": 352, "139": 8249, "140": 338, "142": 381, "145": 8216, "146": 8217, "147": 8220, "148": 8221, "149": 8226, "150": 8211, "151": 8212, "152": 732, "153": 8482, "154": 353, "155": 8250, "156": 339, "158": 382, "159": 376 };
-    }
-  });
-
-  // node_modules/dom-serializer/node_modules/entities/lib/decode_codepoint.js
-  var require_decode_codepoint2 = __commonJS({
-    "node_modules/dom-serializer/node_modules/entities/lib/decode_codepoint.js"(exports) {
-      "use strict";
-      init_esbuild_process_shim();
-      var __importDefault = exports && exports.__importDefault || function(mod) {
-        return mod && mod.__esModule ? mod : { "default": mod };
-      };
-      Object.defineProperty(exports, "__esModule", { value: true });
-      var decode_json_1 = __importDefault(require_decode2());
-      var fromCodePoint = (
-        // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-        String.fromCodePoint || function(codePoint) {
-          var output = "";
-          if (codePoint > 65535) {
-            codePoint -= 65536;
-            output += String.fromCharCode(codePoint >>> 10 & 1023 | 55296);
-            codePoint = 56320 | codePoint & 1023;
-          }
-          output += String.fromCharCode(codePoint);
-          return output;
-        }
-      );
-      function decodeCodePoint(codePoint) {
-        if (codePoint >= 55296 && codePoint <= 57343 || codePoint > 1114111) {
-          return "\uFFFD";
-        }
-        if (codePoint in decode_json_1.default) {
-          codePoint = decode_json_1.default[codePoint];
-        }
-        return fromCodePoint(codePoint);
-      }
-      exports.default = decodeCodePoint;
-    }
-  });
-
-  // node_modules/dom-serializer/node_modules/entities/lib/decode.js
-  var require_decode3 = __commonJS({
-    "node_modules/dom-serializer/node_modules/entities/lib/decode.js"(exports) {
-      "use strict";
-      init_esbuild_process_shim();
-      var __importDefault = exports && exports.__importDefault || function(mod) {
-        return mod && mod.__esModule ? mod : { "default": mod };
-      };
-      Object.defineProperty(exports, "__esModule", { value: true });
-      exports.decodeHTML = exports.decodeHTMLStrict = exports.decodeXML = void 0;
-      var entities_json_1 = __importDefault(require_entities2());
-      var legacy_json_1 = __importDefault(require_legacy2());
-      var xml_json_1 = __importDefault(require_xml2());
-      var decode_codepoint_1 = __importDefault(require_decode_codepoint2());
-      var strictEntityRe = /&(?:[a-zA-Z0-9]+|#[xX][\da-fA-F]+|#\d+);/g;
-      exports.decodeXML = getStrictDecoder(xml_json_1.default);
-      exports.decodeHTMLStrict = getStrictDecoder(entities_json_1.default);
-      function getStrictDecoder(map2) {
-        var replace = getReplacer(map2);
-        return function(str) {
-          return String(str).replace(strictEntityRe, replace);
-        };
-      }
-      var sorter = function(a, b) {
-        return a < b ? 1 : -1;
-      };
-      exports.decodeHTML = (function() {
-        var legacy = Object.keys(legacy_json_1.default).sort(sorter);
-        var keys2 = Object.keys(entities_json_1.default).sort(sorter);
-        for (var i = 0, j = 0; i < keys2.length; i++) {
-          if (legacy[j] === keys2[i]) {
-            keys2[i] += ";?";
-            j++;
-          } else {
-            keys2[i] += ";";
-          }
-        }
-        var re = new RegExp("&(?:" + keys2.join("|") + "|#[xX][\\da-fA-F]+;?|#\\d+;?)", "g");
-        var replace = getReplacer(entities_json_1.default);
-        function replacer(str) {
-          if (str.substr(-1) !== ";")
-            str += ";";
-          return replace(str);
-        }
-        return function(str) {
-          return String(str).replace(re, replacer);
-        };
-      })();
-      function getReplacer(map2) {
-        return function replace(str) {
-          if (str.charAt(1) === "#") {
-            var secondChar = str.charAt(2);
-            if (secondChar === "X" || secondChar === "x") {
-              return decode_codepoint_1.default(parseInt(str.substr(3), 16));
-            }
-            return decode_codepoint_1.default(parseInt(str.substr(2), 10));
-          }
-          return map2[str.slice(1, -1)] || str;
-        };
-      }
-    }
-  });
-
-  // node_modules/dom-serializer/node_modules/entities/lib/encode.js
-  var require_encode = __commonJS({
-    "node_modules/dom-serializer/node_modules/entities/lib/encode.js"(exports) {
-      "use strict";
-      init_esbuild_process_shim();
-      var __importDefault = exports && exports.__importDefault || function(mod) {
-        return mod && mod.__esModule ? mod : { "default": mod };
-      };
-      Object.defineProperty(exports, "__esModule", { value: true });
-      exports.escapeUTF8 = exports.escape = exports.encodeNonAsciiHTML = exports.encodeHTML = exports.encodeXML = void 0;
-      var xml_json_1 = __importDefault(require_xml2());
-      var inverseXML = getInverseObj(xml_json_1.default);
-      var xmlReplacer = getInverseReplacer(inverseXML);
-      exports.encodeXML = getASCIIEncoder(inverseXML);
-      var entities_json_1 = __importDefault(require_entities2());
-      var inverseHTML = getInverseObj(entities_json_1.default);
-      var htmlReplacer = getInverseReplacer(inverseHTML);
-      exports.encodeHTML = getInverse(inverseHTML, htmlReplacer);
-      exports.encodeNonAsciiHTML = getASCIIEncoder(inverseHTML);
-      function getInverseObj(obj) {
-        return Object.keys(obj).sort().reduce(function(inverse, name) {
-          inverse[obj[name]] = "&" + name + ";";
-          return inverse;
-        }, {});
-      }
-      function getInverseReplacer(inverse) {
-        var single = [];
-        var multiple = [];
-        for (var _i = 0, _a = Object.keys(inverse); _i < _a.length; _i++) {
-          var k = _a[_i];
-          if (k.length === 1) {
-            single.push("\\" + k);
-          } else {
-            multiple.push(k);
-          }
-        }
-        single.sort();
-        for (var start = 0; start < single.length - 1; start++) {
-          var end = start;
-          while (end < single.length - 1 && single[end].charCodeAt(1) + 1 === single[end + 1].charCodeAt(1)) {
-            end += 1;
-          }
-          var count = 1 + end - start;
-          if (count < 3)
-            continue;
-          single.splice(start, count, single[start] + "-" + single[end]);
-        }
-        multiple.unshift("[" + single.join("") + "]");
-        return new RegExp(multiple.join("|"), "g");
-      }
-      var reNonASCII = /(?:[\x80-\uD7FF\uE000-\uFFFF]|[\uD800-\uDBFF][\uDC00-\uDFFF]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?:[^\uD800-\uDBFF]|^)[\uDC00-\uDFFF])/g;
-      var getCodePoint = (
-        // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-        String.prototype.codePointAt != null ? (
-          // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-          function(str) {
-            return str.codePointAt(0);
-          }
-        ) : (
-          // http://mathiasbynens.be/notes/javascript-encoding#surrogate-formulae
-          function(c) {
-            return (c.charCodeAt(0) - 55296) * 1024 + c.charCodeAt(1) - 56320 + 65536;
-          }
-        )
-      );
-      function singleCharReplacer(c) {
-        return "&#x" + (c.length > 1 ? getCodePoint(c) : c.charCodeAt(0)).toString(16).toUpperCase() + ";";
-      }
-      function getInverse(inverse, re) {
-        return function(data) {
-          return data.replace(re, function(name) {
-            return inverse[name];
-          }).replace(reNonASCII, singleCharReplacer);
-        };
-      }
-      var reEscapeChars = new RegExp(xmlReplacer.source + "|" + reNonASCII.source, "g");
-      function escape(data) {
-        return data.replace(reEscapeChars, singleCharReplacer);
-      }
-      exports.escape = escape;
-      function escapeUTF8(data) {
-        return data.replace(xmlReplacer, singleCharReplacer);
-      }
-      exports.escapeUTF8 = escapeUTF8;
-      function getASCIIEncoder(obj) {
-        return function(data) {
-          return data.replace(reEscapeChars, function(c) {
-            return obj[c] || singleCharReplacer(c);
-          });
-        };
-      }
-    }
-  });
-
-  // node_modules/dom-serializer/node_modules/entities/lib/index.js
-  var require_lib2 = __commonJS({
-    "node_modules/dom-serializer/node_modules/entities/lib/index.js"(exports) {
-      "use strict";
-      init_esbuild_process_shim();
-      Object.defineProperty(exports, "__esModule", { value: true });
-      exports.decodeXMLStrict = exports.decodeHTML5Strict = exports.decodeHTML4Strict = exports.decodeHTML5 = exports.decodeHTML4 = exports.decodeHTMLStrict = exports.decodeHTML = exports.decodeXML = exports.encodeHTML5 = exports.encodeHTML4 = exports.escapeUTF8 = exports.escape = exports.encodeNonAsciiHTML = exports.encodeHTML = exports.encodeXML = exports.encode = exports.decodeStrict = exports.decode = void 0;
-      var decode_1 = require_decode3();
-      var encode_1 = require_encode();
-      function decode(data, level) {
-        return (!level || level <= 0 ? decode_1.decodeXML : decode_1.decodeHTML)(data);
-      }
-      exports.decode = decode;
-      function decodeStrict(data, level) {
-        return (!level || level <= 0 ? decode_1.decodeXML : decode_1.decodeHTMLStrict)(data);
-      }
-      exports.decodeStrict = decodeStrict;
-      function encode(data, level) {
-        return (!level || level <= 0 ? encode_1.encodeXML : encode_1.encodeHTML)(data);
-      }
-      exports.encode = encode;
-      var encode_2 = require_encode();
-      Object.defineProperty(exports, "encodeXML", { enumerable: true, get: function() {
-        return encode_2.encodeXML;
-      } });
-      Object.defineProperty(exports, "encodeHTML", { enumerable: true, get: function() {
-        return encode_2.encodeHTML;
-      } });
-      Object.defineProperty(exports, "encodeNonAsciiHTML", { enumerable: true, get: function() {
-        return encode_2.encodeNonAsciiHTML;
-      } });
-      Object.defineProperty(exports, "escape", { enumerable: true, get: function() {
-        return encode_2.escape;
-      } });
-      Object.defineProperty(exports, "escapeUTF8", { enumerable: true, get: function() {
-        return encode_2.escapeUTF8;
-      } });
-      Object.defineProperty(exports, "encodeHTML4", { enumerable: true, get: function() {
-        return encode_2.encodeHTML;
-      } });
-      Object.defineProperty(exports, "encodeHTML5", { enumerable: true, get: function() {
-        return encode_2.encodeHTML;
-      } });
-      var decode_2 = require_decode3();
-      Object.defineProperty(exports, "decodeXML", { enumerable: true, get: function() {
-        return decode_2.decodeXML;
-      } });
-      Object.defineProperty(exports, "decodeHTML", { enumerable: true, get: function() {
-        return decode_2.decodeHTML;
-      } });
-      Object.defineProperty(exports, "decodeHTMLStrict", { enumerable: true, get: function() {
-        return decode_2.decodeHTMLStrict;
-      } });
-      Object.defineProperty(exports, "decodeHTML4", { enumerable: true, get: function() {
-        return decode_2.decodeHTML;
-      } });
-      Object.defineProperty(exports, "decodeHTML5", { enumerable: true, get: function() {
-        return decode_2.decodeHTML;
-      } });
-      Object.defineProperty(exports, "decodeHTML4Strict", { enumerable: true, get: function() {
-        return decode_2.decodeHTMLStrict;
-      } });
-      Object.defineProperty(exports, "decodeHTML5Strict", { enumerable: true, get: function() {
-        return decode_2.decodeHTMLStrict;
-      } });
-      Object.defineProperty(exports, "decodeXMLStrict", { enumerable: true, get: function() {
-        return decode_2.decodeXML;
-      } });
-    }
-  });
-
-  // node_modules/dom-serializer/foreignNames.json
-  var require_foreignNames = __commonJS({
-    "node_modules/dom-serializer/foreignNames.json"(exports, module) {
-      module.exports = {
-        elementNames: {
-          altglyph: "altGlyph",
-          altglyphdef: "altGlyphDef",
-          altglyphitem: "altGlyphItem",
-          animatecolor: "animateColor",
-          animatemotion: "animateMotion",
-          animatetransform: "animateTransform",
-          clippath: "clipPath",
-          feblend: "feBlend",
-          fecolormatrix: "feColorMatrix",
-          fecomponenttransfer: "feComponentTransfer",
-          fecomposite: "feComposite",
-          feconvolvematrix: "feConvolveMatrix",
-          fediffuselighting: "feDiffuseLighting",
-          fedisplacementmap: "feDisplacementMap",
-          fedistantlight: "feDistantLight",
-          fedropshadow: "feDropShadow",
-          feflood: "feFlood",
-          fefunca: "feFuncA",
-          fefuncb: "feFuncB",
-          fefuncg: "feFuncG",
-          fefuncr: "feFuncR",
-          fegaussianblur: "feGaussianBlur",
-          feimage: "feImage",
-          femerge: "feMerge",
-          femergenode: "feMergeNode",
-          femorphology: "feMorphology",
-          feoffset: "feOffset",
-          fepointlight: "fePointLight",
-          fespecularlighting: "feSpecularLighting",
-          fespotlight: "feSpotLight",
-          fetile: "feTile",
-          feturbulence: "feTurbulence",
-          foreignobject: "foreignObject",
-          glyphref: "glyphRef",
-          lineargradient: "linearGradient",
-          radialgradient: "radialGradient",
-          textpath: "textPath"
-        },
-        attributeNames: {
-          definitionurl: "definitionURL",
-          attributename: "attributeName",
-          attributetype: "attributeType",
-          basefrequency: "baseFrequency",
-          baseprofile: "baseProfile",
-          calcmode: "calcMode",
-          clippathunits: "clipPathUnits",
-          diffuseconstant: "diffuseConstant",
-          edgemode: "edgeMode",
-          filterunits: "filterUnits",
-          glyphref: "glyphRef",
-          gradienttransform: "gradientTransform",
-          gradientunits: "gradientUnits",
-          kernelmatrix: "kernelMatrix",
-          kernelunitlength: "kernelUnitLength",
-          keypoints: "keyPoints",
-          keysplines: "keySplines",
-          keytimes: "keyTimes",
-          lengthadjust: "lengthAdjust",
-          limitingconeangle: "limitingConeAngle",
-          markerheight: "markerHeight",
-          markerunits: "markerUnits",
-          markerwidth: "markerWidth",
-          maskcontentunits: "maskContentUnits",
-          maskunits: "maskUnits",
-          numoctaves: "numOctaves",
-          pathlength: "pathLength",
-          patterncontentunits: "patternContentUnits",
-          patterntransform: "patternTransform",
-          patternunits: "patternUnits",
-          pointsatx: "pointsAtX",
-          pointsaty: "pointsAtY",
-          pointsatz: "pointsAtZ",
-          preservealpha: "preserveAlpha",
-          preserveaspectratio: "preserveAspectRatio",
-          primitiveunits: "primitiveUnits",
-          refx: "refX",
-          refy: "refY",
-          repeatcount: "repeatCount",
-          repeatdur: "repeatDur",
-          requiredextensions: "requiredExtensions",
-          requiredfeatures: "requiredFeatures",
-          specularconstant: "specularConstant",
-          specularexponent: "specularExponent",
-          spreadmethod: "spreadMethod",
-          startoffset: "startOffset",
-          stddeviation: "stdDeviation",
-          stitchtiles: "stitchTiles",
-          surfacescale: "surfaceScale",
-          systemlanguage: "systemLanguage",
-          tablevalues: "tableValues",
-          targetx: "targetX",
-          targety: "targetY",
-          textlength: "textLength",
-          viewbox: "viewBox",
-          viewtarget: "viewTarget",
-          xchannelselector: "xChannelSelector",
-          ychannelselector: "yChannelSelector",
-          zoomandpan: "zoomAndPan"
-        }
-      };
-    }
-  });
-
-  // node_modules/dom-serializer/index.js
-  var require_dom_serializer = __commonJS({
-    "node_modules/dom-serializer/index.js"(exports, module) {
-      init_esbuild_process_shim();
-      var ElementType = require_lib();
-      var entities = require_lib2();
-      var foreignNames = require_foreignNames();
-      foreignNames.elementNames.__proto__ = null;
-      foreignNames.attributeNames.__proto__ = null;
-      var unencodedElements = {
-        __proto__: null,
-        style: true,
-        script: true,
-        xmp: true,
-        iframe: true,
-        noembed: true,
-        noframes: true,
-        plaintext: true,
-        noscript: true
-      };
-      function formatAttrs(attributes, opts) {
-        if (!attributes) return;
-        var output = "";
-        var value;
-        for (var key in attributes) {
-          value = attributes[key];
-          if (output) {
-            output += " ";
-          }
-          if (opts.xmlMode === "foreign") {
-            key = foreignNames.attributeNames[key] || key;
-          }
-          output += key;
-          if (value !== null && value !== "" || opts.xmlMode) {
-            output += '="' + (opts.decodeEntities ? entities.encodeXML(value) : value.replace(/\"/g, "&quot;")) + '"';
-          }
-        }
-        return output;
-      }
-      var singleTag = {
-        __proto__: null,
-        area: true,
-        base: true,
-        basefont: true,
-        br: true,
-        col: true,
-        command: true,
-        embed: true,
-        frame: true,
-        hr: true,
-        img: true,
-        input: true,
-        isindex: true,
-        keygen: true,
-        link: true,
-        meta: true,
-        param: true,
-        source: true,
-        track: true,
-        wbr: true
-      };
-      var render = module.exports = function(dom, opts) {
-        if (!Array.isArray(dom) && !dom.cheerio) dom = [dom];
-        opts = opts || {};
-        var output = "";
-        for (var i = 0; i < dom.length; i++) {
-          var elem = dom[i];
-          if (elem.type === "root") output += render(elem.children, opts);
-          else if (ElementType.isTag(elem)) output += renderTag(elem, opts);
-          else if (elem.type === ElementType.Directive)
-            output += renderDirective(elem);
-          else if (elem.type === ElementType.Comment) output += renderComment(elem);
-          else if (elem.type === ElementType.CDATA) output += renderCdata(elem);
-          else output += renderText(elem, opts);
-        }
-        return output;
-      };
-      var foreignModeIntegrationPoints = [
-        "mi",
-        "mo",
-        "mn",
-        "ms",
-        "mtext",
-        "annotation-xml",
-        "foreignObject",
-        "desc",
-        "title"
-      ];
-      function renderTag(elem, opts) {
-        if (opts.xmlMode === "foreign") {
-          elem.name = foreignNames.elementNames[elem.name] || elem.name;
-          if (elem.parent && foreignModeIntegrationPoints.indexOf(elem.parent.name) >= 0)
-            opts = Object.assign({}, opts, { xmlMode: false });
-        }
-        if (!opts.xmlMode && ["svg", "math"].indexOf(elem.name) >= 0) {
-          opts = Object.assign({}, opts, { xmlMode: "foreign" });
-        }
-        var tag = "<" + elem.name;
-        var attribs = formatAttrs(elem.attribs, opts);
-        if (attribs) {
-          tag += " " + attribs;
-        }
-        if (opts.xmlMode && (!elem.children || elem.children.length === 0)) {
-          tag += "/>";
-        } else {
-          tag += ">";
-          if (elem.children) {
-            tag += render(elem.children, opts);
-          }
-          if (!singleTag[elem.name] || opts.xmlMode) {
-            tag += "</" + elem.name + ">";
-          }
-        }
-        return tag;
-      }
-      function renderDirective(elem) {
-        return "<" + elem.data + ">";
-      }
-      function renderText(elem, opts) {
-        var data = elem.data || "";
-        if (opts.decodeEntities && !(elem.parent && elem.parent.name in unencodedElements)) {
-          data = entities.encodeXML(data);
-        }
-        return data;
-      }
-      function renderCdata(elem) {
-        return "<![CDATA[" + elem.children[0].data + "]]>";
-      }
-      function renderComment(elem) {
-        return "<!--" + elem.data + "-->";
-      }
-    }
-  });
-
-  // node_modules/domutils/lib/stringify.js
-  var require_stringify = __commonJS({
-    "node_modules/domutils/lib/stringify.js"(exports, module) {
-      init_esbuild_process_shim();
-      var ElementType = require_domelementtype();
-      var getOuterHTML = require_dom_serializer();
-      var isTag = ElementType.isTag;
-      module.exports = {
-        getInnerHTML,
-        getOuterHTML,
-        getText
-      };
-      function getInnerHTML(elem, opts) {
-        return elem.children ? elem.children.map(function(elem2) {
-          return getOuterHTML(elem2, opts);
-        }).join("") : "";
-      }
-      function getText(elem) {
-        if (Array.isArray(elem)) return elem.map(getText).join("");
-        if (isTag(elem)) return elem.name === "br" ? "\n" : getText(elem.children);
-        if (elem.type === ElementType.CDATA) return getText(elem.children);
-        if (elem.type === ElementType.Text) return elem.data;
-        return "";
-      }
-    }
-  });
-
-  // node_modules/domutils/lib/traversal.js
-  var require_traversal = __commonJS({
-    "node_modules/domutils/lib/traversal.js"(exports) {
-      init_esbuild_process_shim();
-      var getChildren = exports.getChildren = function(elem) {
-        return elem.children;
-      };
-      var getParent = exports.getParent = function(elem) {
-        return elem.parent;
-      };
-      exports.getSiblings = function(elem) {
-        var parent = getParent(elem);
-        return parent ? getChildren(parent) : [elem];
-      };
-      exports.getAttributeValue = function(elem, name) {
-        return elem.attribs && elem.attribs[name];
-      };
-      exports.hasAttrib = function(elem, name) {
-        return !!elem.attribs && hasOwnProperty.call(elem.attribs, name);
-      };
-      exports.getName = function(elem) {
-        return elem.name;
-      };
-    }
-  });
-
-  // node_modules/domutils/lib/manipulation.js
-  var require_manipulation = __commonJS({
-    "node_modules/domutils/lib/manipulation.js"(exports) {
-      init_esbuild_process_shim();
-      exports.removeElement = function(elem) {
-        if (elem.prev) elem.prev.next = elem.next;
-        if (elem.next) elem.next.prev = elem.prev;
-        if (elem.parent) {
-          var childs = elem.parent.children;
-          childs.splice(childs.lastIndexOf(elem), 1);
-        }
-      };
-      exports.replaceElement = function(elem, replacement) {
-        var prev = replacement.prev = elem.prev;
-        if (prev) {
-          prev.next = replacement;
-        }
-        var next = replacement.next = elem.next;
-        if (next) {
-          next.prev = replacement;
-        }
-        var parent = replacement.parent = elem.parent;
-        if (parent) {
-          var childs = parent.children;
-          childs[childs.lastIndexOf(elem)] = replacement;
-        }
-      };
-      exports.appendChild = function(elem, child) {
-        child.parent = elem;
-        if (elem.children.push(child) !== 1) {
-          var sibling = elem.children[elem.children.length - 2];
-          sibling.next = child;
-          child.prev = sibling;
-          child.next = null;
-        }
-      };
-      exports.append = function(elem, next) {
-        var parent = elem.parent, currNext = elem.next;
-        next.next = currNext;
-        next.prev = elem;
-        elem.next = next;
-        next.parent = parent;
-        if (currNext) {
-          currNext.prev = next;
-          if (parent) {
-            var childs = parent.children;
-            childs.splice(childs.lastIndexOf(currNext), 0, next);
-          }
-        } else if (parent) {
-          parent.children.push(next);
-        }
-      };
-      exports.prepend = function(elem, prev) {
-        var parent = elem.parent;
-        if (parent) {
-          var childs = parent.children;
-          childs.splice(childs.lastIndexOf(elem), 0, prev);
-        }
-        if (elem.prev) {
-          elem.prev.next = prev;
-        }
-        prev.parent = parent;
-        prev.prev = elem.prev;
-        prev.next = elem;
-        elem.prev = prev;
-      };
-    }
-  });
-
-  // node_modules/domutils/lib/querying.js
-  var require_querying = __commonJS({
-    "node_modules/domutils/lib/querying.js"(exports, module) {
-      init_esbuild_process_shim();
-      var isTag = require_domelementtype().isTag;
-      module.exports = {
-        filter: filter2,
-        find: find2,
-        findOneChild,
-        findOne,
-        existsOne,
-        findAll
-      };
-      function filter2(test, element, recurse, limit) {
-        if (!Array.isArray(element)) element = [element];
-        if (typeof limit !== "number" || !isFinite(limit)) {
-          limit = Infinity;
-        }
-        return find2(test, element, recurse !== false, limit);
-      }
-      function find2(test, elems, recurse, limit) {
-        var result2 = [], childs;
-        for (var i = 0, j = elems.length; i < j; i++) {
-          if (test(elems[i])) {
-            result2.push(elems[i]);
-            if (--limit <= 0) break;
-          }
-          childs = elems[i].children;
-          if (recurse && childs && childs.length > 0) {
-            childs = find2(test, childs, recurse, limit);
-            result2 = result2.concat(childs);
-            limit -= childs.length;
-            if (limit <= 0) break;
-          }
-        }
-        return result2;
-      }
-      function findOneChild(test, elems) {
-        for (var i = 0, l = elems.length; i < l; i++) {
-          if (test(elems[i])) return elems[i];
-        }
-        return null;
-      }
-      function findOne(test, elems) {
-        var elem = null;
-        for (var i = 0, l = elems.length; i < l && !elem; i++) {
-          if (!isTag(elems[i])) {
-            continue;
-          } else if (test(elems[i])) {
-            elem = elems[i];
-          } else if (elems[i].children.length > 0) {
-            elem = findOne(test, elems[i].children);
-          }
-        }
-        return elem;
-      }
-      function existsOne(test, elems) {
-        for (var i = 0, l = elems.length; i < l; i++) {
-          if (isTag(elems[i]) && (test(elems[i]) || elems[i].children.length > 0 && existsOne(test, elems[i].children))) {
-            return true;
-          }
-        }
-        return false;
-      }
-      function findAll(test, rootElems) {
-        var result2 = [];
-        var stack = rootElems.slice();
-        while (stack.length) {
-          var elem = stack.shift();
-          if (!isTag(elem)) continue;
-          if (elem.children && elem.children.length > 0) {
-            stack.unshift.apply(stack, elem.children);
-          }
-          if (test(elem)) result2.push(elem);
-        }
-        return result2;
-      }
-    }
-  });
-
-  // node_modules/domutils/lib/legacy.js
-  var require_legacy3 = __commonJS({
-    "node_modules/domutils/lib/legacy.js"(exports) {
-      init_esbuild_process_shim();
-      var ElementType = require_domelementtype();
-      var isTag = exports.isTag = ElementType.isTag;
-      exports.testElement = function(options, element) {
-        for (var key in options) {
-          if (!options.hasOwnProperty(key)) ;
-          else if (key === "tag_name") {
-            if (!isTag(element) || !options.tag_name(element.name)) {
-              return false;
-            }
-          } else if (key === "tag_type") {
-            if (!options.tag_type(element.type)) return false;
-          } else if (key === "tag_contains") {
-            if (isTag(element) || !options.tag_contains(element.data)) {
-              return false;
-            }
-          } else if (!element.attribs || !options[key](element.attribs[key])) {
-            return false;
-          }
-        }
-        return true;
-      };
-      var Checks = {
-        tag_name: function(name) {
-          if (typeof name === "function") {
-            return function(elem) {
-              return isTag(elem) && name(elem.name);
-            };
-          } else if (name === "*") {
-            return isTag;
-          } else {
-            return function(elem) {
-              return isTag(elem) && elem.name === name;
-            };
-          }
-        },
-        tag_type: function(type) {
-          if (typeof type === "function") {
-            return function(elem) {
-              return type(elem.type);
-            };
-          } else {
-            return function(elem) {
-              return elem.type === type;
-            };
-          }
-        },
-        tag_contains: function(data) {
-          if (typeof data === "function") {
-            return function(elem) {
-              return !isTag(elem) && data(elem.data);
-            };
-          } else {
-            return function(elem) {
-              return !isTag(elem) && elem.data === data;
-            };
-          }
-        }
-      };
-      function getAttribCheck(attrib, value) {
-        if (typeof value === "function") {
-          return function(elem) {
-            return elem.attribs && value(elem.attribs[attrib]);
-          };
-        } else {
-          return function(elem) {
-            return elem.attribs && elem.attribs[attrib] === value;
-          };
-        }
-      }
-      function combineFuncs(a, b) {
-        return function(elem) {
-          return a(elem) || b(elem);
-        };
-      }
-      exports.getElements = function(options, element, recurse, limit) {
-        var funcs = Object.keys(options).map(function(key) {
-          var value = options[key];
-          return key in Checks ? Checks[key](value) : getAttribCheck(key, value);
-        });
-        return funcs.length === 0 ? [] : this.filter(
-          funcs.reduce(combineFuncs),
-          element,
-          recurse,
-          limit
-        );
-      };
-      exports.getElementById = function(id, element, recurse) {
-        if (!Array.isArray(element)) element = [element];
-        return this.findOne(getAttribCheck("id", id), element, recurse !== false);
-      };
-      exports.getElementsByTagName = function(name, element, recurse, limit) {
-        return this.filter(Checks.tag_name(name), element, recurse, limit);
-      };
-      exports.getElementsByTagType = function(type, element, recurse, limit) {
-        return this.filter(Checks.tag_type(type), element, recurse, limit);
-      };
-    }
-  });
-
-  // node_modules/domutils/lib/helpers.js
-  var require_helpers = __commonJS({
-    "node_modules/domutils/lib/helpers.js"(exports) {
-      init_esbuild_process_shim();
-      exports.removeSubsets = function(nodes) {
-        var idx = nodes.length, node, ancestor, replace;
-        while (--idx > -1) {
-          node = ancestor = nodes[idx];
-          nodes[idx] = null;
-          replace = true;
-          while (ancestor) {
-            if (nodes.indexOf(ancestor) > -1) {
-              replace = false;
-              nodes.splice(idx, 1);
-              break;
-            }
-            ancestor = ancestor.parent;
-          }
-          if (replace) {
-            nodes[idx] = node;
-          }
-        }
-        return nodes;
-      };
-      var POSITION = {
-        DISCONNECTED: 1,
-        PRECEDING: 2,
-        FOLLOWING: 4,
-        CONTAINS: 8,
-        CONTAINED_BY: 16
-      };
-      var comparePos = exports.compareDocumentPosition = function(nodeA, nodeB) {
-        var aParents = [];
-        var bParents = [];
-        var current, sharedParent, siblings, aSibling, bSibling, idx;
-        if (nodeA === nodeB) {
-          return 0;
-        }
-        current = nodeA;
-        while (current) {
-          aParents.unshift(current);
-          current = current.parent;
-        }
-        current = nodeB;
-        while (current) {
-          bParents.unshift(current);
-          current = current.parent;
-        }
-        idx = 0;
-        while (aParents[idx] === bParents[idx]) {
-          idx++;
-        }
-        if (idx === 0) {
-          return POSITION.DISCONNECTED;
-        }
-        sharedParent = aParents[idx - 1];
-        siblings = sharedParent.children;
-        aSibling = aParents[idx];
-        bSibling = bParents[idx];
-        if (siblings.indexOf(aSibling) > siblings.indexOf(bSibling)) {
-          if (sharedParent === nodeB) {
-            return POSITION.FOLLOWING | POSITION.CONTAINED_BY;
-          }
-          return POSITION.FOLLOWING;
-        } else {
-          if (sharedParent === nodeA) {
-            return POSITION.PRECEDING | POSITION.CONTAINS;
-          }
-          return POSITION.PRECEDING;
-        }
-      };
-      exports.uniqueSort = function(nodes) {
-        var idx = nodes.length, node, position;
-        nodes = nodes.slice();
-        while (--idx > -1) {
-          node = nodes[idx];
-          position = nodes.indexOf(node);
-          if (position > -1 && position < idx) {
-            nodes.splice(idx, 1);
-          }
-        }
-        nodes.sort(function(a, b) {
-          var relative = comparePos(a, b);
-          if (relative & POSITION.PRECEDING) {
-            return -1;
-          } else if (relative & POSITION.FOLLOWING) {
-            return 1;
-          }
-          return 0;
-        });
-        return nodes;
-      };
-    }
-  });
-
-  // node_modules/domutils/index.js
-  var require_domutils = __commonJS({
-    "node_modules/domutils/index.js"(exports, module) {
-      init_esbuild_process_shim();
-      var DomUtils = module.exports;
-      [
-        require_stringify(),
-        require_traversal(),
-        require_manipulation(),
-        require_querying(),
-        require_legacy3(),
-        require_helpers()
-      ].forEach(function(ext) {
-        Object.keys(ext).forEach(function(key) {
-          DomUtils[key] = ext[key].bind(DomUtils);
-        });
-      });
-    }
-  });
-
-  // src/dom.ts
-  var require_dom = __commonJS({
-    "src/dom.ts"(exports, module) {
-      "use strict";
-      init_esbuild_process_shim();
-      var ElementType = require_domelementtype();
-      var htmlparser = {
-        Parser: require_Parser(),
-        DomHandler: require_domhandler()
-      };
-      var domutils = require_domutils();
-      var _4 = require_underscore_plus();
-      var parseDOM = function(string, options) {
-        if (!options) {
-          options = {
-            decodeEntities: true,
-            lowerCaseTags: true,
-            xmlMode: true
-          };
-        }
-        let out = null;
-        const handler = new htmlparser.DomHandler(function(error, parsedDOM) {
-          if (error) {
-            throw error;
-          } else {
-            return out = parsedDOM;
-          }
-        });
-        const parser = new htmlparser.Parser(handler, options);
-        parser.write(string);
-        parser.done();
-        return out;
-      };
-      var createElement = function(tagName, attribs) {
-        if (attribs == null) {
-          attribs = {};
-        }
-        return {
-          type: ElementType.Tag,
-          name: tagName.toLowerCase(),
-          attribs,
-          children: []
-        };
-      };
-      var createTextNode = (text) => ({
-        type: ElementType.Text,
-        data: text
-      });
-      var cloneNode = function(node) {
-        const clone2 = Object.assign({}, node);
-        if (clone2.children) {
-          clone2.children = [];
-          for (var each2 of Array.from(node.children)) {
-            domutils.appendChild(clone2, cloneNode(each2));
-          }
-        }
-        return clone2;
-      };
-      var appendChild = (parent, child) => domutils.appendChild(parent, child);
-      var removeElement = (element) => domutils.removeElement(element);
-      var firstChild = (parent) => parent.children != null ? parent.children[0] : void 0;
-      var lastChild = function(parent) {
-        let children;
-        if (children = parent.children) {
-          return children[children.length - 1];
-        }
-        return null;
-      };
-      var parents = function(node) {
-        const nodes = [node];
-        while (node = node.parent) {
-          nodes.unshift(node);
-        }
-        return nodes;
-      };
-      var nextSibling = (node) => node.next;
-      var previousSibling = (node) => node.prev;
-      var shortestPath = function(node1, node2) {
-        if (node1 === node2) {
-          return [node1];
-        } else {
-          const parents1 = parents(node1);
-          const parents2 = parents(node2);
-          let commonDepth = 0;
-          while (parents1[commonDepth] === parents2[commonDepth]) {
-            commonDepth++;
-          }
-          parents1.splice(0, commonDepth - 1);
-          parents2.splice(0, commonDepth);
-          return parents1.concat(parents2);
-        }
-      };
-      var commonAncestor = function(node1, node2) {
-        if (node1 === node2) {
-          return [node1];
-        } else {
-          const parents1 = parents(node1);
-          const parents2 = parents(node2);
-          while (parents1[depth] === parents2[depth]) {
-            depth++;
-          }
-          return parents1[depth - 1];
-        }
-      };
-      var previousNode = function(node) {
-        let prev;
-        if (prev = previousSibling(node)) {
-          return lastDescendantNodeOrSelf(prev);
-        } else {
-          return node.parent || null;
-        }
-      };
-      var nextNode = function(node) {
-        let first2;
-        if (first2 = firstChild(node)) {
-          return first2;
-        } else {
-          let next = nextSibling(node);
-          if (next) {
-            return next;
-          } else {
-            let {
-              parent
-            } = node;
-            while (parent) {
-              next = nextSibling(parent);
-              if (next) {
-                return next;
-              }
-              ({
-                parent
-              } = parent);
-            }
-            return null;
-          }
-        }
-      };
-      var nodeNextBranch = function(node) {
-        let next;
-        if (next = nextSibling(node)) {
-          return next;
-        } else {
-          let p = node.parent;
-          while (p) {
-            if (next = nextSibling(p)) {
-              return next;
-            }
-            p = p.parent;
-          }
-          return null;
-        }
-      };
-      var lastDescendantNodeOrSelf = function(node) {
-        let last2 = lastChild(node);
-        let each2 = node;
-        while (last2) {
-          each2 = last2;
-          last2 = lastChild(each2);
-        }
-        return each2;
-      };
-      var getElementById = (id, element, recurse) => domutils.getElementById(id, element);
-      var getElementsByTagName = (name, element, recurse, limit) => domutils.getElementsByTagName(name, element, recurse, limit);
-      var normalizeDOM = function(element, skip) {
-        if (skip == null) {
-          skip = {};
-        }
-        if (skip[element.name]) {
-          return;
-        }
-        if ((element.children != null ? element.children.length : void 0) > 0) {
-          return Array.from(element.children.slice()).map((each2) => each2.type === ElementType.Text ? removeElement(each2) : normalizeDOM(each2, skip));
-        }
-      };
-      var prettyDOM = function(element, skip, trimEmpty, indent) {
-        if (skip == null) {
-          skip = {};
-        }
-        if (trimEmpty == null) {
-          trimEmpty = {};
-        }
-        if (indent == null) {
-          indent = "\n";
-        }
-        if (skip[element.name]) {
-          return;
-        }
-        if (element.children.length > 0) {
-          const childIndent = indent + "  ";
-          for (var each2 of Array.from(element.children.slice())) {
-            domutils.prepend(each2, createTextNode(childIndent));
-            prettyDOM(each2, skip, trimEmpty, childIndent);
-          }
-          return domutils.append(lastChild(element), createTextNode(indent));
-        }
-      };
-      var getInnerHTML = (node, options) => domutils.getInnerHTML(node, options);
-      var getOuterHTML = (node, options) => domutils.getOuterHTML(node, options);
-      var stopEventPropagation = function(commandListeners) {
-        const newCommandListeners = {};
-        for (var commandName in commandListeners) {
-          var commandListener = commandListeners[commandName];
-          ((commandListener2) => newCommandListeners[commandName] = function(event) {
-            event.stopPropagation();
-            return commandListener2.call(this, event);
-          })(commandListener);
-        }
-        return newCommandListeners;
-      };
-      module.exports = {
-        parseDOM,
-        createElement,
-        createTextNode,
-        cloneNode,
-        appendChild,
-        firstChild,
-        lastChild,
-        parents,
-        shortestPath,
-        commonAncestor,
-        previousNode,
-        nextNode,
-        nodeNextBranch,
-        lastDescendantNodeOrSelf,
-        getElementById,
-        getElementsByTagName,
-        normalizeDOM,
-        prettyDOM,
-        getInnerHTML,
-        getOuterHTML,
-        stopEventPropagation
-      };
-    }
-  });
-
-  // src/serializations/bml.ts
-  var require_bml = __commonJS({
-    "src/serializations/bml.ts"(exports, module) {
-      "use strict";
-      init_esbuild_process_shim();
-      var AttributedString = require_attributed_string();
-      var ElementType = require_domelementtype();
-      var { assert } = require_util();
-      var Birch = require_birch();
-      var Item = require_item();
-      var dom = require_dom();
-      var beginSerialization = function(items, options, context) {
-        context.html = dom.createElement("html", { xmlns: "http://www.w3.org/1999/xhtml" });
-        context.elementStack = [];
-        context.topElement = function() {
-          return this.elementStack[this.elementStack.length - 1];
-        };
-        context.popElement = function() {
-          return this.elementStack.pop();
-        };
-        context.pushElement = function(element) {
-          return this.elementStack.push(element);
-        };
-        const head = dom.createElement("head");
-        dom.appendChild(context.html, head);
-        const expandedIDs = options != null ? options.expandedIDs : void 0;
-        if (expandedIDs != null ? expandedIDs.length : void 0) {
-          const expandedMeta = dom.createElement(
-            "meta",
-            {
-              name: "expandedItems",
-              content: expandedIDs.join(" ")
-            }
-          );
-          dom.appendChild(head, expandedMeta);
-        }
-        const encodingMeta = dom.createElement("meta", { charset: "UTF-8" });
-        dom.appendChild(head, encodingMeta);
-        const body = dom.createElement("body");
-        dom.appendChild(context.html, body);
-        const rootUL = dom.createElement("ul", { id: Birch.RootID });
-        dom.appendChild(body, rootUL);
-        return context.pushElement(rootUL);
-      };
-      var beginSerializeItem = function(item, options, context) {
-        let parentElement = context.topElement();
-        if (parentElement.name === "li") {
-          context.popElement();
-          const ulElement = dom.createElement("ul");
-          dom.appendChild(parentElement, ulElement);
-          parentElement = ulElement;
-          context.pushElement(ulElement);
-        }
-        const liElement = dom.createElement("li", { id: item.id });
-        for (var eachName of Array.from(item.attributeNames)) {
-          var eachValue = item.getAttribute(eachName);
-          if (eachName !== "indent" || eachValue !== "1") {
-            liElement.attribs[eachName] = eachValue;
-          }
-        }
-        dom.appendChild(parentElement, liElement);
-        return context.pushElement(liElement);
-      };
-      var serializeItemBody = function(item, bodyAttributedString, options, context) {
-        const liElement = context.topElement();
-        const pElement = dom.createElement("p");
-        bodyAttributedString.toInlineBMLInContainer(pElement);
-        context.lastSerializedLI = liElement;
-        return dom.appendChild(liElement, pElement);
-      };
-      var endSerializeItem = (item, options, context) => context.popElement();
-      var endSerialization = function(options, context) {
-        dom.prettyDOM(context.html, { p: true });
-        const result2 = dom.getOuterHTML(
-          context.html,
-          {
-            decodeEntities: true,
-            lowerCaseTags: true,
-            xmlMode: true
-          }
-        );
-        return "<!DOCTYPE html>\n" + result2;
-      };
-      var deserializeItems = function(bmlString, outline, options) {
-        let left, left1, left2;
-        const parsedDOM = dom.parseDOM(bmlString);
-        const htmlElement = dom.getElementsByTagName("html", parsedDOM, false)[0];
-        const rootUL = (left = (left1 = (left2 = dom.getElementById(Birch.RootID, parsedDOM)) != null ? left2 : dom.getElementById("Birch.Root", parsedDOM)) != null ? left1 : dom.getElementById("Birch", parsedDOM)) != null ? left : dom.getElementById("Root", parsedDOM);
-        if (rootUL) {
-          rootUL.attribs["id"] = Birch.RootID;
-          dom.normalizeDOM(rootUL, { "p": true });
-          const expandedItemIDs = {};
-          const flatItems = [];
-          let eachLI = dom.firstChild(rootUL);
-          while (eachLI) {
-            createItem(outline, eachLI, 0, flatItems, function(oldID, newID) {
-              if (expandedItemIDs[oldID]) {
-                delete expandedItemIDs[oldID];
-              }
-              return expandedItemIDs[newID] = true;
-            });
-            eachLI = eachLI.next;
-          }
-          const items = Item.buildItemHiearchy(flatItems);
-          return items;
-        } else {
-          throw new Error('Could not find <ul id="Birch"> element.');
-        }
-      };
-      var createItem = function(outline, liOrRootUL, depth2, flatItems, remapIDCallback) {
-        const tagName = liOrRootUL.name;
-        if (tagName === "li") {
-          const p = dom.firstChild(liOrRootUL);
-          const pOrUL = dom.lastChild(liOrRootUL);
-          const pTagName = p != null ? p.name : void 0;
-          const pOrULTagName = pOrUL != null ? pOrUL.name : void 0;
-          assert(pTagName === "p", `Expected 'P', but got ${pTagName}`);
-          if (pTagName === pOrULTagName) {
-            assert(pOrUL === p, "Expect single 'P' child in 'LI'");
-          } else {
-            assert(pOrULTagName === "ul", `Expected 'UL', but got ${pOrULTagName}`);
-            assert(pOrUL.prev === p, "Expected previous sibling of 'UL' to be 'P'");
-          }
-          AttributedString.validateInlineBML(p);
-        } else if (tagName === "ul") {
-          assert(liOrRootUL.id === Birch.RootID);
-        } else {
-          assert(false, `Expected 'LI' or 'UL', but got ${tagName}`);
-        }
-        const P = dom.firstChild(liOrRootUL);
-        const UL = dom.lastChild(liOrRootUL);
-        const text = AttributedString.fromInlineBML(P.children);
-        const item = outline.createItem(text, liOrRootUL.attribs["id"], remapIDCallback);
-        flatItems.push(item);
-        if (liOrRootUL.attribs) {
-          for (var attributeName of Array.from(Object.keys(liOrRootUL.attribs))) {
-            if (attributeName !== "id") {
-              item.setAttribute(attributeName, liOrRootUL.attribs[attributeName]);
-            }
-          }
-        }
-        const itemIndent = item.indent || 1;
-        depth2 = depth2 + itemIndent;
-        item.indent = depth2;
-        if (P !== UL) {
-          let eachLI = dom.firstChild(UL);
-          while (eachLI) {
-            createItem(outline, eachLI, depth2, flatItems, remapIDCallback);
-            eachLI = eachLI.next;
-          }
-        }
-        return item;
-      };
-      module.exports = {
-        beginSerialization,
-        beginSerializeItem,
-        serializeItemBody,
-        endSerializeItem,
-        endSerialization,
-        deserializeItems
-      };
-    }
-  });
-
-  // src/serializations/opml.ts
-  var require_opml = __commonJS({
-    "src/serializations/opml.ts"(exports, module) {
-      "use strict";
-      init_esbuild_process_shim();
-      var htmlparser = {
-        Parser: require_Parser(),
-        DomHandler: require_domhandler()
-      };
-      var { assert } = require_util();
-      var _4 = require_underscore_plus();
-      var Item = require_item();
-      var dom = require_dom();
-      var beginSerialization = function(items, options, context) {
-        context.opml = dom.createElement("opml", { version: "2.0" });
-        context.elementStack = [];
-        context.topElement = function() {
-          return this.elementStack[this.elementStack.length - 1];
-        };
-        context.popElement = function() {
-          return this.elementStack.pop();
-        };
-        context.pushElement = function(element) {
-          return this.elementStack.push(element);
-        };
-        const headElement = dom.createElement("head");
-        const bodyElement = dom.createElement("body");
-        dom.appendChild(context.opml, headElement);
-        dom.appendChild(context.opml, bodyElement);
-        return context.pushElement(bodyElement);
-      };
-      var beginSerializeItem = function(item, options, context) {
-        const parentElement = context.topElement();
-        const outlineElement = dom.createElement("outline", { id: item.id });
-        for (var eachName of Array.from(item.attributeNames)) {
-          if (eachName !== "id" && eachName !== "text") {
-            var eachValue = item.getAttribute(eachName);
-            if (eachName !== "indent" || eachValue !== "1") {
-              outlineElement.attribs[eachName] = eachValue;
-            }
-          }
-        }
-        dom.appendChild(parentElement, outlineElement);
-        return context.pushElement(outlineElement);
-      };
-      var serializeItemBody = function(item, bodyAttributedString, options, context) {
-        const outlineElement = context.topElement();
-        return outlineElement.attribs["text"] = bodyAttributedString.toInlineBMLString();
-      };
-      var endSerializeItem = (item, options, context) => context.popElement();
-      var endSerialization = function(options, context) {
-        dom.prettyDOM(context.opml, { p: true });
-        return dom.getOuterHTML(
-          context.opml,
-          {
-            decodeEntities: true,
-            lowerCaseTags: true,
-            xmlMode: true
-          }
-        );
-      };
-      var deserializeItems = function(opmlString, outline, options) {
-        const parsedDOM = dom.parseDOM(opmlString);
-        const opmlElement = dom.getElementsByTagName("opml", parsedDOM, false)[0];
-        if (!opmlElement) {
-          throw new Error("Could not find <opml> element.");
-        }
-        const headElement = dom.getElementsByTagName("head", opmlElement.children, false)[0];
-        const bodyElement = dom.getElementsByTagName("body", opmlElement.children, false)[0];
-        if (bodyElement) {
-          dom.normalizeDOM(bodyElement);
-          const flatItems = [];
-          let eachOutline = dom.firstChild(bodyElement);
-          while (eachOutline) {
-            createItem(outline, eachOutline, 0, flatItems);
-            eachOutline = eachOutline.next;
-          }
-          const items = Item.buildItemHiearchy(flatItems);
-          return items;
-        } else {
-          throw new Error("Could not find <body> element.");
-        }
-      };
-      var createItem = function(outline, outlineElement, depth2, flatItems, remapIDCallback) {
-        assert(outlineElement.name === "outline", `Expected OUTLINE element but got ${outlineElement.tagName}`);
-        const item = outline.createItem("", outlineElement.attribs["id"]);
-        item.bodyHTMLString = outlineElement.attribs["text"] || "";
-        for (var each2 of Array.from(Object.keys(outlineElement.attribs))) {
-          if (each2 !== "id") {
-            item.setAttribute(each2, outlineElement.attribs[each2]);
-          }
-        }
-        const itemIndent = item.indent || 1;
-        depth2 = depth2 + itemIndent;
-        item.indent = depth2;
-        flatItems.push(item);
-        let eachOutline = dom.firstChild(outlineElement);
-        return (() => {
-          const result2 = [];
-          while (eachOutline) {
-            createItem(outline, eachOutline, depth2, flatItems, remapIDCallback);
-            result2.push(eachOutline = eachOutline.next);
-          }
-          return result2;
-        })();
-      };
-      module.exports = {
-        beginSerialization,
-        beginSerializeItem,
-        serializeItemBody,
-        endSerializeItem,
-        endSerialization,
-        deserializeItems
-      };
-    }
-  });
-
-  // src/serializations/taskpaper/tags.ts
-  var require_tags = __commonJS({
-    "src/serializations/taskpaper/tags.ts"(exports, module) {
-      "use strict";
-      init_esbuild_process_shim();
-      var Item = require_item();
-      var tagWordStartCharsRegex = /[A-Z_a-z\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u02FF\u0370-\u037D\u037F-\u1FFF\u200C-\u200D\u2070-\u218F\u2C00-\u2FEF\u3001-\uD7FF\uF900-\uFDCF\uFDF0-\uFFFD]/;
-      var tagWordCharsRegex = /[\-.0-9\u00B7\u0300-\u036F\u203F-\u2040]/;
-      var tagWordRegexString = `(?:${tagWordStartCharsRegex.source}|${tagWordCharsRegex.source})*`;
-      var tagValueRegex = /\(((?:\\\(|\\\)|[^()])*)\)/;
-      var tagValueRegexString = tagValueRegex.source;
-      var tagRegexString = `(^|\\s+)@(${tagWordRegexString})(?:${tagValueRegexString})?(?=\\s|$)`;
-      var tagRegex = new RegExp(tagRegexString, "g");
-      var trailingTagsRegex = new RegExp(`(${tagRegexString})+\\s*$`, "g");
-      var reservedTags = {
-        "data-id": true,
-        "data-text": true,
-        "data-type": true
-      };
-      var tagRange = function(text, tag) {
-        let result2 = void 0;
-        tag = "data-" + tag;
-        parseTags(text, function(eachTag, eachValue, eachMatch) {
-          if (tag === eachTag) {
-            return result2 = {
-              location: eachMatch.index,
-              length: eachMatch[0].length
-            };
-          }
-        });
-        return result2;
-      };
-      var encodeTag = function(tag, value) {
-        if (value) {
-          value = Item.objectToAttributeValueString(value);
-          value = value.replace(/\)/g, "\\)");
-          value = value.replace(/\(/g, "\\(");
-          return `@${tag}(${value})`;
-        } else {
-          return `@${tag}`;
-        }
-      };
-      var addTag = function(item, tag, value) {
-        let tagString = encodeTag(tag, value);
-        let range2 = tagRange(item.bodyString, tag);
-        if (!range2) {
-          range2 = {
-            location: item.bodyString.length,
-            length: 0
-          };
-        }
-        if (range2.location > 0 && !/\s+$/.test(item.bodyString)) {
-          tagString = " " + tagString;
-        }
-        return item.replaceBodyRange(range2.location, range2.length, tagString);
-      };
-      var removeTag = function(item, tag) {
-        let range2;
-        if (range2 = tagRange(item.bodyString, tag)) {
-          return item.replaceBodyRange(range2.location, range2.length, "");
-        }
-      };
-      var parseTags = function(text, callback) {
-        let trailingMatch;
-        const tags = {};
-        if (text.indexOf("@") !== -1) {
-          let match;
-          let foundTag = false;
-          while (match = tagRegex.exec(text)) {
-            foundTag = true;
-            var leadingSpace = match[1];
-            var tag = "data-" + match[2];
-            var value = match[3] != null ? match[3] : "";
-            if (tags[tag] == null && encodesAttributeName(tag)) {
-              value = value.replace(/\\\)/g, ")");
-              value = value.replace(/\\\(/g, "(");
-              tags[tag] = value;
-              if (callback) {
-                callback(tag, value, match);
-              }
-            }
-          }
-          if (foundTag) {
-            trailingMatch = text.match(trailingTagsRegex);
-          }
-        }
-        return {
-          tags,
-          trailingMatch
-        };
-      };
-      var syncTagAttributeToItemBody = function(item, attributeName, value) {
-        let tagName;
-        if (tagName = encodeNameForAttributeName(attributeName)) {
-          if (value != null) {
-            return addTag(item, tagName, value);
-          } else {
-            return removeTag(item, tagName);
-          }
-        }
-      };
-      var encodesAttributeName = (attributeName) => !reservedTags[attributeName] && attributeName.indexOf("data-") === 0;
-      var encodeNameForAttributeName = function(attributeName) {
-        if (encodesAttributeName(attributeName)) {
-          return attributeName.substr(5);
-        } else {
-          return null;
-        }
-      };
-      module.exports = {
-        syncTagAttributeToItemBody,
-        encodeNameForAttributeName,
-        encodesAttributeName,
-        tagRegex,
-        tagRange,
-        encodeTag,
-        parseTags
-      };
-    }
-  });
-
-  // src/serializations/taskpaper/smart-links.ts
-  var require_smart_links = __commonJS({
-    "src/serializations/taskpaper/smart-links.ts"(exports, module) {
-      "use strict";
-      init_esbuild_process_shim();
-      var emailRegex = /\b[A-Z0-9\._%+\-]+@[A-Z0-9\.\-]+\.[A-Z]{2,8}\b/gi;
-      var pathRegex = /(?:^|\s)(\~?\.?\/(?:\\\s|[^\0 ])+)/gi;
-      var webRegex = /\b(?:([a-z][\w\-]+:(?:\/{1,3}|[a-z0-9%.])|www\d{0,3}[.])(?:[^\s()<>]+|\([^\s()<>]+\))+(?:\([^\s()<>]+\)|[^`!()\[\]{};:'".,<>?«»“”‘’\s]))/gi;
-      var highlightLinks = function(item) {
-        let linkIndex, linkText, match;
-        const {
-          bodyString
-        } = item;
-        if (bodyString.indexOf("@") !== -1) {
-          while (match = emailRegex.exec(bodyString)) {
-            linkIndex = match.index;
-            linkText = bodyString.substring(linkIndex, linkIndex + match[0].length);
-            if (bodyString[linkIndex - 1] !== ":") {
-              item.addBodyHighlightAttributesInRange({ link: "mailto:" + linkText }, linkIndex, linkText.length);
-            }
-          }
-        }
-        if (bodyString.indexOf("/") !== -1) {
-          while (match = pathRegex.exec(bodyString)) {
-            linkIndex = match.index;
-            linkText = match[1];
-            linkIndex += match[0].length - match[1].length;
-            item.addBodyHighlightAttributesInRange({ link: "path:" + linkText.replace(/\\ /g, " ") }, linkIndex, linkText.length);
-          }
-        }
-        return (() => {
-          const result2 = [];
-          while (match = webRegex.exec(bodyString)) {
-            linkIndex = match.index;
-            linkText = bodyString.substring(linkIndex, linkIndex + match[0].length);
-            var linkTarget = linkText;
-            if (linkText.indexOf("www") === 0) {
-              linkTarget = "http://" + linkText;
-            }
-            result2.push(item.addBodyHighlightAttributesInRange({ link: linkTarget }, linkIndex, linkText.length));
-          }
-          return result2;
-        })();
-      };
-      module.exports = { highlightLinks };
-    }
-  });
-
-  // src/serializations/taskpaper/types.ts
-  var require_types = __commonJS({
-    "src/serializations/taskpaper/types.ts"(exports, module) {
-      "use strict";
-      init_esbuild_process_shim();
-      var tagsHelper = require_tags();
-      var taskRegex = /^\-\s/;
-      var projectRegex = /:$/;
-      var parseType = function(contentString) {
-        if (contentString.match(taskRegex)) {
-          return "task";
-        } else if (contentString.match(projectRegex)) {
-          return "project";
-        } else {
-          return "note";
-        }
-      };
-      var syncTypeAttributeToItemBody = function(item, newType, oldType) {
-        let trailingTagsLength;
-        let left;
-        let left1;
-        switch (oldType) {
-          case "project":
-            trailingTagsLength = (left = __guard__(tagsHelper.parseTags(item.bodyString).trailingMatch, (x) => x[0].length)) != null ? left : 0;
-            item.replaceBodyRange(item.bodyString.length - (1 + trailingTagsLength), 1, "");
-            break;
-          case "task":
-            item.replaceBodyRange(0, 2, "");
-            break;
-        }
-        switch (newType) {
-          case "project":
-            trailingTagsLength = (left1 = __guard__(tagsHelper.parseTags(item.bodyString).trailingMatch, (x1) => x1[0].length)) != null ? left1 : 0;
-            return item.replaceBodyRange(item.bodyString.length - trailingTagsLength, 0, ":");
-          case "task":
-            return item.replaceBodyRange(0, 0, "- ");
-        }
-      };
-      module.exports = {
-        taskRegex,
-        projectRegex,
-        parseType,
-        syncTypeAttributeToItemBody
-      };
-      function __guard__(value, transform) {
-        return typeof value !== "undefined" && value !== null ? transform(value) : void 0;
-      }
-    }
-  });
-
-  // src/serializations/taskpaper/change-delegate.ts
-  var require_change_delegate = __commonJS({
-    "src/serializations/taskpaper/change-delegate.ts"(exports, module) {
-      "use strict";
-      init_esbuild_process_shim();
-      var smartLinks = require_smart_links();
-      var typesHelper = require_types();
-      var tagsHelper = require_tags();
-      var processItemDidChangeAttribute = function(item, attribute, value, oldValue) {
-        const startBodyString = item.bodyString;
-        if (attribute === "data-type") {
-          typesHelper.syncTypeAttributeToItemBody(item, value, oldValue);
-        } else if (tagsHelper.encodesAttributeName(attribute)) {
-          tagsHelper.syncTagAttributeToItemBody(item, attribute, value);
-        }
-        if (startBodyString !== item.bodyString) {
-          return highlightItemBody(item);
-        }
-      };
-      var processItemDidChangeBody = function(item, oldBody) {
-        let contentString, tag;
-        const oldTags = tagsHelper.parseTags(oldBody).tags;
-        const newTagMatches = [];
-        const parseResults = tagsHelper.parseTags(item.bodyString, (tag2, value, match) => newTagMatches.push({
-          tag: tag2,
-          value,
-          match
-        }));
-        const newTags = parseResults.tags;
-        const {
-          bodyString
-        } = item;
-        if (parseResults.trailingMatch) {
-          contentString = bodyString.substr(0, bodyString.length - parseResults.trailingMatch[0].length);
-        } else {
-          contentString = bodyString;
-        }
-        const type = typesHelper.parseType(contentString);
-        item.setAttribute("data-type", type);
-        highlightItemBody(item, type, newTags, newTagMatches, contentString);
-        for (tag in oldTags) {
-          if (newTags[tag] == null) {
-            item.removeAttribute(tag);
-          }
-        }
-        return (() => {
-          const result2 = [];
-          for (tag in newTags) {
-            if (newTags[tag] !== oldTags[tag]) {
-              result2.push(item.setAttribute(tag, newTags[tag]));
-            } else {
-              result2.push(void 0);
-            }
-          }
-          return result2;
-        })();
-      };
-      var highlightItemBody = function(item, type, tags, tagMatches, contentString) {
-        let length;
-        const {
-          bodyString
-        } = item;
-        if (!tags) {
-          tagMatches = [];
-          const parseResults = tagsHelper.parseTags(bodyString, (tag2, value2, match2) => tagMatches.push({
-            tag: tag2,
-            value: value2,
-            match: match2
-          }));
-          ({
-            tags
-          } = parseResults);
-          if (parseResults.trailingMatch) {
-            contentString = bodyString.substr(0, bodyString.length - parseResults.trailingMatch[0].length);
-          } else {
-            contentString = bodyString;
-          }
-        }
-        for (var each2 of Array.from(tagMatches)) {
-          var {
-            tag
-          } = each2;
-          var {
-            value
-          } = each2;
-          var {
-            match
-          } = each2;
-          var leadingSpace = match[1];
-          var start = match.index + leadingSpace.length;
-          length = match[0].length - leadingSpace.length;
-          item.addBodyHighlightAttributeInRange("tag", tag, start, length);
-          var encodedTagName = tagsHelper.encodeNameForAttributeName(tag);
-          var attributes = { tagname: tag, link: `filter://@${encodedTagName}` };
-          item.addBodyHighlightAttributesInRange(attributes, start, match[2].length + 1);
-          if (value != null ? value.length : void 0) {
-            if (value.indexOf(",") !== -1) {
-              var tagValueItemOffset = 0;
-              for (var eachTagValue of Array.from(value.split(","))) {
-                if (eachTagValue.length > 0) {
-                  var eachTagQuotedValue = `"${eachTagValue.trim()}"`;
-                  attributes = { tagvalue: eachTagValue, link: `filter://@${encodedTagName} contains[l] ${eachTagQuotedValue}` };
-                  item.addBodyHighlightAttributesInRange(attributes, start + 1 + match[2].length + 1 + tagValueItemOffset, eachTagValue.length);
-                }
-                tagValueItemOffset += eachTagValue.length + 1;
-              }
-            } else {
-              attributes = { tagvalue: value, link: `filter://@${encodedTagName} = "${value}"` };
-              item.addBodyHighlightAttributesInRange(attributes, start + 1 + match[2].length + 1, value.length);
-            }
-          }
-        }
-        if (type == null) {
-          type = typesHelper.parseType(contentString);
-        }
-        if (type === "task") {
-          item.addBodyHighlightAttributesInRange({ link: "button://toggledone", lead: "" }, 0, 1);
-          if (contentString.length > 2) {
-            item.addBodyHighlightAttributeInRange("content", "", 2, contentString.length - 2);
-          }
-        } else if (type === "project") {
-          if (contentString.length > 1) {
-            item.addBodyHighlightAttributeInRange("content", "", 0, contentString.length - 1);
-          }
-        } else {
-          if (contentString) {
-            item.addBodyHighlightAttributeInRange("content", "", 0, contentString.length);
-          }
-        }
-        return smartLinks.highlightLinks(item);
-      };
-      module.exports = {
-        processItemDidChangeBody,
-        processItemDidChangeAttribute
-      };
-    }
-  });
-
-  // src/serializations/text.ts
-  var require_text = __commonJS({
-    "src/serializations/text.ts"(exports, module) {
-      "use strict";
-      init_esbuild_process_shim();
-      var { repeat } = require_util();
-      var Item = require_item();
-      var beginSerialization = (items, options, context) => context.lines = [];
-      var beginSerializeItem = function(item, options, context) {
-      };
-      var serializeItemBody = (item, bodyAttributedString, options, context) => context.lines.push(repeat("	", item.depth - options.baseDepth) + bodyAttributedString.string);
-      var endSerializeItem = function(item, options, context) {
-      };
-      var emptyEncodeLastItem = (options, context) => context.lines.push("");
-      var endSerialization = (options, context) => context.lines.join("\n");
-      var deserializeItem = function(text, outline) {
-        const item = outline.createItem();
-        const indent = text.match(/^\t*/)[0].length + 1;
-        const body = text.substring(indent - 1);
-        item.indent = indent;
-        item.bodyString = body;
-        return item;
-      };
-      var _parseLinesAndNormalizeIndentation = function(text) {
-        let lines = text.split("\n");
-        if (lines.length > 1) {
-          let length;
-          let spacesPerTab = Number.MAX_VALUE;
-          for (var each2 of Array.from(lines)) {
-            ({
-              length
-            } = each2);
-            var count = 0;
-            var i = 0;
-            while (i < length) {
-              var char = each2[i];
-              if (char === " ") {
-                count++;
-              } else if (char === "	") {
-                if (count > 0) {
-                  spacesPerTab = Math.min(spacesPerTab, count);
-                }
-                count = 0;
-              } else {
-                break;
-              }
-              i++;
-            }
-            if (count > 0) {
-              spacesPerTab = Math.min(spacesPerTab, count);
-            }
-          }
-          if (spacesPerTab !== Number.MAX_VALUE) {
-            text = lines.join("\n");
-            const leadingSpacesRegex = new RegExp("^( {" + spacesPerTab + "})+", "gm");
-            text = text.replace(leadingSpacesRegex, (matchText) => Array(1 + matchText.length / spacesPerTab).join("	"));
-            text = text.replace(/^\s+/gm, function(matchText) {
-              const index = matchText.indexOf(" ");
-              if (index !== -1) {
-                return matchText.substr(0, index);
-              } else {
-                return matchText;
-              }
-            });
-            lines = text.split("\n");
-          }
-        }
-        return lines;
-      };
-      var deserializeItems = function(text, outline, options, deserializeItemCallback) {
-        let eachEmpty;
-        if (options == null) {
-          options = {};
-        }
-        if (deserializeItemCallback == null) {
-          deserializeItemCallback = deserializeItem;
-        }
-        const lines = _parseLinesAndNormalizeIndentation(text);
-        const flatItems = [];
-        let emptyLines = [];
-        for (var eachLine of Array.from(lines)) {
-          var eachItem = deserializeItemCallback(eachLine, outline);
-          flatItems.push(eachItem);
-          if (/^\s*$/.test(eachLine)) {
-            emptyLines.push(eachItem);
-          } else {
-            if (emptyLines.length) {
-              var eachItemIndent = eachItem.indent;
-              for (eachEmpty of Array.from(emptyLines)) {
-                if (eachEmpty.indent < eachItemIndent) {
-                  eachEmpty.indent = eachItemIndent;
-                }
-              }
-              emptyLines = [];
-            }
-          }
-        }
-        if (emptyLines.length) {
-          for (eachEmpty of Array.from(emptyLines)) {
-            eachEmpty.indent = 1;
-          }
-        }
-        const roots = Item.buildItemHiearchy(flatItems);
-        return roots;
-      };
-      module.exports = {
-        beginSerialization,
-        beginSerializeItem,
-        serializeItemBody,
-        endSerializeItem,
-        endSerialization,
-        emptyEncodeLastItem,
-        deserializeItems
-      };
-    }
-  });
-
-  // src/serializations/taskpaper/index.ts
-  var require_taskpaper = __commonJS({
-    "src/serializations/taskpaper/index.ts"(exports, module) {
-      "use strict";
-      init_esbuild_process_shim();
-      var tagsHelper = require_tags();
-      var changeDelegate = require_change_delegate();
-      var { repeat } = require_util();
-      var text = require_text();
-      var serializeItemBody = function(item, bodyAttributedString, options, context) {
-        let bodyString = bodyAttributedString.string;
-        if (item.outline.changeDelegate !== changeDelegate) {
-          const itemClone = item.clone();
-          let encodedAttributes = [];
-          for (var attributeName of Array.from(item.attributeNames)) {
-            if (tagsHelper.encodesAttributeName(attributeName)) {
-              tagsHelper.addTag(itemClone, attributeName, itemClone.getAttribute(attributeName));
-            }
-          }
-          if (encodedAttributes.length) {
-            encodedAttributes = encodedAttributes.join(" ");
-            if (bodyString.length) {
-              encodedAttributes = " " + encodedAttributes;
-            }
-            bodyString += encodedAttributes;
-          }
-        }
-        return context.lines.push(repeat("	", item.depth - options.baseDepth) + bodyString);
-      };
-      var deserializeItem = function(itemString, outline) {
-        const item = outline.createItem();
-        const indent = itemString.match(/^\t*/)[0].length + 1;
-        let body = itemString.substring(indent - 1);
-        item.indent = indent;
-        item.bodyString = body;
-        if (item.outline.changeDelegate !== changeDelegate) {
-          let removedLength = 0;
-          tagsHelper.parseTags(body, function(tag, value, match) {
-            item.setAttribute(tag, value);
-            const index = match.index - removedLength;
-            body = body.substring(0, index) + body.substring(index + match[0].length);
-            return removedLength += match[0].length;
-          });
-        }
-        return item;
-      };
-      var deserializeItems = function(itemsString, outline, options) {
-        if (options == null) {
-          options = {};
-        }
-        return text.deserializeItems(itemsString, outline, options, deserializeItem);
-      };
-      module.exports = {
-        changeDelegate: require_change_delegate(),
-        beginSerialization: text.beginSerialization,
-        beginSerializeItem: text.beginSerializeItem,
-        serializeItemBody,
-        endSerializeItem: text.endSerializeItem,
-        endSerialization: text.endSerialization,
-        emptyEncodeLastItem: text.emptyEncodeLastItem,
-        deserializeItems,
-        itemPathTypes: {
-          "project": true,
-          "task": true,
-          "note": true
-        }
-      };
-    }
-  });
-
-  // src/serializations/writeroom/index.ts
-  var require_writeroom = __commonJS({
-    "src/serializations/writeroom/index.ts"(exports, module) {
-      "use strict";
-      init_esbuild_process_shim();
-      var { repeat } = require_util();
-      var text = require_text();
-      module.exports = {
-        beginSerialization: text.beginSerialization,
-        beginSerializeItem: text.beginSerializeItem,
-        serializeItemBody: text.serializeItemBody,
-        endSerializeItem: text.endSerializeItem,
-        endSerialization: text.endSerialization,
-        emptyEncodeLastItem: text.emptyEncodeLastItem,
-        deserializeItems: text.deserializeItems,
-        itemPathTypes: {}
-      };
-    }
-  });
-
-  // src/serializations/paths.ts
-  var require_paths = __commonJS({
-    "src/serializations/paths.ts"(exports, module) {
-      "use strict";
-      init_esbuild_process_shim();
-      var deserializeItems = function(pathList, outline, options) {
-        let filenames = pathList.split("\n");
-        if (options.type === "public.file-url") {
-          filenames = filenames.map((each3) => each3.replace("file://", ""));
-        }
-        const items = [];
-        for (var each2 of Array.from(filenames)) {
-          var item = outline.createItem();
-          item.bodyString = decodeURI(each2).trim().replace(/[ ]/g, "\\ ");
-          items.push(item);
-        }
-        return items;
-      };
-      module.exports = { deserializeItems };
-    }
-  });
-
-  // src/item-serializer.ts
-  var require_item_serializer = __commonJS({
-    "src/item-serializer.ts"(exports, module) {
-      "use strict";
-      init_esbuild_process_shim();
-      var _4 = require_underscore_plus();
-      var ItemSerializer = class _ItemSerializer {
-        static initClass() {
-          this.ItemReferencesType = "application/json+item-ids";
-          this.BMLType = "text/bml+html";
-          this.BMLMimeType = this.BMLType;
-          this.OPMLType = "text/opml+xml";
-          this.OPMLMimeType = this.OPMLType;
-          this.TaskPaperType = "text/taskpaper";
-          this.TaskPaperMimeType = this.TaskPaperType;
-          this.WriteRoomType = "text/writeroom";
-          this.WriteRoomMimeType = this.WriteRoomType;
-          this.TEXTType = "text/plain";
-          this.TEXTMimeType = this.TEXTType;
-          this.UTIToTypeMap = {
-            "public.plain-text": this.TEXTType,
-            "public.utf8-plain-text": this.TEXTType,
-            "com.taskpaper.text": this.TaskPaperType,
-            "com.writeroom.text": this.WriteRoomType,
-            "com.hogbaysoftware.ItemReferencePboardType": this.ItemReferencesType,
-            "com.hogbaysoftware.BirchMarkupLanguagePboardType": this.BMLType
-          };
-          this.serializations = [];
-          this.paragraphBreakRegex = /\r\n?|[\n\f\u2B7F\u2029]/g;
-        }
-        constructor() {
-          throw new Error("This is a static class");
-        }
-        static registerSerialization(serialization) {
-          if (serialization.priority == null) {
-            serialization.priority = Number.Infinity;
-          }
-          this.serializations.push(serialization);
-          return this.serializations.sort((a, b) => a.priority - b.priority);
-        }
-        static getSerializationsForType(type) {
-          if (this.UTIToTypeMap[type]) {
-            type = this.UTIToTypeMap[type];
-          }
-          let results = Array.from(this.serializations).filter((each2) => Array.from(each2.types).includes(type)).map((each2) => each2.serialization);
-          if (results.length === 0) {
-            results = this.getSerializationsForType(_ItemSerializer.TEXTType);
-          }
-          return results;
-        }
-        static getSerializationsForExtension(extension) {
-          if (extension == null) {
-            extension = "";
-          }
-          extension = extension.toLowerCase();
-          let results = Array.from(this.serializations).filter((each2) => Array.from(each2.extensions).includes(extension)).map((each2) => each2.serialization);
-          if (results.length === 0) {
-            results = this.getSerializationsForType(_ItemSerializer.TEXTType);
-          }
-          return results;
-        }
-        /*
-        Section: Serialize & Deserialize Items
-        */
-        // Public: Serialize items into a supported format.
-        //
-        // - `items` {Item} {Array} to serialize.
-        // - `options` (optional) Serialization options.
-        //   * `type` (optional) {String} (default: ItemSerializer.BMLType)
-        //   * `startOffset` (optional) {Number} (default: 0) Offset into first into to start at.
-        //   * `endOffset` (optional) {Number} (default: lastItem.bodyString.length) Offset from end of last item to end at.
-        //   * `expandedItems` (optional) {Item} {Array} of expanded items
-        static serializeItems(items, options, legacyOptions) {
-          let each2;
-          if (options == null) {
-            options = {};
-          }
-          if (typeof options === "string") {
-            options = { type: options };
-          }
-          if (typeof legacyOptions === "string") {
-            options = { type: legacyOptions };
-          }
-          const firstItem = items[0];
-          let lastItem = items[items.length - 1];
-          if (options.type == null) {
-            options.type = (items[0] != null ? items[0].outline.type : void 0) != null ? items[0] != null ? items[0].outline.type : void 0 : _ItemSerializer.BMLType;
-          }
-          if (options.startOffset == null) {
-            options.startOffset = 0;
-          }
-          if (options.endOffset == null) {
-            options.endOffset = (lastItem != null ? lastItem.bodyString.length : void 0) != null ? lastItem != null ? lastItem.bodyString.length : void 0 : 0;
-          }
-          if (options.baseDepth == null) {
-            options.baseDepth = Number.MAX_VALUE;
-          }
-          const serialization = (() => {
-            const result2 = [];
-            for (each2 of Array.from(this.getSerializationsForType(options["type"]))) {
-              if (each2.beginSerialization) {
-                result2.push(each2);
-              }
-            }
-            return result2;
-          })()[0];
-          const {
-            startOffset
-          } = options;
-          let {
-            endOffset
-          } = options;
-          let emptyEncodeLastItem = false;
-          const context = {};
-          if (items.length > 1 && endOffset === 0) {
-            items.pop();
-            lastItem = items[items.length - 1];
-            endOffset = lastItem.bodyString.length;
-            emptyEncodeLastItem = true;
-          }
-          for (each2 of Array.from(items)) {
-            if (each2.depth < options.baseDepth) {
-              options.baseDepth = each2.depth;
-            }
-          }
-          serialization.beginSerialization(items, options, context);
-          if (items.length === 1) {
-            serialization.beginSerializeItem(items[0], options, context);
-            serialization.serializeItemBody(items[0], items[0].bodyAttributedSubstringFromRange(startOffset, endOffset - startOffset), options, context);
-            serialization.endSerializeItem(items[0], options, context);
-          } else {
-            const itemStack = [];
-            for (each2 of Array.from(items)) {
-              while (__guard__(itemStack[itemStack.length - 1], (x) => x.depth) >= each2.depth) {
-                serialization.endSerializeItem(itemStack.pop(), options, context);
-              }
-              itemStack.push(each2);
-              serialization.beginSerializeItem(each2, options, context);
-              var itemBody = each2.bodyAttributedString;
-              if (each2 === firstItem) {
-                itemBody = itemBody.attributedSubstringFromRange(startOffset, itemBody.length - startOffset);
-              } else if (each2 === lastItem) {
-                itemBody = itemBody.attributedSubstringFromRange(0, endOffset);
-              }
-              serialization.serializeItemBody(each2, itemBody, options, context);
-            }
-            while (itemStack.length) {
-              serialization.endSerializeItem(itemStack.pop(), options, context);
-            }
-          }
-          if (emptyEncodeLastItem) {
-            if (typeof serialization.emptyEncodeLastItem === "function") {
-              serialization.emptyEncodeLastItem(options, context);
-            }
-          }
-          return serialization.endSerialization(options, context);
-        }
-        // Public: Deserialize items from a supported format.
-        //
-        // - `itemsData` {String} to deserialize.
-        // - `outline` {Outline} to use when creating deserialized items.
-        // - `options` Deserialization options.
-        //   * `type` (optional) {String} (default: ItemSerializer.TEXTType)
-        //
-        // Returns {Array} of {Item}s.
-        static deserializeItems(serializedItems, outline, options) {
-          if (options == null) {
-            options = {};
-          }
-          if (typeof options === "string") {
-            options = { type: options };
-          }
-          if (options["type"] == null) {
-            options["type"] = outline.type != null ? outline.type : _ItemSerializer.BMLType;
-          }
-          const serialization = Array.from(this.getSerializationsForType(options["type"])).filter((each2) => each2.deserializeItems)[0];
-          return serialization.deserializeItems(this.replaceParagraphBreaks(serializedItems, "\n"), outline, options);
-        }
-        static replaceParagraphBreaks(text, replacement) {
-          if (replacement == null) {
-            replacement = "\n";
-          }
-          return text.replace(this.paragraphBreakRegex, replacement);
-        }
-      };
-      ItemSerializer.initClass();
-      ItemSerializer.registerSerialization({
-        priority: 0,
-        extensions: [],
-        types: [ItemSerializer.ItemReferencesType],
-        serialization: require_item_references()
-      });
-      ItemSerializer.registerSerialization({
-        priority: 1,
-        extensions: ["bml"],
-        types: [ItemSerializer.BMLType],
-        serialization: require_bml()
-      });
-      ItemSerializer.registerSerialization({
-        priority: 2,
-        extensions: ["opml"],
-        types: [ItemSerializer.OPMLType],
-        serialization: require_opml()
-      });
-      ItemSerializer.registerSerialization({
-        priority: 3,
-        extensions: ["taskpaper"],
-        types: [ItemSerializer.TaskPaperType],
-        serialization: require_taskpaper()
-      });
-      ItemSerializer.registerSerialization({
-        priority: 3,
-        extensions: ["writeroom"],
-        types: [ItemSerializer.WriteRoomType],
-        serialization: require_writeroom()
-      });
-      ItemSerializer.registerSerialization({
-        priority: 4,
-        extensions: [],
-        types: ["public.file-url", "NSFilenamesPboardType"],
-        serialization: require_paths()
-      });
-      ItemSerializer.registerSerialization({
-        priority: 5,
-        extensions: [],
-        types: [ItemSerializer.TEXTType],
-        serialization: require_text()
-      });
-      module.exports = ItemSerializer;
-      function __guard__(value, transform) {
-        return typeof value !== "undefined" && value !== null ? transform(value) : void 0;
-      }
-    }
-  });
-
-  // src/attributed-string-from-bml.ts
-  var require_attributed_string_from_bml = __commonJS({
-    "src/attributed-string-from-bml.ts"(exports, module) {
-      "use strict";
-      init_esbuild_process_shim();
-      var AttributedString = require_attributed_string();
-      var bmlTags = require_attributed_string_bml_tags();
-      var ItemSerializer = require_item_serializer();
-      var ElementType = require_domelementtype();
-      var htmlparser = {
-        Parser: require_Parser(),
-        DomHandler: require_domhandler()
-      };
-      var { assert } = require_util();
-      var dom = require_dom();
-      AttributedString.fromInlineBMLString = function(inlineBMLString) {
-        let result2 = null;
-        const handler = new htmlparser.DomHandler((error, dom2) => {
-          if (error) {
-            return console.log(error);
-          } else {
-            return result2 = this.fromInlineBML(dom2);
-          }
-        });
-        const parser = new htmlparser.Parser(
-          handler,
-          {
-            decodeEntities: true,
-            lowerCaseTags: true
-          }
-        );
-        parser.write(inlineBMLString);
-        parser.done();
-        return result2;
-      };
-      AttributedString.fromInlineBML = function(domArray) {
-        if (domArray.length === 0) {
-          new AttributedString();
-        }
-        if (domArray.length === 1 && domArray[0].type === ElementType.Text) {
-          return new AttributedString(domArray[0].data);
-        } else {
-          const attributedString = new AttributedString();
-          for (var each2 of Array.from(domArray)) {
-            addDOMNodeToAttributedString(each2, attributedString);
-          }
-          return attributedString;
-        }
-      };
-      AttributedString.validateInlineBML = function(inlineBMLContainer) {
-        const end = dom.nodeNextBranch(inlineBMLContainer);
-        let each2 = dom.nextNode(inlineBMLContainer);
-        return (() => {
-          const result2 = [];
-          while (each2 !== end) {
-            var tagName;
-            if (tagName = each2.name) {
-              assert(bmlTags[tagName], `Unexpected tagName '${tagName}' in 'P'`);
-            }
-            result2.push(each2 = dom.nextNode(each2));
-          }
-          return result2;
-        })();
-      };
-      var addDOMNodeToAttributedString = function(node, attributedString) {
-        const {
-          type
-        } = node;
-        if (type === ElementType.Text) {
-          return attributedString.appendText(new AttributedString(ItemSerializer.replaceParagraphBreaks(node.data, "")));
-        } else if (type === ElementType.Tag) {
-          const tagStart = attributedString.getLength();
-          let each2 = dom.firstChild(node);
-          if (each2) {
-            while (each2) {
-              addDOMNodeToAttributedString(each2, attributedString);
-              each2 = each2.next;
-            }
-            if (bmlTags[node.name]) {
-              return attributedString.addAttributeInRange(node.name, node.attribs, tagStart, attributedString.getLength() - tagStart);
-            }
-          } else if (bmlTags[node.name]) {
-            if (node.name === "br") {
-              const lineBreak = new AttributedString(AttributedString.LineSeparatorCharacter);
-              lineBreak.addAttributeInRange("br", node.attribs, 0, 1);
-              return attributedString.appendText(lineBreak);
-            } else if (node.name === "img") {
-              const image = new AttributedString(AttributedString.ObjectReplacementCharacter);
-              image.addAttributeInRange("img", node.attribs, 0, 1);
-              return attributedString.appendText(image);
-            }
-          }
-        }
-      };
-      AttributedString.inlineBMLToText = function(inlineBMLContainer) {
-        if (inlineBMLContainer) {
-          const end = dom.nodeNextBranch(inlineBMLContainer);
-          let each2 = dom.nextNode(inlineBMLContainer);
-          const text = [];
-          while (each2 !== end) {
-            var {
-              type
-            } = each2;
-            if (type === ElementType.Text) {
-              text.push(each2.data);
-            } else if (type === ElementType.Tag && !dom.firstChild(each2)) {
-              var tagName = each2.name;
-              if (tagName === "br") {
-                text.push(AttributedString.LineSeparatorCharacter);
-              } else if (tagName === "img") {
-                text.push(AttributedString.ObjectReplacementCharacter);
-              }
-            }
-            each2 = dom.nextNode(each2);
-          }
-          return text.join("");
-        } else {
-          return "";
-        }
-      };
-      module.exports = AttributedString;
-    }
-  });
-
-  // src/attributed-string-to-bml.ts
-  var require_attributed_string_to_bml = __commonJS({
-    "src/attributed-string-to-bml.ts"(exports, module) {
-      "use strict";
-      init_esbuild_process_shim();
-      var AttributedString = require_attributed_string();
-      var bmlTags = require_attributed_string_bml_tags();
-      var ElementType = require_domelementtype();
-      var _4 = require_underscore_plus();
-      var dom = require_dom();
-      AttributedString.prototype.toInlineBMLString = function() {
-        const p = dom.createElement("p");
-        this.toInlineBMLInContainer(p);
-        return dom.getInnerHTML(
-          p,
-          {
-            decodeEntities: true,
-            lowerCaseTags: true,
-            xmlMode: true
-          }
-        );
-      };
-      AttributedString.prototype.toInlineBMLInContainer = function(container) {
-        const nodeRanges = calculateInitialNodeRanges(this);
-        const nodeRangeStack = [
-          {
-            start: 0,
-            end: this.getLength(),
-            node: container
-          }
-        ];
-        return buildFragmentFromNodeRanges(nodeRanges, nodeRangeStack);
-      };
-      var calculateInitialNodeRanges = function(attributedString) {
-        let nodeRanges = [];
-        if (attributedString.runBuffer) {
-          const tagsToRanges = {};
-          let runLocation = 0;
-          let runBuffer = 0;
-          for (var run of Array.from(attributedString.getRuns())) {
-            for (var attributeName in run.attributes) {
-              var attributeValue = run.attributes[attributeName];
-              var nodeRange = tagsToRanges[attributeName];
-              if (!nodeRange || nodeRange.end <= runLocation) {
-                var element;
-                if (bmlTags[attributeName]) {
-                  element = dom.createElement(attributeName);
-                  if (typeof attributeValue === "string") {
-                    element.attribs["value"] = attributeValue;
-                  } else if (_4.isObject(attributeValue)) {
-                    for (var attrName in attributeValue) {
-                      var attrValue = attributeValue[attrName];
-                      element.attribs[attrName] = attrValue.toString();
-                    }
-                  }
-                } else {
-                  element = dom.createElement("span");
-                  element.attribs[attributeName] = attributeValue.toString();
-                }
-                nodeRange = {
-                  node: element,
-                  start: runLocation,
-                  end: seekTagRangeEnd(attributeName, attributeValue, runBuffer, runLocation, attributedString)
-                };
-                tagsToRanges[attributeName] = nodeRange;
-                nodeRanges.push(nodeRange);
-              }
-            }
-            var text = run.getString();
-            if (text !== AttributedString.ObjectReplacementCharacter && text !== AttributedString.LineSeparatorCharacter) {
-              nodeRanges.push({
-                start: runLocation,
-                end: runLocation + run.getLength(),
-                node: dom.createTextNode(text)
-              });
-            }
-            runLocation += run.getLength();
-            runBuffer++;
-          }
-          nodeRanges.sort(compareNodeRanges);
-        } else {
-          const string = attributedString.getString();
-          nodeRanges = [{
-            start: 0,
-            end: string.length,
-            node: dom.createTextNode(string)
-          }];
-        }
-        return nodeRanges;
-      };
-      var seekTagRangeEnd = function(tagName, seekTagAttributes, runBuffer, runLocation, attributedString) {
-        const attributeRuns = attributedString.getRuns();
-        const end = attributeRuns.length;
-        while (true) {
-          var run = attributeRuns[runBuffer++];
-          var runTagAttributes = run.attributes[tagName];
-          var equalAttributes = runTagAttributes === seekTagAttributes || _4.isEqual(runTagAttributes, seekTagAttributes);
-          if (!equalAttributes) {
-            return runLocation;
-          } else if (runBuffer === end) {
-            return runLocation + run.getLength();
-          }
-          runLocation += run.getLength();
-        }
-      };
-      var compareNodeRanges = function(a, b) {
-        if (a.start < b.start) {
-          return -1;
-        } else if (a.start > b.start) {
-          return 1;
-        } else if (a.end !== b.end) {
-          return b.end - a.end;
-        } else {
-          const aNodeType = a.node.type;
-          const bNodeType = b.node.type;
-          if (aNodeType !== bNodeType) {
-            if (aNodeType === ElementType.Text) {
-              return 1;
-            } else if (bNodeType === ElementType.Text) {
-              return -1;
-            } else {
-              const aTagName = a.node.name;
-              const bTagName = b.node.name;
-              if (aTagName < bTagName) {
-                return -1;
-              } else if (aTagName > bTagName) {
-                return 1;
-              } else {
-                return 0;
-              }
-            }
-          } else {
-            return 0;
-          }
-        }
-      };
-      var buildFragmentFromNodeRanges = function(nodeRanges, nodeRangeStack) {
-        let i = 0;
-        while (i < nodeRanges.length) {
-          var range2 = nodeRanges[i++];
-          var parentRange = nodeRangeStack.pop();
-          while (nodeRangeStack.length && parentRange.end <= range2.start) {
-            parentRange = nodeRangeStack.pop();
-          }
-          if (range2.end > parentRange.end) {
-            var splitStart = range2;
-            var splitEnd = {
-              end: splitStart.end,
-              start: parentRange.end,
-              node: dom.cloneNode(splitStart.node)
-            };
-            splitStart.end = parentRange.end;
-            var j = nodeRanges.indexOf(parentRange);
-            while (compareNodeRanges(nodeRanges[j], splitEnd) < 0) {
-              j++;
-            }
-            nodeRanges.splice(j, 0, splitEnd);
-          }
-          dom.appendChild(parentRange.node, range2.node);
-          nodeRangeStack.push(parentRange);
-          nodeRangeStack.push(range2);
-        }
-        return nodeRangeStack[0].node;
-      };
-      module.exports = AttributedString;
-    }
-  });
-
-  // src/attributed-string.ts
-  var require_attributed_string = __commonJS({
-    "src/attributed-string.ts"(exports, module) {
-      "use strict";
-      init_esbuild_process_shim();
-      var RunBuffer = require_run_buffer();
-      var { Emitter } = require_event_kit();
-      var _4 = require_underscore_plus();
-      var AttributedString = class _AttributedString {
-        static initClass() {
-          this.prototype.string = null;
-          this.prototype.length = null;
-          Object.defineProperty(
-            this.prototype,
-            "length",
-            { get() {
-              return this.string.length;
-            } }
-          );
-        }
-        /*
-        Section: Creating
-        */
-        // Public: Create a new AttributedString with the given text.
-        //
-        // - `text` Text content for the AttributedString.
-        constructor(text) {
-          if (text == null) {
-            text = "";
-          }
-          if (text instanceof _AttributedString) {
-            this.string = text.getString();
-            this.runBuffer = text.runBuffer != null ? text.runBuffer.clone() : void 0;
-          } else {
-            this.string = text;
-          }
-        }
-        // Public: Return a clone of this AttributedString. The attributes are
-        // shallow copied.
-        clone(location, length) {
-          if (location == null) {
-            location = 0;
-          }
-          if (length == null) {
-            length = -1;
-          }
-          if (length === -1) {
-            length = this.getLength() - location;
-          }
-          if (length === 0) {
-            return new _AttributedString();
-          } else {
-            const clone2 = new _AttributedString(this.string.substr(location, length));
-            if (this.runBuffer) {
-              const slice2 = this.runBuffer.sliceSpansToRange(location, length);
-              const insertRuns = [];
-              this.runBuffer.iterateRuns(slice2.spanIndex, slice2.count, (run) => insertRuns.push(run.clone()));
-              clone2._getRunIndex().replaceSpansFromLocation(0, insertRuns);
-            }
-            return clone2;
-          }
-        }
-        getString() {
-          return this.string.toString();
-        }
-        getLength() {
-          return this.string.length;
-        }
-        substring(start, end) {
-          return this.string.substring(start, end);
-        }
-        substr(start, length) {
-          return this.string.substr(start, length);
-        }
-        charAt(position) {
-          return this.string.charAt(position);
-        }
-        charCodeAt(position) {
-          return this.string.charCodeAt(position);
-        }
-        // Public: Delete characters and attributes in range.
-        //
-        // - `location` Range start character index.
-        // - `length` Range length.
-        deleteRange(location, length) {
-          if (!length) {
-            return;
-          }
-          return this.replaceRange(location, length, "");
-        }
-        // Public: Insert text into the string.
-        //
-        // - `location` Location to insert at.
-        // - `text` text to insert.
-        insertText(location, text) {
-          if (!text.length) {
-            return;
-          }
-          return this.replaceRange(location, 0, text);
-        }
-        // Public: Append text to the end of the string.
-        //
-        // - `text` text to insert.
-        appendText(text) {
-          return this.insertText(this.string.length, text);
-        }
-        // Public: Replace existing text range with new text.
-        //
-        // - `location` Replace range start character index.
-        // - `length` Replace range length.
-        // - `text` text to insert.
-        replaceRange(location, length, text) {
-          let insertString, textRunBuffer;
-          if (length === -1) {
-            length = this.getLength() - location;
-          }
-          if (text instanceof _AttributedString) {
-            insertString = text.string;
-            if (this.runBuffer) {
-              textRunBuffer = text._getRunIndex();
-            } else {
-              textRunBuffer = text.runBuffer;
-            }
-          } else {
-            insertString = text;
-          }
-          this.string = this.string.substr(0, location) + insertString + this.string.substr(location + length);
-          if (this.runBuffer != null) {
-            this.runBuffer.replaceRange(location, length, insertString);
-          }
-          if (textRunBuffer && text.length) {
-            if (this.runBuffer) {
-              this.setAttributesInRange({}, location, text.length);
-            }
-            const insertRuns = [];
-            textRunBuffer.iterateRuns(0, textRunBuffer.getRunCount(), (run) => insertRuns.push(run.clone()));
-            return this._getRunIndex().replaceSpansFromLocation(location, insertRuns);
-          }
-        }
-        /*
-        Section: Attributes
-        */
-        _getRunIndex() {
-          let runBuffer;
-          if (!(runBuffer = this.runBuffer)) {
-            this.runBuffer = runBuffer = new RunBuffer();
-            this.runBuffer.insertString(0, this.string.toString());
-          }
-          return runBuffer;
-        }
-        getRuns() {
-          if (this.runBuffer) {
-            return this.runBuffer.getRuns();
-          } else {
-            return [];
-          }
-        }
-        getFirstOccuranceOfAttribute(attribute, effectiveRange, longestEffectiveRange) {
-          for (var eachRun of Array.from(this.getRuns())) {
-            if (eachRun.attributes[attribute] != null) {
-              return this.getAttributeAtIndex(attribute, eachRun.getLocation(), effectiveRange, longestEffectiveRange);
-            }
-          }
-          return null;
-        }
-        // Public: Returns an {Object} with keys for each attribute at the given
-        // character index, and by reference the range over which the
-        // attributes apply.
-        //
-        // - `index` The character index.
-        // - `effectiveRange` (optional) {Object} whose `location` and `length`
-        //    properties are set to effective range of the attributes.
-        // - `longestEffectiveRange` (optional) {Object} whose `location` and `length`
-        //    properties are set to longest effective range of the attributes.
-        getAttributesAtIndex(index, effectiveRange, longestEffectiveRange) {
-          if (index >= this.length) {
-            throw new Error(`Invalide character index: ${index}`);
-          }
-          if (this.runBuffer) {
-            return this.runBuffer.getAttributesAtIndex(index, effectiveRange, longestEffectiveRange);
-          } else {
-            if (effectiveRange) {
-              effectiveRange.location = 0;
-              effectiveRange.length = this.length;
-            }
-            if (longestEffectiveRange) {
-              longestEffectiveRange.location = 0;
-              longestEffectiveRange.length = this.length;
-            }
-            return {};
-          }
-        }
-        // Public: Returns the value for an attribute with a given name of the
-        // character at a given character index, and by reference the range over which
-        // the attribute applies.
-        //
-        // - `attribute` Attribute {String} name.
-        // - `index` The character index.
-        // - `effectiveRange` (optional) {Object} whose `location` and `length`
-        //    properties are set to effective range of the attribute.
-        // - `longestEffectiveRange` (optional) {Object} whose `location` and `length`
-        //    properties are set to longest effective range of the attribute.
-        getAttributeAtIndex(attribute, index, effectiveRange, longestEffectiveRange) {
-          if (index >= this.length) {
-            throw new Error(`Invalide character index: ${index}`);
-          }
-          if (this.runBuffer) {
-            return this.runBuffer.getAttributeAtIndex(attribute, index, effectiveRange, longestEffectiveRange);
-          } else {
-            if (effectiveRange) {
-              effectiveRange.location = 0;
-              effectiveRange.length = this.length;
-            }
-            if (longestEffectiveRange) {
-              longestEffectiveRange.location = 0;
-              longestEffectiveRange.length = this.length;
-            }
-            return void 0;
-          }
-        }
-        // Sets the attributes for the characters in the given range to the
-        // given attributes. Replacing any existing attributes in the range.
-        //
-        // - `attributes` {Object} with keys and values for each attribute
-        // - `index` Start character index.
-        // - `length` Range length.
-        setAttributesInRange(attributes, index, length) {
-          return this._getRunIndex().setAttributesInRange(attributes, index, length);
-        }
-        // Public: Adds an attribute to the characters in the given range.
-        //
-        // - `attribute` The {String} attribute name.
-        // - `value` The attribute value.
-        // - `index` Start character index.
-        // - `length` Range length.
-        addAttributeInRange(attribute, value, index, length) {
-          return this._getRunIndex().addAttributeInRange(attribute, value, index, length);
-        }
-        // Public: Adds attributes to the characters in the given range.
-        //
-        // - `attributes` {Object} with keys and values for each attribute
-        // - `index` Start index.
-        // - `length` Range length.
-        addAttributesInRange(attributes, index, length) {
-          return this._getRunIndex().addAttributesInRange(attributes, index, length);
-        }
-        // Public: Removes the attribute from the given range.
-        //
-        // - `attribute` The {String} attribute name
-        // - `index` Start character index.
-        // - `length` Range length.
-        removeAttributeInRange(attribute, index, length) {
-          if (this.runBuffer) {
-            return this.runBuffer.removeAttributeInRange(attribute, index, length);
-          }
-        }
-        /*
-        Section: Extracting a Substring
-        */
-        // Public: Returns an {AttributedString} object consisting of the characters
-        // and attributes within a given range in the receiver.
-        //
-        // - `location` (optional) Range start character index. Defaults to 0.
-        // - `length` (optional) Range length. Defaults to end of string.
-        attributedSubstringFromRange(location, length) {
-          if (location == null) {
-            location = 0;
-          }
-          if (length == null) {
-            length = -1;
-          }
-          return this.clone(location, length);
-        }
-        /*
-        Section: Debug
-        */
-        // Public: Returns debug string for this item.
-        toString() {
-          if (this.runBuffer) {
-            return this.runBuffer.toString();
-          } else if (this.string) {
-            return `(${this.string})`;
-          } else {
-            return "";
-          }
-        }
-      };
-      AttributedString.initClass();
-      AttributedString.ObjectReplacementCharacter = "\uFFFC";
-      AttributedString.LineSeparatorCharacter = "\u2028";
-      module.exports = AttributedString;
-      require_attributed_string_from_bml();
-      require_attributed_string_to_bml();
-    }
-  });
-
-  // src/undo-manager.ts
-  var require_undo_manager = __commonJS({
-    "src/undo-manager.ts"(exports, module) {
-      "use strict";
-      init_esbuild_process_shim();
-      var UndoManager;
-      var { Emitter } = require_event_kit();
-      var { assert } = require_util();
-      module.exports = UndoManager = class UndoManager {
-        constructor() {
-          this.groupingLevel = 0;
-          this.disabledLevel = 0;
-          this.isRedoing = false;
-          this.isUndoing = false;
-          this.undoStack = [];
-          this.redoStack = [];
-          this.currentGroup = null;
-          this.emitter = new Emitter();
-          this.removeAllActions();
-        }
-        /*
-        Section: Event Subscription
-        */
-        onWillUndo(callback) {
-          return this.emitter.on("will-undo", callback);
-        }
-        onDidUndo(callback) {
-          return this.emitter.on("did-undo", callback);
-        }
-        onWillRedo(callback) {
-          return this.emitter.on("will-redo", callback);
-        }
-        onDidRedo(callback) {
-          return this.emitter.on("did-redo", callback);
-        }
-        onDidOpenUndoGroup(callback) {
-          return this.emitter.on("did-open-undo-group", callback);
-        }
-        onDidCloseUndoGroup(callback) {
-          return this.emitter.on("did-close-undo-group", callback);
-        }
-        /*
-        Section: Undo Grouping
-        */
-        beginUndoGrouping(metadata) {
-          this.groupingLevel++;
-          if (this.groupingLevel === 1) {
-            this.currentGroup = [];
-            this.currentGroup.metadata = metadata || {};
-            return this.emitter.emit("did-open-undo-group", this.currentGroup);
-          }
-        }
-        endUndoGrouping() {
-          if (this.groupingLevel > 0) {
-            this.groupingLevel--;
-            if (this.groupingLevel === 0) {
-              if (this.currentGroup.length > 0) {
-                if (this.isUndoing) {
-                  this.redoStack.push(this.currentGroup);
-                } else if (this.isRedoing) {
-                  this.undoStack.push(this.currentGroup);
-                } else {
-                  this.undoStack.push(this.currentGroup);
-                  this.redoStack = [];
-                }
-              }
-              this.emitter.emit("did-close-undo-group", this.currentGroup);
-              return this.currentGroup = null;
-            }
-          }
-        }
-        /*
-        Section: Undo Registration
-        */
-        isUndoRegistrationEnabled() {
-          return this.disabledLevel === 0;
-        }
-        disableUndoRegistration() {
-          return this.disabledLevel++;
-        }
-        enableUndoRegistration() {
-          return this.disabledLevel--;
-        }
-        registerUndoOperation(operation) {
-          if (!this.isUndoRegistrationEnabled()) {
-            return;
-          }
-          this.beginUndoGrouping();
-          this.currentGroup.unshift(operation);
-          return this.endUndoGrouping();
-        }
-        setActionName(actionName) {
-          return this.setUndoGroupMetadata("actionName", actionName.toLocaleString());
-        }
-        setUndoGroupMetadata(key, value) {
-          const {
-            undoStack
-          } = this;
-          const lastOrCurrentGoup = this.currentGroup || undoStack[undoStack.length - 1];
-          return lastOrCurrentGoup != null ? lastOrCurrentGoup.metadata[key] = value : void 0;
-        }
-        /*
-        Section: Undo / Redo
-        */
-        canUndo() {
-          return !this.isUndoing && !this.isRedoing && this.undoStack.length > 0;
-        }
-        canRedo() {
-          return !this.isUndoing && !this.isRedoing && this.redoStack.length > 0;
-        }
-        undo(context) {
-          assert(this.groupingLevel === 0, "Unclosed grouping");
-          assert(this.disabledLevel === 0, "Unclosed disable");
-          if (!this.canUndo()) {
-            return;
-          }
-          this.endUndoGrouping();
-          this.emitter.emit("will-undo");
-          this.isUndoing = true;
-          this.beginUndoGrouping(this.getUndoGroupMetadata());
-          this.undoStack.pop().forEach(function(each2) {
-            if (each2.performUndoOperation) {
-              return each2.performUndoOperation(context);
-            } else {
-              return each2(context);
-            }
-          });
-          this.endUndoGrouping();
-          this.isUndoing = false;
-          return this.emitter.emit("did-undo", this.getRedoGroupMetadata());
-        }
-        redo(context) {
-          assert(this.groupingLevel === 0, "Unclosed grouping");
-          assert(this.disabledLevel === 0, "Unclosed disable");
-          if (!this.canRedo()) {
-            return;
-          }
-          this.emitter.emit("will-redo");
-          this.isRedoing = true;
-          this.beginUndoGrouping(this.getRedoGroupMetadata());
-          this.redoStack.pop().forEach(function(each2) {
-            if (each2.performUndoOperation) {
-              return each2.performUndoOperation(context);
-            } else {
-              return each2(context);
-            }
-          });
-          this.endUndoGrouping();
-          this.isRedoing = false;
-          return this.emitter.emit("did-redo", this.getUndoGroupMetadata());
-        }
-        getUndoGroupMetadata() {
-          return __guard__(this.undoStack[this.undoStack.length - 1], (x) => x.metadata);
-        }
-        getRedoGroupMetadata() {
-          return __guard__(this.redoStack[this.redoStack.length - 1], (x) => x.metadata);
-        }
-        removeAllActions() {
-          assert(this.groupingLevel === 0, "Unclosed grouping");
-          assert(this.disabledLevel === 0, "Unclosed disable");
-          this.undoStack = [];
-          return this.redoStack = [];
-        }
-      };
-      function __guard__(value, transform) {
-        return typeof value !== "undefined" && value !== null ? transform(value) : void 0;
-      }
     }
   });
 
@@ -22326,22 +22135,24 @@ var birchoutline = (() => {
   });
 
   // src/outline.ts
-  var require_outline = __commonJS({
-    "src/outline.ts"(exports, module) {
+  function __guard__5(value, transform) {
+    return typeof value !== "undefined" && value !== null ? transform(value) : void 0;
+  }
+  var import_event_kit3, import_shortid, Outline;
+  var init_outline = __esm({
+    "src/outline.ts"() {
       "use strict";
       init_esbuild_process_shim();
-      var { Emitter, Disposable, CompositeDisposable } = require_event_kit();
-      var AttributedString = require_attributed_string();
-      var ItemSerializer = require_item_serializer();
-      var UndoManager = require_undo_manager();
-      var ItemPath = require_item_path();
-      var Mutation = require_mutation();
-      var shortid = require_shortid2();
-      var _4 = require_underscore_plus();
-      var { assert } = require_util();
-      var Birch = require_birch();
-      var Item = require_item();
-      var Outline = class _Outline {
+      import_event_kit3 = __toESM(require_event_kit());
+      init_item_serializer();
+      init_undo_manager();
+      init_item_path();
+      init_mutation();
+      import_shortid = __toESM(require_shortid2());
+      init_util();
+      init_birch();
+      init_item();
+      Outline = class _Outline {
         static initClass() {
           this.prototype.type = null;
           this.prototype.metadata = null;
@@ -22384,9 +22195,9 @@ var birchoutline = (() => {
             {
               get() {
                 const {
-                  firstChild
+                  firstChild: firstChild2
                 } = this.root;
-                return !firstChild || !firstChild.nextItem && firstChild.bodyString.length === 0;
+                return !firstChild2 || !firstChild2.nextItem && firstChild2.bodyString.length === 0;
               }
             }
           );
@@ -22416,7 +22227,7 @@ var birchoutline = (() => {
         // - `serialization` (optional) {String} Serialized outline content of `type` to load.
         constructor(type, serialization) {
           let undoManager;
-          this.id = shortid();
+          this.id = (0, import_shortid.default)();
           this.metadata = /* @__PURE__ */ new Map();
           this.idsToItems = /* @__PURE__ */ new Map();
           this.branchContentIDsToItems = null;
@@ -22424,10 +22235,10 @@ var birchoutline = (() => {
           this.root = this.createItem("", Birch.RootID);
           this.root.isInOutline = true;
           this.changeDelegateProcessing = 0;
-          this.changeDelegate = __guard__(ItemSerializer.getSerializationsForType(this.type)[0], (x) => x.changeDelegate);
+          this.changeDelegate = __guard__5(ItemSerializer.getSerializationsForType(this.type)[0], (x) => x.changeDelegate);
           this.undoManager = undoManager = new UndoManager();
-          this.emitter = new Emitter();
-          this.undoSubscriptions = new CompositeDisposable();
+          this.emitter = new import_event_kit3.Emitter();
+          this.undoSubscriptions = new import_event_kit3.CompositeDisposable();
           this.undoSubscriptions.add(
             undoManager.onDidCloseUndoGroup((group2) => {
               if (!undoManager.isUndoing && !undoManager.isRedoing && group2.length > 0) {
@@ -22854,12 +22665,12 @@ var birchoutline = (() => {
             for (var eachGroup of Array.from(rootGroups)) {
               var eachGroupDepth = eachGroup[0].depth;
               var parent = (referenceItem != null ? referenceItem.previousItemOrRoot : void 0) || this.root.lastBranchItem;
-              var nextSibling = parent.firstChild;
+              var nextSibling2 = parent.firstChild;
               var parentDepth = parent.depth;
               nextBranch = referenceItem;
               while (parentDepth >= eachGroupDepth) {
                 ({
-                  nextSibling
+                  nextSibling: nextSibling2
                 } = parent);
                 ({
                   parent
@@ -22869,7 +22680,7 @@ var birchoutline = (() => {
               for (each2 of Array.from(eachGroup)) {
                 each2.indent = eachGroupDepth - parent.depth;
               }
-              parent.insertChildrenBefore(eachGroup, nextSibling, true);
+              parent.insertChildrenBefore(eachGroup, nextSibling2, true);
             }
             const lastRoot = roots[roots.length - 1];
             const ancestorStack = [];
@@ -23170,7 +22981,7 @@ var birchoutline = (() => {
             loadingLIUsedIDs
           } = this;
           while (true) {
-            var id = candidateID || shortid();
+            var id = candidateID || (0, import_shortid.default)();
             if (loadingLIUsedIDs && !loadingLIUsedIDs[id]) {
               loadingLIUsedIDs[id] = true;
               return id;
@@ -23187,20 +22998,19 @@ var birchoutline = (() => {
       Outline.ChangeUndone = "Undone";
       Outline.ChangeRedone = "Redone";
       Outline.ChangeCleared = "Cleared";
-      module.exports = Outline;
-      function __guard__(value, transform) {
-        return typeof value !== "undefined" && value !== null ? transform(value) : void 0;
-      }
     }
   });
 
   // src/extensions.ts
-  var require_extensions = __commonJS({
-    "src/extensions.ts"(exports, module) {
+  function __guard__6(value, transform) {
+    return typeof value !== "undefined" && value !== null ? transform(value) : void 0;
+  }
+  var Extensions;
+  var init_extensions = __esm({
+    "src/extensions.ts"() {
       "use strict";
       init_esbuild_process_shim();
-      var Extensions;
-      module.exports = Extensions = (function() {
+      Extensions = (function() {
         Extensions = class Extensions2 {
           static initClass() {
             this.PRIORITY_NORMAL = 0;
@@ -23227,7 +23037,7 @@ var birchoutline = (() => {
           }
           remove(extensionPoint, extension) {
             let result2;
-            return result2 = __guard__(this.extensionPointsToExtensions.get(extensionPoint), (x) => x.filter);
+            return result2 = __guard__6(this.extensionPointsToExtensions.get(extensionPoint), (x) => x.filter);
           }
           processExtensions(extensionPoint, callback, returnFirst) {
             const extensions = this.extensionPointsToExtensions.get(extensionPoint);
@@ -23247,22 +23057,19 @@ var birchoutline = (() => {
         Extensions.initClass();
         return Extensions;
       })();
-      function __guard__(value, transform) {
-        return typeof value !== "undefined" && value !== null ? transform(value) : void 0;
-      }
     }
   });
 
   // src/item-path-query.ts
-  var require_item_path_query = __commonJS({
-    "src/item-path-query.ts"(exports, module) {
+  var import_event_kit4, import_underscore_plus2, ItemPathQuery;
+  var init_item_path_query = __esm({
+    "src/item-path-query.ts"() {
       "use strict";
       init_esbuild_process_shim();
-      var ItemPathQuery;
-      var { Emitter, CompositeDisposable } = require_event_kit();
-      var util = require_util();
-      var _4 = require_underscore_plus();
-      module.exports = ItemPathQuery = (function() {
+      import_event_kit4 = __toESM(require_event_kit());
+      init_util();
+      import_underscore_plus2 = __toESM(require_underscore_plus());
+      ItemPathQuery = (function() {
         ItemPathQuery = class ItemPathQuery {
           static initClass() {
             this.prototype.outline = null;
@@ -23308,7 +23115,7 @@ var birchoutline = (() => {
                 set(_options) {
                   this._options = _options;
                   if (this._options != null ? this._options.debounce : void 0) {
-                    this.debouncedRun = _4.debounce(this.run.bind(this), this._options.debounce);
+                    this.debouncedRun = import_underscore_plus2.default.debounce(this.run.bind(this), this._options.debounce);
                   } else {
                     this.debouncedRun = this.run.bind(this);
                   }
@@ -23336,7 +23143,7 @@ var birchoutline = (() => {
           constructor(outline, itemPath) {
             this.outline = outline;
             this.itemPath = itemPath;
-            this.emitter = new Emitter();
+            this.emitter = new import_event_kit4.Emitter();
             this.debouncedRun = this.run.bind(this);
             this.outlineDestroyedSubscription = this.outline.onDidDestroy(() => this.destroy());
             this.queryFunction = (outline2, contextItem, itemPath2, options) => outline2.evaluateItemPath(itemPath2, contextItem, options);
@@ -23399,7 +23206,7 @@ var birchoutline = (() => {
           run() {
             if (this.started) {
               const nextResults = this.queryFunction(this.outline, this.contextItem, this.itemPath, this.options);
-              if (!util.shallowArrayEqual(this.results, nextResults)) {
+              if (!shallowArrayEqual(this.results, nextResults)) {
                 this.results = nextResults;
                 return this.emitter.emit("did-change", this.results);
               }
@@ -23416,22 +23223,36 @@ var birchoutline = (() => {
   var require_src = __commonJS({
     "src/index.ts"(exports, module) {
       init_esbuild_process_shim();
+      init_birch();
+      init_outline();
+      init_item();
+      init_mutation();
+      init_item_serializer();
+      init_item_path();
+      init_date_time();
+      init_attributed_string();
+      init_extensions();
+      init_item_path_query();
+      init_span_buffer();
+      init_span();
+      var import_shortid2 = __toESM(require_shortid2());
+      init_util();
       module.exports = {
-        Birch: require_birch(),
-        Outline: require_outline(),
-        Item: require_item(),
-        Mutation: require_mutation(),
-        ItemSerializer: require_item_serializer(),
-        ItemPath: require_item_path(),
-        DateTime: require_date_time(),
-        AttributedString: require_attributed_string(),
-        Extensions: require_extensions(),
+        Birch,
+        Outline,
+        Item,
+        Mutation,
+        ItemSerializer,
+        ItemPath,
+        DateTime,
+        AttributedString,
+        Extensions,
         // Private exports
-        ItemPathQuery: require_item_path_query(),
-        SpanBuffer: require_span_buffer(),
-        Span: require_span(),
-        shortid: require_shortid2(),
-        util: require_util()
+        ItemPathQuery,
+        SpanBuffer,
+        Span,
+        shortid: import_shortid2.default,
+        util: util_exports
       };
     }
   });
