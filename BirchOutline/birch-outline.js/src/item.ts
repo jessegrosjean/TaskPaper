@@ -1,14 +1,7 @@
-/*
- * decaffeinate suggestions:
- * DS101: Remove unnecessary use of Array.from
- * DS102: Remove unnecessary code created because of implicit returns
- * DS104: Avoid inline assignments
- * DS205: Consider reworking code to avoid use of IIFEs
- * DS206: Consider reworking classes to avoid initClass
- * DS207: Consider shorter variations of null checks
- * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
- */
 import { AttributedString } from './attributed-string';
+// Type-only: item ⇄ outline is a runtime cycle only in the outline→item
+// direction; this import is erased at compile time.
+import type { Outline } from './outline';
 import stringHash from 'string-hash';
 import { DateTime } from './date-time';
 import { Mutation } from './mutation';
@@ -98,9 +91,7 @@ export class Item {
   }
 
   // Public: Read-only {Outline} that this item belongs to.
-  // TODO(types): Outline — typed for real in the outline-cluster commit.
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  outline: any;
+  outline: Outline;
 
   /*
   Section: Structure
@@ -425,9 +416,7 @@ export class Item {
     return this.bodyHighlighted != null ? this.bodyHighlighted : this.body;
   }
 
-  // TODO(types): outline param — typed for real in the outline-cluster commit.
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  constructor(outline: any, text?: string | AttributedString | null, id?: string | null, remappedIDCallback?: (oldID: string, newID: string, item: Item) => void) {
+  constructor(outline: Outline, text?: string | AttributedString | null, id?: string | null, remappedIDCallback?: (oldID: string, newID: string, item: Item) => void) {
     this.id = outline.nextOutlineUniqueItemID(id);
     this.cachedBranchContentID = null;
     this.outline = outline;
@@ -739,7 +728,7 @@ export class Item {
     }
 
     if (generateMutation) {
-      outline.didChange(mutation);
+      outline.didChange(mutation!);
       outline.endChanges();
       outline.undoManager.endUndoGrouping();
     }
@@ -825,7 +814,7 @@ export class Item {
     this.clearCachedBranchContentID();
 
     if (generateMutation) {
-      outline.didChange(mutation);
+      outline.didChange(mutation!);
       outline.endChanges();
       outline.undoManager.endUndoGrouping();
     }
@@ -929,7 +918,7 @@ export class Item {
     undoManager.enableUndoRegistration();
 
     if (generateMutation) {
-      outline.didChange(mutation);
+      outline.didChange(mutation!);
       outline.endChanges();
       outline.undoManager.endUndoGrouping();
     }
@@ -1140,7 +1129,7 @@ export class Item {
     this.clearCachedBranchContentID();
 
     if (generateMutation) {
-      outline.didChange(mutation);
+      outline.didChange(mutation!);
       outline.endChanges();
       undoManager.endUndoGrouping();
     }

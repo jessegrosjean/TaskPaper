@@ -1,8 +1,3 @@
-/*
- * decaffeinate suggestions:
- * DS207: Consider shorter variations of null checks
- * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
- */
 // See: https://github.com/atom/marker-index
 //
 // Todo: Implements overlapping markers in similar way that run-buffer is

@@ -1,26 +1,15 @@
-// @ts-nocheck
-/*
- * decaffeinate suggestions:
- * DS101: Remove unnecessary use of Array.from
- * DS102: Remove unnecessary code created because of implicit returns
- * DS103: Rewrite code to no longer use __guard__, or convert again using --optional-chaining
- * DS104: Avoid inline assignments
- * DS205: Consider reworking code to avoid use of IIFEs
- * DS206: Consider reworking classes to avoid initClass
- * DS207: Consider shorter variations of null checks
- * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
- */
 import { Emitter, Disposable, CompositeDisposable } from 'event-kit';
-import { AttributedString } from './attributed-string';
 import { ItemSerializer } from './item-serializer';
 import { UndoManager } from './undo-manager';
 import { ItemPath } from './item-path';
+import type { ItemPathOptions } from './item-path';
 import { Mutation } from './mutation';
 import shortid from './shortid';
-import _ from 'underscore-plus';
 import { assert } from './util';
 import { Birch } from './birch';
 import { Item } from './item';
+import type { AttributedString } from './attributed-string';
+import type { SerializationOptions, OutlineChangeDelegate } from './types';
 
 // Public: A mutable outline of {Item}s.
 //
@@ -33,7 +22,7 @@ import { Item } from './item';
 //
 // ## Examples
 //
-  // Group multiple changes:
+// Group multiple changes:
 //
 // ```javascript
 // outline.groupUndoAndChanges(function() {
@@ -66,77 +55,80 @@ import { Item } from './item';
 // disposable.dispose()
 // ```
 class Outline {
-  static initClass() {
-  
-    this.prototype.type = null;
-    this.prototype.metadata = null;
-    this.prototype.idsToItems = null;
-    this.prototype.retainCount = 0;
-    this.prototype.changes = null;
-    this.prototype.changeCount = 0;
-    this.prototype.undoSubscriptions = null;
-    this.prototype.changingCount = 0;
-    this.prototype.changesCallbacks = null;
-    this.prototype.coalescingMutation = null;
-    this.prototype.stoppedChangingDelay = 300;
-    this.prototype.stoppedChangingTimeout = null;
-  
-    /*
-    Section: Finding Outlines
-    */
-  
-    // Public: Read-only unique (not persistent) {String} outline ID.
-    this.prototype.id = null;
-  
-    this.outlines = [];
-  
-    this.prototype.serializedMetadata = null;
-    Object.defineProperty(this.prototype, 'serializedMetadata', {
-      get() {
-        const metadata = {};
-        this.metadata.forEach((value, key) => metadata[key] = value);
-        return JSON.stringify(metadata);
-      },
-      set(jsonMetadata) {
-        let metadata;
-        if (metadata = JSON.parse(jsonMetadata)) {
-          this.metadata = new Map();
-          return Array.from(Object.keys(metadata)).map((each) =>
-            this.setMetadata(each, metadata[each]));
-        }
+  static ChangeDone = 'Done';
+  static ChangeUndone = 'Undone';
+  static ChangeRedone = 'Redone';
+  static ChangeCleared = 'Cleared';
+
+  static outlines: Outline[] = [];
+
+  // Public: Read-only unique (not persistent) {String} outline ID.
+  id: string;
+
+  type: string;
+  metadata: Map<string, unknown>;
+  idsToItems: Map<string, Item>;
+  branchContentIDsToItems: Map<string, Item> | null;
+  retainCount = 0;
+  changes: Mutation[] | null = null;
+  changeCount = 0;
+  undoSubscriptions: CompositeDisposable;
+  changingCount = 0;
+  changesCallbacks: ((changes: Mutation[]) => void)[] | null = null;
+  coalescingMutation: Mutation | null = null;
+  stoppedChangingDelay = 300;
+  stoppedChangingTimeout: unknown = null;
+
+  // Public: Read-only root {Item} in the outline.
+  root: Item;
+
+  changeDelegateProcessing: number;
+  changeDelegate: OutlineChangeDelegate | null | undefined;
+  disableMutationEvents?: boolean;
+  undoManager: UndoManager;
+  emitter: Emitter;
+  destroyed?: boolean;
+  // Never assigned anywhere (preserved from the original CoffeeScript) — the
+  // branch that reads it in nextOutlineUniqueItemID is dead.
+  loadingLIUsedIDs?: Record<string, boolean>;
+
+  get serializedMetadata(): string {
+    const metadata: Record<string, unknown> = {};
+    this.metadata.forEach((value, key) => { metadata[key] = value; });
+    return JSON.stringify(metadata);
+  }
+
+  set serializedMetadata(jsonMetadata: string) {
+    const metadata = JSON.parse(jsonMetadata);
+    if (metadata) {
+      this.metadata = new Map();
+      for (const each of Object.keys(metadata)) {
+        this.setMetadata(each, metadata[each]);
       }
     }
-    );
-  
-    /*
-    Section: Reading Items
-    */
-  
-    // Public: Read-only root {Item} in the outline.
-    this.prototype.root = null;
-  
-    this.prototype.isEmpty = null;
-    Object.defineProperty(this.prototype, 'isEmpty', {
-      get() {
-        const {
-          firstChild
-        } = this.root;
-        return !firstChild ||
-            (!firstChild.nextItem &&
-            (firstChild.bodyString.length === 0));
-      }
-    }
-    );
-  
-    // Public: Read-only {Array} {Item}s in the outline (except the root).
-    this.prototype.items = null;
-    Object.defineProperty(this.prototype, 'items',
-      {get() { return this.root.descendants; }});
-  
-    // Public: Read-only {Boolean} true if outline is changing.
-    this.prototype.isChanging = null;
-    Object.defineProperty(this.prototype, 'isChanging',
-      {get() { return (this.startItem === this.endItem) && (this.startOffset === this.endOffset); }});
+  }
+
+  get isEmpty(): boolean {
+    const {
+      firstChild
+    } = this.root;
+    return !firstChild ||
+        (!firstChild.nextItem &&
+        (firstChild.bodyString.length === 0));
+  }
+
+  // Public: Read-only {Array} {Item}s in the outline (except the root).
+  get items(): Item[] {
+    return this.root.descendants;
+  }
+
+  // Public: Read-only {Boolean} true if outline is changing.
+  get isChanging(): boolean {
+    // NOTE: The original compared this.startItem/endItem/startOffset/
+    // endOffset — selection fields that have never existed on Outline, so it
+    // always returned true. The getter has no callers; changingCount > 0 is
+    // the evident intent.
+    return this.changingCount > 0;
   }
 
   /*
@@ -147,8 +139,7 @@ class Outline {
   //
   // - `type` (optional) {String} outline type. Default to {ItemSerializer.TEXTType}.
   // - `serialization` (optional) {String} Serialized outline content of `type` to load.
-  constructor(type, serialization) {
-    let undoManager;
+  constructor(type?: string | null, serialization?: string | null) {
     this.id = shortid();
     this.metadata = new Map();
     this.idsToItems = new Map();
@@ -157,33 +148,34 @@ class Outline {
     this.root = this.createItem('', Birch.RootID);
     this.root.isInOutline = true;
     this.changeDelegateProcessing = 0;
-    this.changeDelegate = __guard__(ItemSerializer.getSerializationsForType(this.type)[0], x => x.changeDelegate);
-    this.undoManager = (undoManager = new UndoManager);
-    this.emitter = new Emitter;
+    this.changeDelegate = ItemSerializer.getSerializationsForType(this.type)[0]?.changeDelegate;
+    const undoManager = new UndoManager();
+    this.undoManager = undoManager;
+    this.emitter = new Emitter();
 
-    this.undoSubscriptions = new CompositeDisposable;
+    this.undoSubscriptions = new CompositeDisposable();
     this.undoSubscriptions.add(undoManager.onDidCloseUndoGroup(group => {
-      if (!undoManager.isUndoing && !undoManager.isRedoing && (group.length > 0)) {
-        return this.updateChangeCount(Outline.ChangeDone);
+      if (!undoManager.isUndoing && !undoManager.isRedoing && (group!.length > 0)) {
+        this.updateChangeCount(Outline.ChangeDone);
       }
     })
     );
     this.undoSubscriptions.add(undoManager.onWillUndo(() => {
-      return this.breakUndoCoalescing();
+      this.breakUndoCoalescing();
     })
     );
     this.undoSubscriptions.add(undoManager.onDidUndo(() => {
       this.updateChangeCount(Outline.ChangeUndone);
-      return this.breakUndoCoalescing();
+      this.breakUndoCoalescing();
     })
     );
     this.undoSubscriptions.add(undoManager.onWillRedo(() => {
-      return this.breakUndoCoalescing();
+      this.breakUndoCoalescing();
     })
     );
     this.undoSubscriptions.add(undoManager.onDidRedo(() => {
       this.updateChangeCount(Outline.ChangeRedone);
-      return this.breakUndoCoalescing();
+      this.breakUndoCoalescing();
     })
     );
 
@@ -202,15 +194,15 @@ class Outline {
   // parsed out and stored as attributes.
   //
   // - `content` {String} (optional) outline content in TaskPaper format.
-  static createTaskPaperOutline(content) {
+  static createTaskPaperOutline(content?: string | null): Outline {
     return new Outline(ItemSerializer.TaskPaperType, content);
   }
 
-  static createWriteRoomOutline(content) {
+  static createWriteRoomOutline(content?: string | null): Outline {
     return new Outline(ItemSerializer.WriteRoomType, content);
   }
 
-  destroy() {
+  destroy(): void {
     if (!this.destroyed) {
       if (this.undoSubscriptions != null) {
         this.undoSubscriptions.dispose();
@@ -220,58 +212,62 @@ class Outline {
       }
       this.undoManager.disableUndoRegistration();
       this.destroyed = true;
-      return this.emitter.emit('did-destroy');
+      this.emitter.emit('did-destroy');
     }
   }
+
+  /*
+  Section: Finding Outlines
+  */
 
   // Public: Retrieves all open {Outline}s.
   //
   // Returns an {Array} of {Outline}s.
-  static getOutlines() {
+  static getOutlines(): Outline[] {
     return this.outlines.slice();
   }
 
   // Public: Returns existing {Outline} with the given outline id.
   //
   // - `id` {String} outline id.
-  static getOutlineForID(id) {
-    for (var each of Array.from(this.outlines)) {
+  static getOutlineForID(id: string): Outline | undefined {
+    for (const each of this.outlines) {
       if (each.id === id) {
         return each;
       }
     }
   }
 
-  static addOutline(outline) {
+  static addOutline(outline: Outline): Outline {
     return this.addOutlineAtIndex(outline, this.outlines.length);
   }
 
-  static addOutlineAtIndex(outline, index) {
+  static addOutlineAtIndex(outline: Outline, index: number): Outline {
     assert(!this.getOutlineForID(outline.id));
     this.outlines.splice(index, 0, outline);
     outline.onDidDestroy(() => {
-      return this.removeOutline(outline);
+      this.removeOutline(outline);
     });
     return outline;
   }
 
-  static removeOutline(outline) {
+  static removeOutline(outline: Outline): void {
     const index = this.outlines.indexOf(outline);
-    if (index !== -1) { return this.removeOutlineAtIndex(index); }
+    if (index !== -1) { this.removeOutlineAtIndex(index); }
   }
 
-  static removeOutlineAtIndex(index) {
-    const [outline] = Array.from(this.outlines.splice(index, 1));
-    return (outline != null ? outline.destroy() : undefined);
+  static removeOutlineAtIndex(index: number): void {
+    const [outline] = this.outlines.splice(index, 1);
+    if (outline != null) { outline.destroy(); }
   }
 
   /*
   Section: Lifecycle
   */
 
-  isRetained() { return this.retainCount > 0; }
+  isRetained(): boolean { return this.retainCount > 0; }
 
-  retain() {
+  retain(): Outline {
     assert(!this.destroyed, 'Cant retain destroyed outline');
     if (this.retainCount === 0) {
       Outline.addOutline(this);
@@ -280,7 +276,7 @@ class Outline {
     return this;
   }
 
-  release() {
+  release(): Outline {
     this.retainCount--;
     if (!this.isRetained()) { this.destroy(); }
     return this;
@@ -290,11 +286,11 @@ class Outline {
   Section: Metadata
   */
 
-  getMetadata(key) {
+  getMetadata(key: string): unknown {
     return this.metadata.get(key);
   }
 
-  setMetadata(key, value) {
+  setMetadata(key: string, value: unknown): void {
     if (value) {
       try {
         JSON.stringify(value);
@@ -305,7 +301,7 @@ class Outline {
     } else {
       this.metadata.delete(key);
     }
-    return this.updateChangeCount(Outline.ChangeDone);
+    this.updateChangeCount(Outline.ChangeDone);
   }
 
   /*
@@ -318,7 +314,7 @@ class Outline {
   // * `callback` {Function} to be called when the outline begins updating.
   //
   // Returns a {Disposable} on which `.dispose()` can be called to unsubscribe.
-  onDidBeginChanges(callback) {
+  onDidBeginChanges(callback: () => void): Disposable {
     return this.emitter.on('did-begin-changes', callback);
   }
 
@@ -328,7 +324,7 @@ class Outline {
   //   * `mutation` {Mutation} describing the change.
   //
   // Returns a {Disposable} on which `.dispose()` can be called to unsubscribe.
-  onWillChange(callback) {
+  onWillChange(callback: (mutation: Mutation) => void): Disposable {
     return this.emitter.on('will-change', callback);
   }
 
@@ -340,7 +336,7 @@ class Outline {
   //   - `mutation` {Mutation} describing the changes.
   //
   // Returns a {Disposable} on which `.dispose()` can be called to unsubscribe.
-  onDidChange(callback) {
+  onDidChange(callback: (mutation: Mutation) => void): Disposable {
     return this.emitter.on('did-change', callback);
   }
 
@@ -351,7 +347,7 @@ class Outline {
   //   - `changes` {Array} of {Mutation}s.
   //
   // Returns a {Disposable} on which `.dispose()` can be called to unsubscribe.
-  onDidEndChanges(callback) {
+  onDidEndChanges(callback: (changes: Mutation[]) => void): Disposable {
     return this.emitter.on('did-end-changes', callback);
   }
 
@@ -362,15 +358,15 @@ class Outline {
   //   - `changeType` The type of change made to the document.
   //
   // Returns a {Disposable} on which `.dispose()` can be called to unsubscribe.
-  onDidUpdateChangeCount(callback) {
+  onDidUpdateChangeCount(callback: (changeType: string) => void): Disposable {
     return this.emitter.on('did-update-change-count', callback);
   }
 
-  onWillReload(callback) {
+  onWillReload(callback: () => void): Disposable {
     return this.emitter.on('will-reload', callback);
   }
 
-  onDidReload(callback) {
+  onDidReload(callback: () => void): Disposable {
     return this.emitter.on('did-reload', callback);
   }
 
@@ -379,25 +375,29 @@ class Outline {
   // - `callback` {Function} to be called when the outline is destroyed.
   //
   // Returns a {Disposable} on which `.dispose()` can be called to unsubscribe.
-  onDidDestroy(callback) {
+  onDidDestroy(callback: () => void): Disposable {
     return this.emitter.on('did-destroy', callback);
   }
 
-  getStoppedChangingDelay() { return this.stoppedChangingDelay; }
+  getStoppedChangingDelay(): number { return this.stoppedChangingDelay; }
+
+  /*
+  Section: Reading Items
+  */
 
   // Public: Returns {Item} for given id.
   //
   // - `id` {String} id.
-  getItemForID(id) {
+  getItemForID(id: string): Item | undefined {
     return this.idsToItems.get(id);
   }
 
-  getItemsForIDs(ids) {
+  getItemsForIDs(ids: string[] | null | undefined): Item[] {
     if (!ids) { return []; }
 
-    const items = [];
-    for (var each of Array.from(ids)) {
-      each = this.getItemForID(each);
+    const items: Item[] = [];
+    for (const eachID of ids) {
+      const each = this.getItemForID(eachID);
       if (each) {
         items.push(each);
       }
@@ -405,34 +405,32 @@ class Outline {
     return items;
   }
 
-  getItemForBranchContentID(contentID) {
+  getItemForBranchContentID(contentID: string): Item | undefined {
     if (!this.branchContentIDsToItems) {
       this.branchContentIDsToItems = new Map();
-      for (var each of Array.from(this.root.descendants)) {
+      for (const each of this.root.descendants) {
         this.branchContentIDsToItems.set(each.branchContentID, each);
       }
     }
     return this.branchContentIDsToItems.get(contentID);
   }
 
-  getItemForFuzzyContentID(fuzzyContentID) {}
+  getItemForFuzzyContentID(_fuzzyContentID: string): void {}
 
-  getAttributeNamesToValues(autoIncludeAttributes, excludeAttributes) {
-    let each;
+  getAttributeNamesToValues(autoIncludeAttributes?: string[], excludeAttributes?: string[]): [string, Set<unknown>][] {
     if (autoIncludeAttributes == null) { autoIncludeAttributes = []; }
     if (excludeAttributes == null) { excludeAttributes = []; }
-    const namesToValues = new Map();
+    const namesToValues = new Map<string, Set<unknown>>();
 
-    for (each of Array.from(autoIncludeAttributes)) {
+    for (const each of autoIncludeAttributes) {
       namesToValues.set(each, new Set());
     }
 
-    for (each of Array.from(this.root.descendants)) {
-      for (var eachAttributeName of Array.from(Object.keys(each.attributes))) {
+    for (const each of this.root.descendants) {
+      for (const eachAttributeName of Object.keys(each.attributes!)) {
         if (excludeAttributes.indexOf(eachAttributeName) === -1) {
-          var left;
-          var valuesSet = (left = namesToValues.get(eachAttributeName)) != null ? left : new Set();
-          for (var eachValue of Array.from(each.getAttribute(eachAttributeName, undefined, true))) {
+          const valuesSet = namesToValues.get(eachAttributeName) ?? new Set();
+          for (const eachValue of each.getAttribute(eachAttributeName, undefined, true)) {
             valuesSet.add(eachValue);
           }
           namesToValues.set(eachAttributeName, valuesSet);
@@ -445,7 +443,7 @@ class Outline {
     return entries;
   }
 
-  getTagAttributeNamesToValues(autoIncludeAttributes, excludeAttributes) {
+  getTagAttributeNamesToValues(autoIncludeAttributes?: string[], excludeAttributes?: string[]): [string, Set<unknown>][] {
     if (autoIncludeAttributes == null) { autoIncludeAttributes = []; }
     if (excludeAttributes == null) { excludeAttributes = []; }
     return this.getAttributeNamesToValues(autoIncludeAttributes, excludeAttributes).filter(each => each[0].substring(0, 5) === 'data-');
@@ -460,7 +458,7 @@ class Outline {
   // - `contextItem` (optional) defaults to {Outline.root}.
   //
   // Returns an {Array} of matching {Item}s.
-  evaluateItemPath(itemPath, contextItem, options) {
+  evaluateItemPath(itemPath: string, contextItem?: Item | null, options?: ItemPathOptions): Item[] {
     if (options == null) { options = {}; }
     if (options.root == null) { options.root = this.root; }
     if (options.types == null) { options.types = ItemSerializer.getSerializationsForType(this.type)[0].itemPathTypes; }
@@ -476,7 +474,7 @@ class Outline {
   // not yet inserted into it so it won't be visible until you insert it.
   //
   // - `text` (optional) {String} or {AttributedString}.
-  createItem(text, id, remapIDCallback) {
+  createItem(text?: string | AttributedString | null, id?: string | null, remapIDCallback?: (oldID: string, newID: string, item: Item) => void): Item {
     return new Item(this, text, id, remapIDCallback);
   }
 
@@ -487,8 +485,7 @@ class Outline {
   // - `deep` (optional) defaults to true.
   //
   // Returns Clone of the given {Item}.
-  cloneItem(item, deep, remapIDCallback) {
-    let eachChild;
+  cloneItem(item: Item, deep?: boolean, remapIDCallback?: (oldID: string, newID: string, item: Item) => void): Item {
     if (deep == null) { deep = true; }
     assert(!item.isOutlineRoot, 'Can not clone root');
     assert(item.outline === this, 'Item must be owned by this outline');
@@ -501,10 +498,11 @@ class Outline {
 
     clonedItem.indent = item.depth;
 
-    if (deep && (eachChild = item.firstChild)) {
+    let eachChild = deep ? item.firstChild : null;
+    if (eachChild) {
       const clonedChildren = [];
       while (eachChild) {
-        var clonedChild = this.cloneItem(eachChild, deep);
+        const clonedChild = this.cloneItem(eachChild, deep);
         clonedChild.indent = eachChild.indent;
         clonedChildren.push(clonedChild);
         eachChild = eachChild.nextSibling;
@@ -518,10 +516,10 @@ class Outline {
     return clonedItem;
   }
 
-  cloneItems(items, deep, remapIDCallback) {
+  cloneItems(items: Item[], deep?: boolean, remapIDCallback?: (oldID: string, newID: string, item: Item) => void): Item[] {
     if (deep == null) { deep = true; }
     const clones = [];
-    for (var each of Array.from(items)) {
+    for (const each of items) {
       clones.push(this.cloneItem(each, deep, remapIDCallback));
     }
     return clones;
@@ -535,8 +533,7 @@ class Outline {
   // - `deep` (optional) defaults to true.
   //
   // Returns {Item} clone.
-  importItem(item, deep, remapIDCallback) {
-    let eachChild;
+  importItem(item: Item, deep?: boolean, remapIDCallback?: (oldID: string, newID: string, item: Item) => void): Item {
     if (deep == null) { deep = true; }
     assert(!item.isOutlineRoot, 'Can not import root item');
     assert(item.outline !== this, 'Item must not be owned by this outline');
@@ -547,7 +544,8 @@ class Outline {
       importedItem.attributes = Object.assign({}, item.attributes);
     }
 
-    if (deep && (eachChild = item.firstChild)) {
+    let eachChild = deep ? item.firstChild : null;
+    if (eachChild) {
       const children = [];
       while (eachChild) {
         children.push(this.importItem(eachChild, deep));
@@ -573,7 +571,7 @@ class Outline {
   //
   // - `items` {Item} or {Array} of {Item}s to insert.
   // - `referenceItem` Reference {Item} to insert before.
-  insertItemsBefore(items, referenceItem) {
+  insertItemsBefore(items: Item | Item[], referenceItem?: Item | null): void {
     if (!Array.isArray(items)) {
       items = [items];
     }
@@ -582,9 +580,8 @@ class Outline {
       return;
     }
 
-    return this.groupUndoAndChanges(() => {
+    this.groupUndoAndChanges(() => {
       // 1. Group items into hiearhcies while saving roots.
-      let each, nextBranch;
       const roots = Item.buildItemHiearchy(items);
 
       // 1.1 Validate reference item.
@@ -595,7 +592,7 @@ class Outline {
 
       // 2. Make sure each root has indent of at least 1 so that they will always
       // insert as children of outline.root.
-      for (each of Array.from(roots)) {
+      for (const each of roots) {
         if (each.indent < 1) {
           each.indent = 1;
         }
@@ -603,37 +600,33 @@ class Outline {
 
       // 3. Group roots by indentation level so they can all be inseted in a
       // single mutation instent of one by one.
-      const rootGroups = [];
-      let currentDepth = undefined;
-      for (each of Array.from(roots)) {
+      const rootGroups: Item[][] = [];
+      let currentDepth: number | undefined = undefined;
+      let current: Item[] | undefined;
+      for (const each of roots) {
         if (each.depth === currentDepth) {
-          current.push(each);
+          current!.push(each);
         } else {
-          var current = [each];
+          current = [each];
           rootGroups.push(current);
           currentDepth = each.depth;
         }
       }
 
       // 4. Insert root groups where appropriate in the outline.
-      for (var eachGroup of Array.from(rootGroups)) {
-        var eachGroupDepth = eachGroup[0].depth;
+      for (const eachGroup of rootGroups) {
+        const eachGroupDepth = eachGroup[0].depth;
         // find insert point
-        var parent = (referenceItem != null ? referenceItem.previousItemOrRoot : undefined) || this.root.lastBranchItem;
-        var nextSibling = parent.firstChild;
-        var parentDepth = parent.depth;
-        nextBranch = referenceItem;
+        let parent = (referenceItem != null ? referenceItem.previousItemOrRoot : undefined) || this.root.lastBranchItem;
+        let nextSibling = parent.firstChild;
+        let parentDepth = parent.depth;
         while (parentDepth >= eachGroupDepth) {
-          ({
-            nextSibling
-          } = parent);
-          ({
-            parent
-          } = parent);
+          nextSibling = parent.nextSibling;
+          parent = parent.parent!;
           parentDepth = parent.depth;
         }
         // restore indents and insert
-        for (each of Array.from(eachGroup)) {
+        for (const each of eachGroup) {
           each.indent = eachGroupDepth - parent.depth;
         }
         parent.insertChildrenBefore(eachGroup, nextSibling, true);
@@ -641,20 +634,20 @@ class Outline {
 
       // 5. Reparent covered trailing branches to last inserted root.
       const lastRoot = roots[roots.length - 1];
-      const ancestorStack = [];
-      each = lastRoot;
+      const ancestorStack: Item[] = [];
+      let each: Item | null = lastRoot;
       while (each) {
         ancestorStack.push(each);
         each = each.lastChild;
       }
 
-      const trailingBranches = [];
+      const trailingBranches: Item[] = [];
       while (referenceItem && (referenceItem.depth > lastRoot.depth)) {
         trailingBranches.push(referenceItem);
         referenceItem = referenceItem.nextBranch;
       }
 
-      return Item.buildItemHiearchy(trailingBranches, ancestorStack);
+      Item.buildItemHiearchy(trailingBranches, ancestorStack);
     });
   }
 
@@ -662,8 +655,7 @@ class Outline {
   // give them new parents.
   //
   // - `items` {Item} or {Item} {Array} to remove.
-  removeItems(items) {
-    let each;
+  removeItems(items: Item | Item[]): void {
     if (!Array.isArray(items)) {
       items = [items];
     }
@@ -674,53 +666,50 @@ class Outline {
 
     // Group items into contiguous ranges so they are easier to reason about
     // when grouping the removes for efficiency.
-    const contiguousItemRanges = [];
-    let previousItem = undefined;
-    for (each of Array.from(items)) {
+    const contiguousItemRanges: Item[][] = [];
+    let previousItem: Item | undefined = undefined;
+    let currentRange: Item[] | undefined;
+    for (const each of items) {
       if (previousItem && (previousItem === each.previousItem)) {
-        currentRange.push(each);
+        currentRange!.push(each);
       } else {
-        var currentRange = [each];
+        currentRange = [each];
         contiguousItemRanges.push(currentRange);
       }
       previousItem = each;
     }
 
-    return this.groupUndoAndChanges(() => {
-      return (() => {
-        const result = [];
-        for (each of Array.from(contiguousItemRanges)) {
-          result.push(this._removeContiguousItems(each));
-        }
-        return result;
-      })();
+    this.groupUndoAndChanges(() => {
+      for (const each of contiguousItemRanges) {
+        this._removeContiguousItems(each);
+      }
     });
   }
 
-  _removeContiguousItems(items) {
+  _removeContiguousItems(items: Item[]): void {
     // 1. Collect all items to remove together with their children. Only
     // some of these items are to be removed, the others will be reinserted.
-    const coveredItems = [];
+    const coveredItems: Item[] = [];
     const commonAncestors = Item.getCommonAncestors(items);
     const end = commonAncestors[commonAncestors.length - 1].nextBranch;
-    let each = items[0];
+    let each: Item | null = items[0];
     while (each !== end) {
-      coveredItems.push(each);
-      each = each.nextItem;
+      coveredItems.push(each!);
+      each = each!.nextItem;
     }
 
     // 2. Save item that reinserted items should be reinserted before.
     const insertBefore = coveredItems[coveredItems.length - 1].nextBranch;
 
     // 3. Figure out which items should be reinserted.
-    const removeItemsSet = new Set();
-    for (each of Array.from(items)) {
-      removeItemsSet.add(each);
+    const removeItemsSet = new Set<Item>();
+    for (const eachItem of items) {
+      removeItemsSet.add(eachItem);
     }
-    const reinsertChildren = [];
-    for (each of Array.from(coveredItems)) {
-      if (!removeItemsSet.has(each)) {
-        reinsertChildren.push(each);
+    const reinsertChildren: Item[] = [];
+    for (const eachCovered of coveredItems) {
+      if (!removeItemsSet.has(eachCovered)) {
+        reinsertChildren.push(eachCovered);
       }
     }
 
@@ -728,7 +717,7 @@ class Outline {
     Item.removeItemsFromParents(items);
 
     // 5. Reinsert items that shouldn't have been removed
-    return this.insertItemsBefore(reinsertChildren, insertBefore);
+    this.insertItemsBefore(reinsertChildren, insertBefore);
   }
 
   /*
@@ -738,13 +727,13 @@ class Outline {
   // Public: Determine if the outline is changed.
   //
   // Returns a {Boolean}.
-  isChanged() {
+  isChanged(): boolean {
     return this.changeCount !== 0;
   }
 
   // Public: Updates the receiver’s change count according to the given change
   // type.
-  updateChangeCount(changeType) {
+  updateChangeCount(changeType: string): void {
     switch (changeType) {
       case Outline.ChangeDone:
         this.changeCount++;
@@ -759,90 +748,90 @@ class Outline {
         this.changeCount++;
         break;
     }
-    return this.emitter.emit('did-update-change-count', changeType);
+    this.emitter.emit('did-update-change-count', changeType);
   }
 
   // Public: Group changes to the outline for better performance.
   //
   // - `callback` Callback that contains code to change {Item}s in this {Outline}.
-  groupChanges(callback) {
+  groupChanges(callback: () => void): void {
     this.beginChanges();
     callback();
-    return this.endChanges();
+    this.endChanges();
   }
 
-  willChange(mutation) {
-    return this.emitter.emit('will-change', mutation);
+  willChange(mutation: Mutation): void {
+    this.emitter.emit('will-change', mutation);
   }
 
-  beginChanges() {
+  beginChanges(): void {
     this.changingCount++;
     if (this.changingCount === 1) {
       this.changes = [];
       this.changesCallbacks = [];
-      return this.emitter.emit('did-begin-changes');
+      this.emitter.emit('did-begin-changes');
     }
   }
 
-  itemDidChangeBody(item, oldBody) {
+  itemDidChangeBody(item: Item, oldBody: string): void {
     if (!this.changeDelegate) { return; }
     this.changeDelegateProcessing++;
     this.changeDelegate.processItemDidChangeBody(item, oldBody);
-    return this.changeDelegateProcessing--;
+    this.changeDelegateProcessing--;
   }
 
-  itemDidChangeAttribute(item, name, value, oldValue) {
+  itemDidChangeAttribute(item: Item, name: string, value: string | null | undefined, oldValue: string | null | undefined): void {
     if (!this.changeDelegateProcessing && this.changeDelegate) {
-      return this.changeDelegate.processItemDidChangeAttribute(item, name, value, oldValue);
+      this.changeDelegate.processItemDidChangeAttribute(item, name, value, oldValue);
     }
   }
 
-  recordChange(mutation) {
+  recordChange(mutation: Mutation): void {
     if (!this.undoManager.isUndoRegistrationEnabled()) {
       return;
     }
 
+    // NOTE: `isUndoing || isUndoing` is preserved from the original
+    // CoffeeScript — the second was presumably meant to be isRedoing, but
+    // fixing it would change live undo-coalescing behavior.
     if (this.undoManager.isUndoing || this.undoManager.isUndoing) {
       this.breakUndoCoalescing();
     }
 
     if (this.coalescingMutation && this.coalescingMutation.coalesce(mutation)) {
       const metadata = this.undoManager.getUndoGroupMetadata();
-      const {
-        undoSelection
-      } = metadata;
+      const undoSelection = metadata?.undoSelection as
+        { anchorOffset: number; startOffset: number; headOffset: number; endOffset: number } | undefined;
       if (undoSelection && (this.coalescingMutation.type === Mutation.BODY_CHANGED)) {
         // Update the undo selection to match coalescingMutation
-        undoSelection.anchorOffset = this.coalescingMutation.insertedTextLocation;
-        undoSelection.startOffset = this.coalescingMutation.insertedTextLocation;
-        undoSelection.headOffset = this.coalescingMutation.insertedTextLocation + this.coalescingMutation.replacedTextLength;
-        return undoSelection.endOffset = this.coalescingMutation.insertedTextLocation + this.coalescingMutation.replacedTextLength;
+        undoSelection.anchorOffset = this.coalescingMutation.insertedTextLocation!;
+        undoSelection.startOffset = this.coalescingMutation.insertedTextLocation!;
+        undoSelection.headOffset = this.coalescingMutation.insertedTextLocation! + this.coalescingMutation.replacedTextLength;
+        undoSelection.endOffset = this.coalescingMutation.insertedTextLocation! + this.coalescingMutation.replacedTextLength;
       }
     } else {
       this.undoManager.registerUndoOperation(mutation);
-      return this.coalescingMutation = mutation;
+      this.coalescingMutation = mutation;
     }
   }
 
-  didChange(mutation) {
-    this.changes.push(mutation);
-    return this.emitter.emit('did-change', mutation);
+  didChange(mutation: Mutation): void {
+    this.changes!.push(mutation);
+    this.emitter.emit('did-change', mutation);
   }
 
-  endChanges(callback) {
-    if (callback) { this.changesCallbacks.push(callback); }
+  endChanges(callback?: (changes: Mutation[]) => void): void {
+    if (callback) { this.changesCallbacks!.push(callback); }
     this.changingCount--;
     if (this.changingCount === 0) {
       this.branchContentIDsToItems = null;
       this.emitter.emit('did-end-changes', this.changes);
-      const {
-        changesCallbacks
-      } = this;
+      const changesCallbacks = this.changesCallbacks!;
       this.changesCallbacks = null;
-      for (var each of Array.from(changesCallbacks)) {
-        each(this.changes);
+      for (const each of changesCallbacks) {
+        each(this.changes!);
       }
-      return this.changes = null;
+      this.changes = null;
     }
   }
 
@@ -853,10 +842,10 @@ class Outline {
   // Public: Group multiple changes into a single undo group.
   //
   // - `callback` Callback that contains code to change {Item}s in this {Outline}.
-  groupUndo(callback) {
+  groupUndo(callback: () => void): void {
     this.beginUndoGrouping();
     callback();
-    return this.endUndoGrouping();
+    this.endUndoGrouping();
   }
 
   // Public: Group multiple changes into a single undo and change
@@ -871,50 +860,50 @@ class Outline {
   // ```
   //
   // - `callback` Callback that contains code to change {Item}s in this {Outline}.
-  groupUndoAndChanges(callback) {
+  groupUndoAndChanges(callback: () => void): void {
     this.beginUndoGrouping();
     this.beginChanges();
     callback();
     this.endChanges();
-    return this.endUndoGrouping();
+    this.endUndoGrouping();
   }
 
-  beginUndoGrouping(metadata) {
-    return this.undoManager.beginUndoGrouping(metadata);
+  beginUndoGrouping(metadata?: Record<string, unknown>): void {
+    this.undoManager.beginUndoGrouping(metadata);
   }
 
-  endUndoGrouping() {
-    return this.undoManager.endUndoGrouping();
+  endUndoGrouping(): void {
+    this.undoManager.endUndoGrouping();
   }
 
-  breakUndoCoalescing() {
-    return this.coalescingMutation = null;
+  breakUndoCoalescing(): void {
+    this.coalescingMutation = null;
   }
 
   // Public: Undo the last undo group.
-  undo() {
-    return this.undoManager.undo();
+  undo(): void {
+    this.undoManager.undo();
   }
 
   // Public: Redo the last undo group.
-  redo() {
-    return this.undoManager.redo();
+  redo(): void {
+    this.undoManager.redo();
   }
 
   /*
   Section: Serialization
   */
 
-  serializeItems(items, options) {
+  serializeItems(items: Item[], options?: SerializationOptions): string {
     if (options == null) { options = {}; }
     return ItemSerializer.serializeItems(items, options);
   }
 
-  deserializeItems(serializedItems, options) {
+  deserializeItems(serializedItems: string, options?: SerializationOptions): Item[] | null {
     if (options == null) { options = {}; }
     try {
       return ItemSerializer.deserializeItems(serializedItems, this, options);
-    } catch (e) {
+    } catch {
       return null;
     }
   }
@@ -923,7 +912,7 @@ class Outline {
   //
   // - `options` (optional) Serialization options as defined in `{ItemSerializer.serializeItems}.
   //   `type` key defaults to {outline::type}.
-  serialize(options) {
+  serialize(options?: SerializationOptions): string {
     if (options == null) { options = {}; }
     if (options['type'] == null) { options['type'] = this.type; }
     return ItemSerializer.serializeItems(this.root.descendants, options);
@@ -934,7 +923,7 @@ class Outline {
   // - `serialization` {String} outline serialization.
   // - `options` (optional) Deserialization options as defined in `{ItemSerializer.deserializeItems}.
   //   `type` key defaults to {outline::type}.
-  reloadSerialization(serialization, options) {
+  reloadSerialization(serialization: string, options?: SerializationOptions): void {
     if (options == null) { options = {}; }
     if (serialization != null) {
       if (options['type'] == null) { options['type'] = this.type; }
@@ -943,14 +932,14 @@ class Outline {
       this.undoManager.disableUndoRegistration();
       this.groupChanges(() => {
         try {
-          const items = ItemSerializer.deserializeItems(serialization, this, options);
+          const items = ItemSerializer.deserializeItems(serialization, this, options!);
           this.root.removeChildren(this.root.children);
-          return this.root.appendChildren(items);
-        } catch (e) {}
+          this.root.appendChildren(items);
+        } catch { /* a failed deserialization leaves the outline empty */ }
       });
       this.undoManager.enableUndoRegistration();
       this.updateChangeCount(Outline.ChangeCleared);
-      return this.emitter.emit('did-reload');
+      this.emitter.emit('did-reload');
     }
   }
 
@@ -959,7 +948,7 @@ class Outline {
   */
 
   // Extended: Returns debug string for this item.
-  toString() {
+  toString(): string {
     return this.root.branchToString();
   }
 
@@ -967,12 +956,12 @@ class Outline {
   Section: Private Utility Methods
   */
 
-  nextOutlineUniqueItemID(candidateID) {
+  nextOutlineUniqueItemID(candidateID?: string | null): string {
     const {
       loadingLIUsedIDs
     } = this;
-    while (true) {
-      var id = candidateID || shortid();
+    for (;;) {
+      const id = candidateID || shortid();
       if (loadingLIUsedIDs && !loadingLIUsedIDs[id]) {
         loadingLIUsedIDs[id] = true;
         return id;
@@ -984,15 +973,5 @@ class Outline {
     }
   }
 }
-Outline.initClass();
-
-Outline.ChangeDone = 'Done';
-Outline.ChangeUndone = 'Undone';
-Outline.ChangeRedone = 'Redone';
-Outline.ChangeCleared = 'Cleared';
 
 export { Outline };
-
-function __guard__(value, transform) {
-  return (typeof value !== 'undefined' && value !== null) ? transform(value) : undefined;
-}

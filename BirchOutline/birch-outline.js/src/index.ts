@@ -1,6 +1,3 @@
-// @ts-nocheck — comes off in the Phase B sweep: several imports still bind
-// decaffeinate `let X` IIFE results whose types are undeterminable until
-// those files are unwrapped to plain class declarations.
 // The exported object becomes the `birchoutline` global in the esbuild IIFE
 // bundle (TS `export =` lowers to `module.exports =`, so the global carries
 // exactly these property names — no __esModule marker, no .default nesting).

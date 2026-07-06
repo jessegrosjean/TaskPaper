@@ -37,7 +37,16 @@ export type SerializationContext = Record<string, any>;
  * are driven in document order by ItemSerializer.serializeItems; a
  * deserialize-only serialization (e.g. paths) implements just
  * deserializeItems. */
+/** Runtime hooks a serialization can install on outlines of its type to keep
+ * item attributes and body text in sync (TaskPaper's @tag handling). */
+export interface OutlineChangeDelegate {
+  processItemDidChangeBody(item: Item, oldBody: string): void;
+  processItemDidChangeAttribute(item: Item, name: string, value: string | null | undefined, oldValue: string | null | undefined): void;
+}
+
 export interface ItemSerialization {
+  changeDelegate?: OutlineChangeDelegate;
+  itemPathTypes?: Record<string, boolean>;
   beginSerialization?(items: Item[], options: SerializationOptions, context: SerializationContext): void;
   beginSerializeItem?(item: Item, options: SerializationOptions, context: SerializationContext): void;
   serializeItemBody?(item: Item, bodyAttributedString: AttributedString, options: SerializationOptions, context: SerializationContext): void;

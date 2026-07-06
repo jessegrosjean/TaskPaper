@@ -1,45 +1,42 @@
-// @ts-nocheck
-/*
- * decaffeinate suggestions:
- * DS101: Remove unnecessary use of Array.from
- * DS102: Remove unnecessary code created because of implicit returns
- * DS104: Avoid inline assignments
- * DS207: Consider shorter variations of null checks
- * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
- */
 import { AttributedString } from '../attributed-string';
-import ElementType from 'domelementtype';
 import { assert } from '../util';
 import { Birch } from '../birch';
 import { Item } from '../item';
 import * as dom from '../dom';
+import type { DomNode } from '../dom';
+import type { SerializationOptions, SerializationContext } from '../types';
+
+// TODO(types): outline — Outline, typed for real in the outline-cluster
+// follow-up (kept any to match Outline's still-loose surface).
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type DeserializationOutline = any;
 
 /*
 Serialization
 */
 
-const beginSerialization = function(items, options, context) {
+const beginSerialization = function(items: Item[], options: SerializationOptions, context: SerializationContext): void {
   context.html = dom.createElement('html', {xmlns: 'http://www.w3.org/1999/xhtml'});
   context.elementStack = [];
 
-  context.topElement = function() {
+  context.topElement = function(this: SerializationContext): DomNode {
     return this.elementStack[this.elementStack.length - 1];
   };
-  context.popElement = function() {
+  context.popElement = function(this: SerializationContext): DomNode | undefined {
     return this.elementStack.pop();
   };
-  context.pushElement = function(element) {
-    return this.elementStack.push(element);
+  context.pushElement = function(this: SerializationContext, element: DomNode): void {
+    this.elementStack.push(element);
   };
 
   const head = dom.createElement('head');
   dom.appendChild(context.html, head);
-  const expandedIDs = options != null ? options.expandedIDs : undefined;
+  const expandedIDs = options != null ? (options.expandedIDs as string[] | undefined) : undefined;
 
   if (expandedIDs != null ? expandedIDs.length : undefined) {
     const expandedMeta = dom.createElement('meta', {
       name: 'expandedItems',
-      content: expandedIDs.join(' ')
+      content: expandedIDs!.join(' ')
     }
     );
     dom.appendChild(head, expandedMeta);
@@ -53,10 +50,10 @@ const beginSerialization = function(items, options, context) {
 
   const rootUL = dom.createElement('ul', {id: Birch.RootID});
   dom.appendChild(body, rootUL);
-  return context.pushElement(rootUL);
+  context.pushElement(rootUL);
 };
 
-const beginSerializeItem = function(item, options, context) {
+const beginSerializeItem = function(item: Item, options: SerializationOptions, context: SerializationContext): void {
   let parentElement = context.topElement();
   if (parentElement.name === 'li') {
     context.popElement();
@@ -67,28 +64,30 @@ const beginSerializeItem = function(item, options, context) {
   }
 
   const liElement = dom.createElement('li', {id: item.id});
-  for (var eachName of Array.from(item.attributeNames)) {
-    var eachValue = item.getAttribute(eachName);
+  for (const eachName of item.attributeNames) {
+    const eachValue = item.getAttribute(eachName);
     if ((eachName !== 'indent') || (eachValue !== '1')) {
-      liElement.attribs[eachName] = eachValue;
+      liElement.attribs![eachName] = eachValue!;
     }
   }
   dom.appendChild(parentElement, liElement);
 
-  return context.pushElement(liElement);
+  context.pushElement(liElement);
 };
 
-const serializeItemBody = function(item, bodyAttributedString, options, context) {
+const serializeItemBody = function(item: Item, bodyAttributedString: AttributedString, options: SerializationOptions, context: SerializationContext): void {
   const liElement = context.topElement();
   const pElement = dom.createElement('p');
   bodyAttributedString.toInlineBMLInContainer(pElement);
   context.lastSerializedLI = liElement;
-  return dom.appendChild(liElement, pElement);
+  dom.appendChild(liElement, pElement);
 };
 
-const endSerializeItem = (item, options, context) => context.popElement();
+const endSerializeItem = function(_item: Item | undefined, _options: SerializationOptions, context: SerializationContext): void {
+  context.popElement();
+};
 
-const endSerialization = function(options, context) {
+const endSerialization = function(_options: SerializationOptions, context: SerializationContext): string {
   dom.prettyDOM(context.html, {p: true});
   const result = dom.getOuterHTML(context.html, {
     decodeEntities: true,
@@ -103,26 +102,27 @@ const endSerialization = function(options, context) {
 Deserialization
 */
 
-const deserializeItems = function(bmlString, outline, options) {
-  let left, left1, left2;
-  const parsedDOM = dom.parseDOM(bmlString);
-  const htmlElement = dom.getElementsByTagName('html', parsedDOM, false)[0];
+const deserializeItems = function(bmlString: string, outline: DeserializationOutline, _options: SerializationOptions): Item[] {
+  const parsedDOM = dom.parseDOM(bmlString)!;
   const rootUL =
-    (left = (left1 = (left2 = dom.getElementById(Birch.RootID, parsedDOM)) != null ? left2 : dom.getElementById('Birch.Root', parsedDOM)) != null ? left1 : dom.getElementById('Birch', parsedDOM)) != null ? left : dom.getElementById('Root', parsedDOM);
+    dom.getElementById(Birch.RootID, parsedDOM) ??
+    dom.getElementById('Birch.Root', parsedDOM) ??
+    dom.getElementById('Birch', parsedDOM) ??
+    dom.getElementById('Root', parsedDOM);
 
   if (rootUL) {
-    rootUL.attribs['id'] = Birch.RootID;
+    rootUL.attribs!['id'] = Birch.RootID;
     dom.normalizeDOM(rootUL, {'p': true});
-    const expandedItemIDs = {};
-    const flatItems = [];
+    const expandedItemIDs: Record<string, boolean> = {};
+    const flatItems: Item[] = [];
 
-    let eachLI = dom.firstChild(rootUL);
+    let eachLI: DomNode | null | undefined = dom.firstChild(rootUL);
     while (eachLI) {
-      createItem(outline, eachLI, 0, flatItems, function(oldID, newID) {
+      createItem(outline, eachLI, 0, flatItems, function(oldID: string, newID: string) {
         if (expandedItemIDs[oldID]) {
           delete expandedItemIDs[oldID];
         }
-        return expandedItemIDs[newID] = true;
+        expandedItemIDs[newID] = true;
       });
       eachLI = eachLI.next;
     }
@@ -134,7 +134,7 @@ const deserializeItems = function(bmlString, outline, options) {
   }
 };
 
-var createItem = function(outline, liOrRootUL, depth, flatItems, remapIDCallback) {
+const createItem = function(outline: DeserializationOutline, liOrRootUL: DomNode, depth: number, flatItems: Item[], remapIDCallback?: (oldID: string, newID: string, item: Item) => void): Item {
   const tagName = liOrRootUL.name;
   if (tagName === 'li') {
     const p = dom.firstChild(liOrRootUL);
@@ -146,23 +146,27 @@ var createItem = function(outline, liOrRootUL, depth, flatItems, remapIDCallback
       assert(pOrUL === p, "Expect single 'P' child in 'LI'");
     } else {
       assert(pOrULTagName === 'ul', `Expected 'UL', but got ${pOrULTagName}`);
-      assert(pOrUL.prev === p, "Expected previous sibling of 'UL' to be 'P'");
+      assert(pOrUL!.prev === p, "Expected previous sibling of 'UL' to be 'P'");
     }
-    AttributedString.validateInlineBML(p);
+    AttributedString.validateInlineBML(p!);
   } else if (tagName === 'ul') {
-    assert(liOrRootUL.id === Birch.RootID);
+    // NOTE: Preserved from the original — DOM nodes have no `id` property
+    // (the id lives in attribs), so this asserts `undefined === RootID` and
+    // always throws when a bare root <ul> is passed. In practice this
+    // function is only ever called with <li> nodes.
+    assert((liOrRootUL as { id?: string }).id === Birch.RootID);
   } else {
     assert(false, `Expected 'LI' or 'UL', but got ${tagName}`);
   }
 
   const P = dom.firstChild(liOrRootUL);
   const UL = dom.lastChild(liOrRootUL);
-  const text = AttributedString.fromInlineBML(P.children);
-  const item = outline.createItem(text, liOrRootUL.attribs['id'], remapIDCallback);
+  const text = AttributedString.fromInlineBML(P!.children!);
+  const item = outline.createItem(text, liOrRootUL.attribs!['id'], remapIDCallback);
   flatItems.push(item);
 
   if (liOrRootUL.attribs) {
-    for (var attributeName of Array.from(Object.keys(liOrRootUL.attribs))) {
+    for (const attributeName of Object.keys(liOrRootUL.attribs)) {
       if (attributeName !== 'id') {
         item.setAttribute(attributeName, liOrRootUL.attribs[attributeName]);
       }
@@ -174,7 +178,7 @@ var createItem = function(outline, liOrRootUL, depth, flatItems, remapIDCallback
   item.indent = depth;
 
   if (P !== UL) {
-    let eachLI = dom.firstChild(UL);
+    let eachLI: DomNode | null | undefined = dom.firstChild(UL!);
     while (eachLI) {
       createItem(outline, eachLI, depth, flatItems, remapIDCallback);
       eachLI = eachLI.next;
