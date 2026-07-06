@@ -1,19 +1,24 @@
-// @ts-nocheck
-/*
- * decaffeinate suggestions:
- * DS101: Remove unnecessary use of Array.from
- * DS102: Remove unnecessary code created because of implicit returns
- * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
- */
+/* eslint-disable @typescript-eslint/no-unused-expressions --
+   chai should-style property assertions (.should.be.ok/.true/.false)
+   are expression statements by design. */
 import { loadOutlineFixture } from './load-outline-fixture';
 import { Outline } from 'birch-outline/src/outline';
 import { Mutation } from 'birch-outline/src/mutation';
+import type { Item } from 'birch-outline/src/item';
+import type { SpanBufferChangeEvent } from 'birch-outline/src/span-buffer';
+import type { Disposable } from 'event-kit';
 import { ItemBuffer } from '../src/item-buffer';
 import chai from 'chai';
 const should = chai.should();
 
 describe('ItemBuffer', function() {
-  let [itemBuffer, bufferSubscription, itemBufferDidChangeExpects, outline, outlineSubscription, outlineDidChangeExpects, root, one, two, three, four, five, six] = Array.from([]);
+  let itemBuffer: ItemBuffer,
+    bufferSubscription: Disposable,
+    itemBufferDidChangeExpects: (((e: SpanBufferChangeEvent) => void)[]) | null,
+    outline: Outline,
+    outlineSubscription: Disposable,
+    outlineDidChangeExpects: (((mutation: Mutation) => void)[]) | null,
+    root: Item, one: Item, two: Item, three: Item, four: Item, five: Item, six: Item;
 
   beforeEach(function() {
     ({outline, root, one, two, three, four, five, six} = loadOutlineFixture());
@@ -22,14 +27,14 @@ describe('ItemBuffer', function() {
     outlineSubscription = outline.onDidChange(function(mutation) {
       if (outlineDidChangeExpects) {
         const exp = outlineDidChangeExpects.shift();
-        return exp(mutation);
+        return exp!(mutation);
       }
     });
 
     return bufferSubscription = itemBuffer.onDidChange(function(e) {
       if (itemBufferDidChangeExpects) {
         const exp = itemBufferDidChangeExpects.shift();
-        return exp(e);
+        return exp!(e);
       }
     });
   });
@@ -115,7 +120,7 @@ describe('ItemBuffer', function() {
       itemBuffer.replaceRange(0, 0, 'Hello!');
       itemBuffer.endUpdatingOutline();
       itemBuffer.getString().should.equal('Hello!\n');
-      return three.firstChild.bodyString.should.equal('Hello!');
+      return three.firstChild!.bodyString.should.equal('Hello!');
     });
 
     it('should not update item index when items are added outide hoisted item', function() {
@@ -228,7 +233,7 @@ describe('ItemBuffer', function() {
       itemBuffer.replaceRange(4, 0, 'hello');
       itemBuffer.getString().should.equal('one\nhello\n');
       itemBuffer.endUpdatingOutline();
-      return one.firstChild.should.equal(two);
+      return one.firstChild!.should.equal(two);
     });
 
     it('should insert into folded, changing to filtered', function() {
@@ -387,7 +392,7 @@ describe('ItemBuffer', function() {
       itemBuffer.beginUpdatingOutline();
       itemBuffer.insertString(1, 'z\nz');
       itemBuffer.endUpdatingOutline();
-      one.nextItem.id = 'a';
+      one.nextItem!.id = 'a';
       return itemBuffer.toString().should.equal('(oz\n/1)(zne\n/a)(two\n/2)(three\n/3)(four\n/4)(five\n/5)(six\n/6)');
     });
 
@@ -395,9 +400,9 @@ describe('ItemBuffer', function() {
       itemBuffer.beginUpdatingOutline();
       itemBuffer.insertString(1, '\nz\nz\n');
       itemBuffer.endUpdatingOutline();
-      one.nextItem.id = 'a';
-      one.nextItem.nextItem.id = 'b';
-      one.nextItem.nextItem.nextItem.id = 'c';
+      one.nextItem!.id = 'a';
+      one.nextItem!.nextItem!.id = 'b';
+      one.nextItem!.nextItem!.nextItem!.id = 'c';
       return itemBuffer.toString().should.equal('(o\n/1)(z\n/a)(z\n/b)(ne\n/c)(two\n/2)(three\n/3)(four\n/4)(five\n/5)(six\n/6)');
     });
 
@@ -429,7 +434,9 @@ describe('ItemBuffer', function() {
       itemBuffer.insertSpans(2, [span]);
       itemBuffer.endUpdatingOutline();
       span.item.id = 'NEWID';
-      return itemBuffer.toString(false).should.equal('(one\n/1)(two\n/2)(new\n/NEWID)(three\n/3)(four\n/4)(five\n/5)(six\n/6)');
+      // (The original passed toString(false); the argument was never
+      // declared and was silently ignored.)
+      return itemBuffer.toString().should.equal('(one\n/1)(two\n/2)(new\n/NEWID)(three\n/3)(four\n/4)(five\n/5)(six\n/6)');
     });
 
     describe('Generate Index Mutations', () => it('should generate mutation for item body text change', function() {
@@ -455,9 +462,9 @@ describe('ItemBuffer', function() {
         outlineDidChangeExpects = [
           function(mutation) {
             mutation.type.should.equal(Mutation.BODY_CHANGED);
-            mutation.replacedText.getString().should.equal('');
-            mutation.insertedTextLocation.should.equal(0);
-            return mutation.insertedTextLength.should.equal(5);
+            mutation.replacedText!.getString().should.equal('');
+            mutation.insertedTextLocation!.should.equal(0);
+            return mutation.insertedTextLength!.should.equal(5);
           }
         ];
         itemBuffer.beginUpdatingOutline();
@@ -471,9 +478,9 @@ describe('ItemBuffer', function() {
         outlineDidChangeExpects = [
           function(mutation) {
             mutation.type.should.equal(Mutation.BODY_CHANGED);
-            mutation.replacedText.getString().should.equal('o');
-            mutation.insertedTextLocation.should.equal(0);
-            return mutation.insertedTextLength.should.equal(0);
+            mutation.replacedText!.getString().should.equal('o');
+            mutation.insertedTextLocation!.should.equal(0);
+            return mutation.insertedTextLength!.should.equal(0);
           }
         ];
         itemBuffer.beginUpdatingOutline();
@@ -487,9 +494,9 @@ describe('ItemBuffer', function() {
         outlineDidChangeExpects = [
           function(mutation) {
             mutation.type.should.equal(Mutation.BODY_CHANGED);
-            mutation.replacedText.getString().should.equal('o');
-            mutation.insertedTextLocation.should.equal(0);
-            return mutation.insertedTextLength.should.equal(1);
+            mutation.replacedText!.getString().should.equal('o');
+            mutation.insertedTextLocation!.should.equal(0);
+            return mutation.insertedTextLength!.should.equal(1);
           }
         ];
         itemBuffer.beginUpdatingOutline();
@@ -504,17 +511,17 @@ describe('ItemBuffer', function() {
   return describe('Performance', function() {
 
     it('should load 10,000 items', function() {
-      let lines = [];
+      const lines: string[] = [];
       for (let i = 0; i <= 10000; i++) {
         lines.push('hello world');
       }
-      lines = lines.join('\n');
+      const linesString = lines.join('\n');
 
       if (typeof console.profile === 'function') {
         console.profile('Insert Many Lines');
       }
       console.time('Insert Many Lines');
-      itemBuffer.updateOutline(() => itemBuffer.replaceRange(0, 0, lines));
+      itemBuffer.updateOutline(() => itemBuffer.replaceRange(0, 0, linesString));
       console.timeEnd('Insert Many Lines');
       if (typeof console.profileEnd === 'function') {
         console.profileEnd();
@@ -530,9 +537,9 @@ describe('ItemBuffer', function() {
     });
 
     return it('should collapse 10,000 items', function() {
-      const items = [];
+      const items: Item[] = [];
       for (let i = 0; i <= 20000; i++) {
-        var parent = outline.createItem('parent');
+        const parent = outline.createItem('parent');
         parent.appendChildren(outline.createItem('child'));
         items.push(parent);
       }

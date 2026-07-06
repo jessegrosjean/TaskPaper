@@ -1,11 +1,5 @@
-// @ts-nocheck
-/*
- * decaffeinate suggestions:
- * DS101: Remove unnecessary use of Array.from
- * DS102: Remove unnecessary code created because of implicit returns
- * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
- */
 import { Outline } from 'birch-outline/src/outline';
+import type { Item } from 'birch-outline/src/item';
 import { ItemSerializer } from 'birch-outline/src/item-serializer';
 import { loadOutlineFixture } from './load-outline-fixture';
 import { OutlineSidebar } from '../src/outline-sidebar';
@@ -14,18 +8,21 @@ import chai from 'chai';
 import * as simple from 'simple-mock';
 const should = chai.should();
 
+// TODO(types): OutlineEditor converts in C4.5 — its accessors and initClass
+// statics aren't visible to tsc yet.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type OutlineEditorLike = any;
+
 describe('OutlineSidebar', function() {
-  let [outline, root, one, two, three, four, five, six, editor, nativeEditor, itemBuffer, sidebar] = Array.from([]);
+  let outline: Outline, one: Item, two: Item, three: Item, five: Item, six: Item;
+  let editor: OutlineEditorLike, itemBuffer: OutlineEditorLike, sidebar: OutlineSidebar;
 
   beforeEach(function() {
-    ({outline, root, one, two, three, four, five, six} = loadOutlineFixture(ItemSerializer.TaskPaperType));
-    editor = new OutlineEditor(outline);
+    ({outline, one, two, three, five, six} = loadOutlineFixture(ItemSerializer.TaskPaperType));
+    editor = new (OutlineEditor as OutlineEditorLike)(outline);
     sidebar = new OutlineSidebar(editor);
     sidebar.query.options = {}; // disable debounce
-    ({
-      nativeEditor
-    } = editor);
-    OutlineEditor.addOutlineEditor(editor);
+    (OutlineEditor as OutlineEditorLike).addOutlineEditor(editor);
     ({
       itemBuffer
     } = editor);
@@ -43,17 +40,17 @@ describe('OutlineSidebar', function() {
     outline.retainCount.should.equal(0);
     outline.isRetained().should.equal(false);
     Outline.outlines.length.should.equal(0);
-    OutlineEditor.outlineEditors.length.should.equal(0);
-    sidebar.destroyed.should.equal(true);
+    (OutlineEditor as OutlineEditorLike).outlineEditors.length.should.equal(0);
+    sidebar.destroyed!.should.equal(true);
     return simple.restore();
   });
 
-  it('should select home by default', () => sidebar.selectedItem.should.equal(sidebar.homeItem));
+  it('should select home by default', () => sidebar.selectedItem!.should.equal(sidebar.homeItem));
 
   it('should include projects in sidebar', function() {
-    sidebar.attachedSidebarItemForID(one.id).title.should.equal('one');
-    sidebar.attachedSidebarItemForID(two.id).title.should.equal('two');
-    return sidebar.attachedSidebarItemForID(five.id).title.should.equal('five');
+    sidebar.attachedSidebarItemForID(one.id)!.title.should.equal('one');
+    sidebar.attachedSidebarItemForID(two.id)!.title.should.equal('two');
+    return sidebar.attachedSidebarItemForID(five.id)!.title.should.equal('five');
   });
 
   it('should not inclinde project unless all ancestors are also projects', function() {
@@ -67,12 +64,12 @@ describe('OutlineSidebar', function() {
 
   return it('should update hoistedItem and filter on user selection change', function() {
     sidebar.selectedItem = outline.root.id;
-    sidebar.selectedItem.title.should.equal('Home');
+    sidebar.selectedItem!.title.should.equal('Home');
     editor.hoistedItem.should.equal(outline.root);
     editor.itemPathFilter.should.equal('');
 
     sidebar.selectedItem = one.id;
-    sidebar.selectedItem.title.should.equal('one');
+    sidebar.selectedItem!.title.should.equal('one');
     editor.hoistedItem.should.equal(outline.root);
     return editor.focusedItem.should.equal(one);
   });

@@ -1,176 +1,47 @@
-// @ts-nocheck
-/*
- * decaffeinate suggestions:
- * DS002: Fix invalid constructor
- * DS101: Remove unnecessary use of Array.from
- * DS102: Remove unnecessary code created because of implicit returns
- * DS103: Rewrite code to no longer use __guard__, or convert again using --optional-chaining
- * DS104: Avoid inline assignments
- * DS205: Consider reworking code to avoid use of IIFEs
- * DS206: Consider reworking classes to avoid initClass
- * DS207: Consider shorter variations of null checks
- * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
- */
 import { Outline } from 'birch-outline/src/outline';
 import { Item } from 'birch-outline/src/item';
 import { Mutation } from 'birch-outline/src/mutation';
 import { ItemSerializer } from 'birch-outline/src/item-serializer';
-import * as util from 'birch-outline/src/util';
+import { assert } from 'birch-outline/src/util';
+import type { SpanBufferChangeEvent } from 'birch-outline/src/span-buffer';
+import type { Range, SerializationOptions } from 'birch-outline/src/types';
+import type { Disposable } from 'event-kit';
 import { CompositeDisposable } from 'event-kit';
 import { LineBuffer } from '../line-buffer';
+import type { LineSpan } from '../line-buffer/line-span';
 import { Selection } from '../selection';
 import { ItemSpan } from './item-span';
 import Birch from '../birch';
-const {
-  assert
-} = util;
+
+// TODO(types): OutlineEditor — typed for real in C4.5.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type ItemBufferEditor = any;
+
+export type ItemExpandedState = 'expanded' | 'filtered' | 'collapsed' | 'leaf';
+
+export interface ItemBufferState {
+  hoistedItem?: Item | null;
+  focusedItem?: Item | null;
+  itemPathFilter?: string | null;
+  displayedItems?: Item[];
+}
 
 class ItemBuffer extends LineBuffer {
-  static initClass() {
-  
-    /*
-    Section: Buffer State
-    */
-  
-    Object.defineProperty(this.prototype, 'hoistedItem', {
-      get() { return this.bufferState.hoistedItem; },
-      set(hoistedItem) { return this.bufferState = {hoistedItem}; }
-    }
-    );
-  
-    Object.defineProperty(this.prototype, 'focusedItem', {
-      get() { return this.bufferState.focusedItem; },
-      set(focusedItem) { return this.bufferState = {focusedItem}; }
-    }
-    );
-  
-    Object.defineProperty(this.prototype, 'itemPathFilter', {
-      get() { return this.bufferState.itemPathFilter; },
-      set(itemPathFilter) { return this.bufferState = {itemPathFilter}; }
-    }
-    );
-  
-    Object.defineProperty(this.prototype, 'bufferState', {
-      get() { return this._bufferState; },
-      set(bufferState) {
-        const {
-          outline
-        } = this;
-  
-        const prevHoistedItem = this.hoistedItem;
-        const prevFocusedItem = this.focusedItem;
-        const prevItemPathFilter = this.itemPathFilter;
-  
-        //if bufferState.focusedItem is null or bufferState.hoistedItem is null
-        //  bufferState.hoistedItem = outline.root
-        //  bufferState.focusedItem = null
-  
-        if (bufferState.focusedItem) {
-          if (bufferState.focusedItem.isOutlineRoot) {
-            bufferState.hoistedItem = bufferState.focusedItem;
-            bufferState.focusedItem = null;
-          } else {
-            bufferState.hoistedItem = bufferState.focusedItem.parent;
-          }
-        }
-  
-        if (bufferState.hoistedItem) {
-          if (Birch.preferences.get('BMaintainItemPathFilterWhenHoisting')) {
-            if (bufferState.itemPathFilter == null) { bufferState.itemPathFilter = prevItemPathFilter; }
-          }
-        } else {
-          if (Birch.preferences.get('BMaintainHoistedItemWhenFiltering')) {
-            bufferState.hoistedItem = prevHoistedItem != null ? prevHoistedItem : outline.root;
-            bufferState.focusedItem = prevFocusedItem;
-          } else {
-            bufferState.hoistedItem = outline.root;
-            bufferState.focusedItem = null;
-          }
-        }
-  
-        assert(bufferState.hoistedItem.outline === this.outline);
-        assert(bufferState.hoistedItem.isInOutline);
-        if (bufferState.focusedItem) {
-          assert(bufferState.focusedItem.isInOutline);
-          assert(bufferState.focusedItem.parent === bufferState.hoistedItem);
-        }
-  
-        if (bufferState.hoistedItem == null) { bufferState.hoistedItem = null; }
-        if (bufferState.focusedItem == null) { bufferState.focusedItem = null; }
-        if (bufferState.itemPathFilter == null) { bufferState.itemPathFilter = ''; }
-  
-        const {
-          displayedItems
-        } = bufferState;
-        delete bufferState.displayedItems;
-  
-        this._bufferState = bufferState;
-        this._itemsToItemSpansMap = new Map;
-  
-        this.updateIndex(() => {
-          let each;
-          this.removeSpans(0, this.getSpanCount());
-  
-          if (displayedItems) {
-            this.insertSpans(0, ((() => {
-              const result = [];
-              for (each of Array.from(displayedItems)) {                 result.push(this.createSpanForItem(each));
-              }
-              return result;
-            })()));
-          } else {
-            this.insertSpans(0, ((() => {
-              const result1 = [];
-              for (each of Array.from(this._buildBufferItemsList())) {                 result1.push(this.createSpanForItem(each));
-              }
-              return result1;
-            })()));
-          }
-  
-          if (this.emitter) {
-            if (this.hoistedItem !== prevHoistedItem) {
-              this.emitter.emit('did-change-hoisted-item', this.hoistedItem);
-            }
-            if (this.focusedItem !== prevFocusedItem) {
-              this.emitter.emit('did-change-focused-item', this.focusedItem);
-            }
-            if (this.itemPathFilter !== prevItemPathFilter) {
-              return this.emitter.emit('did-change-item-path-filter', this.itemPathFilter);
-            }
-          }
-        });
-  
-        return (this.editor != null ? this.editor.invalidateRestorableState() : undefined);
-      }
-    }
-    );
-  
-    Object.defineProperty(this.prototype, 'displayedItems', {
-      get() {
-        const items = [];
-        this.iterateLines(0, this.getLineCount(), each => items.push(each.item));
-        return items;
-      }
-    }
-    );
-  
-    Object.defineProperty(this.prototype, 'firstDisplayedItem',
-      {get() { return this.getNextDisplayedItem(this.hoistedItem); }});
-  
-    Object.defineProperty(this.prototype, 'lastDisplayedItem', {
-      get() {
-        const last = this.hoistedItem.lastBranchItem;
-        if (this.isDisplayed(last)) {
-          return last;
-        } else {
-          return this.getPreviousDisplayedItem(last);
-        }
-      }
-    }
-    );
-  }
+  outline: Outline;
+  editor: ItemBufferEditor;
+  isUpdatingIndex: number;
+  isUpdatingOutline: number;
+  ignoreItemsAddedToOutline: number;
+  _bufferState: ItemBufferState;
+  _collapsedItems: Set<Item>;
+  _itemsToExpansionStateCache: Map<Item, ItemExpandedState>;
+  _invalidateItemCalculatedStyles: Set<Item> | null;
+  // Created by the bufferState setter; hoistedItem (or bufferState) is always
+  // assigned right after construction, before any span lookups.
+  _itemsToItemSpansMap!: Map<Item, ItemSpan>;
+  subscriptions: CompositeDisposable;
 
-  constructor(outline, editor) {
+  constructor(outline: Outline, editor?: ItemBufferEditor) {
     // Assignments moved after super(): ES6 forbids `this` before super,
     // and the LineBuffer/SpanBuffer constructors don't read these fields.
     super();
@@ -181,11 +52,11 @@ class ItemBuffer extends LineBuffer {
     this.ignoreItemsAddedToOutline = 0;
 
     this._bufferState = {};
-    this._collapsedItems = new Set;
-    this._itemsToExpansionStateCache = new Map;
+    this._collapsedItems = new Set();
+    this._itemsToExpansionStateCache = new Map();
     this._invalidateItemCalculatedStyles = null;
 
-    this.subscriptions = new CompositeDisposable;
+    this.subscriptions = new CompositeDisposable();
     this.subscriptions.add(this.outline.onDidBeginChanges(this._outlineDidBeginChanges.bind(this)));
     this.subscriptions.add(this.outline.onDidChange(this._outlineDidChange.bind(this)));
     this.subscriptions.add(this.outline.onDidEndChanges(this._outlineDidEndChanges.bind(this)));
@@ -194,11 +65,144 @@ class ItemBuffer extends LineBuffer {
     this.outline.retain();
   }
 
-  destroy() {
+  destroy(): void {
     if (!this.destroyed) {
       this.subscriptions.dispose();
       super.destroy();
-      return this.outline.release();
+      this.outline.release();
+    }
+  }
+
+  /*
+  Section: Buffer State
+  */
+
+  get hoistedItem(): Item {
+    return this.bufferState.hoistedItem!;
+  }
+
+  set hoistedItem(hoistedItem: Item | null | undefined) {
+    this.bufferState = {hoistedItem};
+  }
+
+  get focusedItem(): Item | null | undefined {
+    return this.bufferState.focusedItem;
+  }
+
+  set focusedItem(focusedItem: Item | null | undefined) {
+    this.bufferState = {focusedItem};
+  }
+
+  // The setter normalizes missing filters to '', so post-construction reads
+  // always see a string.
+  get itemPathFilter(): string {
+    return this.bufferState.itemPathFilter!;
+  }
+
+  set itemPathFilter(itemPathFilter: string | null | undefined) {
+    this.bufferState = {itemPathFilter};
+  }
+
+  get bufferState(): ItemBufferState {
+    return this._bufferState;
+  }
+
+  set bufferState(bufferState: ItemBufferState) {
+    const {
+      outline
+    } = this;
+
+    const prevHoistedItem: Item | null | undefined = this.bufferState.hoistedItem;
+    const prevFocusedItem = this.bufferState.focusedItem;
+    const prevItemPathFilter = this.bufferState.itemPathFilter;
+
+    //if bufferState.focusedItem is null or bufferState.hoistedItem is null
+    //  bufferState.hoistedItem = outline.root
+    //  bufferState.focusedItem = null
+
+    if (bufferState.focusedItem) {
+      if (bufferState.focusedItem.isOutlineRoot) {
+        bufferState.hoistedItem = bufferState.focusedItem;
+        bufferState.focusedItem = null;
+      } else {
+        bufferState.hoistedItem = bufferState.focusedItem.parent;
+      }
+    }
+
+    if (bufferState.hoistedItem) {
+      if (Birch.preferences.get('BMaintainItemPathFilterWhenHoisting')) {
+        if (bufferState.itemPathFilter == null) { bufferState.itemPathFilter = prevItemPathFilter; }
+      }
+    } else {
+      if (Birch.preferences.get('BMaintainHoistedItemWhenFiltering')) {
+        bufferState.hoistedItem = prevHoistedItem != null ? prevHoistedItem : outline.root;
+        bufferState.focusedItem = prevFocusedItem;
+      } else {
+        bufferState.hoistedItem = outline.root;
+        bufferState.focusedItem = null;
+      }
+    }
+
+    assert(bufferState.hoistedItem!.outline === this.outline);
+    assert(bufferState.hoistedItem!.isInOutline);
+    if (bufferState.focusedItem) {
+      assert(bufferState.focusedItem.isInOutline);
+      assert(bufferState.focusedItem.parent === bufferState.hoistedItem);
+    }
+
+    if (bufferState.hoistedItem == null) { bufferState.hoistedItem = null; }
+    if (bufferState.focusedItem == null) { bufferState.focusedItem = null; }
+    if (bufferState.itemPathFilter == null) { bufferState.itemPathFilter = ''; }
+
+    const {
+      displayedItems
+    } = bufferState;
+    delete bufferState.displayedItems;
+
+    this._bufferState = bufferState;
+    this._itemsToItemSpansMap = new Map();
+
+    this.updateIndex(() => {
+      this.removeSpans(0, this.getSpanCount());
+
+      if (displayedItems) {
+        this.insertSpans(0, displayedItems.map(each => this.createSpanForItem(each)));
+      } else {
+        this.insertSpans(0, this._buildBufferItemsList().map(each => this.createSpanForItem(each)));
+      }
+
+      if (this.emitter) {
+        if (this.hoistedItem !== prevHoistedItem) {
+          this.emitter.emit('did-change-hoisted-item', this.hoistedItem);
+        }
+        if (this.focusedItem !== prevFocusedItem) {
+          this.emitter.emit('did-change-focused-item', this.focusedItem);
+        }
+        if (this.itemPathFilter !== prevItemPathFilter) {
+          this.emitter.emit('did-change-item-path-filter', this.itemPathFilter);
+        }
+      }
+    });
+
+    if (this.editor != null) { this.editor.invalidateRestorableState(); }
+  }
+
+  get displayedItems(): Item[] {
+    const items: Item[] = [];
+    this.iterateLines(0, this.getLineCount(), each => { items.push((each as ItemSpan).item); });
+    return items;
+  }
+
+  get firstDisplayedItem(): Item | null | undefined {
+    return this.getNextDisplayedItem(this.hoistedItem);
+  }
+
+  get lastDisplayedItem(): Item | null | undefined {
+    const last = this.hoistedItem.lastBranchItem;
+    if (this.isDisplayed(last)) {
+      return last;
+    } else {
+      return this.getPreviousDisplayedItem(last);
     }
   }
 
@@ -206,62 +210,62 @@ class ItemBuffer extends LineBuffer {
   Section: Changes
   */
 
-  beginChanges(changeEvent) {
+  beginChanges(changeEvent?: SpanBufferChangeEvent): void {
     if (!this.isUpdatingIndex && !this.isUpdatingOutline) {
       throw new Error('Must first call @beginUpdatingIndex or @beginUpdatingOutline before making changes to item buffer');
     }
     if (this.changing === 0) {
-      this._invalidateItemCalculatedStyles = new Set;
+      this._invalidateItemCalculatedStyles = new Set();
     }
-    return super.beginChanges(changeEvent);
+    super.beginChanges(changeEvent);
   }
 
-  endChanges() {
+  endChanges(): void {
     if (!this.isUpdatingIndex && !this.isUpdatingOutline) {
       throw new Error('Must first call @beginUpdatingIndex or @beginUpdatingOutline before making changes to item buffer');
     }
     if (this.changing === 1) {
-      this._invalidateItemCalculatedStyles.forEach(each => {
+      this._invalidateItemCalculatedStyles!.forEach(each => {
         this._itemsToExpansionStateCache.delete(each);
-        return (this.editor != null ? this.editor.invalidateItem(each, null) : undefined);
+        if (this.editor != null) { this.editor.invalidateItem(each, null); }
       });
     }
 
-    return super.endChanges();
+    super.endChanges();
   }
 
-  beginUpdatingIndex() {
+  beginUpdatingIndex(): void {
     if (this.isUpdatingOutline) {
       throw new Error('Can not update index at same time as outline');
     }
     this.isUpdatingIndex++;
-    return this.beginChanges();
+    this.beginChanges();
   }
 
-  endUpdatingIndex() {
+  endUpdatingIndex(): void {
     this.endChanges();
     this.isUpdatingIndex--;
     if (this.isUpdatingIndex === 0) {
-      return this._validateBufferState();
+      this._validateBufferState();
     }
   }
 
-  updateIndex(callback) {
+  updateIndex(callback: () => void): void {
     this.beginUpdatingIndex();
     callback();
-    return this.endUpdatingIndex();
+    this.endUpdatingIndex();
   }
 
-  beginUpdatingOutline() {
+  beginUpdatingOutline(): void {
     if (this.isUpdatingIndex) {
       throw new Error('Can not update outline at same time as index');
     }
     this.isUpdatingOutline++;
     this.outline.beginChanges();
-    return this.beginChanges();
+    this.beginChanges();
   }
 
-  endUpdatingOutline() {
+  endUpdatingOutline(): void {
     this.endChanges();
     if (!this.hoistedItem.isInOutline) {
       this.hoistedItem = this.outline.root;
@@ -269,25 +273,25 @@ class ItemBuffer extends LineBuffer {
     this.outline.endChanges();
     this.isUpdatingOutline--;
     if (this.isUpdatingOutline === 0) {
-      return this._validateBufferState();
+      this._validateBufferState();
     }
   }
 
-  updateOutline(callback) {
+  updateOutline(callback: () => void): void {
     this.beginUpdatingOutline();
     callback();
-    return this.endUpdatingOutline();
+    this.endUpdatingOutline();
   }
 
-  _validateBufferState() {
-    let focusedItem;
+  _validateBufferState(): void {
     if (!this.hoistedItem.isInOutline) {
       this.hoistedItem = this.outline.root;
     }
-    if (focusedItem = this.focusedItem) {
-      if (this.focusedItem.parent !== this.hoistedItem) {
+    const focusedItem = this.focusedItem;
+    if (focusedItem) {
+      if (focusedItem.parent !== this.hoistedItem) {
         this._bufferState.focusedItem = null;
-        return this.emitter.emit('did-change-focused-item', this.focusedItem);
+        this.emitter!.emit('did-change-focused-item', this.focusedItem);
       }
     }
   }
@@ -296,28 +300,28 @@ class ItemBuffer extends LineBuffer {
   Section: Events
   */
 
-  onWillProcessOutlineMutation(callback) {
+  onWillProcessOutlineMutation(callback: (mutation: Mutation) => void): Disposable {
     return this._getEmitter().on('will-process-outline-mutation', callback);
   }
 
-  onDidProcessOutlineMutation(callback) {
+  onDidProcessOutlineMutation(callback: (mutation: Mutation) => void): Disposable {
     return this._getEmitter().on('did-process-outline-mutation', callback);
   }
 
-  onDidChangeHoistedItem(callback) {
+  onDidChangeHoistedItem(callback: (hoistedItem: Item) => void): Disposable {
     return this._getEmitter().on('did-change-hoisted-item', callback);
   }
 
-  onDidChangeFocusedItem(callback) {
+  onDidChangeFocusedItem(callback: (focusedItem: Item | null | undefined) => void): Disposable {
     return this._getEmitter().on('did-change-focused-item', callback);
   }
 
-  onDidChangeItemPathFilter(callback) {
+  onDidChangeItemPathFilter(callback: (itemPathFilter: string) => void): Disposable {
     return this._getEmitter().on('did-change-item-path-filter', callback);
   }
 
-  _buildBufferItemsList() {
-    let each, localRoot;
+  _buildBufferItemsList(): Item[] {
+    let localRoot;
     const itemsList = [];
 
     if (this.focusedItem) {
@@ -328,35 +332,35 @@ class ItemBuffer extends LineBuffer {
     }
 
     if (this.itemPathFilter) {
-      for (each of Array.from(this._buildMatchedItemsList(localRoot))) {
+      for (const each of this._buildMatchedItemsList(localRoot)) {
         itemsList.push(each);
       }
     } else {
-      for (each of Array.from(this._buildExpandedItemsList(localRoot))) {
+      for (const each of this._buildExpandedItemsList(localRoot)) {
         itemsList.push(each);
       }
     }
     return itemsList;
   }
 
-  _buildMatchedItemsList(item) {
-    const matchedList = [];
-    const matchedSet = new Set;
+  _buildMatchedItemsList(item: Item): Item[] {
+    const matchedList: Item[] = [];
+    const matchedSet = new Set<Item>();
     const {
       outline
     } = item;
-    for (var each of Array.from(outline.evaluateItemPath(this.itemPathFilter, item, {root: item}))) {
+    for (const each of outline.evaluateItemPath(this.itemPathFilter, item, {root: item})) {
       if ((each !== item) && item.contains(each)) {
-        var ancestor = each.parent;
-        var ancestorInsertIndex = matchedList.length;
+        let ancestor = each.parent;
+        const ancestorInsertIndex = matchedList.length;
         while (ancestor !== item) {
-          if (matchedSet.has(ancestor)) {
+          if (matchedSet.has(ancestor!)) {
             break;
           } else {
-            matchedList.splice(ancestorInsertIndex, 0, ancestor);
-            matchedSet.add(ancestor);
+            matchedList.splice(ancestorInsertIndex, 0, ancestor!);
+            matchedSet.add(ancestor!);
           }
-          ancestor = ancestor.parent;
+          ancestor = ancestor!.parent;
         }
         matchedList.push(each);
         matchedSet.add(each);
@@ -365,8 +369,8 @@ class ItemBuffer extends LineBuffer {
     return matchedList;
   }
 
-  _buildExpandedItemsList(item) {
-    const expandedList = [];
+  _buildExpandedItemsList(item: Item): Item[] {
+    const expandedList: Item[] = [];
     let each = item.firstChild;
     const end = item.nextBranch;
     while (each && (each !== end)) {
@@ -380,16 +384,16 @@ class ItemBuffer extends LineBuffer {
     return expandedList;
   }
 
-  _outlineDidBeginChanges(mutation) {
+  _outlineDidBeginChanges(): void {
     if (this.isUpdatingOutline) {
       return;
     }
-    return this.beginUpdatingIndex();
+    this.beginUpdatingIndex();
   }
 
-  _outlineDidChange(mutation) {
+  _outlineDidChange(mutation: Mutation): void {
     if (this.isUpdatingOutline) {
-      this._invalidateItemCalculatedStyles.add(mutation.target);
+      this._invalidateItemCalculatedStyles!.add(mutation.target);
       return;
     }
 
@@ -397,57 +401,58 @@ class ItemBuffer extends LineBuffer {
       this.emitter.emit('will-process-outline-mutation', mutation);
     }
     this.updateIndex(() => {
-      let itemSpan;
       const {
         target
       } = mutation;
       switch (mutation.type) {
-        case Mutation.BODY_CHANGED:
-          if (itemSpan = this.getItemSpanForItem(target)) {
-            const localLocation = mutation.insertedTextLocation;
-            const insertedString = target.bodyString.substr(localLocation, mutation.insertedTextLength);
+        case Mutation.BODY_CHANGED: {
+          const itemSpan = this.getItemSpanForItem(target);
+          if (itemSpan) {
+            const localLocation = mutation.insertedTextLocation!;
+            const insertedString = target.bodyString.substr(localLocation, mutation.insertedTextLength!);
             const location = itemSpan.getLocation() + localLocation;
-            this.replaceRange(location, mutation.replacedText.length, insertedString);
+            this.replaceRange(location, mutation.replacedText!.length, insertedString);
           }
           break;
+        }
 
         case Mutation.CHILDREN_CHANGED:
-          if (mutation.removedItems.length) {
+          if (mutation.removedItems!.length) {
             this._outlineDidRemoveItems(target, mutation.getFlattendedRemovedItems());
           }
-          if (mutation.addedItems.length) {
-            this._outlineDidAddItems(target, mutation.addedItems);
+          if (mutation.addedItems!.length) {
+            this._outlineDidAddItems(target, mutation.addedItems!);
           }
           break;
       }
-      return this._invalidateItemCalculatedStyles.add(mutation.target);
+      this._invalidateItemCalculatedStyles!.add(mutation.target);
     });
-    return (this.emitter != null ? this.emitter.emit('did-process-outline-mutation', mutation) : undefined);
+    if (this.emitter != null) { this.emitter.emit('did-process-outline-mutation', mutation); }
   }
 
-  _outlineDidRemoveItems(target, removedDescendants) {
-    let removeStartIndex = undefined;
+  _outlineDidRemoveItems(target: Item, removedDescendants: Item[]): void {
+    let removeStartIndex: number | undefined = undefined;
     let removeCount = 0;
 
     const removeRangeIfDefined = () => {
-      this.removeLines(removeStartIndex, removeCount);
+      this.removeLines(removeStartIndex!, removeCount);
       removeStartIndex = undefined;
-      return removeCount = 0;
+      removeCount = 0;
     };
 
-    for (var each of Array.from(removedDescendants)) {
-      var itemSpan;
-      if (itemSpan = this.getItemSpanForItem(each)) {
+    for (const each of removedDescendants) {
+      const itemSpan = this.getItemSpanForItem(each);
+      if (itemSpan) {
         if (removeStartIndex == null) { removeStartIndex = itemSpan.getSpanIndex(); }
         removeCount++;
       } else if (removeStartIndex) {
         removeRangeIfDefined();
       }
     }
-    return removeRangeIfDefined();
+    removeRangeIfDefined();
   }
 
-  _outlineDidAddItems(target, addedChildren) {
+  _outlineDidAddItems(target: Item, addedChildren: Item[]): void {
     // Figure out of an item added in the outline should also get added to the
     // visible buffer. Also update visible buffer styles.
     if (this.ignoreItemsAddedToOutline) {
@@ -474,18 +479,19 @@ class ItemBuffer extends LineBuffer {
 
     if (!pass) { return; }
 
-    const addedItemSpans = [];
-    for (var each of Array.from(addedChildren)) {
+    const addedItemSpans: ItemSpan[] = [];
+    for (const each of addedChildren) {
       addedItemSpans.push(this.createSpanForItem(each));
       if (this.isExpanded(each)) {
-        for (each of Array.from(this._buildExpandedItemsList(each))) {
-          addedItemSpans.push(this.createSpanForItem(each));
+        for (const eachExpanded of this._buildExpandedItemsList(each)) {
+          addedItemSpans.push(this.createSpanForItem(eachExpanded));
         }
       }
     }
 
     if (addedItemSpans.length) {
-      let insertBeforeLine, insertIndex;
+      let insertBeforeLine: ItemSpan | undefined;
+      let insertIndex;
       let insertBeforeItem = addedItemSpans[addedItemSpans.length - 1].item.nextItem;
       while (insertBeforeItem && !(insertBeforeLine = this.getItemSpanForItem(insertBeforeItem))) {
         insertBeforeItem = insertBeforeItem.nextItem;
@@ -493,7 +499,7 @@ class ItemBuffer extends LineBuffer {
       if (insertBeforeLine) {
         insertIndex = insertBeforeLine.getSpanIndex();
       } else {
-        let insertAfterLine;
+        let insertAfterLine: ItemSpan | undefined;
         let insertAfterItem = addedItemSpans[0].item.previousItem;
         while (insertAfterItem && !(insertAfterLine = this.getItemSpanForItem(insertAfterItem))) {
           insertAfterItem = insertAfterItem.nextItem;
@@ -504,73 +510,73 @@ class ItemBuffer extends LineBuffer {
           insertIndex = this.getLineCount();
         }
       }
-      return this.insertSpans(insertIndex, addedItemSpans);
+      this.insertSpans(insertIndex, addedItemSpans);
     }
   }
 
-  _outlineDidEndChanges(mutation) {
+  _outlineDidEndChanges(): void {
     if (this.isUpdatingOutline) {
       return;
     }
-    return this.endUpdatingIndex();
+    this.endUpdatingIndex();
   }
 
   /*
   Section: Buffer Expansion State
   */
 
-  isExpanded(item) {
+  isExpanded(item: Item | null | undefined): boolean {
     return this.getItemExpandedState(item) === 'expanded';
   }
 
-  isFiltered(item) {
+  isFiltered(item: Item | null | undefined): boolean {
     return this.getItemExpandedState(item) === 'filtered';
   }
 
-  isCollapsed(item) {
+  isCollapsed(item: Item | null | undefined): boolean {
     return this.getItemExpandedState(item) === 'collapsed';
   }
 
-  isExplicitlyCollapsed(item) {
+  isExplicitlyCollapsed(item: Item): boolean {
     return this._collapsedItems.has(item);
   }
 
-  getItemExpandedState(item) {
-    let state;
+  getItemExpandedState(item: Item | null | undefined): ItemExpandedState | undefined {
     if (!item) { return; }
-    if (state = this._itemsToExpansionStateCache.get(item)) {
-      state;
-    } else if (item != null ? item.hasChildren : undefined) {
-      if (this.isDisplayed(item)) {
-        let childrenShowing = false;
-        let childrenHiding = false;
-        let each = item.firstChild;
-        while (each && !(childrenShowing && childrenHiding)) {
-          if (this.isDisplayed(each)) {
-            childrenShowing = true;
-          } else {
-            childrenHiding = true;
+    let state = this._itemsToExpansionStateCache.get(item);
+    if (!state) {
+      if (item != null ? item.hasChildren : undefined) {
+        if (this.isDisplayed(item)) {
+          let childrenShowing = false;
+          let childrenHiding = false;
+          let each = item.firstChild;
+          while (each && !(childrenShowing && childrenHiding)) {
+            if (this.isDisplayed(each)) {
+              childrenShowing = true;
+            } else {
+              childrenHiding = true;
+            }
+            each = each.nextSibling;
           }
-          each = each.nextSibling;
-        }
-        if (childrenHiding) {
-          if (childrenShowing) {
-            state = 'filtered';
+          if (childrenHiding) {
+            if (childrenShowing) {
+              state = 'filtered';
+            } else {
+              state = 'collapsed';
+            }
           } else {
-            state = 'collapsed';
+            state = 'expanded';
           }
         } else {
-          state = 'expanded';
+          if (this._collapsedItems.has(item)) {
+            state = 'collapsed';
+          } else {
+            state = 'expanded';
+          }
         }
       } else {
-        if (this._collapsedItems.has(item)) {
-          state = 'collapsed';
-        } else {
-          state = 'expanded';
-        }
+        state = 'leaf';
       }
-    } else {
-      state = 'leaf';
     }
 
     this._itemsToExpansionStateCache.set(item, state);
@@ -578,24 +584,24 @@ class ItemBuffer extends LineBuffer {
     return state;
   }
 
-  setExpandedState(items, state, completely) {
-    if (completely == null) { completely = false; }
+  // NOTE: the completely param has never been read (preserved from the
+  // original CoffeeScript, where it defaulted to false and was ignored).
+  setExpandedState(items: Item[], state: boolean, _completely?: boolean): void {
     this.updateIndex(() => {
-      let each;
-      const parents = ((() => {
-        const result = [];
-        for (each of Array.from(items)) {           if (each.hasChildren) {
-            result.push(each);
-          }
+      const parents: Item[] = [];
+      for (const each of items) {
+        if (each.hasChildren) {
+          parents.push(each);
         }
-        return result;
-      })());
-      parents.sort((a, b) => a.depth < b.depth);
+      }
+      // NOTE: The original comparator returns a boolean (0/1 after coercion),
+      // never -1 — preserved exactly via Number().
+      parents.sort((a, b) => Number(a.depth < b.depth));
 
-      for (each of Array.from(parents)) {
-        var branchDisplayState = this.getItemExpandedState(each);
+      for (const each of parents) {
+        const branchDisplayState = this.getItemExpandedState(each);
         if ((branchDisplayState === 'filtered') || (state && (branchDisplayState === 'collapsed')) || (!state && (branchDisplayState === 'expanded'))) {
-          this._invalidateItemCalculatedStyles.add(each);
+          this._invalidateItemCalculatedStyles!.add(each);
           if (state) {
             this._collapsedItems.delete(each);
             this._insertNeededDescendantLines(each);
@@ -608,34 +614,28 @@ class ItemBuffer extends LineBuffer {
 
       if (state) {
         // If expanding make sure to remove any leaf children.
-        return (() => {
-          const result1 = [];
-          for (each of Array.from(items)) {
-            if (!each.hasChildren) {
-              result1.push(this._collapsedItems.delete(each));
-            } else {
-              result1.push(undefined);
-            }
+        for (const each of items) {
+          if (!each.hasChildren) {
+            this._collapsedItems.delete(each);
           }
-          return result1;
-        })();
+        }
       }
     });
 
-    return (this.editor != null ? this.editor.invalidateRestorableState() : undefined);
+    if (this.editor != null) { this.editor.invalidateRestorableState(); }
   }
 
-  _insertNeededDescendantLines(item) {
-    let itemSpan;
+  _insertNeededDescendantLines(item: Item): void {
     this._removeDescendantLines(item);
-    if (itemSpan = this.getItemSpanForItem(item)) {
-      return this.insertLines(itemSpan.getSpanIndex() + 1, (Array.from(this._buildExpandedItemsList(item)).map((each) => this.createSpanForItem(each))));
+    const itemSpan = this.getItemSpanForItem(item);
+    if (itemSpan) {
+      this.insertLines(itemSpan.getSpanIndex() + 1, this._buildExpandedItemsList(item).map((each) => this.createSpanForItem(each)));
     }
   }
 
-  _removeDescendantLines(item) {
-    let itemSpan;
-    if (itemSpan = this.getItemSpanForItem(item)) {
+  _removeDescendantLines(item: Item): void {
+    const itemSpan = this.getItemSpanForItem(item);
+    if (itemSpan) {
       const startIndex = itemSpan.getSpanIndex() + 1;
       let endIndex = startIndex;
       let each = item.firstChild;
@@ -644,9 +644,9 @@ class ItemBuffer extends LineBuffer {
         if (this.isDisplayed(each)) {
           endIndex++;
         }
-        each = each.nextItem;
+        each = each!.nextItem;
       }
-      return this.removeLines(startIndex, endIndex - startIndex);
+      this.removeLines(startIndex, endIndex - startIndex);
     }
   }
 
@@ -654,77 +654,64 @@ class ItemBuffer extends LineBuffer {
   Section: Buffer Display State
   */
 
-  isDisplayed(item) {
+  isDisplayed(item: Item | null | undefined): boolean {
     return !!this.getItemSpanForItem(item);
   }
 
-  forceDisplayed(items, showAncestors) {
+  forceDisplayed(items: Item | Item[], showAncestors?: boolean): void {
     if (showAncestors == null) { showAncestors = false; }
     if (!Array.isArray(items)) {
       items = [items];
     }
 
-    return this.updateIndex(() => {
-      return (() => {
-        const result = [];
-        for (var item of Array.from(items)) {
-          assert(item.isInOutline, 'force displayed item must be in outline.');
-          assert(this.hoistedItem.contains(item), 'force displayed item must descend from hoisted item.');
+    this.updateIndex(() => {
+      for (const item of items as Item[]) {
+        assert(item.isInOutline, 'force displayed item must be in outline.');
+        assert(this.hoistedItem.contains(item), 'force displayed item must descend from hoisted item.');
 
-          var eachAncestor = item;
-          result.push((() => {
-            const result1 = [];
-            while ((eachAncestor !== this.hoistedItem) && !this.isDisplayed(eachAncestor)) {
-              var each = eachAncestor.previousItem;
-              while (each && (each !== this.hoistedItem)) {
-                var eachItemSpan;
-                if (eachItemSpan = this.getItemSpanForItem(each)) {
-                  this.insertLines(eachItemSpan.getSpanIndex() + 1, [this.createSpanForItem(eachAncestor)]);
-                  break;
-                }
-                each = each.previousItem;
-              }
-              if (!each || (each === this.hoistedItem)) {
-                this.insertLines(0, [this.createSpanForItem(eachAncestor)]);
-              }
-
-              if (showAncestors) {
-                result1.push(eachAncestor = eachAncestor.parent);
-              } else {
-                result1.push(eachAncestor = this.hoistedItem);
-              }
+        let eachAncestor = item;
+        while ((eachAncestor !== this.hoistedItem) && !this.isDisplayed(eachAncestor)) {
+          let each = eachAncestor.previousItem;
+          while (each && (each !== this.hoistedItem)) {
+            const eachItemSpan = this.getItemSpanForItem(each);
+            if (eachItemSpan) {
+              this.insertLines(eachItemSpan.getSpanIndex() + 1, [this.createSpanForItem(eachAncestor)]);
+              break;
             }
-            return result1;
-          })());
+            each = each.previousItem;
+          }
+          if (!each || (each === this.hoistedItem)) {
+            this.insertLines(0, [this.createSpanForItem(eachAncestor)]);
+          }
+
+          if (showAncestors) {
+            eachAncestor = eachAncestor.parent!;
+          } else {
+            eachAncestor = this.hoistedItem;
+          }
         }
-        return result;
-      })();
-    }); // end loop
+      }
+    });
   }
 
-  forceHidden(items, hideDescendants) {
-    if (hideDescendants == null) { hideDescendants = false; }
+  // NOTE: the hideDescendants param has never been read (preserved from the
+  // original CoffeeScript, where it defaulted to false and was ignored).
+  forceHidden(items: Item | Item[], _hideDescendants?: boolean): void {
     if (!Array.isArray(items)) {
       items = [items];
     }
 
-    return this.updateIndex(() => {
-      return (() => {
-        const result = [];
-        for (var each of Array.from(items)) {
-          var eachItemSpan;
-          if (eachItemSpan = this.getItemSpanForItem(each)) {
-            result.push(this.removeLines(eachItemSpan.getSpanIndex(), 1));
-          } else {
-            result.push(undefined);
-          }
+    this.updateIndex(() => {
+      for (const each of items as Item[]) {
+        const eachItemSpan = this.getItemSpanForItem(each);
+        if (eachItemSpan) {
+          this.removeLines(eachItemSpan.getSpanIndex(), 1);
         }
-        return result;
-      })();
+      }
     });
   }
 
-  getDisplayedAncestor(item) {
+  getDisplayedAncestor(item: Item | null | undefined): Item | null | undefined {
     if (!item) { return null; }
     let ancestor = item.parent;
     while (ancestor) {
@@ -735,7 +722,7 @@ class ItemBuffer extends LineBuffer {
     }
   }
 
-  getDisplayedSelfOrAncestor(item) {
+  getDisplayedSelfOrAncestor(item: Item | null | undefined): Item | null | undefined {
     if (!item) { return null; }
     if (this.isDisplayed(item)) {
       return item;
@@ -743,7 +730,7 @@ class ItemBuffer extends LineBuffer {
     return this.getDisplayedAncestor(item);
   }
 
-  getPreviousDisplayedSibling(item) {
+  getPreviousDisplayedSibling(item: Item | null | undefined): Item | null | undefined {
     if (!item) { return null; }
     item = item.previousSibling;
     while (item) {
@@ -754,7 +741,7 @@ class ItemBuffer extends LineBuffer {
     }
   }
 
-  getNextDisplayedSibling(item) {
+  getNextDisplayedSibling(item: Item | null | undefined): Item | null | undefined {
     if (!item) { return null; }
     item = item.nextSibling;
     while (item) {
@@ -765,7 +752,7 @@ class ItemBuffer extends LineBuffer {
     }
   }
 
-  getNextDisplayedItem(item) {
+  getNextDisplayedItem(item: Item | null | undefined): Item | null | undefined {
     if (!item) { return null; }
     item = item.nextItem;
     while (item) {
@@ -776,7 +763,7 @@ class ItemBuffer extends LineBuffer {
     }
   }
 
-  getPreviousDisplayedItem(item) {
+  getPreviousDisplayedItem(item: Item | null | undefined): Item | null | undefined {
     if (!item) { return null; }
     item = item.previousItem;
     while (item) {
@@ -787,7 +774,7 @@ class ItemBuffer extends LineBuffer {
     }
   }
 
-  getFirstDisplayedDescendant(item) {
+  getFirstDisplayedDescendant(item: Item | null | undefined): Item | null | undefined {
     if (!item) { return null; }
     const end = item.nextBranch;
     let each = item.nextItem;
@@ -795,32 +782,30 @@ class ItemBuffer extends LineBuffer {
       if (this.isDisplayed(each)) {
         return each;
       }
-      each = each.nextItem;
+      each = each!.nextItem;
     }
   }
 
-  getLastDisplayedDescendant(item) {
+  getLastDisplayedDescendant(item: Item | null | undefined): Item | null | undefined {
     if (!item) { return null; }
     let each = item.lastBranchItem;
     while (each !== item) {
       if (this.isDisplayed(each)) {
         return each;
       }
-      each = each.previousItem;
+      each = each.previousItem!;
     }
   }
 
-  getFirstDisplayedDescendantOrSelf(item) {
-    let left;
-    return (left = this.getFirstDisplayedDescendant(item)) != null ? left : item;
+  getFirstDisplayedDescendantOrSelf(item: Item | null | undefined): Item | null | undefined {
+    return this.getFirstDisplayedDescendant(item) ?? item;
   }
 
-  getLastDisplayedDescendantOrSelf(item) {
-    let left;
-    return (left = this.getLastDisplayedDescendant(item)) != null ? left : item;
+  getLastDisplayedDescendantOrSelf(item: Item | null | undefined): Item | null | undefined {
+    return this.getLastDisplayedDescendant(item) ?? item;
   }
 
-  getDisplayedBodyCharacterRange(item) {
+  getDisplayedBodyCharacterRange(item: Item | string | null | undefined): Range | null {
     if (typeof item === 'string') {
       item = this.outline.getItemForID(item);
     }
@@ -836,14 +821,14 @@ class ItemBuffer extends LineBuffer {
     }
   }
 
-  getDisplayedBranchCharacterRange(item) {
+  getDisplayedBranchCharacterRange(item: Item | string | null | undefined): Range | null {
     if (typeof item === 'string') {
       item = this.outline.getItemForID(item);
     }
 
     const startItemSpan = this.getItemSpanForItem(item);
     if (startItemSpan) {
-      const endItemSpan = this.getItemSpanForItem(this.getLastDisplayedDescendantOrSelf(item));
+      const endItemSpan = this.getItemSpanForItem(this.getLastDisplayedDescendantOrSelf(item))!;
       const start = startItemSpan.getLocation();
       const end = endItemSpan.getLocation() + endItemSpan.getLength();
       return {
@@ -859,8 +844,7 @@ class ItemBuffer extends LineBuffer {
   Section: Characters
   */
 
-  getItemOffsetForLocation(location) {
-    let item;
+  getItemOffsetForLocation(location: number): { item: Item | undefined; offset: number | undefined } {
     const length = this.getLength();
     if (location === -1) {
       location = length;
@@ -868,7 +852,8 @@ class ItemBuffer extends LineBuffer {
     location = Math.min(Math.max(location, 0), length);
     const spanInfo = this.getSpanInfoAtLocation(location, true);
     if (location === length) {
-      if (item = spanInfo != null ? spanInfo.span.item : undefined) {
+      let item = spanInfo != null ? (spanInfo.span as ItemSpan).item : undefined;
+      if (item) {
         let each = item.nextItem;
         while (each && this.getDisplayedSelfOrAncestor(each)) {
           item = each;
@@ -881,70 +866,76 @@ class ItemBuffer extends LineBuffer {
       }
     }
     return {
-      item: (spanInfo != null ? spanInfo.span.item : undefined),
+      item: (spanInfo != null ? (spanInfo.span as ItemSpan).item : undefined),
       offset: (spanInfo != null ? spanInfo.location : undefined)
     };
   }
 
-  getLocationForItemOffset(item, offset) {
+  getLocationForItemOffset(item: Item | null | undefined, offset: number): number {
     let visibleItem = item;
     while (visibleItem && !this.isDisplayed(visibleItem)) {
       visibleItem = visibleItem.previousItem;
     }
     if (visibleItem !== item) {
-      offset = (visibleItem != null ? visibleItem.bodyString.length : undefined) + 1;
+      offset = (visibleItem != null ? visibleItem.bodyString.length : undefined)! + 1;
       if (!visibleItem) {
         return 0;
       }
     }
-    return this.getItemSpanForItem(visibleItem).getLocation() + offset;
+    return this.getItemSpanForItem(visibleItem)!.getLocation() + offset;
   }
 
-  replaceRange(location, length, string, lineSpans) {
-    let each;
+  replaceRange(location: number, length: number, string: string, lineSpans?: LineSpan[] | null): void {
     if ((location < 0) || ((location + length) > this.getLength())) {
       throw new Error(`Invalide text range: ${location}-${location + length}`);
     }
 
     if (lineSpans) {
-      for (each of Array.from(lineSpans)) {
-        assert(!each.isInOutline, 'Inserted items must be deteched first');
+      for (const each of lineSpans) {
+        // NOTE: Preserved from the original — isInOutline doesn't exist on
+        // spans (it lives on each.item), so this assert has always passed
+        // unconditionally. Enabling the intended check could throw on live
+        // paste paths, so it stays as-is.
+        assert(!(each as unknown as { isInOutline?: boolean }).isInOutline, 'Inserted items must be deteched first');
       }
     }
 
-    return this.groupChanges(null, () => {
+    this.groupChanges(undefined, () => {
       const selection = this.editor != null ? this.editor.selection : undefined;
 
       if ((length > 0) && selection && (selection.location === location) && (selection.length === length)) {
         const start = this.getItemOffsetForLocation(location);
         const startItem = start != null ? start.item : undefined;
         const end = this.getItemOffsetForLocation(location + length);
-        let endItem = end != null ? end.item : undefined;
+        const endItem = end != null ? end.item : undefined;
 
         // If end item isn't visible then selection reaches end of buffer but
         // there are trailing items with visible ancestors. They should be
         // replaced in this case.
+        let endItemOrNull: Item | null | undefined = endItem;
         if (!this.isDisplayed(endItem)) {
           assert((location + length) === this.getLength(), 'can only happen at end of buffer');
-          endItem = this.hoistedItem.nextBranch;
+          endItemOrNull = this.hoistedItem.nextBranch;
         }
 
-        const previouslySelectedItems = new Set();
-        const hiddenItems = [];
-        each = startItem;
-        while (each !== endItem) {
+        const previouslySelectedItems = new Set<Item>();
+        const hiddenItems: Item[] = [];
+        let each: Item | null | undefined = startItem;
+        while (each !== endItemOrNull) {
           if (this.isDisplayed(each)) {
-            previouslySelectedItems.add(each);
-          } else if (Selection.isSelectable(this, each, previouslySelectedItems)) {
-            previouslySelectedItems.add(each);
-            hiddenItems.push(each);
+            previouslySelectedItems.add(each!);
+          } else if (Selection.isSelectable(this, each!, previouslySelectedItems)) {
+            previouslySelectedItems.add(each!);
+            hiddenItems.push(each!);
           }
-          each = each.nextItem;
+          each = each!.nextItem;
         }
         this.outline.removeItems(hiddenItems);
       }
 
-      return ItemBuffer.prototype.__proto__.replaceRange.call(this, location, length, string, lineSpans);
+      // (The original reached the grandparent implementation through
+      // prototype.__proto__; super in this arrow binds the same way.)
+      super.replaceRange(location, length, string, lineSpans);
     });
   }
 
@@ -952,27 +943,27 @@ class ItemBuffer extends LineBuffer {
   Character attributes
   */
 
-  getAttributedString(spanIndex, count) {
-    const runSpans = [];
-    for (var each of Array.from(this.getSpans(spanIndex, count))) {
-      var spanString = each.getString();
+  getAttributedString(spanIndex: number, count: number): { string: string; attributes: Record<string, unknown> }[] {
+    const runSpans: { string: string; attributes: Record<string, unknown> }[] = [];
+    for (const each of this.getSpans(spanIndex, count) as ItemSpan[]) {
+      const spanString = each.getString();
 
-      var {
+      const {
         item
       } = each;
-      var itemAttributes = {
+      const itemAttributes = {
         id: item.id,
-        parentID: item.parent.id,
+        parentID: item.parent!.id,
         attributes: item.attributes
       };
 
-      var body = item.bodyHighlightedAttributedString;
-      var bodyRunBuffer = body.runBuffer;
+      const body = item.bodyHighlightedAttributedString;
+      const bodyRunBuffer = body.runBuffer;
       if (bodyRunBuffer) {
-        body.runBuffer.iterateRuns(0, body.runBuffer.getRunCount(), function(run) {
-          const attributes = Object.assign({}, run.attributes);
+        bodyRunBuffer.iterateRuns(0, bodyRunBuffer.getRunCount(), function(run) {
+          const attributes: Record<string, unknown> = Object.assign({}, run.attributes);
           attributes.item = itemAttributes;
-          return runSpans.push({
+          runSpans.push({
             string: run.string,
             attributes
           });
@@ -993,43 +984,47 @@ class ItemBuffer extends LineBuffer {
     return runSpans;
   }
 
-  getAttributesAtIndex(location, effectiveRange, longestEffectiveRange) {
-    const start = this.getSpanInfoAtLocation(location, true);
-    const attributes = start.span.item.getBodyAttributesAtIndex(start.location, effectiveRange, longestEffectiveRange);
+  getAttributesAtIndex(location: number, effectiveRange?: Partial<Range> | null, longestEffectiveRange?: Partial<Range> | null): Record<string, unknown> {
+    const start = this.getSpanInfoAtLocation(location, true)!;
+    const attributes = (start.span as ItemSpan).item.getBodyAttributesAtIndex(start.location!, effectiveRange, longestEffectiveRange);
     if (effectiveRange) {
-      effectiveRange.location += start.spanLocation;
+      effectiveRange.location! += start.spanLocation;
     }
     if (longestEffectiveRange) {
-      longestEffectiveRange.location += start.spanLocation;
+      longestEffectiveRange.location! += start.spanLocation;
     }
     return attributes;
   }
 
-  getBodyAttributeAtIndex(attribute, location, effectiveRange, longestEffectiveRange) {
-    const start = this.getSpanInfoAtLocation(location, true);
-    attribute = start.span.item.getBodyAttributesAtIndex(attribute, start.location, effectiveRange, longestEffectiveRange);
+  getBodyAttributeAtIndex(attribute: string, location: number, effectiveRange?: Partial<Range> | null, longestEffectiveRange?: Partial<Range> | null): unknown {
+    const start = this.getSpanInfoAtLocation(location, true)!;
+    // NOTE: The original called getBodyAttributesAtIndex (plural), passing
+    // the attribute name where that method expects a character index — it
+    // could never have answered correctly. No callers anywhere; the singular
+    // per-attribute lookup is the evident intent.
+    const value = (start.span as ItemSpan).item.getBodyAttributeAtIndex(attribute, start.location!, effectiveRange, longestEffectiveRange);
     if (effectiveRange) {
-      effectiveRange.location += start.spanLocation;
+      effectiveRange.location! += start.spanLocation;
     }
     if (longestEffectiveRange) {
-      longestEffectiveRange.location += start.spanLocation;
+      longestEffectiveRange.location! += start.spanLocation;
     }
-    return attribute;
+    return value;
   }
 
-  setAttributesInRange(attributes, location, length) {}
+  setAttributesInRange(_attributes: Record<string, unknown>, _location: number, _length: number): void {}
 
-  addAttributeInRange(attribute, value, location, length) {}
+  addAttributeInRange(_attribute: string, _value: unknown, _location: number, _length: number): void {}
 
-  addAttributesInRange(attributes, location, length) {}
+  addAttributesInRange(_attributes: Record<string, unknown>, _location: number, _length: number): void {}
 
-  removeAttributeInRange(attribute, location, length) {}
+  removeAttributeInRange(_attribute: string, _location: number, _length: number): void {}
 
   /*
   Section: Serialization
   */
 
-  serializeRange(location, length, options) {
+  serializeRange(location: number, length: number, options?: SerializationOptions): string {
     if (options == null) { options = {}; }
     const startItemOffset = this.getItemOffsetForLocation(location);
     const endItemOffset = this.getItemOffsetForLocation(location + length);
@@ -1037,15 +1032,15 @@ class ItemBuffer extends LineBuffer {
     let startOffset = startItemOffset.offset;
     const endItem = endItemOffset.item;
     let endOffset = endItemOffset.offset;
-    const previouslySelectedItems = new Set();
-    const serializeItems = [];
+    const previouslySelectedItems = new Set<Item>();
+    const serializeItems: Item[] = [];
 
-    const shouldSerializeItem = item => {
-      if (options.onlyDisplayed) {
+    const shouldSerializeItem = (item: Item | undefined): boolean => {
+      if (options!.onlyDisplayed) {
         return this.isDisplayed(item);
       } else {
-        if (Selection.isSelectable(this, item, previouslySelectedItems)) {
-          previouslySelectedItems.add(item);
+        if (Selection.isSelectable(this, item!, previouslySelectedItems)) {
+          previouslySelectedItems.add(item!);
           return true;
         } else {
           return false;
@@ -1053,13 +1048,13 @@ class ItemBuffer extends LineBuffer {
       }
     };
 
-    let each = startItem;
-    const stopItem = endItem.nextItem;
+    let each: Item | null | undefined = startItem;
+    const stopItem = endItem!.nextItem;
     while (each !== stopItem) {
-      if (shouldSerializeItem(each)) {
-        serializeItems.push(each);
+      if (shouldSerializeItem(each ?? undefined)) {
+        serializeItems.push(each!);
       }
-      each = each.nextItem;
+      each = each!.nextItem;
     }
 
     if (!shouldSerializeItem(startItem)) {
@@ -1067,8 +1062,7 @@ class ItemBuffer extends LineBuffer {
     }
 
     if (!shouldSerializeItem(endItem)) {
-      let left;
-      endOffset = (left = __guard__(serializeItems[serializeItems.length - 1], x => x.bodyString.length)) != null ? left : 0;
+      endOffset = serializeItems[serializeItems.length - 1]?.bodyString.length ?? 0;
     }
 
     if (options['startOffset'] == null) { options['startOffset'] = startOffset; }
@@ -1078,7 +1072,7 @@ class ItemBuffer extends LineBuffer {
     return this.serializeItems(serializeItems, options);
   }
 
-  serializeItems(items, options) {
+  serializeItems(items?: Item[] | null, options?: SerializationOptions): string {
     if (options == null) { options = {}; }
     if (options.flattenItemHiearchy == null) { options.flattenItemHiearchy = true; }
     if (items && options.flattenItemHiearchy) {
@@ -1088,7 +1082,7 @@ class ItemBuffer extends LineBuffer {
 
     if (!options.collapsedItems) {
       const collapsedItems = [];
-      for (var each of Array.from(items)) {
+      for (const each of items) {
         if (this.isCollapsed(each)) {
           collapsedItems.push(each);
         }
@@ -1099,11 +1093,11 @@ class ItemBuffer extends LineBuffer {
     return ItemSerializer.serializeItems(items, options);
   }
 
-  deserializeItems(serializedItems, options) {
+  deserializeItems(serializedItems: string, options?: SerializationOptions): Item[] | null {
     if (options == null) { options = {}; }
     try {
       return ItemSerializer.deserializeItems(serializedItems, this.outline, options);
-    } catch (e) {
+    } catch {
       return null;
     }
   }
@@ -1112,96 +1106,80 @@ class ItemBuffer extends LineBuffer {
   Section: Item Spans
   */
 
-  createSpan(text) {
+  createSpan(text?: string): ItemSpan {
     const item = this.outline.createItem(text);
     item.indent = this.hoistedItem.depth + 1;
     return this.createSpanForItem(item);
   }
 
-  createSpanForItem(item) {
+  createSpanForItem(item: Item): ItemSpan {
     return new ItemSpan(item);
   }
 
-  getItemSpanForItem(item) {
-    return this._itemsToItemSpansMap.get(item);
+  getItemSpanForItem(item: Item | null | undefined): ItemSpan | undefined {
+    return this._itemsToItemSpansMap.get(item!);
   }
 
-  insertSpans(spanIndex, itemSpans) {
-    let each;
+  insertSpans(spanIndex: number, itemSpans: ItemSpan[]): void {
     if (itemSpans.length === 0) {
       return;
     }
 
     const hoistedDepth = this.hoistedItem.depth;
-    for (each of Array.from(itemSpans)) {
-      var parent;
+    for (const each of itemSpans) {
       assert(each.item.depth > hoistedDepth, 'Span item depth must be greater then hoisted item depth');
       this._itemsToItemSpansMap.set(each.item, each);
-      if (parent = each.item.parent) {
-        this._invalidateItemCalculatedStyles.add(parent); // because collapsed state
+      const parent = each.item.parent;
+      if (parent) {
+        this._invalidateItemCalculatedStyles!.add(parent); // because collapsed state
       }
     }
 
     if (!this.isUpdatingIndex) {
-      let insertBefore;
-      if (!(insertBefore = __guard__(this.getSpan(spanIndex), x => x.item))) {
+      let insertBefore: Item | null | undefined = (this.getSpan(spanIndex) as ItemSpan | undefined)?.item;
+      if (!insertBefore) {
         // Inserting at end of buffer case
-        let insertAfter;
-        if ((insertAfter = this.lastDisplayedItem)) {
+        const insertAfter = this.lastDisplayedItem;
+        if (insertAfter) {
           insertBefore = insertAfter.nextBranch;
         } else {
           insertBefore = this.hoistedItem.nextSibling;
         }
       }
 
-      const items = ((() => {
-        const result = [];
-        for (each of Array.from(itemSpans)) {           result.push(each.item);
-        }
-        return result;
-      })());
+      const items = itemSpans.map(each => each.item);
       this.beginUpdatingOutline();
       this.outline.insertItemsBefore(items, insertBefore);
       this.endUpdatingOutline();
     }
 
-    return super.insertSpans(spanIndex, itemSpans);
+    super.insertSpans(spanIndex, itemSpans);
   }
 
-  removeSpans(spanIndex, removeCount) {
-    let each;
+  removeSpans(spanIndex: number, removeCount: number): void {
     if (removeCount === 0) {
       return;
     }
 
-    const lineSpans = [];
+    const lineSpans: ItemSpan[] = [];
     this.iterateLines(spanIndex, removeCount, each => {
-      let parent;
-      this._itemsToItemSpansMap.delete(each.item);
-      if (parent = each.item.parent) {
-        this._invalidateItemCalculatedStyles.add(parent); // because collapsed state
+      const itemSpan = each as ItemSpan;
+      this._itemsToItemSpansMap.delete(itemSpan.item);
+      const parent = itemSpan.item.parent;
+      if (parent) {
+        this._invalidateItemCalculatedStyles!.add(parent); // because collapsed state
       }
-      return lineSpans.push(each);
+      lineSpans.push(itemSpan);
     });
 
     if (!this.isUpdatingIndex) {
       this.beginUpdatingOutline();
-      this.outline.removeItems(((() => {
-        const result = [];
-        for (each of Array.from(lineSpans)) {           result.push(each.item);
-        }
-        return result;
-      })()));
+      this.outline.removeItems(lineSpans.map(each => each.item));
       this.endUpdatingOutline();
     }
 
-    return super.removeSpans(spanIndex, removeCount);
+    super.removeSpans(spanIndex, removeCount);
   }
 }
-ItemBuffer.initClass();
 
 export { ItemBuffer };
-
-function __guard__(value, transform) {
-  return (typeof value !== 'undefined' && value !== null) ? transform(value) : undefined;
-}
