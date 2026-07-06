@@ -74,7 +74,7 @@ var bircheditor = (() => {
         return Constructor;
       }
       module.exports = /* @__PURE__ */ (function() {
-        _createClass(Disposable7, null, [{
+        _createClass(Disposable9, null, [{
           key: "isDisposable",
           // Public: Ensure that `object` correctly implements the `Disposable`
           // contract.
@@ -93,12 +93,12 @@ var bircheditor = (() => {
           // * `disposalAction` A {Function} to call when {::dispose} is called for the
           //   first time.
         }]);
-        function Disposable7(disposalAction) {
-          _classCallCheck(this, Disposable7);
+        function Disposable9(disposalAction) {
+          _classCallCheck(this, Disposable9);
           this.disposed = false;
           this.disposalAction = disposalAction;
         }
-        _createClass(Disposable7, [{
+        _createClass(Disposable9, [{
           key: "dispose",
           value: function dispose() {
             if (!this.disposed) {
@@ -110,7 +110,7 @@ var bircheditor = (() => {
             }
           }
         }]);
-        return Disposable7;
+        return Disposable9;
       })();
     }
   });
@@ -139,10 +139,10 @@ var bircheditor = (() => {
         if (staticProps) _defineProperties(Constructor, staticProps);
         return Constructor;
       }
-      var Disposable7;
+      var Disposable9;
       module.exports = /* @__PURE__ */ (function() {
-        function CompositeDisposable8() {
-          _classCallCheck(this, CompositeDisposable8);
+        function CompositeDisposable7() {
+          _classCallCheck(this, CompositeDisposable7);
           this.disposed = false;
           this.disposables = /* @__PURE__ */ new Set();
           var _iteratorNormalCompletion = true;
@@ -168,7 +168,7 @@ var bircheditor = (() => {
             }
           }
         }
-        _createClass(CompositeDisposable8, [{
+        _createClass(CompositeDisposable7, [{
           key: "dispose",
           value: function dispose() {
             if (!this.disposed) {
@@ -244,13 +244,13 @@ var bircheditor = (() => {
             }
           }
         }]);
-        return CompositeDisposable8;
+        return CompositeDisposable7;
       })();
       function assertDisposable(disposable) {
-        if (Disposable7 == null) {
-          Disposable7 = require_disposable();
+        if (Disposable9 == null) {
+          Disposable9 = require_disposable();
         }
-        if (!Disposable7.isDisposable(disposable)) {
+        if (!Disposable9.isDisposable(disposable)) {
           throw new TypeError("Arguments to CompositeDisposable.add must have a .dispose() method");
         }
       }
@@ -281,8 +281,8 @@ var bircheditor = (() => {
         if (staticProps) _defineProperties(Constructor, staticProps);
         return Constructor;
       }
-      var Disposable7 = require_disposable();
-      var CompositeDisposable7 = require_composite_disposable();
+      var Disposable9 = require_disposable();
+      var CompositeDisposable6 = require_composite_disposable();
       var Emitter8 = /* @__PURE__ */ (function() {
         _createClass(Emitter9, null, [{
           key: "onEventHandlerException",
@@ -292,7 +292,7 @@ var bircheditor = (() => {
               this.dispatch = this.exceptionHandlingDispatch;
             }
             this.exceptionHandlers.push(exceptionHandler);
-            return new Disposable7(function() {
+            return new Disposable9(function() {
               _this.exceptionHandlers.splice(_this.exceptionHandlers.indexOf(exceptionHandler), 1);
               if (_this.exceptionHandlers.length === 0) {
                 return _this.dispatch = _this.simpleDispatch;
@@ -335,7 +335,7 @@ var bircheditor = (() => {
             if (this.subscriptions != null) {
               this.subscriptions.dispose();
             }
-            this.subscriptions = new CompositeDisposable7();
+            this.subscriptions = new CompositeDisposable6();
             this.handlersByEventName = {};
           }
           // Public: Unsubscribe all handlers.
@@ -381,7 +381,7 @@ var bircheditor = (() => {
             } else {
               this.handlersByEventName[eventName] = [handler];
             }
-            var cleanup = new Disposable7(function() {
+            var cleanup = new Disposable9(function() {
               _this2.subscriptions.remove(cleanup);
               return _this2.off(eventName, handler);
             });
@@ -22931,60 +22931,36 @@ var bircheditor = (() => {
     "src/choice-palette-item.ts"() {
       "use strict";
       init_esbuild_process_shim();
-      ChoicePaletteItem = (function() {
-        ChoicePaletteItem = class ChoicePaletteItem {
-          static initClass() {
-            Object.defineProperty(
-              this.prototype,
-              "root",
-              {
-                get() {
-                  let each3 = this;
-                  while (each3.parent) {
-                    if (each3.parent.children.indexOf(each3) !== -1) {
-                      each3 = each3.parent;
-                    } else {
-                      return each3;
-                    }
-                  }
-                  return each3;
-                }
-              }
-            );
-            Object.defineProperty(
-              this.prototype,
-              "isGroup",
-              {
-                get() {
-                  return this.type === "group";
-                }
-              }
-            );
-            Object.defineProperty(
-              this.prototype,
-              "isSelectable",
-              {
-                get() {
-                  return this.type !== "group" && this.type !== "label";
-                }
-              }
-            );
+      ChoicePaletteItem = class {
+        constructor(type, title, representedObject) {
+          this.type = type;
+          this.title = title;
+          this.representedObject = representedObject;
+          this.parent = null;
+          this.children = [];
+        }
+        get root() {
+          let each3 = this;
+          while (each3.parent) {
+            if (each3.parent.children.indexOf(each3) !== -1) {
+              each3 = each3.parent;
+            } else {
+              return each3;
+            }
           }
-          constructor(type, title, representedObject) {
-            this.type = type;
-            this.title = title;
-            this.representedObject = representedObject;
-            this.parent = null;
-            this.children = [];
-          }
-          appendChild(child) {
-            child.parent = this;
-            return this.children.push(child);
-          }
-        };
-        ChoicePaletteItem.initClass();
-        return ChoicePaletteItem;
-      })();
+          return each3;
+        }
+        get isGroup() {
+          return this.type === "group";
+        }
+        get isSelectable() {
+          return this.type !== "group" && this.type !== "label";
+        }
+        appendChild(child) {
+          child.parent = this;
+          this.children.push(child);
+        }
+      };
     }
   });
 
@@ -22996,94 +22972,75 @@ var bircheditor = (() => {
       init_esbuild_process_shim();
       import_string_hash2 = __toESM(require_string_hash2());
       init_choice_palette_item();
-      OutlineSidebarItem = (function() {
-        OutlineSidebarItem = class OutlineSidebarItem extends ChoicePaletteItem {
-          static initClass() {
-            Object.defineProperty(
-              this.prototype,
-              "attributesHash",
-              {
-                get() {
-                  if (!this._attributesHash) {
-                    this._attributesHash = this._idHash;
-                    this._attributesHash ^= (0, import_string_hash2.default)(this.title);
-                    this._attributesHash ^= (0, import_string_hash2.default)(this.representedObject != null ? this.representedObject : "");
-                  }
-                  return this._attributesHash;
-                }
-              }
-            );
-            Object.defineProperty(
-              this.prototype,
-              "childrenHash",
-              {
-                get() {
-                  if (!this._childrenHash) {
-                    const childrenIDs = Array.from(this.children).map((each3) => each3.id);
-                    childrenIDs.push(this.id);
-                    this._childrenHash = (0, import_string_hash2.default)(childrenIDs.join(""));
-                  }
-                  return this._childrenHash;
-                }
-              }
-            );
-            Object.defineProperty(
-              this.prototype,
-              "branchHash",
-              {
-                get() {
-                  if (!this._branchHash) {
-                    this._branchHash = this.attributesHash;
-                    this._branchHash ^= this.childrenHash;
-                    for (var each3 of Array.from(this.children)) {
-                      this._branchHash ^= each3.branchHash;
-                    }
-                  }
-                  return this._branchHash;
-                }
-              }
-            );
+      OutlineSidebarItem = class extends ChoicePaletteItem {
+        constructor(id, type, title, representedObject) {
+          super(type, title, representedObject);
+          this._attributesHash = null;
+          this._childrenHash = null;
+          this._branchHash = null;
+          this.id = id;
+          this.type = type;
+          this.title = title;
+          this.representedObject = representedObject;
+          this._idHash = (0, import_string_hash2.default)(this.id);
+          this.reInit(this.title, this.representedObject);
+        }
+        get attributesHash() {
+          if (!this._attributesHash) {
+            let hash = this._idHash;
+            hash ^= (0, import_string_hash2.default)(this.title);
+            hash ^= (0, import_string_hash2.default)(this.representedObject != null ? this.representedObject : "");
+            this._attributesHash = hash;
           }
-          constructor(id, type, title, representedObject) {
-            super(type, title, representedObject);
-            this.id = id;
-            this.type = type;
-            this.title = title;
-            this.representedObject = representedObject;
-            this._idHash = (0, import_string_hash2.default)(this.id);
-            this.reInit(this.title, this.representedObject);
+          return this._attributesHash;
+        }
+        get childrenHash() {
+          if (!this._childrenHash) {
+            const childrenIDs = this.children.map((each3) => each3.id);
+            childrenIDs.push(this.id);
+            this._childrenHash = (0, import_string_hash2.default)(childrenIDs.join(""));
           }
-          reInit(title, representedObject) {
-            if (title == null) {
-              title = "";
+          return this._childrenHash;
+        }
+        get branchHash() {
+          if (!this._branchHash) {
+            let hash = this.attributesHash;
+            hash ^= this.childrenHash;
+            for (const each3 of this.children) {
+              hash ^= each3.branchHash;
             }
-            this.title = title;
-            this.representedObject = representedObject;
-            this._attributesHash = null;
-            this._childrenHash = null;
-            this._branchHash = null;
-            this.parent = null;
-            for (var each3 of Array.from(this.children)) {
-              each3.parent = null;
-            }
-            return this.children = [];
+            this._branchHash = hash;
           }
-          find(id, type, title, representedObject) {
-            if ((!id || id === this.id) && (!type || type === this.type) && (!title || title === this.title) && (!representedObject || representedObject === this.representedObject)) {
-              return this;
-            }
-            for (var each3 of Array.from(this.children)) {
-              var match2;
-              if (match2 = each3.find(id, type, title, representedObject)) {
-                return match2;
-              }
-            }
-            return null;
+          return this._branchHash;
+        }
+        reInit(title, representedObject) {
+          if (title == null) {
+            title = "";
           }
-        };
-        OutlineSidebarItem.initClass();
-        return OutlineSidebarItem;
-      })();
+          this.title = title;
+          this.representedObject = representedObject;
+          this._attributesHash = null;
+          this._childrenHash = null;
+          this._branchHash = null;
+          this.parent = null;
+          for (const each3 of this.children) {
+            each3.parent = null;
+          }
+          this.children = [];
+        }
+        find(id, type, title, representedObject) {
+          if ((!id || id === this.id) && (!type || type === this.type) && (!title || title === this.title) && (!representedObject || representedObject === this.representedObject)) {
+            return this;
+          }
+          for (const each3 of this.children) {
+            const match2 = each3.find(id, type, title, representedObject);
+            if (match2) {
+              return match2;
+            }
+          }
+          return null;
+        }
+      };
     }
   });
 
@@ -23112,7 +23069,7 @@ var bircheditor = (() => {
         return Constructor;
       }
       module.exports = /* @__PURE__ */ (function() {
-        _createClass(Disposable7, null, [{
+        _createClass(Disposable9, null, [{
           key: "isDisposable",
           // Public: Ensure that `object` correctly implements the `Disposable`
           // contract.
@@ -23131,12 +23088,12 @@ var bircheditor = (() => {
           // * `disposalAction` A {Function} to call when {::dispose} is called for the
           //   first time.
         }]);
-        function Disposable7(disposalAction) {
-          _classCallCheck(this, Disposable7);
+        function Disposable9(disposalAction) {
+          _classCallCheck(this, Disposable9);
           this.disposed = false;
           this.disposalAction = disposalAction;
         }
-        _createClass(Disposable7, [{
+        _createClass(Disposable9, [{
           key: "dispose",
           value: function dispose() {
             if (!this.disposed) {
@@ -23148,7 +23105,7 @@ var bircheditor = (() => {
             }
           }
         }]);
-        return Disposable7;
+        return Disposable9;
       })();
     }
   });
@@ -23177,10 +23134,10 @@ var bircheditor = (() => {
         if (staticProps) _defineProperties(Constructor, staticProps);
         return Constructor;
       }
-      var Disposable7;
+      var Disposable9;
       module.exports = /* @__PURE__ */ (function() {
-        function CompositeDisposable8() {
-          _classCallCheck(this, CompositeDisposable8);
+        function CompositeDisposable7() {
+          _classCallCheck(this, CompositeDisposable7);
           this.disposed = false;
           this.disposables = /* @__PURE__ */ new Set();
           var _iteratorNormalCompletion = true;
@@ -23206,7 +23163,7 @@ var bircheditor = (() => {
             }
           }
         }
-        _createClass(CompositeDisposable8, [{
+        _createClass(CompositeDisposable7, [{
           key: "dispose",
           value: function dispose() {
             if (!this.disposed) {
@@ -23282,13 +23239,13 @@ var bircheditor = (() => {
             }
           }
         }]);
-        return CompositeDisposable8;
+        return CompositeDisposable7;
       })();
       function assertDisposable(disposable) {
-        if (Disposable7 == null) {
-          Disposable7 = require_disposable2();
+        if (Disposable9 == null) {
+          Disposable9 = require_disposable2();
         }
-        if (!Disposable7.isDisposable(disposable)) {
+        if (!Disposable9.isDisposable(disposable)) {
           throw new TypeError("Arguments to CompositeDisposable.add must have a .dispose() method");
         }
       }
@@ -23319,8 +23276,8 @@ var bircheditor = (() => {
         if (staticProps) _defineProperties(Constructor, staticProps);
         return Constructor;
       }
-      var Disposable7 = require_disposable2();
-      var CompositeDisposable7 = require_composite_disposable2();
+      var Disposable9 = require_disposable2();
+      var CompositeDisposable6 = require_composite_disposable2();
       var Emitter8 = /* @__PURE__ */ (function() {
         _createClass(Emitter9, null, [{
           key: "onEventHandlerException",
@@ -23330,7 +23287,7 @@ var bircheditor = (() => {
               this.dispatch = this.exceptionHandlingDispatch;
             }
             this.exceptionHandlers.push(exceptionHandler);
-            return new Disposable7(function() {
+            return new Disposable9(function() {
               _this.exceptionHandlers.splice(_this.exceptionHandlers.indexOf(exceptionHandler), 1);
               if (_this.exceptionHandlers.length === 0) {
                 return _this.dispatch = _this.simpleDispatch;
@@ -23373,7 +23330,7 @@ var bircheditor = (() => {
             if (this.subscriptions != null) {
               this.subscriptions.dispose();
             }
-            this.subscriptions = new CompositeDisposable7();
+            this.subscriptions = new CompositeDisposable6();
             this.handlersByEventName = {};
           }
           // Public: Unsubscribe all handlers.
@@ -23419,7 +23376,7 @@ var bircheditor = (() => {
             } else {
               this.handlersByEventName[eventName] = [handler];
             }
-            var cleanup = new Disposable7(function() {
+            var cleanup = new Disposable9(function() {
               _this2.subscriptions.remove(cleanup);
               return _this2.off(eventName, handler);
             });
@@ -24766,3986 +24723,8 @@ var bircheditor = (() => {
     }
   });
 
-  // src/preferences.ts
-  var import_event_kit5, Preferences;
-  var init_preferences = __esm({
-    "src/preferences.ts"() {
-      "use strict";
-      init_esbuild_process_shim();
-      import_event_kit5 = __toESM(require_event_kit2());
-      Preferences = (function() {
-        Preferences = class Preferences {
-          static initClass() {
-            this.nativePreferences = null;
-          }
-          constructor() {
-            this.emitter = new import_event_kit5.Emitter();
-            this.map = /* @__PURE__ */ new Map();
-          }
-          onDidChange(callback) {
-            return this.emitter.on("did-change", callback);
-          }
-          onDidChangeKey(key, callback) {
-            return this.emitter.on(`did-change-${key}`, callback);
-          }
-          get(key) {
-            if (this.nativePreferences) {
-              return this.nativePreferences.getPreference(key);
-            } else {
-              return this.map.get(key);
-            }
-          }
-          set(key, value) {
-            if (this.nativePreferences) {
-              this.nativePreferences.storePreference(key, value);
-            } else {
-              this.map.set(key, value);
-            }
-            this.emitter.emit(`did-change-${key}`);
-            return this.emitter.emit("did-change");
-          }
-        };
-        Preferences.initClass();
-        return Preferences;
-      })();
-    }
-  });
-
-  // node_modules/underscore/modules/_setup.js
-  var VERSION2, root2, ArrayProto2, ObjProto2, SymbolProto2, push2, slice2, toString2, hasOwnProperty3, supportsArrayBuffer2, supportsDataView2, nativeIsArray2, nativeKeys2, nativeCreate2, nativeIsView2, _isNaN2, _isFinite2, hasEnumBug2, nonEnumerableProps2, MAX_ARRAY_INDEX2;
-  var init_setup2 = __esm({
-    "node_modules/underscore/modules/_setup.js"() {
-      init_esbuild_process_shim();
-      VERSION2 = "1.13.8";
-      root2 = typeof self == "object" && self.self === self && self || typeof global == "object" && global.global === global && global || Function("return this")() || {};
-      ArrayProto2 = Array.prototype;
-      ObjProto2 = Object.prototype;
-      SymbolProto2 = typeof Symbol !== "undefined" ? Symbol.prototype : null;
-      push2 = ArrayProto2.push;
-      slice2 = ArrayProto2.slice;
-      toString2 = ObjProto2.toString;
-      hasOwnProperty3 = ObjProto2.hasOwnProperty;
-      supportsArrayBuffer2 = typeof ArrayBuffer !== "undefined";
-      supportsDataView2 = typeof DataView !== "undefined";
-      nativeIsArray2 = Array.isArray;
-      nativeKeys2 = Object.keys;
-      nativeCreate2 = Object.create;
-      nativeIsView2 = supportsArrayBuffer2 && ArrayBuffer.isView;
-      _isNaN2 = isNaN;
-      _isFinite2 = isFinite;
-      hasEnumBug2 = !{ toString: null }.propertyIsEnumerable("toString");
-      nonEnumerableProps2 = [
-        "valueOf",
-        "isPrototypeOf",
-        "toString",
-        "propertyIsEnumerable",
-        "hasOwnProperty",
-        "toLocaleString"
-      ];
-      MAX_ARRAY_INDEX2 = Math.pow(2, 53) - 1;
-    }
-  });
-
-  // node_modules/underscore/modules/restArguments.js
-  function restArguments2(func2, startIndex) {
-    startIndex = startIndex == null ? func2.length - 1 : +startIndex;
-    return function() {
-      var length = Math.max(arguments.length - startIndex, 0), rest3 = Array(length), index = 0;
-      for (; index < length; index++) {
-        rest3[index] = arguments[index + startIndex];
-      }
-      switch (startIndex) {
-        case 0:
-          return func2.call(this, rest3);
-        case 1:
-          return func2.call(this, arguments[0], rest3);
-        case 2:
-          return func2.call(this, arguments[0], arguments[1], rest3);
-      }
-      var args = Array(startIndex + 1);
-      for (index = 0; index < startIndex; index++) {
-        args[index] = arguments[index];
-      }
-      args[startIndex] = rest3;
-      return func2.apply(this, args);
-    };
-  }
-  var init_restArguments2 = __esm({
-    "node_modules/underscore/modules/restArguments.js"() {
-      init_esbuild_process_shim();
-    }
-  });
-
-  // node_modules/underscore/modules/isObject.js
-  function isObject2(obj) {
-    var type = typeof obj;
-    return type === "function" || type === "object" && !!obj;
-  }
-  var init_isObject2 = __esm({
-    "node_modules/underscore/modules/isObject.js"() {
-      init_esbuild_process_shim();
-    }
-  });
-
-  // node_modules/underscore/modules/isNull.js
-  function isNull2(obj) {
-    return obj === null;
-  }
-  var init_isNull2 = __esm({
-    "node_modules/underscore/modules/isNull.js"() {
-      init_esbuild_process_shim();
-    }
-  });
-
-  // node_modules/underscore/modules/isUndefined.js
-  function isUndefined2(obj) {
-    return obj === void 0;
-  }
-  var init_isUndefined2 = __esm({
-    "node_modules/underscore/modules/isUndefined.js"() {
-      init_esbuild_process_shim();
-    }
-  });
-
-  // node_modules/underscore/modules/isBoolean.js
-  function isBoolean2(obj) {
-    return obj === true || obj === false || toString2.call(obj) === "[object Boolean]";
-  }
-  var init_isBoolean2 = __esm({
-    "node_modules/underscore/modules/isBoolean.js"() {
-      init_esbuild_process_shim();
-      init_setup2();
-    }
-  });
-
-  // node_modules/underscore/modules/isElement.js
-  function isElement2(obj) {
-    return !!(obj && obj.nodeType === 1);
-  }
-  var init_isElement2 = __esm({
-    "node_modules/underscore/modules/isElement.js"() {
-      init_esbuild_process_shim();
-    }
-  });
-
-  // node_modules/underscore/modules/_tagTester.js
-  function tagTester2(name) {
-    var tag = "[object " + name + "]";
-    return function(obj) {
-      return toString2.call(obj) === tag;
-    };
-  }
-  var init_tagTester2 = __esm({
-    "node_modules/underscore/modules/_tagTester.js"() {
-      init_esbuild_process_shim();
-      init_setup2();
-    }
-  });
-
-  // node_modules/underscore/modules/isString.js
-  var isString_default2;
-  var init_isString2 = __esm({
-    "node_modules/underscore/modules/isString.js"() {
-      init_esbuild_process_shim();
-      init_tagTester2();
-      isString_default2 = tagTester2("String");
-    }
-  });
-
-  // node_modules/underscore/modules/isNumber.js
-  var isNumber_default2;
-  var init_isNumber2 = __esm({
-    "node_modules/underscore/modules/isNumber.js"() {
-      init_esbuild_process_shim();
-      init_tagTester2();
-      isNumber_default2 = tagTester2("Number");
-    }
-  });
-
-  // node_modules/underscore/modules/isDate.js
-  var isDate_default2;
-  var init_isDate2 = __esm({
-    "node_modules/underscore/modules/isDate.js"() {
-      init_esbuild_process_shim();
-      init_tagTester2();
-      isDate_default2 = tagTester2("Date");
-    }
-  });
-
-  // node_modules/underscore/modules/isRegExp.js
-  var isRegExp_default2;
-  var init_isRegExp2 = __esm({
-    "node_modules/underscore/modules/isRegExp.js"() {
-      init_esbuild_process_shim();
-      init_tagTester2();
-      isRegExp_default2 = tagTester2("RegExp");
-    }
-  });
-
-  // node_modules/underscore/modules/isError.js
-  var isError_default2;
-  var init_isError2 = __esm({
-    "node_modules/underscore/modules/isError.js"() {
-      init_esbuild_process_shim();
-      init_tagTester2();
-      isError_default2 = tagTester2("Error");
-    }
-  });
-
-  // node_modules/underscore/modules/isSymbol.js
-  var isSymbol_default2;
-  var init_isSymbol2 = __esm({
-    "node_modules/underscore/modules/isSymbol.js"() {
-      init_esbuild_process_shim();
-      init_tagTester2();
-      isSymbol_default2 = tagTester2("Symbol");
-    }
-  });
-
-  // node_modules/underscore/modules/isArrayBuffer.js
-  var isArrayBuffer_default2;
-  var init_isArrayBuffer2 = __esm({
-    "node_modules/underscore/modules/isArrayBuffer.js"() {
-      init_esbuild_process_shim();
-      init_tagTester2();
-      isArrayBuffer_default2 = tagTester2("ArrayBuffer");
-    }
-  });
-
-  // node_modules/underscore/modules/isFunction.js
-  var isFunction2, nodelist2, isFunction_default2;
-  var init_isFunction2 = __esm({
-    "node_modules/underscore/modules/isFunction.js"() {
-      init_esbuild_process_shim();
-      init_tagTester2();
-      init_setup2();
-      isFunction2 = tagTester2("Function");
-      nodelist2 = root2.document && root2.document.childNodes;
-      if (typeof /./ != "function" && typeof Int8Array != "object" && typeof nodelist2 != "function") {
-        isFunction2 = function(obj) {
-          return typeof obj == "function" || false;
-        };
-      }
-      isFunction_default2 = isFunction2;
-    }
-  });
-
-  // node_modules/underscore/modules/_hasObjectTag.js
-  var hasObjectTag_default2;
-  var init_hasObjectTag2 = __esm({
-    "node_modules/underscore/modules/_hasObjectTag.js"() {
-      init_esbuild_process_shim();
-      init_tagTester2();
-      hasObjectTag_default2 = tagTester2("Object");
-    }
-  });
-
-  // node_modules/underscore/modules/_stringTagBug.js
-  var hasDataViewBug2, isIE112;
-  var init_stringTagBug2 = __esm({
-    "node_modules/underscore/modules/_stringTagBug.js"() {
-      init_esbuild_process_shim();
-      init_setup2();
-      init_hasObjectTag2();
-      hasDataViewBug2 = supportsDataView2 && (!/\[native code\]/.test(String(DataView)) || hasObjectTag_default2(new DataView(new ArrayBuffer(8))));
-      isIE112 = typeof Map !== "undefined" && hasObjectTag_default2(/* @__PURE__ */ new Map());
-    }
-  });
-
-  // node_modules/underscore/modules/isDataView.js
-  function alternateIsDataView2(obj) {
-    return obj != null && isFunction_default2(obj.getInt8) && isArrayBuffer_default2(obj.buffer);
-  }
-  var isDataView2, isDataView_default2;
-  var init_isDataView2 = __esm({
-    "node_modules/underscore/modules/isDataView.js"() {
-      init_esbuild_process_shim();
-      init_tagTester2();
-      init_isFunction2();
-      init_isArrayBuffer2();
-      init_stringTagBug2();
-      isDataView2 = tagTester2("DataView");
-      isDataView_default2 = hasDataViewBug2 ? alternateIsDataView2 : isDataView2;
-    }
-  });
-
-  // node_modules/underscore/modules/isArray.js
-  var isArray_default2;
-  var init_isArray2 = __esm({
-    "node_modules/underscore/modules/isArray.js"() {
-      init_esbuild_process_shim();
-      init_setup2();
-      init_tagTester2();
-      isArray_default2 = nativeIsArray2 || tagTester2("Array");
-    }
-  });
-
-  // node_modules/underscore/modules/_has.js
-  function has3(obj, key) {
-    return obj != null && hasOwnProperty3.call(obj, key);
-  }
-  var init_has3 = __esm({
-    "node_modules/underscore/modules/_has.js"() {
-      init_esbuild_process_shim();
-      init_setup2();
-    }
-  });
-
-  // node_modules/underscore/modules/isArguments.js
-  var isArguments2, isArguments_default2;
-  var init_isArguments2 = __esm({
-    "node_modules/underscore/modules/isArguments.js"() {
-      init_esbuild_process_shim();
-      init_tagTester2();
-      init_has3();
-      isArguments2 = tagTester2("Arguments");
-      (function() {
-        if (!isArguments2(arguments)) {
-          isArguments2 = function(obj) {
-            return has3(obj, "callee");
-          };
-        }
-      })();
-      isArguments_default2 = isArguments2;
-    }
-  });
-
-  // node_modules/underscore/modules/isFinite.js
-  function isFinite3(obj) {
-    return !isSymbol_default2(obj) && _isFinite2(obj) && !isNaN(parseFloat(obj));
-  }
-  var init_isFinite2 = __esm({
-    "node_modules/underscore/modules/isFinite.js"() {
-      init_esbuild_process_shim();
-      init_setup2();
-      init_isSymbol2();
-    }
-  });
-
-  // node_modules/underscore/modules/isNaN.js
-  function isNaN3(obj) {
-    return isNumber_default2(obj) && _isNaN2(obj);
-  }
-  var init_isNaN2 = __esm({
-    "node_modules/underscore/modules/isNaN.js"() {
-      init_esbuild_process_shim();
-      init_setup2();
-      init_isNumber2();
-    }
-  });
-
-  // node_modules/underscore/modules/constant.js
-  function constant2(value) {
-    return function() {
-      return value;
-    };
-  }
-  var init_constant2 = __esm({
-    "node_modules/underscore/modules/constant.js"() {
-      init_esbuild_process_shim();
-    }
-  });
-
-  // node_modules/underscore/modules/_createSizePropertyCheck.js
-  function createSizePropertyCheck2(getSizeProperty) {
-    return function(collection) {
-      var sizeProperty = getSizeProperty(collection);
-      return typeof sizeProperty == "number" && sizeProperty >= 0 && sizeProperty <= MAX_ARRAY_INDEX2;
-    };
-  }
-  var init_createSizePropertyCheck2 = __esm({
-    "node_modules/underscore/modules/_createSizePropertyCheck.js"() {
-      init_esbuild_process_shim();
-      init_setup2();
-    }
-  });
-
-  // node_modules/underscore/modules/_shallowProperty.js
-  function shallowProperty2(key) {
-    return function(obj) {
-      return obj == null ? void 0 : obj[key];
-    };
-  }
-  var init_shallowProperty2 = __esm({
-    "node_modules/underscore/modules/_shallowProperty.js"() {
-      init_esbuild_process_shim();
-    }
-  });
-
-  // node_modules/underscore/modules/_getByteLength.js
-  var getByteLength_default2;
-  var init_getByteLength2 = __esm({
-    "node_modules/underscore/modules/_getByteLength.js"() {
-      init_esbuild_process_shim();
-      init_shallowProperty2();
-      getByteLength_default2 = shallowProperty2("byteLength");
-    }
-  });
-
-  // node_modules/underscore/modules/_isBufferLike.js
-  var isBufferLike_default2;
-  var init_isBufferLike2 = __esm({
-    "node_modules/underscore/modules/_isBufferLike.js"() {
-      init_esbuild_process_shim();
-      init_createSizePropertyCheck2();
-      init_getByteLength2();
-      isBufferLike_default2 = createSizePropertyCheck2(getByteLength_default2);
-    }
-  });
-
-  // node_modules/underscore/modules/isTypedArray.js
-  function isTypedArray2(obj) {
-    return nativeIsView2 ? nativeIsView2(obj) && !isDataView_default2(obj) : isBufferLike_default2(obj) && typedArrayPattern2.test(toString2.call(obj));
-  }
-  var typedArrayPattern2, isTypedArray_default2;
-  var init_isTypedArray2 = __esm({
-    "node_modules/underscore/modules/isTypedArray.js"() {
-      init_esbuild_process_shim();
-      init_setup2();
-      init_isDataView2();
-      init_constant2();
-      init_isBufferLike2();
-      typedArrayPattern2 = /\[object ((I|Ui)nt(8|16|32)|Float(32|64)|Uint8Clamped|Big(I|Ui)nt64)Array\]/;
-      isTypedArray_default2 = supportsArrayBuffer2 ? isTypedArray2 : constant2(false);
-    }
-  });
-
-  // node_modules/underscore/modules/_getLength.js
-  var getLength_default2;
-  var init_getLength2 = __esm({
-    "node_modules/underscore/modules/_getLength.js"() {
-      init_esbuild_process_shim();
-      init_shallowProperty2();
-      getLength_default2 = shallowProperty2("length");
-    }
-  });
-
-  // node_modules/underscore/modules/_collectNonEnumProps.js
-  function emulatedSet2(keys3) {
-    var hash = {};
-    for (var l = keys3.length, i = 0; i < l; ++i) hash[keys3[i]] = true;
-    return {
-      contains: function(key) {
-        return hash[key] === true;
-      },
-      push: function(key) {
-        hash[key] = true;
-        return keys3.push(key);
-      }
-    };
-  }
-  function collectNonEnumProps2(obj, keys3) {
-    keys3 = emulatedSet2(keys3);
-    var nonEnumIdx = nonEnumerableProps2.length;
-    var constructor = obj.constructor;
-    var proto = isFunction_default2(constructor) && constructor.prototype || ObjProto2;
-    var prop = "constructor";
-    if (has3(obj, prop) && !keys3.contains(prop)) keys3.push(prop);
-    while (nonEnumIdx--) {
-      prop = nonEnumerableProps2[nonEnumIdx];
-      if (prop in obj && obj[prop] !== proto[prop] && !keys3.contains(prop)) {
-        keys3.push(prop);
-      }
-    }
-  }
-  var init_collectNonEnumProps2 = __esm({
-    "node_modules/underscore/modules/_collectNonEnumProps.js"() {
-      init_esbuild_process_shim();
-      init_setup2();
-      init_isFunction2();
-      init_has3();
-    }
-  });
-
-  // node_modules/underscore/modules/keys.js
-  function keys2(obj) {
-    if (!isObject2(obj)) return [];
-    if (nativeKeys2) return nativeKeys2(obj);
-    var keys3 = [];
-    for (var key in obj) if (has3(obj, key)) keys3.push(key);
-    if (hasEnumBug2) collectNonEnumProps2(obj, keys3);
-    return keys3;
-  }
-  var init_keys2 = __esm({
-    "node_modules/underscore/modules/keys.js"() {
-      init_esbuild_process_shim();
-      init_isObject2();
-      init_setup2();
-      init_has3();
-      init_collectNonEnumProps2();
-    }
-  });
-
-  // node_modules/underscore/modules/isEmpty.js
-  function isEmpty2(obj) {
-    if (obj == null) return true;
-    var length = getLength_default2(obj);
-    if (typeof length == "number" && (isArray_default2(obj) || isString_default2(obj) || isArguments_default2(obj))) return length === 0;
-    return getLength_default2(keys2(obj)) === 0;
-  }
-  var init_isEmpty2 = __esm({
-    "node_modules/underscore/modules/isEmpty.js"() {
-      init_esbuild_process_shim();
-      init_getLength2();
-      init_isArray2();
-      init_isString2();
-      init_isArguments2();
-      init_keys2();
-    }
-  });
-
-  // node_modules/underscore/modules/isMatch.js
-  function isMatch2(object3, attrs) {
-    var _keys = keys2(attrs), length = _keys.length;
-    if (object3 == null) return !length;
-    var obj = Object(object3);
-    for (var i = 0; i < length; i++) {
-      var key = _keys[i];
-      if (attrs[key] !== obj[key] || !(key in obj)) return false;
-    }
-    return true;
-  }
-  var init_isMatch2 = __esm({
-    "node_modules/underscore/modules/isMatch.js"() {
-      init_esbuild_process_shim();
-      init_keys2();
-    }
-  });
-
-  // node_modules/underscore/modules/underscore.js
-  function _5(obj) {
-    if (obj instanceof _5) return obj;
-    if (!(this instanceof _5)) return new _5(obj);
-    this._wrapped = obj;
-  }
-  var init_underscore2 = __esm({
-    "node_modules/underscore/modules/underscore.js"() {
-      init_esbuild_process_shim();
-      init_setup2();
-      _5.VERSION = VERSION2;
-      _5.prototype.value = function() {
-        return this._wrapped;
-      };
-      _5.prototype.valueOf = _5.prototype.toJSON = _5.prototype.value;
-      _5.prototype.toString = function() {
-        return String(this._wrapped);
-      };
-    }
-  });
-
-  // node_modules/underscore/modules/_toBufferView.js
-  function toBufferView2(bufferSource) {
-    return new Uint8Array(
-      bufferSource.buffer || bufferSource,
-      bufferSource.byteOffset || 0,
-      getByteLength_default2(bufferSource)
-    );
-  }
-  var init_toBufferView2 = __esm({
-    "node_modules/underscore/modules/_toBufferView.js"() {
-      init_esbuild_process_shim();
-      init_getByteLength2();
-    }
-  });
-
-  // node_modules/underscore/modules/isEqual.js
-  function isEqual2(a, b2) {
-    var todo = [{ a, b: b2 }];
-    var aStack = [], bStack = [];
-    while (todo.length) {
-      var frame = todo.pop();
-      if (frame === true) {
-        aStack.pop();
-        bStack.pop();
-        continue;
-      }
-      a = frame.a;
-      b2 = frame.b;
-      if (a === b2) {
-        if (a !== 0 || 1 / a === 1 / b2) continue;
-        return false;
-      }
-      if (a == null || b2 == null) return false;
-      if (a !== a) {
-        if (b2 !== b2) continue;
-        return false;
-      }
-      var type = typeof a;
-      if (type !== "function" && type !== "object" && typeof b2 != "object") return false;
-      if (a instanceof _5) a = a._wrapped;
-      if (b2 instanceof _5) b2 = b2._wrapped;
-      var className = toString2.call(a);
-      if (className !== toString2.call(b2)) return false;
-      if (hasDataViewBug2 && className == "[object Object]" && isDataView_default2(a)) {
-        if (!isDataView_default2(b2)) return false;
-        className = tagDataView2;
-      }
-      switch (className) {
-        // These types are compared by value.
-        case "[object RegExp]":
-        // RegExps are coerced to strings for comparison (Note: '' + /a/i === '/a/i')
-        case "[object String]":
-          if ("" + a === "" + b2) continue;
-          return false;
-        case "[object Number]":
-          todo.push({ a: +a, b: +b2 });
-          continue;
-        case "[object Date]":
-        case "[object Boolean]":
-          if (+a === +b2) continue;
-          return false;
-        case "[object Symbol]":
-          if (SymbolProto2.valueOf.call(a) === SymbolProto2.valueOf.call(b2)) continue;
-          return false;
-        case "[object ArrayBuffer]":
-        case tagDataView2:
-          todo.push({ a: toBufferView2(a), b: toBufferView2(b2) });
-          continue;
-      }
-      var areArrays = className === "[object Array]";
-      if (!areArrays && isTypedArray_default2(a)) {
-        var byteLength = getByteLength_default2(a);
-        if (byteLength !== getByteLength_default2(b2)) return false;
-        if (a.buffer === b2.buffer && a.byteOffset === b2.byteOffset) continue;
-        areArrays = true;
-      }
-      if (!areArrays) {
-        if (typeof a != "object" || typeof b2 != "object") return false;
-        var aCtor = a.constructor, bCtor = b2.constructor;
-        if (aCtor !== bCtor && !(isFunction_default2(aCtor) && aCtor instanceof aCtor && isFunction_default2(bCtor) && bCtor instanceof bCtor) && ("constructor" in a && "constructor" in b2)) {
-          return false;
-        }
-      }
-      var length = aStack.length;
-      while (length--) {
-        if (aStack[length] === a) {
-          if (bStack[length] === b2) break;
-          return false;
-        }
-      }
-      if (length >= 0) continue;
-      aStack.push(a);
-      bStack.push(b2);
-      todo.push(true);
-      if (areArrays) {
-        length = a.length;
-        if (length !== b2.length) return false;
-        while (length--) {
-          todo.push({ a: a[length], b: b2[length] });
-        }
-      } else {
-        var _keys = keys2(a), key;
-        length = _keys.length;
-        if (keys2(b2).length !== length) return false;
-        while (length--) {
-          key = _keys[length];
-          if (!has3(b2, key)) return false;
-          todo.push({ a: a[key], b: b2[key] });
-        }
-      }
-    }
-    return true;
-  }
-  var tagDataView2;
-  var init_isEqual2 = __esm({
-    "node_modules/underscore/modules/isEqual.js"() {
-      init_esbuild_process_shim();
-      init_underscore2();
-      init_setup2();
-      init_getByteLength2();
-      init_isTypedArray2();
-      init_isFunction2();
-      init_stringTagBug2();
-      init_isDataView2();
-      init_keys2();
-      init_has3();
-      init_toBufferView2();
-      tagDataView2 = "[object DataView]";
-    }
-  });
-
-  // node_modules/underscore/modules/allKeys.js
-  function allKeys2(obj) {
-    if (!isObject2(obj)) return [];
-    var keys3 = [];
-    for (var key in obj) keys3.push(key);
-    if (hasEnumBug2) collectNonEnumProps2(obj, keys3);
-    return keys3;
-  }
-  var init_allKeys2 = __esm({
-    "node_modules/underscore/modules/allKeys.js"() {
-      init_esbuild_process_shim();
-      init_isObject2();
-      init_setup2();
-      init_collectNonEnumProps2();
-    }
-  });
-
-  // node_modules/underscore/modules/_methodFingerprint.js
-  function ie11fingerprint2(methods) {
-    var length = getLength_default2(methods);
-    return function(obj) {
-      if (obj == null) return false;
-      var keys3 = allKeys2(obj);
-      if (getLength_default2(keys3)) return false;
-      for (var i = 0; i < length; i++) {
-        if (!isFunction_default2(obj[methods[i]])) return false;
-      }
-      return methods !== weakMapMethods2 || !isFunction_default2(obj[forEachName2]);
-    };
-  }
-  var forEachName2, hasName2, commonInit2, mapTail2, mapMethods2, weakMapMethods2, setMethods2;
-  var init_methodFingerprint2 = __esm({
-    "node_modules/underscore/modules/_methodFingerprint.js"() {
-      init_esbuild_process_shim();
-      init_getLength2();
-      init_isFunction2();
-      init_allKeys2();
-      forEachName2 = "forEach";
-      hasName2 = "has";
-      commonInit2 = ["clear", "delete"];
-      mapTail2 = ["get", hasName2, "set"];
-      mapMethods2 = commonInit2.concat(forEachName2, mapTail2);
-      weakMapMethods2 = commonInit2.concat(mapTail2);
-      setMethods2 = ["add"].concat(commonInit2, forEachName2, hasName2);
-    }
-  });
-
-  // node_modules/underscore/modules/isMap.js
-  var isMap_default2;
-  var init_isMap2 = __esm({
-    "node_modules/underscore/modules/isMap.js"() {
-      init_esbuild_process_shim();
-      init_tagTester2();
-      init_stringTagBug2();
-      init_methodFingerprint2();
-      isMap_default2 = isIE112 ? ie11fingerprint2(mapMethods2) : tagTester2("Map");
-    }
-  });
-
-  // node_modules/underscore/modules/isWeakMap.js
-  var isWeakMap_default2;
-  var init_isWeakMap2 = __esm({
-    "node_modules/underscore/modules/isWeakMap.js"() {
-      init_esbuild_process_shim();
-      init_tagTester2();
-      init_stringTagBug2();
-      init_methodFingerprint2();
-      isWeakMap_default2 = isIE112 ? ie11fingerprint2(weakMapMethods2) : tagTester2("WeakMap");
-    }
-  });
-
-  // node_modules/underscore/modules/isSet.js
-  var isSet_default2;
-  var init_isSet2 = __esm({
-    "node_modules/underscore/modules/isSet.js"() {
-      init_esbuild_process_shim();
-      init_tagTester2();
-      init_stringTagBug2();
-      init_methodFingerprint2();
-      isSet_default2 = isIE112 ? ie11fingerprint2(setMethods2) : tagTester2("Set");
-    }
-  });
-
-  // node_modules/underscore/modules/isWeakSet.js
-  var isWeakSet_default2;
-  var init_isWeakSet2 = __esm({
-    "node_modules/underscore/modules/isWeakSet.js"() {
-      init_esbuild_process_shim();
-      init_tagTester2();
-      isWeakSet_default2 = tagTester2("WeakSet");
-    }
-  });
-
-  // node_modules/underscore/modules/values.js
-  function values2(obj) {
-    var _keys = keys2(obj);
-    var length = _keys.length;
-    var values3 = Array(length);
-    for (var i = 0; i < length; i++) {
-      values3[i] = obj[_keys[i]];
-    }
-    return values3;
-  }
-  var init_values2 = __esm({
-    "node_modules/underscore/modules/values.js"() {
-      init_esbuild_process_shim();
-      init_keys2();
-    }
-  });
-
-  // node_modules/underscore/modules/pairs.js
-  function pairs2(obj) {
-    var _keys = keys2(obj);
-    var length = _keys.length;
-    var pairs3 = Array(length);
-    for (var i = 0; i < length; i++) {
-      pairs3[i] = [_keys[i], obj[_keys[i]]];
-    }
-    return pairs3;
-  }
-  var init_pairs2 = __esm({
-    "node_modules/underscore/modules/pairs.js"() {
-      init_esbuild_process_shim();
-      init_keys2();
-    }
-  });
-
-  // node_modules/underscore/modules/invert.js
-  function invert2(obj) {
-    var result4 = {};
-    var _keys = keys2(obj);
-    for (var i = 0, length = _keys.length; i < length; i++) {
-      result4[obj[_keys[i]]] = _keys[i];
-    }
-    return result4;
-  }
-  var init_invert2 = __esm({
-    "node_modules/underscore/modules/invert.js"() {
-      init_esbuild_process_shim();
-      init_keys2();
-    }
-  });
-
-  // node_modules/underscore/modules/functions.js
-  function functions2(obj) {
-    var names = [];
-    for (var key in obj) {
-      if (isFunction_default2(obj[key])) names.push(key);
-    }
-    return names.sort();
-  }
-  var init_functions2 = __esm({
-    "node_modules/underscore/modules/functions.js"() {
-      init_esbuild_process_shim();
-      init_isFunction2();
-    }
-  });
-
-  // node_modules/underscore/modules/_createAssigner.js
-  function createAssigner2(keysFunc, defaults) {
-    return function(obj) {
-      var length = arguments.length;
-      if (defaults) obj = Object(obj);
-      if (length < 2 || obj == null) return obj;
-      for (var index = 1; index < length; index++) {
-        var source = arguments[index], keys3 = keysFunc(source), l = keys3.length;
-        for (var i = 0; i < l; i++) {
-          var key = keys3[i];
-          if (!defaults || obj[key] === void 0) obj[key] = source[key];
-        }
-      }
-      return obj;
-    };
-  }
-  var init_createAssigner2 = __esm({
-    "node_modules/underscore/modules/_createAssigner.js"() {
-      init_esbuild_process_shim();
-    }
-  });
-
-  // node_modules/underscore/modules/extend.js
-  var extend_default2;
-  var init_extend2 = __esm({
-    "node_modules/underscore/modules/extend.js"() {
-      init_esbuild_process_shim();
-      init_createAssigner2();
-      init_allKeys2();
-      extend_default2 = createAssigner2(allKeys2);
-    }
-  });
-
-  // node_modules/underscore/modules/extendOwn.js
-  var extendOwn_default2;
-  var init_extendOwn2 = __esm({
-    "node_modules/underscore/modules/extendOwn.js"() {
-      init_esbuild_process_shim();
-      init_createAssigner2();
-      init_keys2();
-      extendOwn_default2 = createAssigner2(keys2);
-    }
-  });
-
-  // node_modules/underscore/modules/defaults.js
-  var defaults_default2;
-  var init_defaults2 = __esm({
-    "node_modules/underscore/modules/defaults.js"() {
-      init_esbuild_process_shim();
-      init_createAssigner2();
-      init_allKeys2();
-      defaults_default2 = createAssigner2(allKeys2, true);
-    }
-  });
-
-  // node_modules/underscore/modules/_baseCreate.js
-  function ctor2() {
-    return function() {
-    };
-  }
-  function baseCreate2(prototype) {
-    if (!isObject2(prototype)) return {};
-    if (nativeCreate2) return nativeCreate2(prototype);
-    var Ctor = ctor2();
-    Ctor.prototype = prototype;
-    var result4 = new Ctor();
-    Ctor.prototype = null;
-    return result4;
-  }
-  var init_baseCreate2 = __esm({
-    "node_modules/underscore/modules/_baseCreate.js"() {
-      init_esbuild_process_shim();
-      init_isObject2();
-      init_setup2();
-    }
-  });
-
-  // node_modules/underscore/modules/create.js
-  function create2(prototype, props) {
-    var result4 = baseCreate2(prototype);
-    if (props) extendOwn_default2(result4, props);
-    return result4;
-  }
-  var init_create2 = __esm({
-    "node_modules/underscore/modules/create.js"() {
-      init_esbuild_process_shim();
-      init_baseCreate2();
-      init_extendOwn2();
-    }
-  });
-
-  // node_modules/underscore/modules/clone.js
-  function clone2(obj) {
-    if (!isObject2(obj)) return obj;
-    return isArray_default2(obj) ? obj.slice() : extend_default2({}, obj);
-  }
-  var init_clone2 = __esm({
-    "node_modules/underscore/modules/clone.js"() {
-      init_esbuild_process_shim();
-      init_isObject2();
-      init_isArray2();
-      init_extend2();
-    }
-  });
-
-  // node_modules/underscore/modules/tap.js
-  function tap2(obj, interceptor) {
-    interceptor(obj);
-    return obj;
-  }
-  var init_tap2 = __esm({
-    "node_modules/underscore/modules/tap.js"() {
-      init_esbuild_process_shim();
-    }
-  });
-
-  // node_modules/underscore/modules/toPath.js
-  function toPath3(path) {
-    return isArray_default2(path) ? path : [path];
-  }
-  var init_toPath3 = __esm({
-    "node_modules/underscore/modules/toPath.js"() {
-      init_esbuild_process_shim();
-      init_underscore2();
-      init_isArray2();
-      _5.toPath = toPath3;
-    }
-  });
-
-  // node_modules/underscore/modules/_toPath.js
-  function toPath4(path) {
-    return _5.toPath(path);
-  }
-  var init_toPath4 = __esm({
-    "node_modules/underscore/modules/_toPath.js"() {
-      init_esbuild_process_shim();
-      init_underscore2();
-      init_toPath3();
-    }
-  });
-
-  // node_modules/underscore/modules/_deepGet.js
-  function deepGet2(obj, path) {
-    var length = path.length;
-    for (var i = 0; i < length; i++) {
-      if (obj == null) return void 0;
-      obj = obj[path[i]];
-    }
-    return length ? obj : void 0;
-  }
-  var init_deepGet2 = __esm({
-    "node_modules/underscore/modules/_deepGet.js"() {
-      init_esbuild_process_shim();
-    }
-  });
-
-  // node_modules/underscore/modules/get.js
-  function get2(object3, path, defaultValue) {
-    var value = deepGet2(object3, toPath4(path));
-    return isUndefined2(value) ? defaultValue : value;
-  }
-  var init_get2 = __esm({
-    "node_modules/underscore/modules/get.js"() {
-      init_esbuild_process_shim();
-      init_toPath4();
-      init_deepGet2();
-      init_isUndefined2();
-    }
-  });
-
-  // node_modules/underscore/modules/has.js
-  function has4(obj, path) {
-    path = toPath4(path);
-    var length = path.length;
-    for (var i = 0; i < length; i++) {
-      var key = path[i];
-      if (!has3(obj, key)) return false;
-      obj = obj[key];
-    }
-    return !!length;
-  }
-  var init_has4 = __esm({
-    "node_modules/underscore/modules/has.js"() {
-      init_esbuild_process_shim();
-      init_has3();
-      init_toPath4();
-    }
-  });
-
-  // node_modules/underscore/modules/identity.js
-  function identity2(value) {
-    return value;
-  }
-  var init_identity2 = __esm({
-    "node_modules/underscore/modules/identity.js"() {
-      init_esbuild_process_shim();
-    }
-  });
-
-  // node_modules/underscore/modules/matcher.js
-  function matcher2(attrs) {
-    attrs = extendOwn_default2({}, attrs);
-    return function(obj) {
-      return isMatch2(obj, attrs);
-    };
-  }
-  var init_matcher2 = __esm({
-    "node_modules/underscore/modules/matcher.js"() {
-      init_esbuild_process_shim();
-      init_extendOwn2();
-      init_isMatch2();
-    }
-  });
-
-  // node_modules/underscore/modules/property.js
-  function property2(path) {
-    path = toPath4(path);
-    return function(obj) {
-      return deepGet2(obj, path);
-    };
-  }
-  var init_property2 = __esm({
-    "node_modules/underscore/modules/property.js"() {
-      init_esbuild_process_shim();
-      init_deepGet2();
-      init_toPath4();
-    }
-  });
-
-  // node_modules/underscore/modules/_optimizeCb.js
-  function optimizeCb2(func2, context, argCount) {
-    if (context === void 0) return func2;
-    switch (argCount == null ? 3 : argCount) {
-      case 1:
-        return function(value) {
-          return func2.call(context, value);
-        };
-      // The 2-argument case is omitted because we’re not using it.
-      case 3:
-        return function(value, index, collection) {
-          return func2.call(context, value, index, collection);
-        };
-      case 4:
-        return function(accumulator, value, index, collection) {
-          return func2.call(context, accumulator, value, index, collection);
-        };
-    }
-    return function() {
-      return func2.apply(context, arguments);
-    };
-  }
-  var init_optimizeCb2 = __esm({
-    "node_modules/underscore/modules/_optimizeCb.js"() {
-      init_esbuild_process_shim();
-    }
-  });
-
-  // node_modules/underscore/modules/_baseIteratee.js
-  function baseIteratee2(value, context, argCount) {
-    if (value == null) return identity2;
-    if (isFunction_default2(value)) return optimizeCb2(value, context, argCount);
-    if (isObject2(value) && !isArray_default2(value)) return matcher2(value);
-    return property2(value);
-  }
-  var init_baseIteratee2 = __esm({
-    "node_modules/underscore/modules/_baseIteratee.js"() {
-      init_esbuild_process_shim();
-      init_identity2();
-      init_isFunction2();
-      init_isObject2();
-      init_isArray2();
-      init_matcher2();
-      init_property2();
-      init_optimizeCb2();
-    }
-  });
-
-  // node_modules/underscore/modules/iteratee.js
-  function iteratee2(value, context) {
-    return baseIteratee2(value, context, Infinity);
-  }
-  var init_iteratee2 = __esm({
-    "node_modules/underscore/modules/iteratee.js"() {
-      init_esbuild_process_shim();
-      init_underscore2();
-      init_baseIteratee2();
-      _5.iteratee = iteratee2;
-    }
-  });
-
-  // node_modules/underscore/modules/_cb.js
-  function cb2(value, context, argCount) {
-    if (_5.iteratee !== iteratee2) return _5.iteratee(value, context);
-    return baseIteratee2(value, context, argCount);
-  }
-  var init_cb2 = __esm({
-    "node_modules/underscore/modules/_cb.js"() {
-      init_esbuild_process_shim();
-      init_underscore2();
-      init_baseIteratee2();
-      init_iteratee2();
-    }
-  });
-
-  // node_modules/underscore/modules/mapObject.js
-  function mapObject2(obj, iteratee3, context) {
-    iteratee3 = cb2(iteratee3, context);
-    var _keys = keys2(obj), length = _keys.length, results = {};
-    for (var index = 0; index < length; index++) {
-      var currentKey = _keys[index];
-      results[currentKey] = iteratee3(obj[currentKey], currentKey, obj);
-    }
-    return results;
-  }
-  var init_mapObject2 = __esm({
-    "node_modules/underscore/modules/mapObject.js"() {
-      init_esbuild_process_shim();
-      init_cb2();
-      init_keys2();
-    }
-  });
-
-  // node_modules/underscore/modules/noop.js
-  function noop2() {
-  }
-  var init_noop2 = __esm({
-    "node_modules/underscore/modules/noop.js"() {
-      init_esbuild_process_shim();
-    }
-  });
-
-  // node_modules/underscore/modules/propertyOf.js
-  function propertyOf2(obj) {
-    if (obj == null) return noop2;
-    return function(path) {
-      return get2(obj, path);
-    };
-  }
-  var init_propertyOf2 = __esm({
-    "node_modules/underscore/modules/propertyOf.js"() {
-      init_esbuild_process_shim();
-      init_noop2();
-      init_get2();
-    }
-  });
-
-  // node_modules/underscore/modules/times.js
-  function times2(n, iteratee3, context) {
-    var accum = Array(Math.max(0, n));
-    iteratee3 = optimizeCb2(iteratee3, context, 1);
-    for (var i = 0; i < n; i++) accum[i] = iteratee3(i);
-    return accum;
-  }
-  var init_times2 = __esm({
-    "node_modules/underscore/modules/times.js"() {
-      init_esbuild_process_shim();
-      init_optimizeCb2();
-    }
-  });
-
-  // node_modules/underscore/modules/random.js
-  function random2(min3, max3) {
-    if (max3 == null) {
-      max3 = min3;
-      min3 = 0;
-    }
-    return min3 + Math.floor(Math.random() * (max3 - min3 + 1));
-  }
-  var init_random2 = __esm({
-    "node_modules/underscore/modules/random.js"() {
-      init_esbuild_process_shim();
-    }
-  });
-
-  // node_modules/underscore/modules/now.js
-  var now_default2;
-  var init_now2 = __esm({
-    "node_modules/underscore/modules/now.js"() {
-      init_esbuild_process_shim();
-      now_default2 = Date.now || function() {
-        return (/* @__PURE__ */ new Date()).getTime();
-      };
-    }
-  });
-
-  // node_modules/underscore/modules/_createEscaper.js
-  function createEscaper2(map3) {
-    var escaper = function(match2) {
-      return map3[match2];
-    };
-    var source = "(?:" + keys2(map3).join("|") + ")";
-    var testRegexp = RegExp(source);
-    var replaceRegexp = RegExp(source, "g");
-    return function(string) {
-      string = string == null ? "" : "" + string;
-      return testRegexp.test(string) ? string.replace(replaceRegexp, escaper) : string;
-    };
-  }
-  var init_createEscaper2 = __esm({
-    "node_modules/underscore/modules/_createEscaper.js"() {
-      init_esbuild_process_shim();
-      init_keys2();
-    }
-  });
-
-  // node_modules/underscore/modules/_escapeMap.js
-  var escapeMap_default2;
-  var init_escapeMap2 = __esm({
-    "node_modules/underscore/modules/_escapeMap.js"() {
-      init_esbuild_process_shim();
-      escapeMap_default2 = {
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#x27;",
-        "`": "&#x60;"
-      };
-    }
-  });
-
-  // node_modules/underscore/modules/escape.js
-  var escape_default2;
-  var init_escape2 = __esm({
-    "node_modules/underscore/modules/escape.js"() {
-      init_esbuild_process_shim();
-      init_createEscaper2();
-      init_escapeMap2();
-      escape_default2 = createEscaper2(escapeMap_default2);
-    }
-  });
-
-  // node_modules/underscore/modules/_unescapeMap.js
-  var unescapeMap_default2;
-  var init_unescapeMap2 = __esm({
-    "node_modules/underscore/modules/_unescapeMap.js"() {
-      init_esbuild_process_shim();
-      init_invert2();
-      init_escapeMap2();
-      unescapeMap_default2 = invert2(escapeMap_default2);
-    }
-  });
-
-  // node_modules/underscore/modules/unescape.js
-  var unescape_default2;
-  var init_unescape2 = __esm({
-    "node_modules/underscore/modules/unescape.js"() {
-      init_esbuild_process_shim();
-      init_createEscaper2();
-      init_unescapeMap2();
-      unescape_default2 = createEscaper2(unescapeMap_default2);
-    }
-  });
-
-  // node_modules/underscore/modules/templateSettings.js
-  var templateSettings_default2;
-  var init_templateSettings2 = __esm({
-    "node_modules/underscore/modules/templateSettings.js"() {
-      init_esbuild_process_shim();
-      init_underscore2();
-      templateSettings_default2 = _5.templateSettings = {
-        evaluate: /<%([\s\S]+?)%>/g,
-        interpolate: /<%=([\s\S]+?)%>/g,
-        escape: /<%-([\s\S]+?)%>/g
-      };
-    }
-  });
-
-  // node_modules/underscore/modules/template.js
-  function escapeChar2(match2) {
-    return "\\" + escapes2[match2];
-  }
-  function template2(text, settings, oldSettings) {
-    if (!settings && oldSettings) settings = oldSettings;
-    settings = defaults_default2({}, settings, _5.templateSettings);
-    var matcher3 = RegExp([
-      (settings.escape || noMatch2).source,
-      (settings.interpolate || noMatch2).source,
-      (settings.evaluate || noMatch2).source
-    ].join("|") + "|$", "g");
-    var index = 0;
-    var source = "__p+='";
-    text.replace(matcher3, function(match2, escape, interpolate, evaluate, offset) {
-      source += text.slice(index, offset).replace(escapeRegExp2, escapeChar2);
-      index = offset + match2.length;
-      if (escape) {
-        source += "'+\n((__t=(" + escape + "))==null?'':_.escape(__t))+\n'";
-      } else if (interpolate) {
-        source += "'+\n((__t=(" + interpolate + "))==null?'':__t)+\n'";
-      } else if (evaluate) {
-        source += "';\n" + evaluate + "\n__p+='";
-      }
-      return match2;
-    });
-    source += "';\n";
-    var argument = settings.variable;
-    if (argument) {
-      if (!bareIdentifier2.test(argument)) throw new Error(
-        "variable is not a bare identifier: " + argument
-      );
-    } else {
-      source = "with(obj||{}){\n" + source + "}\n";
-      argument = "obj";
-    }
-    source = "var __t,__p='',__j=Array.prototype.join,print=function(){__p+=__j.call(arguments,'');};\n" + source + "return __p;\n";
-    var render;
-    try {
-      render = new Function(argument, "_", source);
-    } catch (e) {
-      e.source = source;
-      throw e;
-    }
-    var template3 = function(data) {
-      return render.call(this, data, _5);
-    };
-    template3.source = "function(" + argument + "){\n" + source + "}";
-    return template3;
-  }
-  var noMatch2, escapes2, escapeRegExp2, bareIdentifier2;
-  var init_template2 = __esm({
-    "node_modules/underscore/modules/template.js"() {
-      init_esbuild_process_shim();
-      init_defaults2();
-      init_underscore2();
-      init_templateSettings2();
-      noMatch2 = /(.)^/;
-      escapes2 = {
-        "'": "'",
-        "\\": "\\",
-        "\r": "r",
-        "\n": "n",
-        "\u2028": "u2028",
-        "\u2029": "u2029"
-      };
-      escapeRegExp2 = /\\|'|\r|\n|\u2028|\u2029/g;
-      bareIdentifier2 = /^\s*(\w|\$)+\s*$/;
-    }
-  });
-
-  // node_modules/underscore/modules/result.js
-  function result3(obj, path, fallback) {
-    path = toPath4(path);
-    var length = path.length;
-    if (!length) {
-      return isFunction_default2(fallback) ? fallback.call(obj) : fallback;
-    }
-    for (var i = 0; i < length; i++) {
-      var prop = obj == null ? void 0 : obj[path[i]];
-      if (prop === void 0) {
-        prop = fallback;
-        i = length;
-      }
-      obj = isFunction_default2(prop) ? prop.call(obj) : prop;
-    }
-    return obj;
-  }
-  var init_result2 = __esm({
-    "node_modules/underscore/modules/result.js"() {
-      init_esbuild_process_shim();
-      init_isFunction2();
-      init_toPath4();
-    }
-  });
-
-  // node_modules/underscore/modules/uniqueId.js
-  function uniqueId2(prefix) {
-    var id = ++idCounter2 + "";
-    return prefix ? prefix + id : id;
-  }
-  var idCounter2;
-  var init_uniqueId2 = __esm({
-    "node_modules/underscore/modules/uniqueId.js"() {
-      init_esbuild_process_shim();
-      idCounter2 = 0;
-    }
-  });
-
-  // node_modules/underscore/modules/chain.js
-  function chain2(obj) {
-    var instance = _5(obj);
-    instance._chain = true;
-    return instance;
-  }
-  var init_chain2 = __esm({
-    "node_modules/underscore/modules/chain.js"() {
-      init_esbuild_process_shim();
-      init_underscore2();
-    }
-  });
-
-  // node_modules/underscore/modules/_executeBound.js
-  function executeBound2(sourceFunc, boundFunc, context, callingContext, args) {
-    if (!(callingContext instanceof boundFunc)) return sourceFunc.apply(context, args);
-    var self2 = baseCreate2(sourceFunc.prototype);
-    var result4 = sourceFunc.apply(self2, args);
-    if (isObject2(result4)) return result4;
-    return self2;
-  }
-  var init_executeBound2 = __esm({
-    "node_modules/underscore/modules/_executeBound.js"() {
-      init_esbuild_process_shim();
-      init_baseCreate2();
-      init_isObject2();
-    }
-  });
-
-  // node_modules/underscore/modules/partial.js
-  var partial2, partial_default2;
-  var init_partial2 = __esm({
-    "node_modules/underscore/modules/partial.js"() {
-      init_esbuild_process_shim();
-      init_restArguments2();
-      init_executeBound2();
-      init_underscore2();
-      partial2 = restArguments2(function(func2, boundArgs) {
-        var placeholder = partial2.placeholder;
-        var bound = function() {
-          var position = 0, length = boundArgs.length;
-          var args = Array(length);
-          for (var i = 0; i < length; i++) {
-            args[i] = boundArgs[i] === placeholder ? arguments[position++] : boundArgs[i];
-          }
-          while (position < arguments.length) args.push(arguments[position++]);
-          return executeBound2(func2, bound, this, this, args);
-        };
-        return bound;
-      });
-      partial2.placeholder = _5;
-      partial_default2 = partial2;
-    }
-  });
-
-  // node_modules/underscore/modules/bind.js
-  var bind_default2;
-  var init_bind2 = __esm({
-    "node_modules/underscore/modules/bind.js"() {
-      init_esbuild_process_shim();
-      init_restArguments2();
-      init_isFunction2();
-      init_executeBound2();
-      bind_default2 = restArguments2(function(func2, context, args) {
-        if (!isFunction_default2(func2)) throw new TypeError("Bind must be called on a function");
-        var bound = restArguments2(function(callArgs) {
-          return executeBound2(func2, bound, context, this, args.concat(callArgs));
-        });
-        return bound;
-      });
-    }
-  });
-
-  // node_modules/underscore/modules/_isArrayLike.js
-  var isArrayLike_default2;
-  var init_isArrayLike2 = __esm({
-    "node_modules/underscore/modules/_isArrayLike.js"() {
-      init_esbuild_process_shim();
-      init_createSizePropertyCheck2();
-      init_getLength2();
-      isArrayLike_default2 = createSizePropertyCheck2(getLength_default2);
-    }
-  });
-
-  // node_modules/underscore/modules/_flatten.js
-  function flatten3(input, depth, strict) {
-    if (!depth && depth !== 0) depth = Infinity;
-    var output = [], idx = 0, i = 0, length = getLength_default2(input) || 0, stack = [];
-    while (true) {
-      if (i >= length) {
-        if (!stack.length) break;
-        var frame = stack.pop();
-        i = frame.i;
-        input = frame.v;
-        length = getLength_default2(input);
-        continue;
-      }
-      var value = input[i++];
-      if (stack.length >= depth) {
-        output[idx++] = value;
-      } else if (isArrayLike_default2(value) && (isArray_default2(value) || isArguments_default2(value))) {
-        stack.push({ i, v: input });
-        i = 0;
-        input = value;
-        length = getLength_default2(input);
-      } else if (!strict) {
-        output[idx++] = value;
-      }
-    }
-    return output;
-  }
-  var init_flatten3 = __esm({
-    "node_modules/underscore/modules/_flatten.js"() {
-      init_esbuild_process_shim();
-      init_getLength2();
-      init_isArrayLike2();
-      init_isArray2();
-      init_isArguments2();
-    }
-  });
-
-  // node_modules/underscore/modules/bindAll.js
-  var bindAll_default2;
-  var init_bindAll2 = __esm({
-    "node_modules/underscore/modules/bindAll.js"() {
-      init_esbuild_process_shim();
-      init_restArguments2();
-      init_flatten3();
-      init_bind2();
-      bindAll_default2 = restArguments2(function(obj, keys3) {
-        keys3 = flatten3(keys3, false, false);
-        var index = keys3.length;
-        if (index < 1) throw new Error("bindAll must be passed function names");
-        while (index--) {
-          var key = keys3[index];
-          obj[key] = bind_default2(obj[key], obj);
-        }
-        return obj;
-      });
-    }
-  });
-
-  // node_modules/underscore/modules/memoize.js
-  function memoize2(func2, hasher) {
-    var memoize3 = function(key) {
-      var cache = memoize3.cache;
-      var address = "" + (hasher ? hasher.apply(this, arguments) : key);
-      if (!has3(cache, address)) cache[address] = func2.apply(this, arguments);
-      return cache[address];
-    };
-    memoize3.cache = {};
-    return memoize3;
-  }
-  var init_memoize2 = __esm({
-    "node_modules/underscore/modules/memoize.js"() {
-      init_esbuild_process_shim();
-      init_has3();
-    }
-  });
-
-  // node_modules/underscore/modules/delay.js
-  var delay_default2;
-  var init_delay2 = __esm({
-    "node_modules/underscore/modules/delay.js"() {
-      init_esbuild_process_shim();
-      init_restArguments2();
-      delay_default2 = restArguments2(function(func2, wait, args) {
-        return setTimeout(function() {
-          return func2.apply(null, args);
-        }, wait);
-      });
-    }
-  });
-
-  // node_modules/underscore/modules/defer.js
-  var defer_default2;
-  var init_defer2 = __esm({
-    "node_modules/underscore/modules/defer.js"() {
-      init_esbuild_process_shim();
-      init_partial2();
-      init_delay2();
-      init_underscore2();
-      defer_default2 = partial_default2(delay_default2, _5, 1);
-    }
-  });
-
-  // node_modules/underscore/modules/throttle.js
-  function throttle2(func2, wait, options2) {
-    var timeout, context, args, result4;
-    var previous = 0;
-    if (!options2) options2 = {};
-    var later = function() {
-      previous = options2.leading === false ? 0 : now_default2();
-      timeout = null;
-      result4 = func2.apply(context, args);
-      if (!timeout) context = args = null;
-    };
-    var throttled = function() {
-      var _now = now_default2();
-      if (!previous && options2.leading === false) previous = _now;
-      var remaining = wait - (_now - previous);
-      context = this;
-      args = arguments;
-      if (remaining <= 0 || remaining > wait) {
-        if (timeout) {
-          clearTimeout(timeout);
-          timeout = null;
-        }
-        previous = _now;
-        result4 = func2.apply(context, args);
-        if (!timeout) context = args = null;
-      } else if (!timeout && options2.trailing !== false) {
-        timeout = setTimeout(later, remaining);
-      }
-      return result4;
-    };
-    throttled.cancel = function() {
-      clearTimeout(timeout);
-      previous = 0;
-      timeout = context = args = null;
-    };
-    return throttled;
-  }
-  var init_throttle2 = __esm({
-    "node_modules/underscore/modules/throttle.js"() {
-      init_esbuild_process_shim();
-      init_now2();
-    }
-  });
-
-  // node_modules/underscore/modules/debounce.js
-  function debounce2(func2, wait, immediate) {
-    var timeout, previous, args, result4, context;
-    var later = function() {
-      var passed = now_default2() - previous;
-      if (wait > passed) {
-        timeout = setTimeout(later, wait - passed);
-      } else {
-        timeout = null;
-        if (!immediate) result4 = func2.apply(context, args);
-        if (!timeout) args = context = null;
-      }
-    };
-    var debounced = restArguments2(function(_args) {
-      context = this;
-      args = _args;
-      previous = now_default2();
-      if (!timeout) {
-        timeout = setTimeout(later, wait);
-        if (immediate) result4 = func2.apply(context, args);
-      }
-      return result4;
-    });
-    debounced.cancel = function() {
-      clearTimeout(timeout);
-      timeout = args = context = null;
-    };
-    return debounced;
-  }
-  var init_debounce2 = __esm({
-    "node_modules/underscore/modules/debounce.js"() {
-      init_esbuild_process_shim();
-      init_restArguments2();
-      init_now2();
-    }
-  });
-
-  // node_modules/underscore/modules/wrap.js
-  function wrap2(func2, wrapper) {
-    return partial_default2(wrapper, func2);
-  }
-  var init_wrap2 = __esm({
-    "node_modules/underscore/modules/wrap.js"() {
-      init_esbuild_process_shim();
-      init_partial2();
-    }
-  });
-
-  // node_modules/underscore/modules/negate.js
-  function negate2(predicate) {
-    return function() {
-      return !predicate.apply(this, arguments);
-    };
-  }
-  var init_negate2 = __esm({
-    "node_modules/underscore/modules/negate.js"() {
-      init_esbuild_process_shim();
-    }
-  });
-
-  // node_modules/underscore/modules/compose.js
-  function compose2() {
-    var args = arguments;
-    var start = args.length - 1;
-    return function() {
-      var i = start;
-      var result4 = args[start].apply(this, arguments);
-      while (i--) result4 = args[i].call(this, result4);
-      return result4;
-    };
-  }
-  var init_compose2 = __esm({
-    "node_modules/underscore/modules/compose.js"() {
-      init_esbuild_process_shim();
-    }
-  });
-
-  // node_modules/underscore/modules/after.js
-  function after2(times3, func2) {
-    return function() {
-      if (--times3 < 1) {
-        return func2.apply(this, arguments);
-      }
-    };
-  }
-  var init_after2 = __esm({
-    "node_modules/underscore/modules/after.js"() {
-      init_esbuild_process_shim();
-    }
-  });
-
-  // node_modules/underscore/modules/before.js
-  function before2(times3, func2) {
-    var memo;
-    return function() {
-      if (--times3 > 0) {
-        memo = func2.apply(this, arguments);
-      }
-      if (times3 <= 1) func2 = null;
-      return memo;
-    };
-  }
-  var init_before2 = __esm({
-    "node_modules/underscore/modules/before.js"() {
-      init_esbuild_process_shim();
-    }
-  });
-
-  // node_modules/underscore/modules/once.js
-  var once_default2;
-  var init_once2 = __esm({
-    "node_modules/underscore/modules/once.js"() {
-      init_esbuild_process_shim();
-      init_partial2();
-      init_before2();
-      once_default2 = partial_default2(before2, 2);
-    }
-  });
-
-  // node_modules/underscore/modules/findKey.js
-  function findKey2(obj, predicate, context) {
-    predicate = cb2(predicate, context);
-    var _keys = keys2(obj), key;
-    for (var i = 0, length = _keys.length; i < length; i++) {
-      key = _keys[i];
-      if (predicate(obj[key], key, obj)) return key;
-    }
-  }
-  var init_findKey2 = __esm({
-    "node_modules/underscore/modules/findKey.js"() {
-      init_esbuild_process_shim();
-      init_cb2();
-      init_keys2();
-    }
-  });
-
-  // node_modules/underscore/modules/_createPredicateIndexFinder.js
-  function createPredicateIndexFinder2(dir) {
-    return function(array, predicate, context) {
-      predicate = cb2(predicate, context);
-      var length = getLength_default2(array);
-      var index = dir > 0 ? 0 : length - 1;
-      for (; index >= 0 && index < length; index += dir) {
-        if (predicate(array[index], index, array)) return index;
-      }
-      return -1;
-    };
-  }
-  var init_createPredicateIndexFinder2 = __esm({
-    "node_modules/underscore/modules/_createPredicateIndexFinder.js"() {
-      init_esbuild_process_shim();
-      init_cb2();
-      init_getLength2();
-    }
-  });
-
-  // node_modules/underscore/modules/findIndex.js
-  var findIndex_default2;
-  var init_findIndex2 = __esm({
-    "node_modules/underscore/modules/findIndex.js"() {
-      init_esbuild_process_shim();
-      init_createPredicateIndexFinder2();
-      findIndex_default2 = createPredicateIndexFinder2(1);
-    }
-  });
-
-  // node_modules/underscore/modules/findLastIndex.js
-  var findLastIndex_default2;
-  var init_findLastIndex2 = __esm({
-    "node_modules/underscore/modules/findLastIndex.js"() {
-      init_esbuild_process_shim();
-      init_createPredicateIndexFinder2();
-      findLastIndex_default2 = createPredicateIndexFinder2(-1);
-    }
-  });
-
-  // node_modules/underscore/modules/sortedIndex.js
-  function sortedIndex2(array, obj, iteratee3, context) {
-    iteratee3 = cb2(iteratee3, context, 1);
-    var value = iteratee3(obj);
-    var low = 0, high = getLength_default2(array);
-    while (low < high) {
-      var mid = Math.floor((low + high) / 2);
-      if (iteratee3(array[mid]) < value) low = mid + 1;
-      else high = mid;
-    }
-    return low;
-  }
-  var init_sortedIndex2 = __esm({
-    "node_modules/underscore/modules/sortedIndex.js"() {
-      init_esbuild_process_shim();
-      init_cb2();
-      init_getLength2();
-    }
-  });
-
-  // node_modules/underscore/modules/_createIndexFinder.js
-  function createIndexFinder2(dir, predicateFind, sortedIndex3) {
-    return function(array, item, idx) {
-      var i = 0, length = getLength_default2(array);
-      if (typeof idx == "number") {
-        if (dir > 0) {
-          i = idx >= 0 ? idx : Math.max(idx + length, i);
-        } else {
-          length = idx >= 0 ? Math.min(idx + 1, length) : idx + length + 1;
-        }
-      } else if (sortedIndex3 && idx && length) {
-        idx = sortedIndex3(array, item);
-        return array[idx] === item ? idx : -1;
-      }
-      if (item !== item) {
-        idx = predicateFind(slice2.call(array, i, length), isNaN3);
-        return idx >= 0 ? idx + i : -1;
-      }
-      for (idx = dir > 0 ? i : length - 1; idx >= 0 && idx < length; idx += dir) {
-        if (array[idx] === item) return idx;
-      }
-      return -1;
-    };
-  }
-  var init_createIndexFinder2 = __esm({
-    "node_modules/underscore/modules/_createIndexFinder.js"() {
-      init_esbuild_process_shim();
-      init_getLength2();
-      init_setup2();
-      init_isNaN2();
-    }
-  });
-
-  // node_modules/underscore/modules/indexOf.js
-  var indexOf_default2;
-  var init_indexOf2 = __esm({
-    "node_modules/underscore/modules/indexOf.js"() {
-      init_esbuild_process_shim();
-      init_sortedIndex2();
-      init_findIndex2();
-      init_createIndexFinder2();
-      indexOf_default2 = createIndexFinder2(1, findIndex_default2, sortedIndex2);
-    }
-  });
-
-  // node_modules/underscore/modules/lastIndexOf.js
-  var lastIndexOf_default2;
-  var init_lastIndexOf2 = __esm({
-    "node_modules/underscore/modules/lastIndexOf.js"() {
-      init_esbuild_process_shim();
-      init_findLastIndex2();
-      init_createIndexFinder2();
-      lastIndexOf_default2 = createIndexFinder2(-1, findLastIndex_default2);
-    }
-  });
-
-  // node_modules/underscore/modules/find.js
-  function find2(obj, predicate, context) {
-    var keyFinder = isArrayLike_default2(obj) ? findIndex_default2 : findKey2;
-    var key = keyFinder(obj, predicate, context);
-    if (key !== void 0 && key !== -1) return obj[key];
-  }
-  var init_find2 = __esm({
-    "node_modules/underscore/modules/find.js"() {
-      init_esbuild_process_shim();
-      init_isArrayLike2();
-      init_findIndex2();
-      init_findKey2();
-    }
-  });
-
-  // node_modules/underscore/modules/findWhere.js
-  function findWhere2(obj, attrs) {
-    return find2(obj, matcher2(attrs));
-  }
-  var init_findWhere2 = __esm({
-    "node_modules/underscore/modules/findWhere.js"() {
-      init_esbuild_process_shim();
-      init_find2();
-      init_matcher2();
-    }
-  });
-
-  // node_modules/underscore/modules/each.js
-  function each2(obj, iteratee3, context) {
-    iteratee3 = optimizeCb2(iteratee3, context);
-    var i, length;
-    if (isArrayLike_default2(obj)) {
-      for (i = 0, length = obj.length; i < length; i++) {
-        iteratee3(obj[i], i, obj);
-      }
-    } else {
-      var _keys = keys2(obj);
-      for (i = 0, length = _keys.length; i < length; i++) {
-        iteratee3(obj[_keys[i]], _keys[i], obj);
-      }
-    }
-    return obj;
-  }
-  var init_each2 = __esm({
-    "node_modules/underscore/modules/each.js"() {
-      init_esbuild_process_shim();
-      init_optimizeCb2();
-      init_isArrayLike2();
-      init_keys2();
-    }
-  });
-
-  // node_modules/underscore/modules/map.js
-  function map2(obj, iteratee3, context) {
-    iteratee3 = cb2(iteratee3, context);
-    var _keys = !isArrayLike_default2(obj) && keys2(obj), length = (_keys || obj).length, results = Array(length);
-    for (var index = 0; index < length; index++) {
-      var currentKey = _keys ? _keys[index] : index;
-      results[index] = iteratee3(obj[currentKey], currentKey, obj);
-    }
-    return results;
-  }
-  var init_map2 = __esm({
-    "node_modules/underscore/modules/map.js"() {
-      init_esbuild_process_shim();
-      init_cb2();
-      init_isArrayLike2();
-      init_keys2();
-    }
-  });
-
-  // node_modules/underscore/modules/_createReduce.js
-  function createReduce2(dir) {
-    var reducer = function(obj, iteratee3, memo, initial3) {
-      var _keys = !isArrayLike_default2(obj) && keys2(obj), length = (_keys || obj).length, index = dir > 0 ? 0 : length - 1;
-      if (!initial3) {
-        memo = obj[_keys ? _keys[index] : index];
-        index += dir;
-      }
-      for (; index >= 0 && index < length; index += dir) {
-        var currentKey = _keys ? _keys[index] : index;
-        memo = iteratee3(memo, obj[currentKey], currentKey, obj);
-      }
-      return memo;
-    };
-    return function(obj, iteratee3, memo, context) {
-      var initial3 = arguments.length >= 3;
-      return reducer(obj, optimizeCb2(iteratee3, context, 4), memo, initial3);
-    };
-  }
-  var init_createReduce2 = __esm({
-    "node_modules/underscore/modules/_createReduce.js"() {
-      init_esbuild_process_shim();
-      init_isArrayLike2();
-      init_keys2();
-      init_optimizeCb2();
-    }
-  });
-
-  // node_modules/underscore/modules/reduce.js
-  var reduce_default2;
-  var init_reduce2 = __esm({
-    "node_modules/underscore/modules/reduce.js"() {
-      init_esbuild_process_shim();
-      init_createReduce2();
-      reduce_default2 = createReduce2(1);
-    }
-  });
-
-  // node_modules/underscore/modules/reduceRight.js
-  var reduceRight_default2;
-  var init_reduceRight2 = __esm({
-    "node_modules/underscore/modules/reduceRight.js"() {
-      init_esbuild_process_shim();
-      init_createReduce2();
-      reduceRight_default2 = createReduce2(-1);
-    }
-  });
-
-  // node_modules/underscore/modules/filter.js
-  function filter2(obj, predicate, context) {
-    var results = [];
-    predicate = cb2(predicate, context);
-    each2(obj, function(value, index, list) {
-      if (predicate(value, index, list)) results.push(value);
-    });
-    return results;
-  }
-  var init_filter2 = __esm({
-    "node_modules/underscore/modules/filter.js"() {
-      init_esbuild_process_shim();
-      init_cb2();
-      init_each2();
-    }
-  });
-
-  // node_modules/underscore/modules/reject.js
-  function reject2(obj, predicate, context) {
-    return filter2(obj, negate2(cb2(predicate)), context);
-  }
-  var init_reject2 = __esm({
-    "node_modules/underscore/modules/reject.js"() {
-      init_esbuild_process_shim();
-      init_filter2();
-      init_negate2();
-      init_cb2();
-    }
-  });
-
-  // node_modules/underscore/modules/every.js
-  function every2(obj, predicate, context) {
-    predicate = cb2(predicate, context);
-    var _keys = !isArrayLike_default2(obj) && keys2(obj), length = (_keys || obj).length;
-    for (var index = 0; index < length; index++) {
-      var currentKey = _keys ? _keys[index] : index;
-      if (!predicate(obj[currentKey], currentKey, obj)) return false;
-    }
-    return true;
-  }
-  var init_every2 = __esm({
-    "node_modules/underscore/modules/every.js"() {
-      init_esbuild_process_shim();
-      init_cb2();
-      init_isArrayLike2();
-      init_keys2();
-    }
-  });
-
-  // node_modules/underscore/modules/some.js
-  function some2(obj, predicate, context) {
-    predicate = cb2(predicate, context);
-    var _keys = !isArrayLike_default2(obj) && keys2(obj), length = (_keys || obj).length;
-    for (var index = 0; index < length; index++) {
-      var currentKey = _keys ? _keys[index] : index;
-      if (predicate(obj[currentKey], currentKey, obj)) return true;
-    }
-    return false;
-  }
-  var init_some2 = __esm({
-    "node_modules/underscore/modules/some.js"() {
-      init_esbuild_process_shim();
-      init_cb2();
-      init_isArrayLike2();
-      init_keys2();
-    }
-  });
-
-  // node_modules/underscore/modules/contains.js
-  function contains2(obj, item, fromIndex, guard) {
-    if (!isArrayLike_default2(obj)) obj = values2(obj);
-    if (typeof fromIndex != "number" || guard) fromIndex = 0;
-    return indexOf_default2(obj, item, fromIndex) >= 0;
-  }
-  var init_contains2 = __esm({
-    "node_modules/underscore/modules/contains.js"() {
-      init_esbuild_process_shim();
-      init_isArrayLike2();
-      init_values2();
-      init_indexOf2();
-    }
-  });
-
-  // node_modules/underscore/modules/invoke.js
-  var invoke_default2;
-  var init_invoke2 = __esm({
-    "node_modules/underscore/modules/invoke.js"() {
-      init_esbuild_process_shim();
-      init_restArguments2();
-      init_isFunction2();
-      init_map2();
-      init_deepGet2();
-      init_toPath4();
-      invoke_default2 = restArguments2(function(obj, path, args) {
-        var contextPath, func2;
-        if (isFunction_default2(path)) {
-          func2 = path;
-        } else {
-          path = toPath4(path);
-          contextPath = path.slice(0, -1);
-          path = path[path.length - 1];
-        }
-        return map2(obj, function(context) {
-          var method = func2;
-          if (!method) {
-            if (contextPath && contextPath.length) {
-              context = deepGet2(context, contextPath);
-            }
-            if (context == null) return void 0;
-            method = context[path];
-          }
-          return method == null ? method : method.apply(context, args);
-        });
-      });
-    }
-  });
-
-  // node_modules/underscore/modules/pluck.js
-  function pluck2(obj, key) {
-    return map2(obj, property2(key));
-  }
-  var init_pluck2 = __esm({
-    "node_modules/underscore/modules/pluck.js"() {
-      init_esbuild_process_shim();
-      init_map2();
-      init_property2();
-    }
-  });
-
-  // node_modules/underscore/modules/where.js
-  function where2(obj, attrs) {
-    return filter2(obj, matcher2(attrs));
-  }
-  var init_where2 = __esm({
-    "node_modules/underscore/modules/where.js"() {
-      init_esbuild_process_shim();
-      init_filter2();
-      init_matcher2();
-    }
-  });
-
-  // node_modules/underscore/modules/max.js
-  function max2(obj, iteratee3, context) {
-    var result4 = -Infinity, lastComputed = -Infinity, value, computed;
-    if (iteratee3 == null || typeof iteratee3 == "number" && typeof obj[0] != "object" && obj != null) {
-      obj = isArrayLike_default2(obj) ? obj : values2(obj);
-      for (var i = 0, length = obj.length; i < length; i++) {
-        value = obj[i];
-        if (value != null && value > result4) {
-          result4 = value;
-        }
-      }
-    } else {
-      iteratee3 = cb2(iteratee3, context);
-      each2(obj, function(v, index, list) {
-        computed = iteratee3(v, index, list);
-        if (computed > lastComputed || computed === -Infinity && result4 === -Infinity) {
-          result4 = v;
-          lastComputed = computed;
-        }
-      });
-    }
-    return result4;
-  }
-  var init_max2 = __esm({
-    "node_modules/underscore/modules/max.js"() {
-      init_esbuild_process_shim();
-      init_isArrayLike2();
-      init_values2();
-      init_cb2();
-      init_each2();
-    }
-  });
-
-  // node_modules/underscore/modules/min.js
-  function min2(obj, iteratee3, context) {
-    var result4 = Infinity, lastComputed = Infinity, value, computed;
-    if (iteratee3 == null || typeof iteratee3 == "number" && typeof obj[0] != "object" && obj != null) {
-      obj = isArrayLike_default2(obj) ? obj : values2(obj);
-      for (var i = 0, length = obj.length; i < length; i++) {
-        value = obj[i];
-        if (value != null && value < result4) {
-          result4 = value;
-        }
-      }
-    } else {
-      iteratee3 = cb2(iteratee3, context);
-      each2(obj, function(v, index, list) {
-        computed = iteratee3(v, index, list);
-        if (computed < lastComputed || computed === Infinity && result4 === Infinity) {
-          result4 = v;
-          lastComputed = computed;
-        }
-      });
-    }
-    return result4;
-  }
-  var init_min2 = __esm({
-    "node_modules/underscore/modules/min.js"() {
-      init_esbuild_process_shim();
-      init_isArrayLike2();
-      init_values2();
-      init_cb2();
-      init_each2();
-    }
-  });
-
-  // node_modules/underscore/modules/toArray.js
-  function toArray2(obj) {
-    if (!obj) return [];
-    if (isArray_default2(obj)) return slice2.call(obj);
-    if (isString_default2(obj)) {
-      return obj.match(reStrSymbol2);
-    }
-    if (isArrayLike_default2(obj)) return map2(obj, identity2);
-    return values2(obj);
-  }
-  var reStrSymbol2;
-  var init_toArray2 = __esm({
-    "node_modules/underscore/modules/toArray.js"() {
-      init_esbuild_process_shim();
-      init_isArray2();
-      init_setup2();
-      init_isString2();
-      init_isArrayLike2();
-      init_map2();
-      init_identity2();
-      init_values2();
-      reStrSymbol2 = /[^\ud800-\udfff]|[\ud800-\udbff][\udc00-\udfff]|[\ud800-\udfff]/g;
-    }
-  });
-
-  // node_modules/underscore/modules/sample.js
-  function sample2(obj, n, guard) {
-    if (n == null || guard) {
-      if (!isArrayLike_default2(obj)) obj = values2(obj);
-      return obj[random2(obj.length - 1)];
-    }
-    var sample3 = toArray2(obj);
-    var length = getLength_default2(sample3);
-    n = Math.max(Math.min(n, length), 0);
-    var last3 = length - 1;
-    for (var index = 0; index < n; index++) {
-      var rand = random2(index, last3);
-      var temp = sample3[index];
-      sample3[index] = sample3[rand];
-      sample3[rand] = temp;
-    }
-    return sample3.slice(0, n);
-  }
-  var init_sample2 = __esm({
-    "node_modules/underscore/modules/sample.js"() {
-      init_esbuild_process_shim();
-      init_isArrayLike2();
-      init_values2();
-      init_getLength2();
-      init_random2();
-      init_toArray2();
-    }
-  });
-
-  // node_modules/underscore/modules/shuffle.js
-  function shuffle2(obj) {
-    return sample2(obj, Infinity);
-  }
-  var init_shuffle2 = __esm({
-    "node_modules/underscore/modules/shuffle.js"() {
-      init_esbuild_process_shim();
-      init_sample2();
-    }
-  });
-
-  // node_modules/underscore/modules/sortBy.js
-  function sortBy2(obj, iteratee3, context) {
-    var index = 0;
-    iteratee3 = cb2(iteratee3, context);
-    return pluck2(map2(obj, function(value, key, list) {
-      return {
-        value,
-        index: index++,
-        criteria: iteratee3(value, key, list)
-      };
-    }).sort(function(left, right) {
-      var a = left.criteria;
-      var b2 = right.criteria;
-      if (a !== b2) {
-        if (a > b2 || a === void 0) return 1;
-        if (a < b2 || b2 === void 0) return -1;
-      }
-      return left.index - right.index;
-    }), "value");
-  }
-  var init_sortBy2 = __esm({
-    "node_modules/underscore/modules/sortBy.js"() {
-      init_esbuild_process_shim();
-      init_cb2();
-      init_pluck2();
-      init_map2();
-    }
-  });
-
-  // node_modules/underscore/modules/_group.js
-  function group2(behavior, partition) {
-    return function(obj, iteratee3, context) {
-      var result4 = partition ? [[], []] : {};
-      iteratee3 = cb2(iteratee3, context);
-      each2(obj, function(value, index) {
-        var key = iteratee3(value, index, obj);
-        behavior(result4, value, key);
-      });
-      return result4;
-    };
-  }
-  var init_group2 = __esm({
-    "node_modules/underscore/modules/_group.js"() {
-      init_esbuild_process_shim();
-      init_cb2();
-      init_each2();
-    }
-  });
-
-  // node_modules/underscore/modules/groupBy.js
-  var groupBy_default2;
-  var init_groupBy2 = __esm({
-    "node_modules/underscore/modules/groupBy.js"() {
-      init_esbuild_process_shim();
-      init_group2();
-      init_has3();
-      groupBy_default2 = group2(function(result4, value, key) {
-        if (has3(result4, key)) result4[key].push(value);
-        else result4[key] = [value];
-      });
-    }
-  });
-
-  // node_modules/underscore/modules/indexBy.js
-  var indexBy_default2;
-  var init_indexBy2 = __esm({
-    "node_modules/underscore/modules/indexBy.js"() {
-      init_esbuild_process_shim();
-      init_group2();
-      indexBy_default2 = group2(function(result4, value, key) {
-        result4[key] = value;
-      });
-    }
-  });
-
-  // node_modules/underscore/modules/countBy.js
-  var countBy_default2;
-  var init_countBy2 = __esm({
-    "node_modules/underscore/modules/countBy.js"() {
-      init_esbuild_process_shim();
-      init_group2();
-      init_has3();
-      countBy_default2 = group2(function(result4, value, key) {
-        if (has3(result4, key)) result4[key]++;
-        else result4[key] = 1;
-      });
-    }
-  });
-
-  // node_modules/underscore/modules/partition.js
-  var partition_default2;
-  var init_partition2 = __esm({
-    "node_modules/underscore/modules/partition.js"() {
-      init_esbuild_process_shim();
-      init_group2();
-      partition_default2 = group2(function(result4, value, pass) {
-        result4[pass ? 0 : 1].push(value);
-      }, true);
-    }
-  });
-
-  // node_modules/underscore/modules/size.js
-  function size2(obj) {
-    if (obj == null) return 0;
-    return isArrayLike_default2(obj) ? obj.length : keys2(obj).length;
-  }
-  var init_size2 = __esm({
-    "node_modules/underscore/modules/size.js"() {
-      init_esbuild_process_shim();
-      init_isArrayLike2();
-      init_keys2();
-    }
-  });
-
-  // node_modules/underscore/modules/_keyInObj.js
-  function keyInObj2(value, key, obj) {
-    return key in obj;
-  }
-  var init_keyInObj2 = __esm({
-    "node_modules/underscore/modules/_keyInObj.js"() {
-      init_esbuild_process_shim();
-    }
-  });
-
-  // node_modules/underscore/modules/pick.js
-  var pick_default2;
-  var init_pick2 = __esm({
-    "node_modules/underscore/modules/pick.js"() {
-      init_esbuild_process_shim();
-      init_restArguments2();
-      init_isFunction2();
-      init_optimizeCb2();
-      init_allKeys2();
-      init_keyInObj2();
-      init_flatten3();
-      pick_default2 = restArguments2(function(obj, keys3) {
-        var result4 = {}, iteratee3 = keys3[0];
-        if (obj == null) return result4;
-        if (isFunction_default2(iteratee3)) {
-          if (keys3.length > 1) iteratee3 = optimizeCb2(iteratee3, keys3[1]);
-          keys3 = allKeys2(obj);
-        } else {
-          iteratee3 = keyInObj2;
-          keys3 = flatten3(keys3, false, false);
-          obj = Object(obj);
-        }
-        for (var i = 0, length = keys3.length; i < length; i++) {
-          var key = keys3[i];
-          var value = obj[key];
-          if (iteratee3(value, key, obj)) result4[key] = value;
-        }
-        return result4;
-      });
-    }
-  });
-
-  // node_modules/underscore/modules/omit.js
-  var omit_default2;
-  var init_omit2 = __esm({
-    "node_modules/underscore/modules/omit.js"() {
-      init_esbuild_process_shim();
-      init_restArguments2();
-      init_isFunction2();
-      init_negate2();
-      init_map2();
-      init_flatten3();
-      init_contains2();
-      init_pick2();
-      omit_default2 = restArguments2(function(obj, keys3) {
-        var iteratee3 = keys3[0], context;
-        if (isFunction_default2(iteratee3)) {
-          iteratee3 = negate2(iteratee3);
-          if (keys3.length > 1) context = keys3[1];
-        } else {
-          keys3 = map2(flatten3(keys3, false, false), String);
-          iteratee3 = function(value, key) {
-            return !contains2(keys3, key);
-          };
-        }
-        return pick_default2(obj, iteratee3, context);
-      });
-    }
-  });
-
-  // node_modules/underscore/modules/initial.js
-  function initial2(array, n, guard) {
-    return slice2.call(array, 0, Math.max(0, array.length - (n == null || guard ? 1 : n)));
-  }
-  var init_initial2 = __esm({
-    "node_modules/underscore/modules/initial.js"() {
-      init_esbuild_process_shim();
-      init_setup2();
-    }
-  });
-
-  // node_modules/underscore/modules/first.js
-  function first2(array, n, guard) {
-    if (array == null || array.length < 1) return n == null || guard ? void 0 : [];
-    if (n == null || guard) return array[0];
-    return initial2(array, array.length - n);
-  }
-  var init_first2 = __esm({
-    "node_modules/underscore/modules/first.js"() {
-      init_esbuild_process_shim();
-      init_initial2();
-    }
-  });
-
-  // node_modules/underscore/modules/rest.js
-  function rest2(array, n, guard) {
-    return slice2.call(array, n == null || guard ? 1 : n);
-  }
-  var init_rest2 = __esm({
-    "node_modules/underscore/modules/rest.js"() {
-      init_esbuild_process_shim();
-      init_setup2();
-    }
-  });
-
-  // node_modules/underscore/modules/last.js
-  function last2(array, n, guard) {
-    if (array == null || array.length < 1) return n == null || guard ? void 0 : [];
-    if (n == null || guard) return array[array.length - 1];
-    return rest2(array, Math.max(0, array.length - n));
-  }
-  var init_last2 = __esm({
-    "node_modules/underscore/modules/last.js"() {
-      init_esbuild_process_shim();
-      init_rest2();
-    }
-  });
-
-  // node_modules/underscore/modules/compact.js
-  function compact2(array) {
-    return filter2(array, Boolean);
-  }
-  var init_compact2 = __esm({
-    "node_modules/underscore/modules/compact.js"() {
-      init_esbuild_process_shim();
-      init_filter2();
-    }
-  });
-
-  // node_modules/underscore/modules/flatten.js
-  function flatten4(array, depth) {
-    return flatten3(array, depth, false);
-  }
-  var init_flatten4 = __esm({
-    "node_modules/underscore/modules/flatten.js"() {
-      init_esbuild_process_shim();
-      init_flatten3();
-    }
-  });
-
-  // node_modules/underscore/modules/difference.js
-  var difference_default2;
-  var init_difference2 = __esm({
-    "node_modules/underscore/modules/difference.js"() {
-      init_esbuild_process_shim();
-      init_restArguments2();
-      init_flatten3();
-      init_filter2();
-      init_contains2();
-      difference_default2 = restArguments2(function(array, rest3) {
-        rest3 = flatten3(rest3, true, true);
-        return filter2(array, function(value) {
-          return !contains2(rest3, value);
-        });
-      });
-    }
-  });
-
-  // node_modules/underscore/modules/without.js
-  var without_default2;
-  var init_without2 = __esm({
-    "node_modules/underscore/modules/without.js"() {
-      init_esbuild_process_shim();
-      init_restArguments2();
-      init_difference2();
-      without_default2 = restArguments2(function(array, otherArrays) {
-        return difference_default2(array, otherArrays);
-      });
-    }
-  });
-
-  // node_modules/underscore/modules/uniq.js
-  function uniq2(array, isSorted, iteratee3, context) {
-    if (!isBoolean2(isSorted)) {
-      context = iteratee3;
-      iteratee3 = isSorted;
-      isSorted = false;
-    }
-    if (iteratee3 != null) iteratee3 = cb2(iteratee3, context);
-    var result4 = [];
-    var seen = [];
-    for (var i = 0, length = getLength_default2(array); i < length; i++) {
-      var value = array[i], computed = iteratee3 ? iteratee3(value, i, array) : value;
-      if (isSorted && !iteratee3) {
-        if (!i || seen !== computed) result4.push(value);
-        seen = computed;
-      } else if (iteratee3) {
-        if (!contains2(seen, computed)) {
-          seen.push(computed);
-          result4.push(value);
-        }
-      } else if (!contains2(result4, value)) {
-        result4.push(value);
-      }
-    }
-    return result4;
-  }
-  var init_uniq2 = __esm({
-    "node_modules/underscore/modules/uniq.js"() {
-      init_esbuild_process_shim();
-      init_isBoolean2();
-      init_cb2();
-      init_getLength2();
-      init_contains2();
-    }
-  });
-
-  // node_modules/underscore/modules/union.js
-  var union_default2;
-  var init_union2 = __esm({
-    "node_modules/underscore/modules/union.js"() {
-      init_esbuild_process_shim();
-      init_restArguments2();
-      init_uniq2();
-      init_flatten3();
-      union_default2 = restArguments2(function(arrays) {
-        return uniq2(flatten3(arrays, true, true));
-      });
-    }
-  });
-
-  // node_modules/underscore/modules/intersection.js
-  function intersection2(array) {
-    var result4 = [];
-    var argsLength = arguments.length;
-    for (var i = 0, length = getLength_default2(array); i < length; i++) {
-      var item = array[i];
-      if (contains2(result4, item)) continue;
-      var j;
-      for (j = 1; j < argsLength; j++) {
-        if (!contains2(arguments[j], item)) break;
-      }
-      if (j === argsLength) result4.push(item);
-    }
-    return result4;
-  }
-  var init_intersection2 = __esm({
-    "node_modules/underscore/modules/intersection.js"() {
-      init_esbuild_process_shim();
-      init_getLength2();
-      init_contains2();
-    }
-  });
-
-  // node_modules/underscore/modules/unzip.js
-  function unzip2(array) {
-    var length = array && max2(array, getLength_default2).length || 0;
-    var result4 = Array(length);
-    for (var index = 0; index < length; index++) {
-      result4[index] = pluck2(array, index);
-    }
-    return result4;
-  }
-  var init_unzip2 = __esm({
-    "node_modules/underscore/modules/unzip.js"() {
-      init_esbuild_process_shim();
-      init_max2();
-      init_getLength2();
-      init_pluck2();
-    }
-  });
-
-  // node_modules/underscore/modules/zip.js
-  var zip_default2;
-  var init_zip2 = __esm({
-    "node_modules/underscore/modules/zip.js"() {
-      init_esbuild_process_shim();
-      init_restArguments2();
-      init_unzip2();
-      zip_default2 = restArguments2(unzip2);
-    }
-  });
-
-  // node_modules/underscore/modules/object.js
-  function object2(list, values3) {
-    var result4 = {};
-    for (var i = 0, length = getLength_default2(list); i < length; i++) {
-      if (values3) {
-        result4[list[i]] = values3[i];
-      } else {
-        result4[list[i][0]] = list[i][1];
-      }
-    }
-    return result4;
-  }
-  var init_object2 = __esm({
-    "node_modules/underscore/modules/object.js"() {
-      init_esbuild_process_shim();
-      init_getLength2();
-    }
-  });
-
-  // node_modules/underscore/modules/range.js
-  function range2(start, stop, step) {
-    if (stop == null) {
-      stop = start || 0;
-      start = 0;
-    }
-    if (!step) {
-      step = stop < start ? -1 : 1;
-    }
-    var length = Math.max(Math.ceil((stop - start) / step), 0);
-    var range3 = Array(length);
-    for (var idx = 0; idx < length; idx++, start += step) {
-      range3[idx] = start;
-    }
-    return range3;
-  }
-  var init_range2 = __esm({
-    "node_modules/underscore/modules/range.js"() {
-      init_esbuild_process_shim();
-    }
-  });
-
-  // node_modules/underscore/modules/chunk.js
-  function chunk2(array, count) {
-    if (count == null || count < 1) return [];
-    var result4 = [];
-    var i = 0, length = array.length;
-    while (i < length) {
-      result4.push(slice2.call(array, i, i += count));
-    }
-    return result4;
-  }
-  var init_chunk2 = __esm({
-    "node_modules/underscore/modules/chunk.js"() {
-      init_esbuild_process_shim();
-      init_setup2();
-    }
-  });
-
-  // node_modules/underscore/modules/_chainResult.js
-  function chainResult2(instance, obj) {
-    return instance._chain ? _5(obj).chain() : obj;
-  }
-  var init_chainResult2 = __esm({
-    "node_modules/underscore/modules/_chainResult.js"() {
-      init_esbuild_process_shim();
-      init_underscore2();
-    }
-  });
-
-  // node_modules/underscore/modules/mixin.js
-  function mixin2(obj) {
-    each2(functions2(obj), function(name) {
-      var func2 = _5[name] = obj[name];
-      _5.prototype[name] = function() {
-        var args = [this._wrapped];
-        push2.apply(args, arguments);
-        return chainResult2(this, func2.apply(_5, args));
-      };
-    });
-    return _5;
-  }
-  var init_mixin2 = __esm({
-    "node_modules/underscore/modules/mixin.js"() {
-      init_esbuild_process_shim();
-      init_underscore2();
-      init_each2();
-      init_functions2();
-      init_setup2();
-      init_chainResult2();
-    }
-  });
-
-  // node_modules/underscore/modules/underscore-array-methods.js
-  var underscore_array_methods_default2;
-  var init_underscore_array_methods2 = __esm({
-    "node_modules/underscore/modules/underscore-array-methods.js"() {
-      init_esbuild_process_shim();
-      init_underscore2();
-      init_each2();
-      init_setup2();
-      init_chainResult2();
-      each2(["pop", "push", "reverse", "shift", "sort", "splice", "unshift"], function(name) {
-        var method = ArrayProto2[name];
-        _5.prototype[name] = function() {
-          var obj = this._wrapped;
-          if (obj != null) {
-            method.apply(obj, arguments);
-            if ((name === "shift" || name === "splice") && obj.length === 0) {
-              delete obj[0];
-            }
-          }
-          return chainResult2(this, obj);
-        };
-      });
-      each2(["concat", "join", "slice"], function(name) {
-        var method = ArrayProto2[name];
-        _5.prototype[name] = function() {
-          var obj = this._wrapped;
-          if (obj != null) obj = method.apply(obj, arguments);
-          return chainResult2(this, obj);
-        };
-      });
-      underscore_array_methods_default2 = _5;
-    }
-  });
-
-  // node_modules/underscore/modules/index.js
-  var modules_exports2 = {};
-  __export(modules_exports2, {
-    VERSION: () => VERSION2,
-    after: () => after2,
-    all: () => every2,
-    allKeys: () => allKeys2,
-    any: () => some2,
-    assign: () => extendOwn_default2,
-    before: () => before2,
-    bind: () => bind_default2,
-    bindAll: () => bindAll_default2,
-    chain: () => chain2,
-    chunk: () => chunk2,
-    clone: () => clone2,
-    collect: () => map2,
-    compact: () => compact2,
-    compose: () => compose2,
-    constant: () => constant2,
-    contains: () => contains2,
-    countBy: () => countBy_default2,
-    create: () => create2,
-    debounce: () => debounce2,
-    default: () => underscore_array_methods_default2,
-    defaults: () => defaults_default2,
-    defer: () => defer_default2,
-    delay: () => delay_default2,
-    detect: () => find2,
-    difference: () => difference_default2,
-    drop: () => rest2,
-    each: () => each2,
-    escape: () => escape_default2,
-    every: () => every2,
-    extend: () => extend_default2,
-    extendOwn: () => extendOwn_default2,
-    filter: () => filter2,
-    find: () => find2,
-    findIndex: () => findIndex_default2,
-    findKey: () => findKey2,
-    findLastIndex: () => findLastIndex_default2,
-    findWhere: () => findWhere2,
-    first: () => first2,
-    flatten: () => flatten4,
-    foldl: () => reduce_default2,
-    foldr: () => reduceRight_default2,
-    forEach: () => each2,
-    functions: () => functions2,
-    get: () => get2,
-    groupBy: () => groupBy_default2,
-    has: () => has4,
-    head: () => first2,
-    identity: () => identity2,
-    include: () => contains2,
-    includes: () => contains2,
-    indexBy: () => indexBy_default2,
-    indexOf: () => indexOf_default2,
-    initial: () => initial2,
-    inject: () => reduce_default2,
-    intersection: () => intersection2,
-    invert: () => invert2,
-    invoke: () => invoke_default2,
-    isArguments: () => isArguments_default2,
-    isArray: () => isArray_default2,
-    isArrayBuffer: () => isArrayBuffer_default2,
-    isBoolean: () => isBoolean2,
-    isDataView: () => isDataView_default2,
-    isDate: () => isDate_default2,
-    isElement: () => isElement2,
-    isEmpty: () => isEmpty2,
-    isEqual: () => isEqual2,
-    isError: () => isError_default2,
-    isFinite: () => isFinite3,
-    isFunction: () => isFunction_default2,
-    isMap: () => isMap_default2,
-    isMatch: () => isMatch2,
-    isNaN: () => isNaN3,
-    isNull: () => isNull2,
-    isNumber: () => isNumber_default2,
-    isObject: () => isObject2,
-    isRegExp: () => isRegExp_default2,
-    isSet: () => isSet_default2,
-    isString: () => isString_default2,
-    isSymbol: () => isSymbol_default2,
-    isTypedArray: () => isTypedArray_default2,
-    isUndefined: () => isUndefined2,
-    isWeakMap: () => isWeakMap_default2,
-    isWeakSet: () => isWeakSet_default2,
-    iteratee: () => iteratee2,
-    keys: () => keys2,
-    last: () => last2,
-    lastIndexOf: () => lastIndexOf_default2,
-    map: () => map2,
-    mapObject: () => mapObject2,
-    matcher: () => matcher2,
-    matches: () => matcher2,
-    max: () => max2,
-    memoize: () => memoize2,
-    methods: () => functions2,
-    min: () => min2,
-    mixin: () => mixin2,
-    negate: () => negate2,
-    noop: () => noop2,
-    now: () => now_default2,
-    object: () => object2,
-    omit: () => omit_default2,
-    once: () => once_default2,
-    pairs: () => pairs2,
-    partial: () => partial_default2,
-    partition: () => partition_default2,
-    pick: () => pick_default2,
-    pluck: () => pluck2,
-    property: () => property2,
-    propertyOf: () => propertyOf2,
-    random: () => random2,
-    range: () => range2,
-    reduce: () => reduce_default2,
-    reduceRight: () => reduceRight_default2,
-    reject: () => reject2,
-    rest: () => rest2,
-    restArguments: () => restArguments2,
-    result: () => result3,
-    sample: () => sample2,
-    select: () => filter2,
-    shuffle: () => shuffle2,
-    size: () => size2,
-    some: () => some2,
-    sortBy: () => sortBy2,
-    sortedIndex: () => sortedIndex2,
-    tail: () => rest2,
-    take: () => first2,
-    tap: () => tap2,
-    template: () => template2,
-    templateSettings: () => templateSettings_default2,
-    throttle: () => throttle2,
-    times: () => times2,
-    toArray: () => toArray2,
-    toPath: () => toPath3,
-    transpose: () => unzip2,
-    unescape: () => unescape_default2,
-    union: () => union_default2,
-    uniq: () => uniq2,
-    unique: () => uniq2,
-    uniqueId: () => uniqueId2,
-    unzip: () => unzip2,
-    values: () => values2,
-    where: () => where2,
-    without: () => without_default2,
-    wrap: () => wrap2,
-    zip: () => zip_default2
-  });
-  var init_modules2 = __esm({
-    "node_modules/underscore/modules/index.js"() {
-      init_esbuild_process_shim();
-      init_setup2();
-      init_restArguments2();
-      init_isObject2();
-      init_isNull2();
-      init_isUndefined2();
-      init_isBoolean2();
-      init_isElement2();
-      init_isString2();
-      init_isNumber2();
-      init_isDate2();
-      init_isRegExp2();
-      init_isError2();
-      init_isSymbol2();
-      init_isArrayBuffer2();
-      init_isDataView2();
-      init_isArray2();
-      init_isFunction2();
-      init_isArguments2();
-      init_isFinite2();
-      init_isNaN2();
-      init_isTypedArray2();
-      init_isEmpty2();
-      init_isMatch2();
-      init_isEqual2();
-      init_isMap2();
-      init_isWeakMap2();
-      init_isSet2();
-      init_isWeakSet2();
-      init_keys2();
-      init_allKeys2();
-      init_values2();
-      init_pairs2();
-      init_invert2();
-      init_functions2();
-      init_extend2();
-      init_extendOwn2();
-      init_defaults2();
-      init_create2();
-      init_clone2();
-      init_tap2();
-      init_get2();
-      init_has4();
-      init_mapObject2();
-      init_identity2();
-      init_constant2();
-      init_noop2();
-      init_toPath3();
-      init_property2();
-      init_propertyOf2();
-      init_matcher2();
-      init_times2();
-      init_random2();
-      init_now2();
-      init_escape2();
-      init_unescape2();
-      init_templateSettings2();
-      init_template2();
-      init_result2();
-      init_uniqueId2();
-      init_chain2();
-      init_iteratee2();
-      init_partial2();
-      init_bind2();
-      init_bindAll2();
-      init_memoize2();
-      init_delay2();
-      init_defer2();
-      init_throttle2();
-      init_debounce2();
-      init_wrap2();
-      init_negate2();
-      init_compose2();
-      init_after2();
-      init_before2();
-      init_once2();
-      init_findKey2();
-      init_findIndex2();
-      init_findLastIndex2();
-      init_sortedIndex2();
-      init_indexOf2();
-      init_lastIndexOf2();
-      init_find2();
-      init_findWhere2();
-      init_each2();
-      init_map2();
-      init_reduce2();
-      init_reduceRight2();
-      init_filter2();
-      init_reject2();
-      init_every2();
-      init_some2();
-      init_contains2();
-      init_invoke2();
-      init_pluck2();
-      init_where2();
-      init_max2();
-      init_min2();
-      init_shuffle2();
-      init_sample2();
-      init_sortBy2();
-      init_groupBy2();
-      init_indexBy2();
-      init_countBy2();
-      init_partition2();
-      init_toArray2();
-      init_size2();
-      init_pick2();
-      init_omit2();
-      init_first2();
-      init_initial2();
-      init_last2();
-      init_rest2();
-      init_compact2();
-      init_flatten4();
-      init_without2();
-      init_uniq2();
-      init_union2();
-      init_intersection2();
-      init_difference2();
-      init_unzip2();
-      init_zip2();
-      init_object2();
-      init_range2();
-      init_chunk2();
-      init_mixin2();
-      init_underscore_array_methods2();
-    }
-  });
-
-  // node_modules/underscore/modules/index-default.js
-  var _6, index_default_default2;
-  var init_index_default2 = __esm({
-    "node_modules/underscore/modules/index-default.js"() {
-      init_esbuild_process_shim();
-      init_modules2();
-      init_modules2();
-      _6 = mixin2(modules_exports2);
-      _6._ = _6;
-      index_default_default2 = _6;
-    }
-  });
-
-  // node_modules/underscore/modules/index-all.js
-  var index_all_exports2 = {};
-  __export(index_all_exports2, {
-    VERSION: () => VERSION2,
-    after: () => after2,
-    all: () => every2,
-    allKeys: () => allKeys2,
-    any: () => some2,
-    assign: () => extendOwn_default2,
-    before: () => before2,
-    bind: () => bind_default2,
-    bindAll: () => bindAll_default2,
-    chain: () => chain2,
-    chunk: () => chunk2,
-    clone: () => clone2,
-    collect: () => map2,
-    compact: () => compact2,
-    compose: () => compose2,
-    constant: () => constant2,
-    contains: () => contains2,
-    countBy: () => countBy_default2,
-    create: () => create2,
-    debounce: () => debounce2,
-    default: () => index_default_default2,
-    defaults: () => defaults_default2,
-    defer: () => defer_default2,
-    delay: () => delay_default2,
-    detect: () => find2,
-    difference: () => difference_default2,
-    drop: () => rest2,
-    each: () => each2,
-    escape: () => escape_default2,
-    every: () => every2,
-    extend: () => extend_default2,
-    extendOwn: () => extendOwn_default2,
-    filter: () => filter2,
-    find: () => find2,
-    findIndex: () => findIndex_default2,
-    findKey: () => findKey2,
-    findLastIndex: () => findLastIndex_default2,
-    findWhere: () => findWhere2,
-    first: () => first2,
-    flatten: () => flatten4,
-    foldl: () => reduce_default2,
-    foldr: () => reduceRight_default2,
-    forEach: () => each2,
-    functions: () => functions2,
-    get: () => get2,
-    groupBy: () => groupBy_default2,
-    has: () => has4,
-    head: () => first2,
-    identity: () => identity2,
-    include: () => contains2,
-    includes: () => contains2,
-    indexBy: () => indexBy_default2,
-    indexOf: () => indexOf_default2,
-    initial: () => initial2,
-    inject: () => reduce_default2,
-    intersection: () => intersection2,
-    invert: () => invert2,
-    invoke: () => invoke_default2,
-    isArguments: () => isArguments_default2,
-    isArray: () => isArray_default2,
-    isArrayBuffer: () => isArrayBuffer_default2,
-    isBoolean: () => isBoolean2,
-    isDataView: () => isDataView_default2,
-    isDate: () => isDate_default2,
-    isElement: () => isElement2,
-    isEmpty: () => isEmpty2,
-    isEqual: () => isEqual2,
-    isError: () => isError_default2,
-    isFinite: () => isFinite3,
-    isFunction: () => isFunction_default2,
-    isMap: () => isMap_default2,
-    isMatch: () => isMatch2,
-    isNaN: () => isNaN3,
-    isNull: () => isNull2,
-    isNumber: () => isNumber_default2,
-    isObject: () => isObject2,
-    isRegExp: () => isRegExp_default2,
-    isSet: () => isSet_default2,
-    isString: () => isString_default2,
-    isSymbol: () => isSymbol_default2,
-    isTypedArray: () => isTypedArray_default2,
-    isUndefined: () => isUndefined2,
-    isWeakMap: () => isWeakMap_default2,
-    isWeakSet: () => isWeakSet_default2,
-    iteratee: () => iteratee2,
-    keys: () => keys2,
-    last: () => last2,
-    lastIndexOf: () => lastIndexOf_default2,
-    map: () => map2,
-    mapObject: () => mapObject2,
-    matcher: () => matcher2,
-    matches: () => matcher2,
-    max: () => max2,
-    memoize: () => memoize2,
-    methods: () => functions2,
-    min: () => min2,
-    mixin: () => mixin2,
-    negate: () => negate2,
-    noop: () => noop2,
-    now: () => now_default2,
-    object: () => object2,
-    omit: () => omit_default2,
-    once: () => once_default2,
-    pairs: () => pairs2,
-    partial: () => partial_default2,
-    partition: () => partition_default2,
-    pick: () => pick_default2,
-    pluck: () => pluck2,
-    property: () => property2,
-    propertyOf: () => propertyOf2,
-    random: () => random2,
-    range: () => range2,
-    reduce: () => reduce_default2,
-    reduceRight: () => reduceRight_default2,
-    reject: () => reject2,
-    rest: () => rest2,
-    restArguments: () => restArguments2,
-    result: () => result3,
-    sample: () => sample2,
-    select: () => filter2,
-    shuffle: () => shuffle2,
-    size: () => size2,
-    some: () => some2,
-    sortBy: () => sortBy2,
-    sortedIndex: () => sortedIndex2,
-    tail: () => rest2,
-    take: () => first2,
-    tap: () => tap2,
-    template: () => template2,
-    templateSettings: () => templateSettings_default2,
-    throttle: () => throttle2,
-    times: () => times2,
-    toArray: () => toArray2,
-    toPath: () => toPath3,
-    transpose: () => unzip2,
-    unescape: () => unescape_default2,
-    union: () => union_default2,
-    uniq: () => uniq2,
-    unique: () => uniq2,
-    uniqueId: () => uniqueId2,
-    unzip: () => unzip2,
-    values: () => values2,
-    where: () => where2,
-    without: () => without_default2,
-    wrap: () => wrap2,
-    zip: () => zip_default2
-  });
-  var init_index_all2 = __esm({
-    "node_modules/underscore/modules/index-all.js"() {
-      init_esbuild_process_shim();
-      init_index_default2();
-      init_modules2();
-    }
-  });
-
-  // node_modules/underscore-plus/lib/underscore-plus.js
-  var require_underscore_plus2 = __commonJS({
-    "node_modules/underscore-plus/lib/underscore-plus.js"(exports, module) {
-      init_esbuild_process_shim();
-      (function() {
-        var isEqual3, isPlainObject, macModifierKeyMap, nonMacModifierKeyMap, plus, shiftKeyMap, splitKeyPath, _9, __slice = [].slice;
-        _9 = (init_index_all2(), __toCommonJS(index_all_exports2));
-        macModifierKeyMap = {
-          cmd: "\u2318",
-          ctrl: "\u2303",
-          alt: "\u2325",
-          option: "\u2325",
-          shift: "\u21E7",
-          enter: "\u23CE",
-          left: "\u2190",
-          right: "\u2192",
-          up: "\u2191",
-          down: "\u2193"
-        };
-        nonMacModifierKeyMap = {
-          cmd: "Cmd",
-          ctrl: "Ctrl",
-          alt: "Alt",
-          option: "Alt",
-          shift: "Shift",
-          enter: "Enter",
-          left: "Left",
-          right: "Right",
-          up: "Up",
-          down: "Down"
-        };
-        shiftKeyMap = {
-          "~": "`",
-          "_": "-",
-          "+": "=",
-          "|": "\\",
-          "{": "[",
-          "}": "]",
-          ":": ";",
-          '"': "'",
-          "<": ",",
-          ">": ".",
-          "?": "/"
-        };
-        splitKeyPath = function(keyPath) {
-          var char, i, keyPathArray, startIndex, _i, _len;
-          startIndex = 0;
-          keyPathArray = [];
-          if (keyPath == null) {
-            return keyPathArray;
-          }
-          for (i = _i = 0, _len = keyPath.length; _i < _len; i = ++_i) {
-            char = keyPath[i];
-            if (char === "." && (i === 0 || keyPath[i - 1] !== "\\")) {
-              keyPathArray.push(keyPath.substring(startIndex, i));
-              startIndex = i + 1;
-            }
-          }
-          keyPathArray.push(keyPath.substr(startIndex, keyPath.length));
-          return keyPathArray;
-        };
-        isPlainObject = function(value) {
-          return _9.isObject(value) && !_9.isArray(value);
-        };
-        plus = {
-          adviseBefore: function(object3, methodName, advice) {
-            var original;
-            original = object3[methodName];
-            return object3[methodName] = function() {
-              var args;
-              args = 1 <= arguments.length ? __slice.call(arguments, 0) : [];
-              if (advice.apply(this, args) !== false) {
-                return original.apply(this, args);
-              }
-            };
-          },
-          camelize: function(string) {
-            if (string) {
-              return string.replace(/[_-]+(\w)/g, function(m) {
-                return m[1].toUpperCase();
-              });
-            } else {
-              return "";
-            }
-          },
-          capitalize: function(word) {
-            if (!word) {
-              return "";
-            }
-            if (word.toLowerCase() === "github") {
-              return "GitHub";
-            } else {
-              return word[0].toUpperCase() + word.slice(1);
-            }
-          },
-          compactObject: function(object3) {
-            var key, newObject, value;
-            newObject = {};
-            for (key in object3) {
-              value = object3[key];
-              if (value != null) {
-                newObject[key] = value;
-              }
-            }
-            return newObject;
-          },
-          dasherize: function(string) {
-            if (!string) {
-              return "";
-            }
-            string = string[0].toLowerCase() + string.slice(1);
-            return string.replace(/([A-Z])|(_)/g, function(m, letter) {
-              if (letter) {
-                return "-" + letter.toLowerCase();
-              } else {
-                return "-";
-              }
-            });
-          },
-          deepClone: function(object3) {
-            if (_9.isArray(object3)) {
-              return object3.map(function(value) {
-                return plus.deepClone(value);
-              });
-            } else if (_9.isObject(object3) && !_9.isFunction(object3)) {
-              return plus.mapObject(object3, /* @__PURE__ */ (function(_this) {
-                return function(key, value) {
-                  return [key, plus.deepClone(value)];
-                };
-              })(this));
-            } else {
-              return object3;
-            }
-          },
-          deepExtend: function(target) {
-            var i, key, object3, result4, _i, _len, _ref;
-            result4 = target;
-            i = 0;
-            while (++i < arguments.length) {
-              object3 = arguments[i];
-              if (isPlainObject(result4) && isPlainObject(object3)) {
-                _ref = Object.keys(object3);
-                for (_i = 0, _len = _ref.length; _i < _len; _i++) {
-                  key = _ref[_i];
-                  result4[key] = plus.deepExtend(result4[key], object3[key]);
-                }
-              } else {
-                result4 = plus.deepClone(object3);
-              }
-            }
-            return result4;
-          },
-          deepContains: function(array, target) {
-            var object3, _i, _len;
-            if (array == null) {
-              return false;
-            }
-            for (_i = 0, _len = array.length; _i < _len; _i++) {
-              object3 = array[_i];
-              if (_9.isEqual(object3, target)) {
-                return true;
-              }
-            }
-            return false;
-          },
-          endsWith: function(string, suffix) {
-            if (suffix == null) {
-              suffix = "";
-            }
-            if (string) {
-              return string.indexOf(suffix, string.length - suffix.length) !== -1;
-            } else {
-              return false;
-            }
-          },
-          escapeAttribute: function(string) {
-            if (string) {
-              return string.replace(/"/g, "&quot;").replace(/\n/g, "").replace(/\\/g, "-");
-            } else {
-              return "";
-            }
-          },
-          escapeRegExp: function(string) {
-            if (string) {
-              return string.replace(/[-\/\\^$*+?.()|[\]{}]/g, "\\$&");
-            } else {
-              return "";
-            }
-          },
-          humanizeEventName: function(eventName, eventDoc) {
-            var event, namespace, namespaceDoc, _ref;
-            _ref = eventName.split(":"), namespace = _ref[0], event = _ref[1];
-            if (event == null) {
-              return plus.undasherize(namespace);
-            }
-            namespaceDoc = plus.undasherize(namespace);
-            if (eventDoc == null) {
-              eventDoc = plus.undasherize(event);
-            }
-            return "" + namespaceDoc + ": " + eventDoc;
-          },
-          humanizeKey: function(key, platform) {
-            var modifierKeyMap;
-            if (platform == null) {
-              platform = process.platform;
-            }
-            if (!key) {
-              return key;
-            }
-            modifierKeyMap = platform === "darwin" ? macModifierKeyMap : nonMacModifierKeyMap;
-            if (modifierKeyMap[key]) {
-              return modifierKeyMap[key];
-            } else if (key.length === 1 && shiftKeyMap[key] != null) {
-              return [modifierKeyMap.shift, shiftKeyMap[key]];
-            } else if (key.length === 1 && key === key.toUpperCase() && key.toUpperCase() !== key.toLowerCase()) {
-              return [modifierKeyMap.shift, key.toUpperCase()];
-            } else if (key.length === 1 || /f[0-9]{1,2}/.test(key)) {
-              return key.toUpperCase();
-            } else {
-              if (platform === "darwin") {
-                return key;
-              } else {
-                return plus.capitalize(key);
-              }
-            }
-          },
-          humanizeKeystroke: function(keystroke, platform) {
-            var humanizedKeystrokes, index, key, keys3, keystrokes, splitKeystroke, _i, _j, _len, _len1;
-            if (platform == null) {
-              platform = process.platform;
-            }
-            if (!keystroke) {
-              return keystroke;
-            }
-            keystrokes = keystroke.split(" ");
-            humanizedKeystrokes = [];
-            for (_i = 0, _len = keystrokes.length; _i < _len; _i++) {
-              keystroke = keystrokes[_i];
-              keys3 = [];
-              splitKeystroke = keystroke.split("-");
-              for (index = _j = 0, _len1 = splitKeystroke.length; _j < _len1; index = ++_j) {
-                key = splitKeystroke[index];
-                if (key === "" && splitKeystroke[index - 1] === "") {
-                  key = "-";
-                }
-                if (key) {
-                  keys3.push(plus.humanizeKey(key, platform));
-                }
-              }
-              keys3 = _9.uniq(_9.flatten(keys3));
-              if (platform === "darwin") {
-                keys3 = keys3.join("");
-              } else {
-                keys3 = keys3.join("+");
-              }
-              humanizedKeystrokes.push(keys3);
-            }
-            return humanizedKeystrokes.join(" ");
-          },
-          isSubset: function(potentialSubset, potentialSuperset) {
-            return _9.every(potentialSubset, function(element) {
-              return _9.include(potentialSuperset, element);
-            });
-          },
-          losslessInvert: function(hash) {
-            var inverted, key, value;
-            inverted = {};
-            for (key in hash) {
-              value = hash[key];
-              if (inverted[value] == null) {
-                inverted[value] = [];
-              }
-              inverted[value].push(key);
-            }
-            return inverted;
-          },
-          mapObject: function(object3, iterator) {
-            var key, newObject, value, _i, _len, _ref, _ref1;
-            newObject = {};
-            _ref = Object.keys(object3);
-            for (_i = 0, _len = _ref.length; _i < _len; _i++) {
-              key = _ref[_i];
-              _ref1 = iterator(key, object3[key]), key = _ref1[0], value = _ref1[1];
-              newObject[key] = value;
-            }
-            return newObject;
-          },
-          multiplyString: function(string, n) {
-            var finalString, i;
-            finalString = "";
-            i = 0;
-            while (i < n) {
-              finalString += string;
-              i++;
-            }
-            return finalString;
-          },
-          pluralize: function(count, singular, plural) {
-            if (count == null) {
-              count = 0;
-            }
-            if (plural == null) {
-              plural = singular + "s";
-            }
-            if (count === 1) {
-              return "" + count + " " + singular;
-            } else {
-              return "" + count + " " + plural;
-            }
-          },
-          remove: function(array, element) {
-            var index;
-            index = array.indexOf(element);
-            if (index >= 0) {
-              array.splice(index, 1);
-            }
-            return array;
-          },
-          setValueForKeyPath: function(object3, keyPath, value) {
-            var key, keys3;
-            keys3 = splitKeyPath(keyPath);
-            while (keys3.length > 1) {
-              key = keys3.shift();
-              if (object3[key] == null) {
-                object3[key] = {};
-              }
-              object3 = object3[key];
-            }
-            if (value != null) {
-              return object3[keys3.shift()] = value;
-            } else {
-              return delete object3[keys3.shift()];
-            }
-          },
-          hasKeyPath: function(object3, keyPath) {
-            var key, keys3, _i, _len;
-            keys3 = splitKeyPath(keyPath);
-            for (_i = 0, _len = keys3.length; _i < _len; _i++) {
-              key = keys3[_i];
-              if (!object3.hasOwnProperty(key)) {
-                return false;
-              }
-              object3 = object3[key];
-            }
-            return true;
-          },
-          spliceWithArray: function(originalArray, start, length, insertedArray, chunkSize) {
-            var chunkStart, _i, _ref, _results;
-            if (chunkSize == null) {
-              chunkSize = 1e5;
-            }
-            if (insertedArray.length < chunkSize) {
-              return originalArray.splice.apply(originalArray, [start, length].concat(__slice.call(insertedArray)));
-            } else {
-              originalArray.splice(start, length);
-              _results = [];
-              for (chunkStart = _i = 0, _ref = insertedArray.length; chunkSize > 0 ? _i <= _ref : _i >= _ref; chunkStart = _i += chunkSize) {
-                _results.push(originalArray.splice.apply(originalArray, [start + chunkStart, 0].concat(__slice.call(insertedArray.slice(chunkStart, chunkStart + chunkSize)))));
-              }
-              return _results;
-            }
-          },
-          sum: function(array) {
-            var elt, sum, _i, _len;
-            sum = 0;
-            for (_i = 0, _len = array.length; _i < _len; _i++) {
-              elt = array[_i];
-              sum += elt;
-            }
-            return sum;
-          },
-          uncamelcase: function(string) {
-            var result4;
-            if (!string) {
-              return "";
-            }
-            result4 = string.replace(/([A-Z])|_+/g, function(match2, letter) {
-              if (letter == null) {
-                letter = "";
-              }
-              return " " + letter;
-            });
-            return plus.capitalize(result4.trim());
-          },
-          undasherize: function(string) {
-            if (string) {
-              return string.split("-").map(plus.capitalize).join(" ");
-            } else {
-              return "";
-            }
-          },
-          underscore: function(string) {
-            if (!string) {
-              return "";
-            }
-            string = string[0].toLowerCase() + string.slice(1);
-            return string.replace(/([A-Z])|-+/g, function(match2, letter) {
-              if (letter == null) {
-                letter = "";
-              }
-              return "_" + letter.toLowerCase();
-            });
-          },
-          valueForKeyPath: function(object3, keyPath) {
-            var key, keys3, _i, _len;
-            keys3 = splitKeyPath(keyPath);
-            for (_i = 0, _len = keys3.length; _i < _len; _i++) {
-              key = keys3[_i];
-              object3 = object3[key];
-              if (object3 == null) {
-                return;
-              }
-            }
-            return object3;
-          },
-          isEqual: function(a, b2, aStack, bStack) {
-            if (_9.isArray(aStack) && _9.isArray(bStack)) {
-              return isEqual3(a, b2, aStack, bStack);
-            } else {
-              return isEqual3(a, b2);
-            }
-          },
-          isEqualForProperties: function() {
-            var a, b2, properties, property3, _i, _len;
-            a = arguments[0], b2 = arguments[1], properties = 3 <= arguments.length ? __slice.call(arguments, 2) : [];
-            for (_i = 0, _len = properties.length; _i < _len; _i++) {
-              property3 = properties[_i];
-              if (!_9.isEqual(a[property3], b2[property3])) {
-                return false;
-              }
-            }
-            return true;
-          }
-        };
-        isEqual3 = function(a, b2, aStack, bStack) {
-          var aCtor, aCtorValid, aElement, aKeyCount, aValue, bCtor, bCtorValid, bKeyCount, bValue, equal, i, key, stackIndex, _i, _len;
-          if (aStack == null) {
-            aStack = [];
-          }
-          if (bStack == null) {
-            bStack = [];
-          }
-          if (a === b2) {
-            return _9.isEqual(a, b2);
-          }
-          if (_9.isFunction(a) || _9.isFunction(b2)) {
-            return _9.isEqual(a, b2);
-          }
-          stackIndex = aStack.length;
-          while (stackIndex--) {
-            if (aStack[stackIndex] === a) {
-              return bStack[stackIndex] === b2;
-            }
-          }
-          aStack.push(a);
-          bStack.push(b2);
-          equal = false;
-          if (_9.isFunction(a != null ? a.isEqual : void 0)) {
-            equal = a.isEqual(b2, aStack, bStack);
-          } else if (_9.isFunction(b2 != null ? b2.isEqual : void 0)) {
-            equal = b2.isEqual(a, bStack, aStack);
-          } else if (_9.isArray(a) && _9.isArray(b2) && a.length === b2.length) {
-            equal = true;
-            for (i = _i = 0, _len = a.length; _i < _len; i = ++_i) {
-              aElement = a[i];
-              if (!isEqual3(aElement, b2[i], aStack, bStack)) {
-                equal = false;
-                break;
-              }
-            }
-          } else if (_9.isRegExp(a) && _9.isRegExp(b2)) {
-            equal = _9.isEqual(a, b2);
-          } else if (_9.isElement(a) && _9.isElement(b2)) {
-            equal = a === b2;
-          } else if (_9.isObject(a) && _9.isObject(b2)) {
-            aCtor = a.constructor;
-            bCtor = b2.constructor;
-            aCtorValid = _9.isFunction(aCtor) && aCtor instanceof aCtor;
-            bCtorValid = _9.isFunction(bCtor) && bCtor instanceof bCtor;
-            if (aCtor !== bCtor && !(aCtorValid && bCtorValid)) {
-              equal = false;
-            } else {
-              aKeyCount = 0;
-              equal = true;
-              for (key in a) {
-                aValue = a[key];
-                if (!_9.has(a, key)) {
-                  continue;
-                }
-                aKeyCount++;
-                if (!(_9.has(b2, key) && isEqual3(aValue, b2[key], aStack, bStack))) {
-                  equal = false;
-                  break;
-                }
-              }
-              if (equal) {
-                bKeyCount = 0;
-                for (key in b2) {
-                  bValue = b2[key];
-                  if (_9.has(b2, key)) {
-                    bKeyCount++;
-                  }
-                }
-                equal = aKeyCount === bKeyCount;
-              }
-            }
-          } else {
-            equal = _9.isEqual(a, b2);
-          }
-          aStack.pop();
-          bStack.pop();
-          return equal;
-        };
-        module.exports = _9.extend({}, _9, plus);
-      }).call(exports);
-    }
-  });
-
-  // src/commands.ts
-  var import_event_kit6, import_underscore_plus3, Commands, assert2;
-  var init_commands = __esm({
-    "src/commands.ts"() {
-      "use strict";
-      init_esbuild_process_shim();
-      import_event_kit6 = __toESM(require_event_kit2());
-      init_util();
-      import_underscore_plus3 = __toESM(require_underscore_plus2());
-      ({
-        assert: assert2
-      } = util_exports);
-      Commands = class Commands2 {
-        constructor() {
-          this.commands = /* @__PURE__ */ new Map();
-        }
-        add(target, commandName, callback, override) {
-          let commands;
-          if (typeof commandName === "object") {
-            commands = commandName;
-            const disposable = new import_event_kit6.CompositeDisposable();
-            for (commandName in commands) {
-              callback = commands[commandName];
-              disposable.add(this.add(target, commandName, callback));
-            }
-            return disposable;
-          }
-          if (override) {
-            assert2(this.commands.get(commandName) != null);
-          } else {
-            assert2(!this.commands.get(commandName));
-          }
-          this.commands.set(commandName, callback);
-          return new import_event_kit6.Disposable(() => {
-            return this.commands.delete(commandName);
-          });
-        }
-        override(target, commandName, callback) {
-          if (typeof commandName === "object") {
-            const commands = commandName;
-            const disposable = new import_event_kit6.CompositeDisposable();
-            for (commandName in commands) {
-              callback = commands[commandName];
-              disposable.add(this.add(target, commandName, callback, true));
-            }
-            return disposable;
-          }
-          return this.add(target, commandName, callback, true);
-        }
-        hasCommand(target, commandName) {
-          return this.commands.get(commandName) != null;
-        }
-        findCommands(target) {
-          const results = [];
-          this.commands.forEach((callback, commandName) => results.push({
-            command: commandName,
-            displayName: import_underscore_plus3.default.humanizeEventName(commandName)
-          }));
-          results.sort((a, b2) => a.displayName.localeCompare(b2.displayName));
-          return results;
-        }
-        dispatch(target, commandName, detail, completedCallback) {
-          let callback;
-          if (callback = this.commands.get(commandName)) {
-            if (callback.length > 1) {
-              return callback.call(target, detail, completedCallback);
-            } else {
-              callback.call(target, detail);
-              return typeof completedCallback === "function" ? completedCallback(true) : void 0;
-            }
-          } else {
-            return typeof completedCallback === "function" ? completedCallback(false) : void 0;
-          }
-        }
-      };
-    }
-  });
-
-  // ../../BirchOutline/birch-outline.js/src/extensions.ts
-  var _Extensions, Extensions;
-  var init_extensions = __esm({
-    "../../BirchOutline/birch-outline.js/src/extensions.ts"() {
-      "use strict";
-      init_esbuild_process_shim();
-      _Extensions = class _Extensions {
-        constructor() {
-          this.extensionPointsToExtensions = /* @__PURE__ */ new Map();
-        }
-        add(extensionPoint, extension, priority) {
-          if (priority == null) {
-            priority = _Extensions.PRIORITY_NORMAL;
-          }
-          let extensions = this.extensionPointsToExtensions.get(extensionPoint);
-          if (!extensions) {
-            extensions = [];
-            this.extensionPointsToExtensions.set(extensionPoint, extensions);
-          }
-          extensions.needsSort = true;
-          return extensions.push({
-            extension,
-            priority
-          });
-        }
-        // NOTE: preserved quirk from the original CoffeeScript — this returns the
-        // extension array's (uncalled) filter function, so nothing is actually
-        // removed. Kept byte-equivalent; fix separately if removal is ever needed.
-        remove(extensionPoint, _extension) {
-          return this.extensionPointsToExtensions.get(extensionPoint)?.filter;
-        }
-        processExtensions(extensionPoint, callback, returnFirst) {
-          const extensions = this.extensionPointsToExtensions.get(extensionPoint);
-          if (extensions) {
-            if (extensions.needsSort) {
-              extensions.sort((a, b2) => a.priority - b2.priority);
-            }
-            for (const each3 of extensions) {
-              const result4 = callback(each3);
-              if (result4 !== void 0 && returnFirst) {
-                return result4;
-              }
-            }
-          }
-          return void 0;
-        }
-      };
-      _Extensions.PRIORITY_NORMAL = 0;
-      _Extensions.PRIORITY_FIRST = -1;
-      _Extensions.PRIORITY_LAST = 1;
-      Extensions = _Extensions;
-    }
-  });
-
-  // ../../BirchOutline/birch-outline.js/src/index.ts
-  var require_src = __commonJS({
-    "../../BirchOutline/birch-outline.js/src/index.ts"(exports, module) {
-      "use strict";
-      init_esbuild_process_shim();
-      init_birch();
-      init_outline();
-      init_item();
-      init_mutation();
-      init_item_serializer();
-      init_item_path();
-      init_date_time();
-      init_attributed_string();
-      init_extensions();
-      init_item_path_query();
-      init_span_buffer();
-      init_span();
-      var import_shortid3 = __toESM(require_shortid2());
-      init_util();
-      module.exports = {
-        Birch,
-        Outline,
-        Item,
-        Mutation,
-        ItemSerializer,
-        ItemPath,
-        DateTime,
-        AttributedString,
-        Extensions,
-        // Private exports
-        ItemPathQuery,
-        SpanBuffer,
-        Span,
-        shortid: import_shortid3.default,
-        util: util_exports
-      };
-    }
-  });
-
-  // src/birch.ts
-  var require_birch = __commonJS({
-    "src/birch.ts"(exports, module) {
-      "use strict";
-      init_esbuild_process_shim();
-      init_preferences();
-      init_commands();
-      var BirchOutline = require_src();
-      BirchOutline.preferences = new Preferences();
-      BirchOutline.commands = new Commands();
-      module.exports = BirchOutline;
-    }
-  });
-
   // src/outline-sidebar.ts
-  function __guard__(value, transform) {
-    return typeof value !== "undefined" && value !== null ? transform(value) : void 0;
-  }
-  var import_event_kit7, fuzzaldrinPlus, import_birch3, OutlineSidebar;
+  var import_event_kit5, fuzzaldrinPlus, OutlineSidebar;
   var init_outline_sidebar = __esm({
     "src/outline-sidebar.ts"() {
       "use strict";
@@ -28754,532 +24733,476 @@ var bircheditor = (() => {
       init_util();
       init_configuration_outlines();
       init_outline_sidebar_item();
-      import_event_kit7 = __toESM(require_event_kit2());
+      import_event_kit5 = __toESM(require_event_kit2());
       fuzzaldrinPlus = __toESM(require_fuzzaldrin());
-      import_birch3 = __toESM(require_birch());
-      OutlineSidebar = (function() {
-        OutlineSidebar = class OutlineSidebar {
-          static initClass() {
-            Object.defineProperty(
-              this.prototype,
-              "selectedItem",
-              {
-                get() {
-                  return this._selectedItem;
-                },
-                set(sidebarItem) {
-                  if (typeof sidebarItem === "string") {
-                    sidebarItem = this.idsToSidebarItemsMap.get(sidebarItem);
-                  }
-                  if (this._selectedItem !== sidebarItem) {
-                    this._selectedItem = sidebarItem;
-                    this.emitter.emit("did-change-selection", this.selectedItem);
-                  }
-                  if (this._selectedItem.type === "home" || this._selectedItem.type === "project") {
-                    return this.outlineEditor.focusedItem = this.outlineEditor.outline.getItemForID(this._selectedItem.representedObject);
-                  } else {
-                    switch (this._selectedItem.type) {
-                      case "search":
-                      case "tag":
-                      case "tag-value":
-                        return this.outlineEditor.itemPathFilter = this._selectedItem.representedObject;
-                    }
-                  }
-                }
+      OutlineSidebar = class {
+        constructor(outlineEditor) {
+          this.outlineEditor = outlineEditor;
+          this.emitter = new import_event_kit5.Emitter();
+          this.idsToSidebarItemsMap = /* @__PURE__ */ new Map();
+          this.query = new ItemPathQuery(this.outlineEditor.outline);
+          this.query.options = { debounce: 300 };
+          this.query.queryFunction = ((outline) => {
+            const root3 = this.vendSidebarItem("root");
+            const homeItem = this.vendSidebarItem(outline.root.id, "home", "Home", outline.root.id);
+            this.homeItem = homeItem;
+            root3.appendChild(homeItem);
+            const projectsGroup = this.vendSidebarItem("projects", "group", "Projects");
+            this.projectsGroup = projectsGroup;
+            root3.appendChild(projectsGroup);
+            const gatherProjectDescendants = function(item, projects2) {
+              if (projects2 == null) {
+                projects2 = [];
               }
-            );
-            Object.defineProperty(
-              this.prototype,
-              "validatedSelectedItem",
-              {
-                get() {
-                  let selectedItem;
-                  let {
-                    hoistedItem
-                  } = this.outlineEditor;
-                  let {
-                    focusedItem
-                  } = this.outlineEditor;
-                  const {
-                    itemPathFilter
-                  } = this.outlineEditor;
-                  const maintainHoistedItemWhenFilter = import_birch3.default.preferences.get("BMaintainHoistedItemWhenFiltering");
-                  const maintainItemPathWhenHoisting = import_birch3.default.preferences.get("BMaintainItemPathFilterWhenHoisting");
-                  if (selectedItem = this.attachedSidebarItemForID(this.selectedItem != null ? this.selectedItem.id : void 0)) {
-                    if (selectedItem.representedObject === (focusedItem != null ? focusedItem.id : void 0)) {
-                      return selectedItem;
-                    }
-                    if (selectedItem.representedObject === itemPathFilter) {
-                      return selectedItem;
-                    }
-                  }
-                  if (focusedItem) {
-                    while (focusedItem && !this.attachedSidebarItemForID(focusedItem.id)) {
-                      focusedItem = focusedItem.parent;
-                    }
-                    if (focusedItem) {
-                      return this.idsToSidebarItemsMap.get(focusedItem.id);
-                    }
-                  }
-                  if (itemPathFilter) {
-                    let searchItem;
-                    if (searchItem = this.rootItem.find(null, null, null, itemPathFilter)) {
-                      return this.idsToSidebarItemsMap.get(searchItem.id);
-                    }
-                  }
-                  while (hoistedItem && !this.attachedSidebarItemForID(hoistedItem.id)) {
-                    hoistedItem = hoistedItem.parent;
-                  }
-                  return this.idsToSidebarItemsMap.get(hoistedItem.id);
+              let child = item.firstChild;
+              while (child) {
+                if (child.getAttribute("data-type") === "project") {
+                  projects2.push(child);
+                  gatherProjectDescendants(child, projects2);
                 }
+                child = child.nextSibling;
               }
-            );
-            Object.defineProperty(this.prototype, "rootItem", {
-              get() {
-                return this.query.results[0];
-              }
-            });
-          }
-          constructor(outlineEditor) {
-            this.outlineEditor = outlineEditor;
-            this.emitter = new import_event_kit7.Emitter();
-            this.idsToSidebarItemsMap = /* @__PURE__ */ new Map();
-            this.query = new ItemPathQuery(this.outlineEditor.outline);
-            this.query.options = { debounce: 300 };
-            this.query.queryFunction = (outline, contextItem) => {
-              const root3 = this.vendSidebarItem("root");
-              this.homeItem = this.vendSidebarItem(outline.root.id, "home", "Home", outline.root.id);
-              root3.appendChild(this.homeItem);
-              this.projectsGroup = this.vendSidebarItem("projects", "group", "Projects");
-              root3.appendChild(this.projectsGroup);
-              var gatherProjectDescendants = function(item, projects2) {
-                if (projects2 == null) {
-                  projects2 = [];
-                }
-                let child = item.firstChild;
-                while (child) {
-                  if (child.getAttribute("data-type") === "project") {
-                    projects2.push(child);
-                    gatherProjectDescendants(child, projects2);
-                  }
-                  child = child.nextSibling;
-                }
-                return projects2;
-              };
-              const projects = gatherProjectDescendants(outline.root).map((each3) => {
-                const projectSidebarItem = this.vendSidebarItem(each3.id, "project", each3.bodyContentString, each3.id);
-                projectSidebarItem.depth = each3.depth;
-                return projectSidebarItem;
-              });
-              if (projects.length > 0) {
-                this.projectsGroup.depth = -1;
-                const projectAncestorStack = [this.projectsGroup];
-                for (var eachProject of Array.from(projects)) {
-                  var parentProject;
-                  while ((parentProject = projectAncestorStack[projectAncestorStack.length - 1]) && eachProject.depth <= parentProject.depth) {
-                    projectAncestorStack.pop();
-                  }
-                  parentProject.appendChild(eachProject);
-                  projectAncestorStack.push(eachProject);
-                }
-              }
-              this.searchesGroup = this.vendSidebarItem("searches", "group", "Searches");
-              root3.appendChild(this.searchesGroup);
-              const embeddedSearches = outline.evaluateItemPath("//@search");
-              const searchesOutline = searches;
-              const sharedSearches = searchesOutline.evaluateItemPath("//@search");
-              const searches2 = embeddedSearches.concat(sharedSearches);
-              if (searches2.length > 0) {
-                for (var eachSearchItem of Array.from(searches2)) {
-                  var eachItemPathFilter = eachSearchItem.getAttribute("data-search");
-                  if (eachItemPathFilter) {
-                    this.searchesGroup.appendChild(this.vendSidebarItem(`search-${eachSearchItem.id}`, "search", eachSearchItem.bodyContentString, eachItemPathFilter));
-                  }
-                }
-              }
-              this.tagsGroup = this.vendSidebarItem("tags", "group", "Tags");
-              root3.appendChild(this.tagsGroup);
-              for (var eachEntry of Array.from(this.getTagAttributeNamesToValues())) {
-                var eachTagLabel = `@${eachEntry[0].substring(5)}`;
-                var eachTagSidebarItem = this.vendSidebarItem(`tag-${eachEntry[0]}`, "tag", eachTagLabel, eachTagLabel);
-                this.tagsGroup.appendChild(eachTagSidebarItem);
-                var tagValues = Array.from(eachEntry[1]);
-                tagValues.sort((a, b2) => a.localeCompare(b2));
-                for (var eachTagValue of Array.from(tagValues)) {
-                  if (eachTagValue) {
-                    var eachTagRepresentedObject = `${eachTagLabel} contains[l] "${eachTagValue}"`;
-                    eachTagSidebarItem.appendChild(this.vendSidebarItem(`tag-${eachEntry[0]}+${eachTagValue}`, "tag-value", eachTagValue, eachTagRepresentedObject));
-                  }
-                }
-              }
-              return [root3, root3.branchHash];
+              return projects2;
             };
-            this.query.start();
-            this._selectedItem = this.homeItem;
-            this.subscriptions = new import_event_kit7.CompositeDisposable();
-            this.subscriptions.add(this.outlineEditor.onDidChangeHoistedItem(() => this.updateSelectionIfNeeded()));
-            this.subscriptions.add(this.outlineEditor.onDidChangeFocusedItem(() => this.updateSelectionIfNeeded()));
-            this.subscriptions.add(this.outlineEditor.onDidChangeItemPathFilter(() => this.updateSelectionIfNeeded()));
-            this.subscriptions.add(this.outlineEditor.onDidDestroy(() => this.destroy()));
-            this.subscriptions.add(searches.onDidChange(() => this.query.run()));
-            this.subscriptions.add(tags.onDidChange(() => this.query.run()));
-            this.subscriptions.add(this.query.onDidDestroy(() => this.destroy()));
-            this.subscriptions.add(
-              this.query.onDidChange(() => {
-                this._selectedItem = this.validatedSelectedItem;
-                return this.emitter.emit("did-change-items");
-              })
-            );
-          }
-          destroy() {
-            if (!this.destroyed) {
-              this.subscriptions.dispose();
-              this.emitter.emit("did-destroy");
-              this.query.destroy();
-              return this.destroyed = true;
-            }
-          }
-          /*
-          Section: Events
-          */
-          // Public: Invoke the given callback when the value (or descendent value) of
-          // {::rootItem} changes.
-          //
-          // - `callback` {Function} to be called when there is a change.
-          //   - `root` Root {SidebarItem}.
-          //
-          // Returns a {Disposable} on which `.dispose()` can be called to unsubscribe.
-          onDidChangeItems(callback) {
-            return this.emitter.on("did-change-items", callback);
-          }
-          // Public: Invoke the given callback when the value of {::selectedItem}
-          // changes.
-          //
-          // - `callback` {Function} to be called when the selection changes.
-          //   - `item` Selected {SidebarItem}.
-          //
-          // Returns a {Disposable} on which `.dispose()` can be called to unsubscribe.
-          onDidChangeSelection(callback) {
-            return this.emitter.on("did-change-selection", callback);
-          }
-          // Public: Invoke the given callback when the sidebar is destroyed.
-          //
-          // - `callback` {Function} to be called when the sidebar is destroyed.
-          //
-          // Returns a {Disposable} on which `.dispose()` can be called to unsubscribe.
-          onDidDestroy(callback) {
-            return this.emitter.on("did-destroy", callback);
-          }
-          /*
-          Section: Selection
-          */
-          shouldSelectItem(item) {
-            return item.isSelectable;
-          }
-          singleAction() {
-          }
-          doubleAction() {
-            if (this.selectedItem) {
-              if (this.selectedItem.type === "project") {
-                const item = this.outlineEditor.outline.getItemForID(this.selectedItem.representedObject);
-                if (this.outlineEditor.focusedItem) {
-                  return this.outlineEditor.hoistedItem = item;
-                } else {
-                  return this.outlineEditor.focusedItem = item;
-                }
-              } else {
-                switch (this.selectedItem.type) {
-                  case "search":
-                  case "tag":
-                  case "tag-value":
-                    return this.outlineEditor.itemPathFilter = this._selectedItem.representedObject;
-                }
-              }
-            }
-          }
-          updateSelectionIfNeeded() {
-            const {
-              validatedSelectedItem
-            } = this;
-            if (this.selectedItem !== validatedSelectedItem) {
-              this._selectedItem = validatedSelectedItem;
-              return this.emitter.emit("did-change-selection", this.selectedItem);
-            }
-          }
-          persistentIDForItemID(id) {
-            let item;
-            if (id == null) {
-              return;
-            }
-            if (item = this.outlineEditor.outline.getItemForID(id)) {
-              return item.branchContentID;
-            } else {
-              return id;
-            }
-          }
-          itemIDForPersistentID(id) {
-            let item;
-            if (item = this.outlineEditor.outline.getItemForBranchContentID(id)) {
-              return item.id;
-            } else {
-              return id;
-            }
-          }
-          reloadImmediate() {
-            return this.query.run();
-          }
-          matchItemFromIDs(itemIDs, searchString) {
-            let matchScore = 0;
-            let matchItem = null;
-            for (var eachID of Array.from(itemIDs)) {
-              var each3 = this.idsToSidebarItemsMap.get(eachID);
-              var eachScore = fuzzaldrinPlus.score(each3.title, searchString);
-              if (eachScore > matchScore) {
-                matchScore = eachScore;
-                matchItem = each3;
-              }
-            }
-            return matchItem;
-          }
-          attachedSidebarItemForID(id) {
-            if (!id) {
-              return null;
-            } else {
-              const item = this.idsToSidebarItemsMap.get(id);
-              if ((item != null ? item.root : void 0) === this.rootItem) {
-                return item;
-              } else {
-                return null;
-              }
-            }
-          }
-          vendSidebarItem(id, type, title, representedObject) {
-            let item;
-            if (item = this.idsToSidebarItemsMap.get(id)) {
-              assert(item.type === type, "type for id should never change");
-              item.reInit(title, representedObject);
-            } else {
-              item = new OutlineSidebarItem(id, type, title, representedObject);
-              this.idsToSidebarItemsMap.set(id, item);
-            }
-            return item;
-          }
-          /*
-          Section: Search Items
-          */
-          searchItemForID(id) {
-            let left;
-            const itemID = id.substring(7);
-            return (left = this.outlineEditor.outline.getItemForID(itemID)) != null ? left : searches.getItemForID(itemID);
-          }
-          updateSearchItem(id, label, search, embedded) {
-            let left;
-            const documentOutline = this.outlineEditor.outline;
-            const itemID = id.substring(7);
-            let item = (left = documentOutline.getItemForID(itemID)) != null ? left : searches.getItemForID(itemID);
-            item.outline.groupUndoAndChanges(function() {
-              item.bodyContentString = label;
-              item.setAttribute("data-search", search);
-              if (embedded && item.outline !== documentOutline) {
-                return item.removeFromParent();
-              } else if (!embedded && item.outline !== searches) {
-                return item.removeFromParent();
-              }
+            const projects = gatherProjectDescendants(outline.root).map((each3) => {
+              const projectSidebarItem = this.vendSidebarItem(each3.id, "project", each3.bodyContentString, each3.id);
+              projectSidebarItem.depth = each3.depth;
+              return projectSidebarItem;
             });
-            if (!item.parent) {
-              const outline = embedded ? documentOutline : searches;
-              item = outline.importItem(item, true);
-              return this.insertSearchItem(outline, item);
+            if (projects.length > 0) {
+              projectsGroup.depth = -1;
+              const projectAncestorStack = [projectsGroup];
+              for (const eachProject of projects) {
+                let parentProject;
+                while ((parentProject = projectAncestorStack[projectAncestorStack.length - 1]) && eachProject.depth <= parentProject.depth) {
+                  projectAncestorStack.pop();
+                }
+                parentProject.appendChild(eachProject);
+                projectAncestorStack.push(eachProject);
+              }
+            }
+            const searchesGroup = this.vendSidebarItem("searches", "group", "Searches");
+            this.searchesGroup = searchesGroup;
+            root3.appendChild(searchesGroup);
+            const embeddedSearches = outline.evaluateItemPath("//@search");
+            const searchesOutline = searches;
+            const sharedSearches = searchesOutline.evaluateItemPath("//@search");
+            const searches2 = embeddedSearches.concat(sharedSearches);
+            if (searches2.length > 0) {
+              for (const eachSearchItem of searches2) {
+                const eachItemPathFilter = eachSearchItem.getAttribute("data-search");
+                if (eachItemPathFilter) {
+                  searchesGroup.appendChild(this.vendSidebarItem(`search-${eachSearchItem.id}`, "search", eachSearchItem.bodyContentString, eachItemPathFilter));
+                }
+              }
+            }
+            const tagsGroup = this.vendSidebarItem("tags", "group", "Tags");
+            this.tagsGroup = tagsGroup;
+            root3.appendChild(tagsGroup);
+            for (const eachEntry of this.getTagAttributeNamesToValues()) {
+              const eachTagLabel = `@${eachEntry[0].substring(5)}`;
+              const eachTagSidebarItem = this.vendSidebarItem(`tag-${eachEntry[0]}`, "tag", eachTagLabel, eachTagLabel);
+              tagsGroup.appendChild(eachTagSidebarItem);
+              const tagValues = Array.from(eachEntry[1]);
+              tagValues.sort((a, b2) => a.localeCompare(b2));
+              for (const eachTagValue of tagValues) {
+                if (eachTagValue) {
+                  const eachTagRepresentedObject = `${eachTagLabel} contains[l] "${eachTagValue}"`;
+                  eachTagSidebarItem.appendChild(this.vendSidebarItem(`tag-${eachEntry[0]}+${eachTagValue}`, "tag-value", eachTagValue, eachTagRepresentedObject));
+                }
+              }
+            }
+            return [root3, root3.branchHash];
+          });
+          this.query.start();
+          this._selectedItem = this.homeItem;
+          this.subscriptions = new import_event_kit5.CompositeDisposable();
+          this.subscriptions.add(this.outlineEditor.onDidChangeHoistedItem(() => this.updateSelectionIfNeeded()));
+          this.subscriptions.add(this.outlineEditor.onDidChangeFocusedItem(() => this.updateSelectionIfNeeded()));
+          this.subscriptions.add(this.outlineEditor.onDidChangeItemPathFilter(() => this.updateSelectionIfNeeded()));
+          this.subscriptions.add(this.outlineEditor.onDidDestroy(() => this.destroy()));
+          this.subscriptions.add(searches.onDidChange(() => this.query.run()));
+          this.subscriptions.add(tags.onDidChange(() => this.query.run()));
+          this.subscriptions.add(this.query.onDidDestroy(() => this.destroy()));
+          this.subscriptions.add(
+            this.query.onDidChange(() => {
+              this._selectedItem = this.validatedSelectedItem;
+              this.emitter.emit("did-change-items");
+            })
+          );
+        }
+        get selectedItem() {
+          return this._selectedItem;
+        }
+        set selectedItem(sidebarItem) {
+          if (typeof sidebarItem === "string") {
+            sidebarItem = this.idsToSidebarItemsMap.get(sidebarItem);
+          }
+          if (this._selectedItem !== sidebarItem) {
+            this._selectedItem = sidebarItem;
+            this.emitter.emit("did-change-selection", this.selectedItem);
+          }
+          if (this._selectedItem.type === "home" || this._selectedItem.type === "project") {
+            this.outlineEditor.focusedItem = this.outlineEditor.outline.getItemForID(this._selectedItem.representedObject);
+          } else {
+            switch (this._selectedItem.type) {
+              case "search":
+              case "tag":
+              case "tag-value":
+                this.outlineEditor.itemPathFilter = this._selectedItem.representedObject;
             }
           }
-          createSearchItem(label, search, embedded, referenceID) {
-            if (referenceID == null) {
-              referenceID = "";
+        }
+        get validatedSelectedItem() {
+          let { hoistedItem, focusedItem } = this.outlineEditor;
+          const { itemPathFilter } = this.outlineEditor;
+          const selectedItem = this.attachedSidebarItemForID(this.selectedItem != null ? this.selectedItem.id : void 0);
+          if (selectedItem) {
+            if (selectedItem.representedObject === (focusedItem != null ? focusedItem.id : void 0)) {
+              return selectedItem;
             }
-            const outline = embedded ? this.outlineEditor.outline : searches;
-            const item = outline.createItem(label);
-            item.setAttribute("data-search", search);
-            const referenceItemID = referenceID.substring(7);
-            return this.insertSearchItem(outline, item, outline.getItemForID(referenceItemID));
+            if (selectedItem.representedObject === itemPathFilter) {
+              return selectedItem;
+            }
           }
-          insertSearchItem(outline, item, referenceItem) {
-            if (referenceItem) {
-              return referenceItem.parent.insertChildrenBefore(item, referenceItem);
-            } else {
-              let last3;
-              const embeddedSearches = outline.evaluateItemPath("//@search");
-              if (last3 = embeddedSearches.pop()) {
-                return last3.parent.insertChildrenBefore(item, last3.nextSibling);
+          if (focusedItem) {
+            while (focusedItem && !this.attachedSidebarItemForID(focusedItem.id)) {
+              focusedItem = focusedItem.parent;
+            }
+            if (focusedItem) {
+              return this.idsToSidebarItemsMap.get(focusedItem.id);
+            }
+          }
+          if (itemPathFilter) {
+            const searchItem = this.rootItem.find(null, null, null, itemPathFilter);
+            if (searchItem) {
+              return this.idsToSidebarItemsMap.get(searchItem.id);
+            }
+          }
+          let each3 = hoistedItem;
+          while (each3 && !this.attachedSidebarItemForID(each3.id)) {
+            each3 = each3.parent;
+          }
+          return this.idsToSidebarItemsMap.get(each3.id);
+        }
+        /*
+        Section: Items
+        */
+        get rootItem() {
+          return this.query.results[0];
+        }
+        destroy() {
+          if (!this.destroyed) {
+            this.subscriptions.dispose();
+            this.emitter.emit("did-destroy");
+            this.query.destroy();
+            this.destroyed = true;
+          }
+        }
+        /*
+        Section: Events
+        */
+        // Public: Invoke the given callback when the value (or descendent value) of
+        // {::rootItem} changes.
+        //
+        // - `callback` {Function} to be called when there is a change.
+        //   - `root` Root {SidebarItem}.
+        //
+        // Returns a {Disposable} on which `.dispose()` can be called to unsubscribe.
+        onDidChangeItems(callback) {
+          return this.emitter.on("did-change-items", callback);
+        }
+        // Public: Invoke the given callback when the value of {::selectedItem}
+        // changes.
+        //
+        // - `callback` {Function} to be called when the selection changes.
+        //   - `item` Selected {SidebarItem}.
+        //
+        // Returns a {Disposable} on which `.dispose()` can be called to unsubscribe.
+        onDidChangeSelection(callback) {
+          return this.emitter.on("did-change-selection", callback);
+        }
+        // Public: Invoke the given callback when the sidebar is destroyed.
+        //
+        // - `callback` {Function} to be called when the sidebar is destroyed.
+        //
+        // Returns a {Disposable} on which `.dispose()` can be called to unsubscribe.
+        onDidDestroy(callback) {
+          return this.emitter.on("did-destroy", callback);
+        }
+        /*
+        Section: Selection
+        */
+        shouldSelectItem(item) {
+          return item.isSelectable;
+        }
+        singleAction() {
+        }
+        doubleAction() {
+          if (this.selectedItem) {
+            if (this.selectedItem.type === "project") {
+              const item = this.outlineEditor.outline.getItemForID(this.selectedItem.representedObject);
+              if (this.outlineEditor.focusedItem) {
+                this.outlineEditor.hoistedItem = item;
               } else {
-                const searchesProject = outline.createItem("Searches:");
-                searchesProject.appendChildren(item);
-                return outline.root.appendChildren(searchesProject);
+                this.outlineEditor.focusedItem = item;
+              }
+            } else {
+              switch (this.selectedItem.type) {
+                case "search":
+                case "tag":
+                case "tag-value":
+                  this.outlineEditor.itemPathFilter = this._selectedItem.representedObject;
               }
             }
           }
-          /*
-          Section: Tag Items
-          */
-          getTagAttributeNamesToValues() {
-            let left, left1;
-            const tagsOutline = tags;
-            const includeTags = (left = __guard__(tagsOutline.evaluateItemPath("/project Include Tags")[0], (x) => x.attributeNames)) != null ? left : [];
-            const excludeTags = (left1 = __guard__(tagsOutline.evaluateItemPath("/project Exclude Tags")[0], (x1) => x1.attributeNames)) != null ? left1 : [];
-            const tagsToValues = this.outlineEditor.outline.getTagAttributeNamesToValues(includeTags, excludeTags);
-            return tagsToValues.filter((entry) => entry[0] !== "data-type");
+        }
+        updateSelectionIfNeeded() {
+          const {
+            validatedSelectedItem
+          } = this;
+          if (this.selectedItem !== validatedSelectedItem) {
+            this._selectedItem = validatedSelectedItem;
+            this.emitter.emit("did-change-selection", this.selectedItem);
           }
-        };
-        OutlineSidebar.initClass();
-        return OutlineSidebar;
-      })();
+        }
+        persistentIDForItemID(id) {
+          if (id == null) {
+            return;
+          }
+          const item = this.outlineEditor.outline.getItemForID(id);
+          if (item) {
+            return item.branchContentID;
+          } else {
+            return id;
+          }
+        }
+        itemIDForPersistentID(id) {
+          const item = this.outlineEditor.outline.getItemForBranchContentID(id);
+          if (item) {
+            return item.id;
+          } else {
+            return id;
+          }
+        }
+        reloadImmediate() {
+          this.query.run();
+        }
+        matchItemFromIDs(itemIDs, searchString) {
+          let matchScore = 0;
+          let matchItem = null;
+          for (const eachID of itemIDs) {
+            const each3 = this.idsToSidebarItemsMap.get(eachID);
+            const eachScore = fuzzaldrinPlus.score(each3.title, searchString);
+            if (eachScore > matchScore) {
+              matchScore = eachScore;
+              matchItem = each3;
+            }
+          }
+          return matchItem;
+        }
+        attachedSidebarItemForID(id) {
+          if (!id) {
+            return null;
+          } else {
+            const item = this.idsToSidebarItemsMap.get(id);
+            if ((item != null ? item.root : void 0) === this.rootItem) {
+              return item;
+            } else {
+              return null;
+            }
+          }
+        }
+        vendSidebarItem(id, type, title, representedObject) {
+          let item = this.idsToSidebarItemsMap.get(id);
+          if (item) {
+            assert(item.type === type, "type for id should never change");
+            item.reInit(title, representedObject);
+          } else {
+            item = new OutlineSidebarItem(id, type, title, representedObject);
+            this.idsToSidebarItemsMap.set(id, item);
+          }
+          return item;
+        }
+        /*
+        Section: Search Items
+        */
+        searchItemForID(id) {
+          const itemID = id.substring(7);
+          return this.outlineEditor.outline.getItemForID(itemID) ?? searches.getItemForID(itemID);
+        }
+        updateSearchItem(id, label, search, embedded) {
+          const documentOutline = this.outlineEditor.outline;
+          const itemID = id.substring(7);
+          let item = documentOutline.getItemForID(itemID) ?? searches.getItemForID(itemID);
+          item.outline.groupUndoAndChanges(function() {
+            item.bodyContentString = label;
+            item.setAttribute("data-search", search);
+            if (embedded && item.outline !== documentOutline) {
+              return item.removeFromParent();
+            } else if (!embedded && item.outline !== searches) {
+              return item.removeFromParent();
+            }
+          });
+          if (!item.parent) {
+            const outline = embedded ? documentOutline : searches;
+            item = outline.importItem(item, true);
+            this.insertSearchItem(outline, item);
+          }
+        }
+        createSearchItem(label, search, embedded, referenceID) {
+          if (referenceID == null) {
+            referenceID = "";
+          }
+          const outline = embedded ? this.outlineEditor.outline : searches;
+          const item = outline.createItem(label);
+          item.setAttribute("data-search", search);
+          const referenceItemID = referenceID.substring(7);
+          this.insertSearchItem(outline, item, outline.getItemForID(referenceItemID));
+        }
+        insertSearchItem(outline, item, referenceItem) {
+          if (referenceItem) {
+            referenceItem.parent.insertChildrenBefore(item, referenceItem);
+          } else {
+            const embeddedSearches = outline.evaluateItemPath("//@search");
+            const last3 = embeddedSearches.pop();
+            if (last3) {
+              last3.parent.insertChildrenBefore(item, last3.nextSibling);
+            } else {
+              const searchesProject = outline.createItem("Searches:");
+              searchesProject.appendChildren(item);
+              outline.root.appendChildren(searchesProject);
+            }
+          }
+        }
+        /*
+        Section: Tag Items
+        */
+        getTagAttributeNamesToValues() {
+          const tagsOutline = tags;
+          const includeTags = tagsOutline.evaluateItemPath("/project Include Tags")[0]?.attributeNames ?? [];
+          const excludeTags = tagsOutline.evaluateItemPath("/project Exclude Tags")[0]?.attributeNames ?? [];
+          const tagsToValues = this.outlineEditor.outline.getTagAttributeNamesToValues(includeTags, excludeTags);
+          return tagsToValues.filter((entry) => entry[0] !== "data-type");
+        }
+      };
     }
   });
 
   // src/outline-editor-native.ts
-  var OutlineEditorNative, assert3;
+  var OutlineEditorNative;
   var init_outline_editor_native = __esm({
     "src/outline-editor-native.ts"() {
       "use strict";
       init_esbuild_process_shim();
       init_util();
-      ({
-        assert: assert3
-      } = util_exports);
-      OutlineEditorNative = (function() {
-        OutlineEditorNative = class OutlineEditorNative {
-          static initClass() {
-            Object.defineProperty(
-              this.prototype,
-              "isEditing",
-              { get() {
-                return this.editing > 0;
-              } }
-            );
-            Object.defineProperty(
-              this.prototype,
-              "visibleRect",
-              {
-                get() {
-                  return { x: 0, y: beforeY, width: 100, height: 0 };
-                }
-              }
-            );
-            Object.defineProperty(
-              this.prototype,
-              "scrollPoint",
-              {
-                get() {
-                  return { x: 0, y: 0 };
-                },
-                set(scrollPoint) {
-                  return this._setScrollPoint(scrollPoint);
-                }
-              }
-            );
-            Object.defineProperty(
-              this.prototype,
-              "selectedRange",
-              {
-                get() {
-                  this._selectedRange.location = Math.min(this._selectedRange.location, this.text.length);
-                  this._selectedRange.length = Math.min(this._selectedRange.length, this.text.length - this._selectedRange.location);
-                  return this._selectedRange;
-                },
-                set(selectedRange) {
-                  return this._setSelectedRange(selectedRange);
-                }
-              }
-            );
+      OutlineEditorNative = class {
+        constructor(editor, text) {
+          this.editor = editor;
+          if (text == null) {
+            text = "";
           }
-          constructor(editor, text) {
-            this.editor = editor;
-            if (text == null) {
-              text = "";
-            }
-            this.text = text;
-            this.editing = 0;
-            this.selectedRange = {
-              location: 0,
-              length: 0
-            };
+          this.text = text;
+          this.editing = 0;
+          this.selectedRange = {
+            location: 0,
+            length: 0
+          };
+        }
+        get isEditing() {
+          return this.editing > 0;
+        }
+        get visibleRect() {
+          return { x: 0, y: 0, width: 100, height: 0 };
+        }
+        get scrollPoint() {
+          return { x: 0, y: 0 };
+        }
+        set scrollPoint(scrollPoint) {
+          this._setScrollPoint(scrollPoint);
+        }
+        get selectedRange() {
+          this._selectedRange.location = Math.min(this._selectedRange.location, this.text.length);
+          this._selectedRange.length = Math.min(this._selectedRange.length, this.text.length - this._selectedRange.location);
+          return this._selectedRange;
+        }
+        set selectedRange(selectedRange) {
+          this._setSelectedRange(selectedRange);
+        }
+        _setScrollPoint(_scrollPoint) {
+          assert(this.editing === 0, "cant be editing when set scrollPoint");
+        }
+        _setSelectedRange(_selectedRange) {
+          this._selectedRange = _selectedRange;
+          this.validateRange(this._selectedRange);
+          assert(this.editing === 0, "cant be editing when set selectedRange");
+          this.editor.emitter.emit("did-change-selection");
+        }
+        getRectForRange(range3) {
+          this.validateRange(range3);
+          assert(this.editing === 0, "cant be editing when getRectForRange");
+          const beforeRange = this.text.substr(0, range3.location);
+          const beforeY = (beforeRange.split("\n").length - 1) * 10;
+          const inRange = this.text.substr(range3.location, range3.length);
+          const inHeight = inRange.split("\n").length * 10;
+          return { x: 0, y: beforeY, width: 100, height: inHeight };
+        }
+        getCharacterIndexForPoint(_point) {
+          return Math.floor(Math.random() * this.text.length);
+        }
+        scrollRangeToVisible(range3) {
+          assert(this.editing === 0, "cant be editing when scrollRangeToVisible");
+          this.validateRange(range3);
+          const rect = this.getRectForRange(range3);
+          this.scrollPoint = { x: rect.x, y: rect.y };
+        }
+        invalidateRestorableState() {
+        }
+        beginEditing() {
+          this.editing++;
+        }
+        setHoistedItem(_item) {
+        }
+        invalidateRange(range3) {
+          assert(this.editing > 0, "must be editing when invalidateItem");
+          this.validateRange(range3);
+        }
+        replaceCharactersInRangeWithString(range3, text) {
+          this.validateRange(range3);
+          assert(this.editing > 0, "must be editing when replaceCharactersInRangeWithString");
+          this.text = this.text.substring(0, range3.location) + text + this.text.substring(range3.location + range3.length);
+        }
+        endEditing() {
+          this.editing--;
+          if (this.editing === 0) {
+            this._didEndEditing();
           }
-          _setScrollPoint(scrollPoint) {
-            return assert3(this.editing === 0, "cant be editing when set scrollPoint");
-          }
-          _setSelectedRange(_selectedRange) {
-            this._selectedRange = _selectedRange;
-            this.validateRange(this._selectedRange);
-            assert3(this.editing === 0, "cant be editing when set selectedRange");
-            return this.editor.emitter.emit("did-change-selection");
-          }
-          getRectForRange(range3) {
-            this.validateRange(range3);
-            assert3(this.editing === 0, "cant be editing when getRectForRange");
-            const beforeRange = this.text.substr(0, range3.location);
-            const beforeY2 = (beforeRange.split("\n").length - 1) * 10;
-            const inRange = this.text.substr(range3.location, range3.length);
-            const inHeight = inRange.split("\n").length * 10;
-            return { x: 0, y: beforeY2, width: 100, height: inHeight };
-          }
-          getCharacterIndexForPoint(point) {
-            return Math.floor(Math.random() * this.text.length);
-          }
-          scrollRangeToVisible(range3) {
-            assert3(this.editing === 0, "cant be editing when scrollRangeToVisible");
-            this.validateRange(range3);
-            const rect = this.getRectForRange(range3);
-            return this.scrollPoint = { x: rect.x, y: rect.y };
-          }
-          invalidateRestorableState() {
-          }
-          beginEditing() {
-            return this.editing++;
-          }
-          setHoistedItem(item) {
-          }
-          invalidateRange(range3) {
-            assert3(this.editing > 0, "must be editing when invalidateItem");
-            return this.validateRange(range3);
-          }
-          replaceCharactersInRangeWithString(range3, text) {
-            this.validateRange(range3);
-            assert3(this.editing > 0, "must be editing when replaceCharactersInRangeWithString");
-            return this.text = this.text.substring(0, range3.location) + text + this.text.substring(range3.location + range3.length);
-          }
-          endEditing() {
-            this.editing--;
-            if (this.editing === 0) {
-              return this._didEndEditing();
-            }
-          }
-          _didEndEditing() {
-          }
-          // for spy
-          focus() {
-          }
-          validateRange(range3) {
-            assert3(range3.location <= this.text.length);
-            return assert3(range3.location + range3.length <= this.text.length);
-          }
-          getDateFromUserDateStringTemplateCallback(placeholder, stringTemplate, callback) {
-            return "1976-11-27";
-          }
-          getItemAttributesFromUserCallback(placeholder, callback) {
-            return typeof callback === "function" ? callback(["data-done"]) : void 0;
-          }
-          importRemindersWithCallback(callback) {
-            return typeof callback === "function" ? callback(true) : void 0;
-          }
-          exportToRemindersWithCallback(callback) {
-            return typeof callback === "function" ? callback(true) : void 0;
-          }
-          exportCopyToRemindersWithCallback(callback) {
-            return typeof callback === "function" ? callback(true) : void 0;
-          }
-        };
-        OutlineEditorNative.initClass();
-        return OutlineEditorNative;
-      })();
+        }
+        _didEndEditing() {
+        }
+        // for spy
+        focus() {
+        }
+        validateRange(range3) {
+          assert(range3.location <= this.text.length);
+          assert(range3.location + range3.length <= this.text.length);
+        }
+        getDateFromUserDateStringTemplateCallback(_placeholder, _stringTemplate, _callback) {
+          return "1976-11-27";
+        }
+        getItemAttributesFromUserCallback(_placeholder, callback) {
+          return typeof callback === "function" ? callback(["data-done"]) : void 0;
+        }
+        importRemindersWithCallback(callback) {
+          return typeof callback === "function" ? callback(true) : void 0;
+        }
+        exportToRemindersWithCallback(callback) {
+          return typeof callback === "function" ? callback(true) : void 0;
+        }
+        exportCopyToRemindersWithCallback(callback) {
+          return typeof callback === "function" ? callback(true) : void 0;
+        }
+      };
     }
   });
 
@@ -39710,10 +35633,7 @@ var bircheditor = (() => {
   });
 
   // src/style-sheet.ts
-  function __guard__2(value, transform) {
-    return typeof value !== "undefined" && value !== null ? transform(value) : void 0;
-  }
-  var import_css_selector_parser, import_parse_color, specificity, import_parse, StyleSheet, less, selectorParser, parseStringList, parseString, parseColor, propertyParserLookup, parsePropertyValue;
+  var import_css_selector_parser, import_parse_color, specificity, import_parse, less, selectorParser, parseStringList, parseString, parseColor, propertyParserLookup, parsePropertyValue, StyleSheet;
   var init_style_sheet = __esm({
     "src/style-sheet.ts"() {
       "use strict";
@@ -39730,7 +35650,7 @@ var bircheditor = (() => {
       selectorParser.enableSubstitutes();
       parseStringList = function(string) {
         const results = [];
-        for (var each3 of Array.from(string.split(","))) {
+        for (const each3 of string.split(",")) {
           results.push(parseString(each3));
         }
         return results;
@@ -39806,7 +35726,7 @@ var bircheditor = (() => {
           return void 0;
         }
       };
-      StyleSheet = class StyleSheet2 {
+      StyleSheet = class _StyleSheet {
         constructor(lessRules) {
           if (lessRules == null) {
             lessRules = "";
@@ -39819,63 +35739,52 @@ var bircheditor = (() => {
           less.render(lessRules, {}, (error, cssResult) => {
             if (error) {
               console.log(`Error parsing lessRules: ${error}`);
-              return typeof errorCallback === "function" ? errorCallback(error) : void 0;
             } else {
               let parsedrules;
               try {
                 parsedrules = (0, import_parse.default)(cssResult.css).stylesheet.rules;
-              } catch (error1) {
-                error = error1;
+              } catch {
                 console.log(`Error parsing cssRules: ${cssResult.css}`);
                 parsedrules = [];
               }
-              return (() => {
-                const result4 = [];
-                for (var eachParsedRule of Array.from(parsedrules)) {
-                  if (eachParsedRule.type === "rule") {
-                    var eachRule2 = {
-                      id: `id-${nextID++}`,
-                      selectors: [],
-                      declarations: {}
-                    };
-                    for (var eachSelector2 of Array.from(eachParsedRule.selectors)) {
-                      try {
-                        var selector = specificity.calculate(eachSelector2)[0];
-                        selector.selectorAST = selectorParser.parse(eachSelector2);
-                        eachRule2.selectors.push(selector);
-                        selector.rule = eachRule2;
-                      } catch (error2) {
-                        error = error2;
-                        console.log(`Error parsing selector: ${eachSelector2}`);
-                      }
+              for (const eachParsedRule of parsedrules) {
+                if (eachParsedRule.type === "rule") {
+                  const eachRule = {
+                    id: `id-${nextID++}`,
+                    selectors: [],
+                    declarations: {}
+                  };
+                  for (const eachSelector of eachParsedRule.selectors) {
+                    try {
+                      const selector = specificity.calculate(eachSelector)[0];
+                      selector.selectorAST = selectorParser.parse(eachSelector);
+                      eachRule.selectors.push(selector);
+                      selector.rule = eachRule;
+                    } catch {
+                      console.log(`Error parsing selector: ${eachSelector}`);
                     }
-                    for (var eachDeclaration of Array.from(eachParsedRule.declarations)) {
-                      try {
-                        eachRule2.declarations[eachDeclaration.property] = parsePropertyValue(eachDeclaration.property, eachDeclaration.value);
-                      } catch (error3) {
-                        error = error3;
-                        console.log(`Error parsing property: ${eachDeclaration.property} value: ${eachDeclaration.value}`);
-                      }
-                    }
-                    this.idsToRules.set(eachRule2.id, eachRule2);
-                    result4.push(rulesList.push(eachRule2));
-                  } else {
-                    result4.push(void 0);
                   }
+                  for (const eachDeclaration of eachParsedRule.declarations) {
+                    try {
+                      eachRule.declarations[eachDeclaration.property] = parsePropertyValue(eachDeclaration.property, eachDeclaration.value);
+                    } catch {
+                      console.log(`Error parsing property: ${eachDeclaration.property} value: ${eachDeclaration.value}`);
+                    }
+                  }
+                  this.idsToRules.set(eachRule.id, eachRule);
+                  rulesList.push(eachRule);
                 }
-                return result4;
-              })();
+              }
             }
           });
           let declarationOrder = 0;
-          for (var eachRule of Array.from(rulesList)) {
-            for (var eachSelector of Array.from(eachRule.selectors)) {
+          for (const eachRule of rulesList) {
+            for (const eachSelector of eachRule.selectors) {
               eachSelector.declarationOrder = declarationOrder++;
               this.sortedSelectors.push(eachSelector);
             }
           }
           this.sortedSelectors.sort(function(a, b2) {
-            const sort = a.specificity.localeCompare(b2.specificity);
             if (a.specificity === b2.specificity) {
               return a.declarationOrder - b2.declarationOrder;
             } else if (a.specificity < b2.specificity) {
@@ -39894,8 +35803,8 @@ var bircheditor = (() => {
         getStyleKeyForElement(element) {
           const matches = [];
           try {
-            for (var eachSelector of Array.from(this.sortedSelectors)) {
-              if (StyleSheet2.matchesSelector(eachSelector.selectorAST, element)) {
+            for (const eachSelector of this.sortedSelectors) {
+              if (_StyleSheet.matchesSelector(eachSelector.selectorAST, element)) {
                 matches.push(eachSelector.rule.id);
               }
             }
@@ -39909,13 +35818,13 @@ var bircheditor = (() => {
           }
         }
         getStyleForKey(key) {
-          let style;
-          if (!(style = this.computedStylesToKeys.get(key))) {
+          let style = this.computedStylesToKeys.get(key);
+          if (!style) {
             style = {};
             if (key) {
-              for (var eachRuleID of Array.from(key.split(","))) {
-                var declarations;
-                if (declarations = __guard__2(this.idsToRules.get(eachRuleID), (x) => x.declarations)) {
+              for (const eachRuleID of key.split(",")) {
+                const declarations = this.idsToRules.get(eachRuleID)?.declarations;
+                if (declarations) {
                   Object.assign(style, declarations);
                 }
               }
@@ -39931,7 +35840,6 @@ var bircheditor = (() => {
           return this.getComputedStyleForKeyPath(this.getComputedStyleKeyPathForElement(element, cache), cache);
         }
         getComputedStyleKeyPathForElement(element, cache) {
-          let left;
           if (!element) {
             return null;
           }
@@ -39944,7 +35852,7 @@ var bircheditor = (() => {
           if (element.computedStyleKeyPath) {
             return element.computedStyleKeyPath;
           }
-          const key = (left = this.getStyleKeyForElement(element)) != null ? left : "*";
+          const key = this.getStyleKeyForElement(element) ?? "*";
           if (element.parentNode) {
             element.computedStyleKeyPath = `${this.getComputedStyleKeyPathForElement(element.parentNode, cache)}>${key}`;
           } else {
@@ -40014,8 +35922,8 @@ var bircheditor = (() => {
               each3 = each3.rule;
             }
             for (let i = rules.length - 1; i >= 0; i--) {
-              var rule = rules[i];
-              var nesting = rule.nestingOperator;
+              const rule = rules[i];
+              const nesting = rule.nestingOperator;
               if (nesting !== void 0 && nesting !== ">") {
                 throw Error('Invalid nesting operator: #{nestingOperator}. Only ">" nesting is allowed.');
               }
@@ -40037,38 +35945,42 @@ var bircheditor = (() => {
             return false;
           }
           if (rule.attrs) {
-            for (var attr of Array.from(rule.attrs)) {
-              var value = (element.attributes != null ? element.attributes[attr.name] : void 0) != null ? element.attributes != null ? element.attributes[attr.name] : void 0 : element[attr.name];
+            for (const attr of rule.attrs) {
+              const value = (element.attributes != null ? element.attributes[attr.name] : void 0) != null ? element.attributes != null ? element.attributes[attr.name] : void 0 : element[attr.name];
               if (value == null) {
                 return false;
               }
               switch (attr.operator) {
                 case void 0:
                   break;
-                case "=":
-                  value = Item.objectToAttributeValueString(value);
-                  if (value !== attr.value) {
+                case "=": {
+                  const valueString = Item.objectToAttributeValueString(value);
+                  if (valueString !== attr.value) {
                     return false;
                   }
                   break;
-                case "^=":
-                  value = Item.objectToAttributeValueString(value);
-                  if (value.slice(0, attr.value.length) !== attr.value) {
+                }
+                case "^=": {
+                  const valueString = Item.objectToAttributeValueString(value);
+                  if (valueString.slice(0, attr.value.length) !== attr.value) {
                     return false;
                   }
                   break;
-                case "*=":
-                  value = Item.objectToAttributeValueString(value);
-                  if (value.indexOf(attr.value) === -1) {
+                }
+                case "*=": {
+                  const valueString = Item.objectToAttributeValueString(value);
+                  if (valueString.indexOf(attr.value) === -1) {
                     return false;
                   }
                   break;
-                case "$=":
-                  value = Item.objectToAttributeValueString(value);
-                  if (value.slice(-attr.value.length) !== attr.value) {
+                }
+                case "$=": {
+                  const valueString = Item.objectToAttributeValueString(value);
+                  if (valueString.slice(-attr.value.length) !== attr.value) {
                     return false;
                   }
                   break;
+                }
                 default:
                   throw Error("Undefined attribute operator: #{attr.operator}");
               }
@@ -40081,20 +35993,14 @@ var bircheditor = (() => {
   });
 
   // src/line-buffer/line-span.ts
-  var assert4, LineSpan;
+  var LineSpan;
   var init_line_span = __esm({
     "src/line-buffer/line-span.ts"() {
       "use strict";
       init_esbuild_process_shim();
       init_span();
       init_util();
-      ({
-        assert: assert4
-      } = util_exports);
       LineSpan = class extends Span {
-        constructor(text) {
-          super(text);
-        }
         getLineContent() {
           return this.string;
         }
@@ -40111,15 +36017,15 @@ var bircheditor = (() => {
           if (string == null) {
             string = "";
           }
-          assert4(string.indexOf("\n") === -1);
+          assert(string.indexOf("\n") === -1);
           return super.setString(string);
         }
         deleteRange(location, length) {
-          assert4(location + length <= this.string.length);
+          assert(location + length <= this.string.length);
           return super.deleteRange(location, length);
         }
         insertString(location, text) {
-          assert4(text.indexOf("\n") === -1);
+          assert(text.indexOf("\n") === -1);
           return super.insertString(location, text);
         }
       };
@@ -40127,7 +36033,7 @@ var bircheditor = (() => {
   });
 
   // src/line-buffer/index.ts
-  var assert5, LineBuffer;
+  var LineBuffer;
   var init_line_buffer = __esm({
     "src/line-buffer/index.ts"() {
       "use strict";
@@ -40135,13 +36041,7 @@ var bircheditor = (() => {
       init_span_buffer();
       init_util();
       init_line_span();
-      ({
-        assert: assert5
-      } = util_exports);
       LineBuffer = class extends SpanBuffer {
-        constructor(children) {
-          super(children);
-        }
         getLineCount() {
           return this.spanCount;
         }
@@ -40149,19 +36049,19 @@ var bircheditor = (() => {
           return this.getSpan(index);
         }
         getLineIndex(child) {
-          return this.getSpanIndex(child);
+          return child ? child.getSpanIndex() : this.getSpanIndex();
         }
         getLines(start, count) {
           return this.getSpans(start, count);
         }
         iterateLines(start, count, operation) {
-          return this.iterateSpans(start, count, operation);
+          this.iterateSpans(start, count, operation);
         }
         insertLines(start, lines) {
-          return this.insertSpans(start, lines);
+          this.insertSpans(start, lines);
         }
         removeLines(start, removeCount) {
-          return this.removeSpans(start, removeCount);
+          this.removeSpans(start, removeCount);
         }
         createLine(text) {
           return this.createSpan(text);
@@ -40171,7 +36071,7 @@ var bircheditor = (() => {
         }
         replaceRange(location, length, string, lineSpans) {
           let changeEvent;
-          let end = location + length;
+          const end = location + length;
           const bufferLength = this.getLength();
           if (location < 0 || end > bufferLength) {
             throw new Error(`Invalide text range: ${location}-${end}`);
@@ -40191,34 +36091,34 @@ var bircheditor = (() => {
           }
           const lines = string.split("\n");
           if (lineSpans == null) {
-            lineSpans = Array.from(lines).map((each3) => this.createSpan(each3));
+            lineSpans = lines.map((each3) => this.createSpan(each3));
           }
-          return this.groupChanges(changeEvent, () => {
+          this.groupChanges(changeEvent, () => {
             const start = this.getSpanInfoAtLocation(location, true);
             if (!start || location === bufferLength) {
-              assert5(length === 0);
-              return this.insertSpans(this.getSpanCount(), lineSpans);
+              assert(length === 0);
+              this.insertSpans(this.getSpanCount(), lineSpans);
             } else {
-              end = this.getSpanInfoAtLocation(end, true);
-              if (start.span === end.span && lineSpans.length === 1) {
-                end = start.location + length;
-                if (length && end === start.span.getLength()) {
-                  length--;
+              const endInfo = this.getSpanInfoAtLocation(end, true);
+              if (start.span === endInfo.span && lineSpans.length === 1) {
+                const replaceEnd = start.location + length;
+                let replaceLength = length;
+                if (replaceLength && replaceEnd === start.span.getLength()) {
+                  replaceLength--;
                 }
-                return start.span.replaceRange(start.location, length, lineSpans[0].getLineContentSuffix(0));
-              } else if (start.location === 0 && start.span !== end.span && end.location === 0) {
-                end.span.replaceRange(0, end.location, lineSpans.pop().getLineContentSuffix(0));
-                this.removeSpans(start.spanIndex, end.spanIndex - start.spanIndex);
-                return this.insertLines(start.spanIndex, lineSpans);
+                start.span.replaceRange(start.location, replaceLength, lineSpans[0].getLineContentSuffix(0));
+              } else if (start.location === 0 && start.span !== endInfo.span && endInfo.location === 0) {
+                endInfo.span.replaceRange(0, endInfo.location, lineSpans.pop().getLineContentSuffix(0));
+                this.removeSpans(start.spanIndex, endInfo.spanIndex - start.spanIndex);
+                this.insertLines(start.spanIndex, lineSpans);
               } else {
-                const endSuffix = end.span.getLineContentSuffix(end.location);
+                const endSuffix = endInfo.span.getLineContentSuffix(endInfo.location);
                 start.span.replaceRange(start.location, start.span.getLineContent().length - start.location, lineSpans.shift().getLineContentSuffix(0));
-                this.removeSpans(start.spanIndex + 1, end.spanIndex - start.spanIndex);
+                this.removeSpans(start.spanIndex + 1, endInfo.spanIndex - start.spanIndex);
                 this.insertLines(start.spanIndex + 1, lineSpans);
                 if (endSuffix.length) {
-                  let left;
-                  const lastSpan = (left = lineSpans.pop()) != null ? left : start.span;
-                  return lastSpan.replaceRange(lastSpan.getLineContent().length, 0, endSuffix);
+                  const lastSpan = lineSpans.pop() ?? start.span;
+                  lastSpan.replaceRange(lastSpan.getLineContent().length, 0, endSuffix);
                 }
               }
             }
@@ -40235,256 +36135,220 @@ var bircheditor = (() => {
       "use strict";
       init_esbuild_process_shim();
       init_item();
-      Selection = (function() {
-        Selection = class Selection2 {
-          static initClass() {
-            this.prototype.isCollapsed = null;
-            Object.defineProperty(
-              this.prototype,
-              "isCollapsed",
-              { get() {
-                return this.startItem === this.endItem && this.startOffset === this.endOffset;
-              } }
-            );
-            this.prototype.isFullySelectingItems = null;
-            Object.defineProperty(
-              this.prototype,
-              "isFullySelectingItems",
-              {
-                get() {
-                  if (this.startItem) {
-                    return this.startOffset === 0 && this.endOffset === 0 && this.endItem === this.startItem.nextItem;
-                  } else {
-                    return true;
-                  }
-                }
-              }
-            );
-            this.prototype.start = null;
-            this.prototype.end = null;
-            this.prototype.location = null;
-            Object.defineProperty(
-              this.prototype,
-              "location",
-              { get() {
-                return this.start;
-              } }
-            );
-            this.prototype.length = null;
-            Object.defineProperty(
-              this.prototype,
-              "length",
-              { get() {
-                return this.end - this.start;
-              } }
-            );
-            this.prototype.startItem = null;
-            this.prototype.startOffset = void 0;
-            this.prototype.endItem = null;
-            this.prototype.endOffset = void 0;
-            this.prototype.selectedItems = null;
-            Object.defineProperty(
-              this.prototype,
-              "selectedItems",
-              {
-                get() {
-                  const selectedItems = [];
-                  this.forEachItem((item, location, length, fullySelected) => selectedItems.push(item));
-                  return selectedItems;
-                }
-              }
-            );
-            this.prototype.displayedSelectedItems = null;
-            Object.defineProperty(
-              this.prototype,
-              "displayedSelectedItems",
-              {
-                get() {
-                  const results = [];
-                  for (var each3 of Array.from(this.selectedItems)) {
-                    if (this.editor.isDisplayed(each3)) {
-                      results.push(each3);
-                    }
-                  }
-                  return results;
-                }
-              }
-            );
-            this.prototype.displayedAncestorSelectedItems = null;
-            Object.defineProperty(
-              this.prototype,
-              "displayedAncestorSelectedItems",
-              {
-                get() {
-                  const results = [];
-                  for (var each3 of Array.from(this.selectedItems)) {
-                    if (this.editor.getDisplayedSelfOrAncestor(each3)) {
-                      results.push(each3);
-                    }
-                  }
-                  return results;
-                }
-              }
-            );
-            this.prototype.trailingHiddenDescendentItems = null;
-            Object.defineProperty(
-              this.prototype,
-              "trailingHiddenDescendentItems",
-              {
-                get() {
-                  const trailingCollapsed = [];
-                  const {
-                    selectedItems
-                  } = this;
-                  const last3 = selectedItems[selectedItems.length - 1];
-                  const end = last3 != null ? last3.nextBranch : void 0;
-                  let each3 = last3 != null ? last3.nextItem : void 0;
-                  while (each3 !== end) {
-                    if (this.editor.isDisplayed(each3)) {
-                      return trailingCollapsed;
-                    } else {
-                      trailingCollapsed.push(each3);
-                    }
-                    each3 = each3.nextItem;
-                  }
-                  return trailingCollapsed;
-                }
-              }
-            );
-            this.prototype.selectedItemsCommonAncestors = null;
-            Object.defineProperty(
-              this.prototype,
-              "selectedItemsCommonAncestors",
-              { get() {
-                return Item.getCommonAncestors(this.selectedItems);
-              } }
-            );
+      Selection = class _Selection {
+        constructor(editor, start, end, startItem, startOffset, endItem, endOffset) {
+          this.editor = editor;
+          this.start = start ?? null;
+          this.end = end ?? null;
+          this.startItem = startItem ?? null;
+          this.startOffset = startOffset;
+          this.endItem = endItem ?? null;
+          this.endOffset = endOffset;
+        }
+        /*
+        Section: Selection
+        */
+        // Public: Read-only true if selection start equals end.
+        get isCollapsed() {
+          return this.startItem === this.endItem && this.startOffset === this.endOffset;
+        }
+        // Public: Read-only true if selection starts at item start boundary and ends
+        // at item end boundary.
+        get isFullySelectingItems() {
+          if (this.startItem) {
+            return this.startOffset === 0 && this.endOffset === 0 && this.endItem === this.startItem.nextItem;
+          } else {
+            return true;
           }
-          constructor(editor, start, end, startItem, startOffset, endItem, endOffset) {
-            this.editor = editor;
-            this.start = start;
-            this.end = end;
-            this.startItem = startItem;
-            this.startOffset = startOffset;
-            this.endItem = endItem;
-            this.endOffset = endOffset;
-          }
-          static calculatedSelectedItems(editor, startItem, startOffset, endItem, endOffset) {
-            const selectedItems = [];
-            const callback = (item, location, length, fullySelected) => selectedItems.push(item);
-            this.forEachCalculatedSelectedItem(editor, startItem, startOffset, endItem, endOffset, callback);
-            return selectedItems;
-          }
-          static isSelectable(editor, item, previouslySelectedItems) {
-            if (editor.isDisplayed(item)) {
-              return true;
-            } else {
-              let each3 = item != null ? item.parent : void 0;
-              while (each3 && each3 !== editor.hoistedItem) {
-                if (previouslySelectedItems.has(each3)) {
-                  return true;
-                }
-                each3 = each3.parent;
-              }
-              return false;
+        }
+        /*
+        Section: Characters
+        */
+        // Public: Read-only selection character location offset.
+        get location() {
+          return this.start;
+        }
+        // Public: Read-only selection character length.
+        get length() {
+          return this.end - this.start;
+        }
+        /*
+        Section: Items
+        */
+        // Public: Read-only {Array} of {Item}s intersecting the selection. Does not
+        // include {::endItem} if {::endItem} doesn't equal {::startItem} and
+        // {::endOffset} is 0. Does include all overlapped outline items, including
+        // folded and hidden ones, between the start and end items.
+        get selectedItems() {
+          const selectedItems = [];
+          this.forEachItem((item, _location, _length, _fullySelected) => selectedItems.push(item));
+          return selectedItems;
+        }
+        // Public: Read-only {Array} of displayed {Item}s intersecting the selection.
+        // Does not include {::endItem} if {::endItem} doesn't equal {::startItem}
+        // and {::endOffset} is 0. Does not include items that the selection overlaps
+        // but that are hidden in the editor.
+        get displayedSelectedItems() {
+          const results = [];
+          for (const each3 of this.selectedItems) {
+            if (this.editor.isDisplayed(each3)) {
+              results.push(each3);
             }
           }
-          static forEachCalculatedSelectedItem(editor, startItem, startOffset, endItem, endOffset, callback) {
-            const previouslySelectedItems = /* @__PURE__ */ new Set();
-            if (startItem === endItem) {
-              if (startItem) {
-                if (this.isSelectable(editor, startItem, previouslySelectedItems)) {
-                  previouslySelectedItems.add(startItem);
-                  return callback(startItem, startOffset, endOffset - startOffset, false);
-                }
-              }
+          return results;
+        }
+        // Public: Read-only {Array} of displayed {Item}s intersecting the selection.
+        // Does not include {::endItem} if {::endItem} doesn't equal {::startItem}
+        // and {::endOffset} is 0. Does include items that overlap the selection by
+        // that are not visible.
+        get displayedAncestorSelectedItems() {
+          const results = [];
+          for (const each3 of this.selectedItems) {
+            if (this.editor.getDisplayedSelfOrAncestor(each3)) {
+              results.push(each3);
+            }
+          }
+          return results;
+        }
+        get trailingHiddenDescendentItems() {
+          const trailingCollapsed = [];
+          const {
+            selectedItems
+          } = this;
+          const last3 = selectedItems[selectedItems.length - 1];
+          const end = last3 != null ? last3.nextBranch : void 0;
+          let each3 = last3 != null ? last3.nextItem : void 0;
+          while (each3 !== end) {
+            if (this.editor.isDisplayed(each3)) {
+              return trailingCollapsed;
             } else {
-              let each3 = startItem.nextItem;
+              trailingCollapsed.push(each3);
+            }
+            each3 = each3.nextItem;
+          }
+          return trailingCollapsed;
+        }
+        // Public: Read-only {Array} of the common ancestors of {::selectedItems}.
+        get selectedItemsCommonAncestors() {
+          return Item.getCommonAncestors(this.selectedItems);
+        }
+        static calculatedSelectedItems(editor, startItem, startOffset, endItem, endOffset) {
+          const selectedItems = [];
+          const callback = (item, _location, _length, _fullySelected) => {
+            selectedItems.push(item);
+          };
+          this.forEachCalculatedSelectedItem(editor, startItem, startOffset, endItem, endOffset, callback);
+          return selectedItems;
+        }
+        // Structural editor param: ItemBuffer passes itself here (it provides the
+        // same isDisplayed/hoistedItem surface as OutlineEditor).
+        static isSelectable(editor, item, previouslySelectedItems) {
+          if (editor.isDisplayed(item)) {
+            return true;
+          } else {
+            let each3 = item != null ? item.parent : void 0;
+            while (each3 && each3 !== editor.hoistedItem) {
+              if (previouslySelectedItems.has(each3)) {
+                return true;
+              }
+              each3 = each3.parent;
+            }
+            return false;
+          }
+        }
+        static forEachCalculatedSelectedItem(editor, startItem, startOffset, endItem, endOffset, callback) {
+          const previouslySelectedItems = /* @__PURE__ */ new Set();
+          if (startItem === endItem) {
+            if (startItem) {
               if (this.isSelectable(editor, startItem, previouslySelectedItems)) {
                 previouslySelectedItems.add(startItem);
-                callback(startItem, startOffset, each3.bodyString.length - startOffset, false);
+                callback(startItem, startOffset, endOffset - startOffset, false);
               }
-              while (each3 !== endItem) {
-                if (this.isSelectable(editor, each3, previouslySelectedItems)) {
-                  previouslySelectedItems.add(each3);
-                  callback(each3, 0, each3.bodyString.length, true);
-                }
-                each3 = each3.nextItem;
+            }
+          } else {
+            let each3 = startItem.nextItem;
+            if (this.isSelectable(editor, startItem, previouslySelectedItems)) {
+              previouslySelectedItems.add(startItem);
+              callback(startItem, startOffset, each3.bodyString.length - startOffset, false);
+            }
+            while (each3 !== endItem) {
+              if (this.isSelectable(editor, each3, previouslySelectedItems)) {
+                previouslySelectedItems.add(each3);
+                callback(each3, 0, each3.bodyString.length, true);
               }
-              if (endOffset > 0) {
-                if (this.isSelectable(editor, endItem, previouslySelectedItems)) {
-                  previouslySelectedItems.add(endItem);
-                  return callback(endItem, 0, endOffset, false);
-                }
+              each3 = each3.nextItem;
+            }
+            if (endOffset > 0) {
+              if (this.isSelectable(editor, endItem, previouslySelectedItems)) {
+                previouslySelectedItems.add(endItem);
+                callback(endItem, 0, endOffset, false);
               }
             }
           }
-          forEachItem(callback) {
-            return Selection2.forEachCalculatedSelectedItem(this.editor, this.startItem, this.startOffset, this.endItem, this.endOffset, callback);
+        }
+        forEachItem(callback) {
+          _Selection.forEachCalculatedSelectedItem(this.editor, this.startItem, this.startOffset, this.endItem, this.endOffset, callback);
+        }
+        prepareForMove() {
+          if (!this.startItem) {
+            return;
           }
-          prepareForMove() {
-            if (!this.startItem) {
-              return;
-            }
-            if (this.endItem !== this.startItem && this.endOffset === 0) {
-              return this.savedFullySelectedEnd = this.endItem.previousItem;
-            } else if (this.endOffset === this.endItem.bodyString.length + 1) {
-              return this.savedFullySelectedEnd = this.endItem;
-            }
+          if (this.endItem !== this.startItem && this.endOffset === 0) {
+            this.savedFullySelectedEnd = this.endItem.previousItem;
+          } else if (this.endOffset === this.endItem.bodyString.length + 1) {
+            this.savedFullySelectedEnd = this.endItem;
           }
-          restoreAfterMove() {
-            if (this.savedFullySelectedEnd) {
-              this.endItem = this.savedFullySelectedEnd.nextItem;
-              if (this.endItem) {
-                this.endOffset = 0;
-              } else {
-                this.endItem = this.savedFullySelectedEnd;
-                this.endOffset = this.savedFullySelectedEnd.bodyString.length + 1;
-              }
-              return this.savedFullySelectedEnd = void 0;
+        }
+        restoreAfterMove() {
+          if (this.savedFullySelectedEnd) {
+            this.endItem = this.savedFullySelectedEnd.nextItem;
+            if (this.endItem) {
+              this.endOffset = 0;
+            } else {
+              this.endItem = this.savedFullySelectedEnd;
+              this.endOffset = this.savedFullySelectedEnd.bodyString.length + 1;
             }
+            this.savedFullySelectedEnd = void 0;
           }
-          selectionByExtendingToItem(editor) {
-            if (!this.startItem) {
-              return new Selection2(this.editor, 0, 0);
-            }
-            let {
-              endItem
-            } = this;
-            let endOffset = endItem.bodyString.length;
-            if (!this.isCollapsed && this.endOffset === 0) {
+        }
+        selectionByExtendingToItem(_editor) {
+          if (!this.startItem) {
+            return new _Selection(this.editor, 0, 0);
+          }
+          let {
+            endItem
+          } = this;
+          let endOffset = endItem.bodyString.length;
+          if (!this.isCollapsed && this.endOffset === 0) {
+            endOffset = 0;
+          } else {
+            const {
+              nextItem
+            } = endItem;
+            if (nextItem) {
+              endItem = nextItem;
               endOffset = 0;
-            } else {
-              const {
-                nextItem
-              } = endItem;
-              if (nextItem) {
-                endItem = nextItem;
-                endOffset = 0;
-              }
-            }
-            return new Selection2(this.editor, null, null, this.startItem, 0, endItem, endOffset);
-          }
-          selectionByExtendingToBranch(editor) {
-            if (!this.startItem) {
-              return new Selection2(this.editor, 0, 0);
-            }
-            const commonAncestors = this.selectedItemsCommonAncestors;
-            const last3 = commonAncestors[commonAncestors.length - 1].lastBranchItem;
-            const next = last3.nextItem;
-            if (next) {
-              return new Selection2(this.editor, null, null, commonAncestors[0], 0, next, 0);
-            } else {
-              return new Selection2(this.editor, null, null, commonAncestors[0], 0, last3, last3.bodyString.length);
             }
           }
-          toString() {
-            return `${this.start},${this.end}`;
+          return new _Selection(this.editor, null, null, this.startItem, 0, endItem, endOffset);
+        }
+        selectionByExtendingToBranch(_editor) {
+          if (!this.startItem) {
+            return new _Selection(this.editor, 0, 0);
           }
-        };
-        Selection.initClass();
-        return Selection;
-      })();
+          const commonAncestors = this.selectedItemsCommonAncestors;
+          const last3 = commonAncestors[commonAncestors.length - 1].lastBranchItem;
+          const next = last3.nextItem;
+          if (next) {
+            return new _Selection(this.editor, null, null, commonAncestors[0], 0, next, 0);
+          } else {
+            return new _Selection(this.editor, null, null, commonAncestors[0], 0, last3, last3.bodyString.length);
+          }
+        }
+        toString() {
+          return `${this.start},${this.end}`;
+        }
+      };
     }
   });
 
@@ -40511,11 +36375,16 @@ var bircheditor = (() => {
         getLineContent() {
           return this.string;
         }
+        // TODO(types): really returns AttributedString — LineSpan's string-typed
+        // signature should widen to string | AttributedString when the line/item
+        // buffers convert (C4.4). Callers only pass the result back into
+        // replaceRange, which accepts both.
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         getLineContentSuffix(location) {
           return this.bodyAttributedStringClone.attributedSubstringFromRange(location, -1);
         }
         replaceRange(location, length, text) {
-          let root3, string;
+          let string;
           if (text instanceof AttributedString) {
             ({
               string
@@ -40524,7 +36393,8 @@ var bircheditor = (() => {
             string = text;
           }
           super.replaceRange(location, length, string);
-          if (root3 = this.getRoot()) {
+          const root3 = this.getRoot();
+          if (root3) {
             if (!root3.isUpdatingIndex) {
               root3.beginUpdatingOutline();
               this.item.replaceBodyRange(location, length, text);
@@ -40533,7 +36403,8 @@ var bircheditor = (() => {
           } else {
             this.item.replaceBodyRange(location, length, text);
           }
-          return this.bodyAttributedStringClone = this.item.bodyAttributedString.clone();
+          this.bodyAttributedStringClone = this.item.bodyAttributedString.clone();
+          return this;
         }
         /*
         Section: Debug
@@ -40545,11 +36416,3971 @@ var bircheditor = (() => {
     }
   });
 
-  // src/item-buffer/index.ts
-  function __guard__3(value, transform) {
-    return typeof value !== "undefined" && value !== null ? transform(value) : void 0;
+  // src/preferences.ts
+  var import_event_kit6, Preferences;
+  var init_preferences = __esm({
+    "src/preferences.ts"() {
+      "use strict";
+      init_esbuild_process_shim();
+      import_event_kit6 = __toESM(require_event_kit2());
+      Preferences = class {
+        constructor() {
+          this.emitter = new import_event_kit6.Emitter();
+          this.map = /* @__PURE__ */ new Map();
+        }
+        onDidChange(callback) {
+          return this.emitter.on("did-change", callback);
+        }
+        onDidChangeKey(key, callback) {
+          return this.emitter.on(`did-change-${key}`, callback);
+        }
+        get(key) {
+          if (this.nativePreferences) {
+            return this.nativePreferences.getPreference(key);
+          } else {
+            return this.map.get(key);
+          }
+        }
+        set(key, value) {
+          if (this.nativePreferences) {
+            this.nativePreferences.storePreference(key, value);
+          } else {
+            this.map.set(key, value);
+          }
+          this.emitter.emit(`did-change-${key}`);
+          this.emitter.emit("did-change");
+        }
+      };
+    }
+  });
+
+  // node_modules/underscore/modules/_setup.js
+  var VERSION2, root2, ArrayProto2, ObjProto2, SymbolProto2, push2, slice2, toString2, hasOwnProperty3, supportsArrayBuffer2, supportsDataView2, nativeIsArray2, nativeKeys2, nativeCreate2, nativeIsView2, _isNaN2, _isFinite2, hasEnumBug2, nonEnumerableProps2, MAX_ARRAY_INDEX2;
+  var init_setup2 = __esm({
+    "node_modules/underscore/modules/_setup.js"() {
+      init_esbuild_process_shim();
+      VERSION2 = "1.13.8";
+      root2 = typeof self == "object" && self.self === self && self || typeof global == "object" && global.global === global && global || Function("return this")() || {};
+      ArrayProto2 = Array.prototype;
+      ObjProto2 = Object.prototype;
+      SymbolProto2 = typeof Symbol !== "undefined" ? Symbol.prototype : null;
+      push2 = ArrayProto2.push;
+      slice2 = ArrayProto2.slice;
+      toString2 = ObjProto2.toString;
+      hasOwnProperty3 = ObjProto2.hasOwnProperty;
+      supportsArrayBuffer2 = typeof ArrayBuffer !== "undefined";
+      supportsDataView2 = typeof DataView !== "undefined";
+      nativeIsArray2 = Array.isArray;
+      nativeKeys2 = Object.keys;
+      nativeCreate2 = Object.create;
+      nativeIsView2 = supportsArrayBuffer2 && ArrayBuffer.isView;
+      _isNaN2 = isNaN;
+      _isFinite2 = isFinite;
+      hasEnumBug2 = !{ toString: null }.propertyIsEnumerable("toString");
+      nonEnumerableProps2 = [
+        "valueOf",
+        "isPrototypeOf",
+        "toString",
+        "propertyIsEnumerable",
+        "hasOwnProperty",
+        "toLocaleString"
+      ];
+      MAX_ARRAY_INDEX2 = Math.pow(2, 53) - 1;
+    }
+  });
+
+  // node_modules/underscore/modules/restArguments.js
+  function restArguments2(func2, startIndex) {
+    startIndex = startIndex == null ? func2.length - 1 : +startIndex;
+    return function() {
+      var length = Math.max(arguments.length - startIndex, 0), rest3 = Array(length), index = 0;
+      for (; index < length; index++) {
+        rest3[index] = arguments[index + startIndex];
+      }
+      switch (startIndex) {
+        case 0:
+          return func2.call(this, rest3);
+        case 1:
+          return func2.call(this, arguments[0], rest3);
+        case 2:
+          return func2.call(this, arguments[0], arguments[1], rest3);
+      }
+      var args = Array(startIndex + 1);
+      for (index = 0; index < startIndex; index++) {
+        args[index] = arguments[index];
+      }
+      args[startIndex] = rest3;
+      return func2.apply(this, args);
+    };
   }
-  var import_event_kit8, import_birch4, assert6, ItemBuffer;
+  var init_restArguments2 = __esm({
+    "node_modules/underscore/modules/restArguments.js"() {
+      init_esbuild_process_shim();
+    }
+  });
+
+  // node_modules/underscore/modules/isObject.js
+  function isObject2(obj) {
+    var type = typeof obj;
+    return type === "function" || type === "object" && !!obj;
+  }
+  var init_isObject2 = __esm({
+    "node_modules/underscore/modules/isObject.js"() {
+      init_esbuild_process_shim();
+    }
+  });
+
+  // node_modules/underscore/modules/isNull.js
+  function isNull2(obj) {
+    return obj === null;
+  }
+  var init_isNull2 = __esm({
+    "node_modules/underscore/modules/isNull.js"() {
+      init_esbuild_process_shim();
+    }
+  });
+
+  // node_modules/underscore/modules/isUndefined.js
+  function isUndefined2(obj) {
+    return obj === void 0;
+  }
+  var init_isUndefined2 = __esm({
+    "node_modules/underscore/modules/isUndefined.js"() {
+      init_esbuild_process_shim();
+    }
+  });
+
+  // node_modules/underscore/modules/isBoolean.js
+  function isBoolean2(obj) {
+    return obj === true || obj === false || toString2.call(obj) === "[object Boolean]";
+  }
+  var init_isBoolean2 = __esm({
+    "node_modules/underscore/modules/isBoolean.js"() {
+      init_esbuild_process_shim();
+      init_setup2();
+    }
+  });
+
+  // node_modules/underscore/modules/isElement.js
+  function isElement2(obj) {
+    return !!(obj && obj.nodeType === 1);
+  }
+  var init_isElement2 = __esm({
+    "node_modules/underscore/modules/isElement.js"() {
+      init_esbuild_process_shim();
+    }
+  });
+
+  // node_modules/underscore/modules/_tagTester.js
+  function tagTester2(name) {
+    var tag = "[object " + name + "]";
+    return function(obj) {
+      return toString2.call(obj) === tag;
+    };
+  }
+  var init_tagTester2 = __esm({
+    "node_modules/underscore/modules/_tagTester.js"() {
+      init_esbuild_process_shim();
+      init_setup2();
+    }
+  });
+
+  // node_modules/underscore/modules/isString.js
+  var isString_default2;
+  var init_isString2 = __esm({
+    "node_modules/underscore/modules/isString.js"() {
+      init_esbuild_process_shim();
+      init_tagTester2();
+      isString_default2 = tagTester2("String");
+    }
+  });
+
+  // node_modules/underscore/modules/isNumber.js
+  var isNumber_default2;
+  var init_isNumber2 = __esm({
+    "node_modules/underscore/modules/isNumber.js"() {
+      init_esbuild_process_shim();
+      init_tagTester2();
+      isNumber_default2 = tagTester2("Number");
+    }
+  });
+
+  // node_modules/underscore/modules/isDate.js
+  var isDate_default2;
+  var init_isDate2 = __esm({
+    "node_modules/underscore/modules/isDate.js"() {
+      init_esbuild_process_shim();
+      init_tagTester2();
+      isDate_default2 = tagTester2("Date");
+    }
+  });
+
+  // node_modules/underscore/modules/isRegExp.js
+  var isRegExp_default2;
+  var init_isRegExp2 = __esm({
+    "node_modules/underscore/modules/isRegExp.js"() {
+      init_esbuild_process_shim();
+      init_tagTester2();
+      isRegExp_default2 = tagTester2("RegExp");
+    }
+  });
+
+  // node_modules/underscore/modules/isError.js
+  var isError_default2;
+  var init_isError2 = __esm({
+    "node_modules/underscore/modules/isError.js"() {
+      init_esbuild_process_shim();
+      init_tagTester2();
+      isError_default2 = tagTester2("Error");
+    }
+  });
+
+  // node_modules/underscore/modules/isSymbol.js
+  var isSymbol_default2;
+  var init_isSymbol2 = __esm({
+    "node_modules/underscore/modules/isSymbol.js"() {
+      init_esbuild_process_shim();
+      init_tagTester2();
+      isSymbol_default2 = tagTester2("Symbol");
+    }
+  });
+
+  // node_modules/underscore/modules/isArrayBuffer.js
+  var isArrayBuffer_default2;
+  var init_isArrayBuffer2 = __esm({
+    "node_modules/underscore/modules/isArrayBuffer.js"() {
+      init_esbuild_process_shim();
+      init_tagTester2();
+      isArrayBuffer_default2 = tagTester2("ArrayBuffer");
+    }
+  });
+
+  // node_modules/underscore/modules/isFunction.js
+  var isFunction2, nodelist2, isFunction_default2;
+  var init_isFunction2 = __esm({
+    "node_modules/underscore/modules/isFunction.js"() {
+      init_esbuild_process_shim();
+      init_tagTester2();
+      init_setup2();
+      isFunction2 = tagTester2("Function");
+      nodelist2 = root2.document && root2.document.childNodes;
+      if (typeof /./ != "function" && typeof Int8Array != "object" && typeof nodelist2 != "function") {
+        isFunction2 = function(obj) {
+          return typeof obj == "function" || false;
+        };
+      }
+      isFunction_default2 = isFunction2;
+    }
+  });
+
+  // node_modules/underscore/modules/_hasObjectTag.js
+  var hasObjectTag_default2;
+  var init_hasObjectTag2 = __esm({
+    "node_modules/underscore/modules/_hasObjectTag.js"() {
+      init_esbuild_process_shim();
+      init_tagTester2();
+      hasObjectTag_default2 = tagTester2("Object");
+    }
+  });
+
+  // node_modules/underscore/modules/_stringTagBug.js
+  var hasDataViewBug2, isIE112;
+  var init_stringTagBug2 = __esm({
+    "node_modules/underscore/modules/_stringTagBug.js"() {
+      init_esbuild_process_shim();
+      init_setup2();
+      init_hasObjectTag2();
+      hasDataViewBug2 = supportsDataView2 && (!/\[native code\]/.test(String(DataView)) || hasObjectTag_default2(new DataView(new ArrayBuffer(8))));
+      isIE112 = typeof Map !== "undefined" && hasObjectTag_default2(/* @__PURE__ */ new Map());
+    }
+  });
+
+  // node_modules/underscore/modules/isDataView.js
+  function alternateIsDataView2(obj) {
+    return obj != null && isFunction_default2(obj.getInt8) && isArrayBuffer_default2(obj.buffer);
+  }
+  var isDataView2, isDataView_default2;
+  var init_isDataView2 = __esm({
+    "node_modules/underscore/modules/isDataView.js"() {
+      init_esbuild_process_shim();
+      init_tagTester2();
+      init_isFunction2();
+      init_isArrayBuffer2();
+      init_stringTagBug2();
+      isDataView2 = tagTester2("DataView");
+      isDataView_default2 = hasDataViewBug2 ? alternateIsDataView2 : isDataView2;
+    }
+  });
+
+  // node_modules/underscore/modules/isArray.js
+  var isArray_default2;
+  var init_isArray2 = __esm({
+    "node_modules/underscore/modules/isArray.js"() {
+      init_esbuild_process_shim();
+      init_setup2();
+      init_tagTester2();
+      isArray_default2 = nativeIsArray2 || tagTester2("Array");
+    }
+  });
+
+  // node_modules/underscore/modules/_has.js
+  function has3(obj, key) {
+    return obj != null && hasOwnProperty3.call(obj, key);
+  }
+  var init_has3 = __esm({
+    "node_modules/underscore/modules/_has.js"() {
+      init_esbuild_process_shim();
+      init_setup2();
+    }
+  });
+
+  // node_modules/underscore/modules/isArguments.js
+  var isArguments2, isArguments_default2;
+  var init_isArguments2 = __esm({
+    "node_modules/underscore/modules/isArguments.js"() {
+      init_esbuild_process_shim();
+      init_tagTester2();
+      init_has3();
+      isArguments2 = tagTester2("Arguments");
+      (function() {
+        if (!isArguments2(arguments)) {
+          isArguments2 = function(obj) {
+            return has3(obj, "callee");
+          };
+        }
+      })();
+      isArguments_default2 = isArguments2;
+    }
+  });
+
+  // node_modules/underscore/modules/isFinite.js
+  function isFinite3(obj) {
+    return !isSymbol_default2(obj) && _isFinite2(obj) && !isNaN(parseFloat(obj));
+  }
+  var init_isFinite2 = __esm({
+    "node_modules/underscore/modules/isFinite.js"() {
+      init_esbuild_process_shim();
+      init_setup2();
+      init_isSymbol2();
+    }
+  });
+
+  // node_modules/underscore/modules/isNaN.js
+  function isNaN3(obj) {
+    return isNumber_default2(obj) && _isNaN2(obj);
+  }
+  var init_isNaN2 = __esm({
+    "node_modules/underscore/modules/isNaN.js"() {
+      init_esbuild_process_shim();
+      init_setup2();
+      init_isNumber2();
+    }
+  });
+
+  // node_modules/underscore/modules/constant.js
+  function constant2(value) {
+    return function() {
+      return value;
+    };
+  }
+  var init_constant2 = __esm({
+    "node_modules/underscore/modules/constant.js"() {
+      init_esbuild_process_shim();
+    }
+  });
+
+  // node_modules/underscore/modules/_createSizePropertyCheck.js
+  function createSizePropertyCheck2(getSizeProperty) {
+    return function(collection) {
+      var sizeProperty = getSizeProperty(collection);
+      return typeof sizeProperty == "number" && sizeProperty >= 0 && sizeProperty <= MAX_ARRAY_INDEX2;
+    };
+  }
+  var init_createSizePropertyCheck2 = __esm({
+    "node_modules/underscore/modules/_createSizePropertyCheck.js"() {
+      init_esbuild_process_shim();
+      init_setup2();
+    }
+  });
+
+  // node_modules/underscore/modules/_shallowProperty.js
+  function shallowProperty2(key) {
+    return function(obj) {
+      return obj == null ? void 0 : obj[key];
+    };
+  }
+  var init_shallowProperty2 = __esm({
+    "node_modules/underscore/modules/_shallowProperty.js"() {
+      init_esbuild_process_shim();
+    }
+  });
+
+  // node_modules/underscore/modules/_getByteLength.js
+  var getByteLength_default2;
+  var init_getByteLength2 = __esm({
+    "node_modules/underscore/modules/_getByteLength.js"() {
+      init_esbuild_process_shim();
+      init_shallowProperty2();
+      getByteLength_default2 = shallowProperty2("byteLength");
+    }
+  });
+
+  // node_modules/underscore/modules/_isBufferLike.js
+  var isBufferLike_default2;
+  var init_isBufferLike2 = __esm({
+    "node_modules/underscore/modules/_isBufferLike.js"() {
+      init_esbuild_process_shim();
+      init_createSizePropertyCheck2();
+      init_getByteLength2();
+      isBufferLike_default2 = createSizePropertyCheck2(getByteLength_default2);
+    }
+  });
+
+  // node_modules/underscore/modules/isTypedArray.js
+  function isTypedArray2(obj) {
+    return nativeIsView2 ? nativeIsView2(obj) && !isDataView_default2(obj) : isBufferLike_default2(obj) && typedArrayPattern2.test(toString2.call(obj));
+  }
+  var typedArrayPattern2, isTypedArray_default2;
+  var init_isTypedArray2 = __esm({
+    "node_modules/underscore/modules/isTypedArray.js"() {
+      init_esbuild_process_shim();
+      init_setup2();
+      init_isDataView2();
+      init_constant2();
+      init_isBufferLike2();
+      typedArrayPattern2 = /\[object ((I|Ui)nt(8|16|32)|Float(32|64)|Uint8Clamped|Big(I|Ui)nt64)Array\]/;
+      isTypedArray_default2 = supportsArrayBuffer2 ? isTypedArray2 : constant2(false);
+    }
+  });
+
+  // node_modules/underscore/modules/_getLength.js
+  var getLength_default2;
+  var init_getLength2 = __esm({
+    "node_modules/underscore/modules/_getLength.js"() {
+      init_esbuild_process_shim();
+      init_shallowProperty2();
+      getLength_default2 = shallowProperty2("length");
+    }
+  });
+
+  // node_modules/underscore/modules/_collectNonEnumProps.js
+  function emulatedSet2(keys3) {
+    var hash = {};
+    for (var l = keys3.length, i = 0; i < l; ++i) hash[keys3[i]] = true;
+    return {
+      contains: function(key) {
+        return hash[key] === true;
+      },
+      push: function(key) {
+        hash[key] = true;
+        return keys3.push(key);
+      }
+    };
+  }
+  function collectNonEnumProps2(obj, keys3) {
+    keys3 = emulatedSet2(keys3);
+    var nonEnumIdx = nonEnumerableProps2.length;
+    var constructor = obj.constructor;
+    var proto = isFunction_default2(constructor) && constructor.prototype || ObjProto2;
+    var prop = "constructor";
+    if (has3(obj, prop) && !keys3.contains(prop)) keys3.push(prop);
+    while (nonEnumIdx--) {
+      prop = nonEnumerableProps2[nonEnumIdx];
+      if (prop in obj && obj[prop] !== proto[prop] && !keys3.contains(prop)) {
+        keys3.push(prop);
+      }
+    }
+  }
+  var init_collectNonEnumProps2 = __esm({
+    "node_modules/underscore/modules/_collectNonEnumProps.js"() {
+      init_esbuild_process_shim();
+      init_setup2();
+      init_isFunction2();
+      init_has3();
+    }
+  });
+
+  // node_modules/underscore/modules/keys.js
+  function keys2(obj) {
+    if (!isObject2(obj)) return [];
+    if (nativeKeys2) return nativeKeys2(obj);
+    var keys3 = [];
+    for (var key in obj) if (has3(obj, key)) keys3.push(key);
+    if (hasEnumBug2) collectNonEnumProps2(obj, keys3);
+    return keys3;
+  }
+  var init_keys2 = __esm({
+    "node_modules/underscore/modules/keys.js"() {
+      init_esbuild_process_shim();
+      init_isObject2();
+      init_setup2();
+      init_has3();
+      init_collectNonEnumProps2();
+    }
+  });
+
+  // node_modules/underscore/modules/isEmpty.js
+  function isEmpty2(obj) {
+    if (obj == null) return true;
+    var length = getLength_default2(obj);
+    if (typeof length == "number" && (isArray_default2(obj) || isString_default2(obj) || isArguments_default2(obj))) return length === 0;
+    return getLength_default2(keys2(obj)) === 0;
+  }
+  var init_isEmpty2 = __esm({
+    "node_modules/underscore/modules/isEmpty.js"() {
+      init_esbuild_process_shim();
+      init_getLength2();
+      init_isArray2();
+      init_isString2();
+      init_isArguments2();
+      init_keys2();
+    }
+  });
+
+  // node_modules/underscore/modules/isMatch.js
+  function isMatch2(object3, attrs) {
+    var _keys = keys2(attrs), length = _keys.length;
+    if (object3 == null) return !length;
+    var obj = Object(object3);
+    for (var i = 0; i < length; i++) {
+      var key = _keys[i];
+      if (attrs[key] !== obj[key] || !(key in obj)) return false;
+    }
+    return true;
+  }
+  var init_isMatch2 = __esm({
+    "node_modules/underscore/modules/isMatch.js"() {
+      init_esbuild_process_shim();
+      init_keys2();
+    }
+  });
+
+  // node_modules/underscore/modules/underscore.js
+  function _5(obj) {
+    if (obj instanceof _5) return obj;
+    if (!(this instanceof _5)) return new _5(obj);
+    this._wrapped = obj;
+  }
+  var init_underscore2 = __esm({
+    "node_modules/underscore/modules/underscore.js"() {
+      init_esbuild_process_shim();
+      init_setup2();
+      _5.VERSION = VERSION2;
+      _5.prototype.value = function() {
+        return this._wrapped;
+      };
+      _5.prototype.valueOf = _5.prototype.toJSON = _5.prototype.value;
+      _5.prototype.toString = function() {
+        return String(this._wrapped);
+      };
+    }
+  });
+
+  // node_modules/underscore/modules/_toBufferView.js
+  function toBufferView2(bufferSource) {
+    return new Uint8Array(
+      bufferSource.buffer || bufferSource,
+      bufferSource.byteOffset || 0,
+      getByteLength_default2(bufferSource)
+    );
+  }
+  var init_toBufferView2 = __esm({
+    "node_modules/underscore/modules/_toBufferView.js"() {
+      init_esbuild_process_shim();
+      init_getByteLength2();
+    }
+  });
+
+  // node_modules/underscore/modules/isEqual.js
+  function isEqual2(a, b2) {
+    var todo = [{ a, b: b2 }];
+    var aStack = [], bStack = [];
+    while (todo.length) {
+      var frame = todo.pop();
+      if (frame === true) {
+        aStack.pop();
+        bStack.pop();
+        continue;
+      }
+      a = frame.a;
+      b2 = frame.b;
+      if (a === b2) {
+        if (a !== 0 || 1 / a === 1 / b2) continue;
+        return false;
+      }
+      if (a == null || b2 == null) return false;
+      if (a !== a) {
+        if (b2 !== b2) continue;
+        return false;
+      }
+      var type = typeof a;
+      if (type !== "function" && type !== "object" && typeof b2 != "object") return false;
+      if (a instanceof _5) a = a._wrapped;
+      if (b2 instanceof _5) b2 = b2._wrapped;
+      var className = toString2.call(a);
+      if (className !== toString2.call(b2)) return false;
+      if (hasDataViewBug2 && className == "[object Object]" && isDataView_default2(a)) {
+        if (!isDataView_default2(b2)) return false;
+        className = tagDataView2;
+      }
+      switch (className) {
+        // These types are compared by value.
+        case "[object RegExp]":
+        // RegExps are coerced to strings for comparison (Note: '' + /a/i === '/a/i')
+        case "[object String]":
+          if ("" + a === "" + b2) continue;
+          return false;
+        case "[object Number]":
+          todo.push({ a: +a, b: +b2 });
+          continue;
+        case "[object Date]":
+        case "[object Boolean]":
+          if (+a === +b2) continue;
+          return false;
+        case "[object Symbol]":
+          if (SymbolProto2.valueOf.call(a) === SymbolProto2.valueOf.call(b2)) continue;
+          return false;
+        case "[object ArrayBuffer]":
+        case tagDataView2:
+          todo.push({ a: toBufferView2(a), b: toBufferView2(b2) });
+          continue;
+      }
+      var areArrays = className === "[object Array]";
+      if (!areArrays && isTypedArray_default2(a)) {
+        var byteLength = getByteLength_default2(a);
+        if (byteLength !== getByteLength_default2(b2)) return false;
+        if (a.buffer === b2.buffer && a.byteOffset === b2.byteOffset) continue;
+        areArrays = true;
+      }
+      if (!areArrays) {
+        if (typeof a != "object" || typeof b2 != "object") return false;
+        var aCtor = a.constructor, bCtor = b2.constructor;
+        if (aCtor !== bCtor && !(isFunction_default2(aCtor) && aCtor instanceof aCtor && isFunction_default2(bCtor) && bCtor instanceof bCtor) && ("constructor" in a && "constructor" in b2)) {
+          return false;
+        }
+      }
+      var length = aStack.length;
+      while (length--) {
+        if (aStack[length] === a) {
+          if (bStack[length] === b2) break;
+          return false;
+        }
+      }
+      if (length >= 0) continue;
+      aStack.push(a);
+      bStack.push(b2);
+      todo.push(true);
+      if (areArrays) {
+        length = a.length;
+        if (length !== b2.length) return false;
+        while (length--) {
+          todo.push({ a: a[length], b: b2[length] });
+        }
+      } else {
+        var _keys = keys2(a), key;
+        length = _keys.length;
+        if (keys2(b2).length !== length) return false;
+        while (length--) {
+          key = _keys[length];
+          if (!has3(b2, key)) return false;
+          todo.push({ a: a[key], b: b2[key] });
+        }
+      }
+    }
+    return true;
+  }
+  var tagDataView2;
+  var init_isEqual2 = __esm({
+    "node_modules/underscore/modules/isEqual.js"() {
+      init_esbuild_process_shim();
+      init_underscore2();
+      init_setup2();
+      init_getByteLength2();
+      init_isTypedArray2();
+      init_isFunction2();
+      init_stringTagBug2();
+      init_isDataView2();
+      init_keys2();
+      init_has3();
+      init_toBufferView2();
+      tagDataView2 = "[object DataView]";
+    }
+  });
+
+  // node_modules/underscore/modules/allKeys.js
+  function allKeys2(obj) {
+    if (!isObject2(obj)) return [];
+    var keys3 = [];
+    for (var key in obj) keys3.push(key);
+    if (hasEnumBug2) collectNonEnumProps2(obj, keys3);
+    return keys3;
+  }
+  var init_allKeys2 = __esm({
+    "node_modules/underscore/modules/allKeys.js"() {
+      init_esbuild_process_shim();
+      init_isObject2();
+      init_setup2();
+      init_collectNonEnumProps2();
+    }
+  });
+
+  // node_modules/underscore/modules/_methodFingerprint.js
+  function ie11fingerprint2(methods) {
+    var length = getLength_default2(methods);
+    return function(obj) {
+      if (obj == null) return false;
+      var keys3 = allKeys2(obj);
+      if (getLength_default2(keys3)) return false;
+      for (var i = 0; i < length; i++) {
+        if (!isFunction_default2(obj[methods[i]])) return false;
+      }
+      return methods !== weakMapMethods2 || !isFunction_default2(obj[forEachName2]);
+    };
+  }
+  var forEachName2, hasName2, commonInit2, mapTail2, mapMethods2, weakMapMethods2, setMethods2;
+  var init_methodFingerprint2 = __esm({
+    "node_modules/underscore/modules/_methodFingerprint.js"() {
+      init_esbuild_process_shim();
+      init_getLength2();
+      init_isFunction2();
+      init_allKeys2();
+      forEachName2 = "forEach";
+      hasName2 = "has";
+      commonInit2 = ["clear", "delete"];
+      mapTail2 = ["get", hasName2, "set"];
+      mapMethods2 = commonInit2.concat(forEachName2, mapTail2);
+      weakMapMethods2 = commonInit2.concat(mapTail2);
+      setMethods2 = ["add"].concat(commonInit2, forEachName2, hasName2);
+    }
+  });
+
+  // node_modules/underscore/modules/isMap.js
+  var isMap_default2;
+  var init_isMap2 = __esm({
+    "node_modules/underscore/modules/isMap.js"() {
+      init_esbuild_process_shim();
+      init_tagTester2();
+      init_stringTagBug2();
+      init_methodFingerprint2();
+      isMap_default2 = isIE112 ? ie11fingerprint2(mapMethods2) : tagTester2("Map");
+    }
+  });
+
+  // node_modules/underscore/modules/isWeakMap.js
+  var isWeakMap_default2;
+  var init_isWeakMap2 = __esm({
+    "node_modules/underscore/modules/isWeakMap.js"() {
+      init_esbuild_process_shim();
+      init_tagTester2();
+      init_stringTagBug2();
+      init_methodFingerprint2();
+      isWeakMap_default2 = isIE112 ? ie11fingerprint2(weakMapMethods2) : tagTester2("WeakMap");
+    }
+  });
+
+  // node_modules/underscore/modules/isSet.js
+  var isSet_default2;
+  var init_isSet2 = __esm({
+    "node_modules/underscore/modules/isSet.js"() {
+      init_esbuild_process_shim();
+      init_tagTester2();
+      init_stringTagBug2();
+      init_methodFingerprint2();
+      isSet_default2 = isIE112 ? ie11fingerprint2(setMethods2) : tagTester2("Set");
+    }
+  });
+
+  // node_modules/underscore/modules/isWeakSet.js
+  var isWeakSet_default2;
+  var init_isWeakSet2 = __esm({
+    "node_modules/underscore/modules/isWeakSet.js"() {
+      init_esbuild_process_shim();
+      init_tagTester2();
+      isWeakSet_default2 = tagTester2("WeakSet");
+    }
+  });
+
+  // node_modules/underscore/modules/values.js
+  function values2(obj) {
+    var _keys = keys2(obj);
+    var length = _keys.length;
+    var values3 = Array(length);
+    for (var i = 0; i < length; i++) {
+      values3[i] = obj[_keys[i]];
+    }
+    return values3;
+  }
+  var init_values2 = __esm({
+    "node_modules/underscore/modules/values.js"() {
+      init_esbuild_process_shim();
+      init_keys2();
+    }
+  });
+
+  // node_modules/underscore/modules/pairs.js
+  function pairs2(obj) {
+    var _keys = keys2(obj);
+    var length = _keys.length;
+    var pairs3 = Array(length);
+    for (var i = 0; i < length; i++) {
+      pairs3[i] = [_keys[i], obj[_keys[i]]];
+    }
+    return pairs3;
+  }
+  var init_pairs2 = __esm({
+    "node_modules/underscore/modules/pairs.js"() {
+      init_esbuild_process_shim();
+      init_keys2();
+    }
+  });
+
+  // node_modules/underscore/modules/invert.js
+  function invert2(obj) {
+    var result4 = {};
+    var _keys = keys2(obj);
+    for (var i = 0, length = _keys.length; i < length; i++) {
+      result4[obj[_keys[i]]] = _keys[i];
+    }
+    return result4;
+  }
+  var init_invert2 = __esm({
+    "node_modules/underscore/modules/invert.js"() {
+      init_esbuild_process_shim();
+      init_keys2();
+    }
+  });
+
+  // node_modules/underscore/modules/functions.js
+  function functions2(obj) {
+    var names = [];
+    for (var key in obj) {
+      if (isFunction_default2(obj[key])) names.push(key);
+    }
+    return names.sort();
+  }
+  var init_functions2 = __esm({
+    "node_modules/underscore/modules/functions.js"() {
+      init_esbuild_process_shim();
+      init_isFunction2();
+    }
+  });
+
+  // node_modules/underscore/modules/_createAssigner.js
+  function createAssigner2(keysFunc, defaults) {
+    return function(obj) {
+      var length = arguments.length;
+      if (defaults) obj = Object(obj);
+      if (length < 2 || obj == null) return obj;
+      for (var index = 1; index < length; index++) {
+        var source = arguments[index], keys3 = keysFunc(source), l = keys3.length;
+        for (var i = 0; i < l; i++) {
+          var key = keys3[i];
+          if (!defaults || obj[key] === void 0) obj[key] = source[key];
+        }
+      }
+      return obj;
+    };
+  }
+  var init_createAssigner2 = __esm({
+    "node_modules/underscore/modules/_createAssigner.js"() {
+      init_esbuild_process_shim();
+    }
+  });
+
+  // node_modules/underscore/modules/extend.js
+  var extend_default2;
+  var init_extend2 = __esm({
+    "node_modules/underscore/modules/extend.js"() {
+      init_esbuild_process_shim();
+      init_createAssigner2();
+      init_allKeys2();
+      extend_default2 = createAssigner2(allKeys2);
+    }
+  });
+
+  // node_modules/underscore/modules/extendOwn.js
+  var extendOwn_default2;
+  var init_extendOwn2 = __esm({
+    "node_modules/underscore/modules/extendOwn.js"() {
+      init_esbuild_process_shim();
+      init_createAssigner2();
+      init_keys2();
+      extendOwn_default2 = createAssigner2(keys2);
+    }
+  });
+
+  // node_modules/underscore/modules/defaults.js
+  var defaults_default2;
+  var init_defaults2 = __esm({
+    "node_modules/underscore/modules/defaults.js"() {
+      init_esbuild_process_shim();
+      init_createAssigner2();
+      init_allKeys2();
+      defaults_default2 = createAssigner2(allKeys2, true);
+    }
+  });
+
+  // node_modules/underscore/modules/_baseCreate.js
+  function ctor2() {
+    return function() {
+    };
+  }
+  function baseCreate2(prototype) {
+    if (!isObject2(prototype)) return {};
+    if (nativeCreate2) return nativeCreate2(prototype);
+    var Ctor = ctor2();
+    Ctor.prototype = prototype;
+    var result4 = new Ctor();
+    Ctor.prototype = null;
+    return result4;
+  }
+  var init_baseCreate2 = __esm({
+    "node_modules/underscore/modules/_baseCreate.js"() {
+      init_esbuild_process_shim();
+      init_isObject2();
+      init_setup2();
+    }
+  });
+
+  // node_modules/underscore/modules/create.js
+  function create2(prototype, props) {
+    var result4 = baseCreate2(prototype);
+    if (props) extendOwn_default2(result4, props);
+    return result4;
+  }
+  var init_create2 = __esm({
+    "node_modules/underscore/modules/create.js"() {
+      init_esbuild_process_shim();
+      init_baseCreate2();
+      init_extendOwn2();
+    }
+  });
+
+  // node_modules/underscore/modules/clone.js
+  function clone2(obj) {
+    if (!isObject2(obj)) return obj;
+    return isArray_default2(obj) ? obj.slice() : extend_default2({}, obj);
+  }
+  var init_clone2 = __esm({
+    "node_modules/underscore/modules/clone.js"() {
+      init_esbuild_process_shim();
+      init_isObject2();
+      init_isArray2();
+      init_extend2();
+    }
+  });
+
+  // node_modules/underscore/modules/tap.js
+  function tap2(obj, interceptor) {
+    interceptor(obj);
+    return obj;
+  }
+  var init_tap2 = __esm({
+    "node_modules/underscore/modules/tap.js"() {
+      init_esbuild_process_shim();
+    }
+  });
+
+  // node_modules/underscore/modules/toPath.js
+  function toPath3(path) {
+    return isArray_default2(path) ? path : [path];
+  }
+  var init_toPath3 = __esm({
+    "node_modules/underscore/modules/toPath.js"() {
+      init_esbuild_process_shim();
+      init_underscore2();
+      init_isArray2();
+      _5.toPath = toPath3;
+    }
+  });
+
+  // node_modules/underscore/modules/_toPath.js
+  function toPath4(path) {
+    return _5.toPath(path);
+  }
+  var init_toPath4 = __esm({
+    "node_modules/underscore/modules/_toPath.js"() {
+      init_esbuild_process_shim();
+      init_underscore2();
+      init_toPath3();
+    }
+  });
+
+  // node_modules/underscore/modules/_deepGet.js
+  function deepGet2(obj, path) {
+    var length = path.length;
+    for (var i = 0; i < length; i++) {
+      if (obj == null) return void 0;
+      obj = obj[path[i]];
+    }
+    return length ? obj : void 0;
+  }
+  var init_deepGet2 = __esm({
+    "node_modules/underscore/modules/_deepGet.js"() {
+      init_esbuild_process_shim();
+    }
+  });
+
+  // node_modules/underscore/modules/get.js
+  function get2(object3, path, defaultValue) {
+    var value = deepGet2(object3, toPath4(path));
+    return isUndefined2(value) ? defaultValue : value;
+  }
+  var init_get2 = __esm({
+    "node_modules/underscore/modules/get.js"() {
+      init_esbuild_process_shim();
+      init_toPath4();
+      init_deepGet2();
+      init_isUndefined2();
+    }
+  });
+
+  // node_modules/underscore/modules/has.js
+  function has4(obj, path) {
+    path = toPath4(path);
+    var length = path.length;
+    for (var i = 0; i < length; i++) {
+      var key = path[i];
+      if (!has3(obj, key)) return false;
+      obj = obj[key];
+    }
+    return !!length;
+  }
+  var init_has4 = __esm({
+    "node_modules/underscore/modules/has.js"() {
+      init_esbuild_process_shim();
+      init_has3();
+      init_toPath4();
+    }
+  });
+
+  // node_modules/underscore/modules/identity.js
+  function identity2(value) {
+    return value;
+  }
+  var init_identity2 = __esm({
+    "node_modules/underscore/modules/identity.js"() {
+      init_esbuild_process_shim();
+    }
+  });
+
+  // node_modules/underscore/modules/matcher.js
+  function matcher2(attrs) {
+    attrs = extendOwn_default2({}, attrs);
+    return function(obj) {
+      return isMatch2(obj, attrs);
+    };
+  }
+  var init_matcher2 = __esm({
+    "node_modules/underscore/modules/matcher.js"() {
+      init_esbuild_process_shim();
+      init_extendOwn2();
+      init_isMatch2();
+    }
+  });
+
+  // node_modules/underscore/modules/property.js
+  function property2(path) {
+    path = toPath4(path);
+    return function(obj) {
+      return deepGet2(obj, path);
+    };
+  }
+  var init_property2 = __esm({
+    "node_modules/underscore/modules/property.js"() {
+      init_esbuild_process_shim();
+      init_deepGet2();
+      init_toPath4();
+    }
+  });
+
+  // node_modules/underscore/modules/_optimizeCb.js
+  function optimizeCb2(func2, context, argCount) {
+    if (context === void 0) return func2;
+    switch (argCount == null ? 3 : argCount) {
+      case 1:
+        return function(value) {
+          return func2.call(context, value);
+        };
+      // The 2-argument case is omitted because we’re not using it.
+      case 3:
+        return function(value, index, collection) {
+          return func2.call(context, value, index, collection);
+        };
+      case 4:
+        return function(accumulator, value, index, collection) {
+          return func2.call(context, accumulator, value, index, collection);
+        };
+    }
+    return function() {
+      return func2.apply(context, arguments);
+    };
+  }
+  var init_optimizeCb2 = __esm({
+    "node_modules/underscore/modules/_optimizeCb.js"() {
+      init_esbuild_process_shim();
+    }
+  });
+
+  // node_modules/underscore/modules/_baseIteratee.js
+  function baseIteratee2(value, context, argCount) {
+    if (value == null) return identity2;
+    if (isFunction_default2(value)) return optimizeCb2(value, context, argCount);
+    if (isObject2(value) && !isArray_default2(value)) return matcher2(value);
+    return property2(value);
+  }
+  var init_baseIteratee2 = __esm({
+    "node_modules/underscore/modules/_baseIteratee.js"() {
+      init_esbuild_process_shim();
+      init_identity2();
+      init_isFunction2();
+      init_isObject2();
+      init_isArray2();
+      init_matcher2();
+      init_property2();
+      init_optimizeCb2();
+    }
+  });
+
+  // node_modules/underscore/modules/iteratee.js
+  function iteratee2(value, context) {
+    return baseIteratee2(value, context, Infinity);
+  }
+  var init_iteratee2 = __esm({
+    "node_modules/underscore/modules/iteratee.js"() {
+      init_esbuild_process_shim();
+      init_underscore2();
+      init_baseIteratee2();
+      _5.iteratee = iteratee2;
+    }
+  });
+
+  // node_modules/underscore/modules/_cb.js
+  function cb2(value, context, argCount) {
+    if (_5.iteratee !== iteratee2) return _5.iteratee(value, context);
+    return baseIteratee2(value, context, argCount);
+  }
+  var init_cb2 = __esm({
+    "node_modules/underscore/modules/_cb.js"() {
+      init_esbuild_process_shim();
+      init_underscore2();
+      init_baseIteratee2();
+      init_iteratee2();
+    }
+  });
+
+  // node_modules/underscore/modules/mapObject.js
+  function mapObject2(obj, iteratee3, context) {
+    iteratee3 = cb2(iteratee3, context);
+    var _keys = keys2(obj), length = _keys.length, results = {};
+    for (var index = 0; index < length; index++) {
+      var currentKey = _keys[index];
+      results[currentKey] = iteratee3(obj[currentKey], currentKey, obj);
+    }
+    return results;
+  }
+  var init_mapObject2 = __esm({
+    "node_modules/underscore/modules/mapObject.js"() {
+      init_esbuild_process_shim();
+      init_cb2();
+      init_keys2();
+    }
+  });
+
+  // node_modules/underscore/modules/noop.js
+  function noop2() {
+  }
+  var init_noop2 = __esm({
+    "node_modules/underscore/modules/noop.js"() {
+      init_esbuild_process_shim();
+    }
+  });
+
+  // node_modules/underscore/modules/propertyOf.js
+  function propertyOf2(obj) {
+    if (obj == null) return noop2;
+    return function(path) {
+      return get2(obj, path);
+    };
+  }
+  var init_propertyOf2 = __esm({
+    "node_modules/underscore/modules/propertyOf.js"() {
+      init_esbuild_process_shim();
+      init_noop2();
+      init_get2();
+    }
+  });
+
+  // node_modules/underscore/modules/times.js
+  function times2(n, iteratee3, context) {
+    var accum = Array(Math.max(0, n));
+    iteratee3 = optimizeCb2(iteratee3, context, 1);
+    for (var i = 0; i < n; i++) accum[i] = iteratee3(i);
+    return accum;
+  }
+  var init_times2 = __esm({
+    "node_modules/underscore/modules/times.js"() {
+      init_esbuild_process_shim();
+      init_optimizeCb2();
+    }
+  });
+
+  // node_modules/underscore/modules/random.js
+  function random2(min3, max3) {
+    if (max3 == null) {
+      max3 = min3;
+      min3 = 0;
+    }
+    return min3 + Math.floor(Math.random() * (max3 - min3 + 1));
+  }
+  var init_random2 = __esm({
+    "node_modules/underscore/modules/random.js"() {
+      init_esbuild_process_shim();
+    }
+  });
+
+  // node_modules/underscore/modules/now.js
+  var now_default2;
+  var init_now2 = __esm({
+    "node_modules/underscore/modules/now.js"() {
+      init_esbuild_process_shim();
+      now_default2 = Date.now || function() {
+        return (/* @__PURE__ */ new Date()).getTime();
+      };
+    }
+  });
+
+  // node_modules/underscore/modules/_createEscaper.js
+  function createEscaper2(map3) {
+    var escaper = function(match2) {
+      return map3[match2];
+    };
+    var source = "(?:" + keys2(map3).join("|") + ")";
+    var testRegexp = RegExp(source);
+    var replaceRegexp = RegExp(source, "g");
+    return function(string) {
+      string = string == null ? "" : "" + string;
+      return testRegexp.test(string) ? string.replace(replaceRegexp, escaper) : string;
+    };
+  }
+  var init_createEscaper2 = __esm({
+    "node_modules/underscore/modules/_createEscaper.js"() {
+      init_esbuild_process_shim();
+      init_keys2();
+    }
+  });
+
+  // node_modules/underscore/modules/_escapeMap.js
+  var escapeMap_default2;
+  var init_escapeMap2 = __esm({
+    "node_modules/underscore/modules/_escapeMap.js"() {
+      init_esbuild_process_shim();
+      escapeMap_default2 = {
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#x27;",
+        "`": "&#x60;"
+      };
+    }
+  });
+
+  // node_modules/underscore/modules/escape.js
+  var escape_default2;
+  var init_escape2 = __esm({
+    "node_modules/underscore/modules/escape.js"() {
+      init_esbuild_process_shim();
+      init_createEscaper2();
+      init_escapeMap2();
+      escape_default2 = createEscaper2(escapeMap_default2);
+    }
+  });
+
+  // node_modules/underscore/modules/_unescapeMap.js
+  var unescapeMap_default2;
+  var init_unescapeMap2 = __esm({
+    "node_modules/underscore/modules/_unescapeMap.js"() {
+      init_esbuild_process_shim();
+      init_invert2();
+      init_escapeMap2();
+      unescapeMap_default2 = invert2(escapeMap_default2);
+    }
+  });
+
+  // node_modules/underscore/modules/unescape.js
+  var unescape_default2;
+  var init_unescape2 = __esm({
+    "node_modules/underscore/modules/unescape.js"() {
+      init_esbuild_process_shim();
+      init_createEscaper2();
+      init_unescapeMap2();
+      unescape_default2 = createEscaper2(unescapeMap_default2);
+    }
+  });
+
+  // node_modules/underscore/modules/templateSettings.js
+  var templateSettings_default2;
+  var init_templateSettings2 = __esm({
+    "node_modules/underscore/modules/templateSettings.js"() {
+      init_esbuild_process_shim();
+      init_underscore2();
+      templateSettings_default2 = _5.templateSettings = {
+        evaluate: /<%([\s\S]+?)%>/g,
+        interpolate: /<%=([\s\S]+?)%>/g,
+        escape: /<%-([\s\S]+?)%>/g
+      };
+    }
+  });
+
+  // node_modules/underscore/modules/template.js
+  function escapeChar2(match2) {
+    return "\\" + escapes2[match2];
+  }
+  function template2(text, settings, oldSettings) {
+    if (!settings && oldSettings) settings = oldSettings;
+    settings = defaults_default2({}, settings, _5.templateSettings);
+    var matcher3 = RegExp([
+      (settings.escape || noMatch2).source,
+      (settings.interpolate || noMatch2).source,
+      (settings.evaluate || noMatch2).source
+    ].join("|") + "|$", "g");
+    var index = 0;
+    var source = "__p+='";
+    text.replace(matcher3, function(match2, escape, interpolate, evaluate, offset) {
+      source += text.slice(index, offset).replace(escapeRegExp2, escapeChar2);
+      index = offset + match2.length;
+      if (escape) {
+        source += "'+\n((__t=(" + escape + "))==null?'':_.escape(__t))+\n'";
+      } else if (interpolate) {
+        source += "'+\n((__t=(" + interpolate + "))==null?'':__t)+\n'";
+      } else if (evaluate) {
+        source += "';\n" + evaluate + "\n__p+='";
+      }
+      return match2;
+    });
+    source += "';\n";
+    var argument = settings.variable;
+    if (argument) {
+      if (!bareIdentifier2.test(argument)) throw new Error(
+        "variable is not a bare identifier: " + argument
+      );
+    } else {
+      source = "with(obj||{}){\n" + source + "}\n";
+      argument = "obj";
+    }
+    source = "var __t,__p='',__j=Array.prototype.join,print=function(){__p+=__j.call(arguments,'');};\n" + source + "return __p;\n";
+    var render;
+    try {
+      render = new Function(argument, "_", source);
+    } catch (e) {
+      e.source = source;
+      throw e;
+    }
+    var template3 = function(data) {
+      return render.call(this, data, _5);
+    };
+    template3.source = "function(" + argument + "){\n" + source + "}";
+    return template3;
+  }
+  var noMatch2, escapes2, escapeRegExp2, bareIdentifier2;
+  var init_template2 = __esm({
+    "node_modules/underscore/modules/template.js"() {
+      init_esbuild_process_shim();
+      init_defaults2();
+      init_underscore2();
+      init_templateSettings2();
+      noMatch2 = /(.)^/;
+      escapes2 = {
+        "'": "'",
+        "\\": "\\",
+        "\r": "r",
+        "\n": "n",
+        "\u2028": "u2028",
+        "\u2029": "u2029"
+      };
+      escapeRegExp2 = /\\|'|\r|\n|\u2028|\u2029/g;
+      bareIdentifier2 = /^\s*(\w|\$)+\s*$/;
+    }
+  });
+
+  // node_modules/underscore/modules/result.js
+  function result3(obj, path, fallback) {
+    path = toPath4(path);
+    var length = path.length;
+    if (!length) {
+      return isFunction_default2(fallback) ? fallback.call(obj) : fallback;
+    }
+    for (var i = 0; i < length; i++) {
+      var prop = obj == null ? void 0 : obj[path[i]];
+      if (prop === void 0) {
+        prop = fallback;
+        i = length;
+      }
+      obj = isFunction_default2(prop) ? prop.call(obj) : prop;
+    }
+    return obj;
+  }
+  var init_result2 = __esm({
+    "node_modules/underscore/modules/result.js"() {
+      init_esbuild_process_shim();
+      init_isFunction2();
+      init_toPath4();
+    }
+  });
+
+  // node_modules/underscore/modules/uniqueId.js
+  function uniqueId2(prefix) {
+    var id = ++idCounter2 + "";
+    return prefix ? prefix + id : id;
+  }
+  var idCounter2;
+  var init_uniqueId2 = __esm({
+    "node_modules/underscore/modules/uniqueId.js"() {
+      init_esbuild_process_shim();
+      idCounter2 = 0;
+    }
+  });
+
+  // node_modules/underscore/modules/chain.js
+  function chain2(obj) {
+    var instance = _5(obj);
+    instance._chain = true;
+    return instance;
+  }
+  var init_chain2 = __esm({
+    "node_modules/underscore/modules/chain.js"() {
+      init_esbuild_process_shim();
+      init_underscore2();
+    }
+  });
+
+  // node_modules/underscore/modules/_executeBound.js
+  function executeBound2(sourceFunc, boundFunc, context, callingContext, args) {
+    if (!(callingContext instanceof boundFunc)) return sourceFunc.apply(context, args);
+    var self2 = baseCreate2(sourceFunc.prototype);
+    var result4 = sourceFunc.apply(self2, args);
+    if (isObject2(result4)) return result4;
+    return self2;
+  }
+  var init_executeBound2 = __esm({
+    "node_modules/underscore/modules/_executeBound.js"() {
+      init_esbuild_process_shim();
+      init_baseCreate2();
+      init_isObject2();
+    }
+  });
+
+  // node_modules/underscore/modules/partial.js
+  var partial2, partial_default2;
+  var init_partial2 = __esm({
+    "node_modules/underscore/modules/partial.js"() {
+      init_esbuild_process_shim();
+      init_restArguments2();
+      init_executeBound2();
+      init_underscore2();
+      partial2 = restArguments2(function(func2, boundArgs) {
+        var placeholder = partial2.placeholder;
+        var bound = function() {
+          var position = 0, length = boundArgs.length;
+          var args = Array(length);
+          for (var i = 0; i < length; i++) {
+            args[i] = boundArgs[i] === placeholder ? arguments[position++] : boundArgs[i];
+          }
+          while (position < arguments.length) args.push(arguments[position++]);
+          return executeBound2(func2, bound, this, this, args);
+        };
+        return bound;
+      });
+      partial2.placeholder = _5;
+      partial_default2 = partial2;
+    }
+  });
+
+  // node_modules/underscore/modules/bind.js
+  var bind_default2;
+  var init_bind2 = __esm({
+    "node_modules/underscore/modules/bind.js"() {
+      init_esbuild_process_shim();
+      init_restArguments2();
+      init_isFunction2();
+      init_executeBound2();
+      bind_default2 = restArguments2(function(func2, context, args) {
+        if (!isFunction_default2(func2)) throw new TypeError("Bind must be called on a function");
+        var bound = restArguments2(function(callArgs) {
+          return executeBound2(func2, bound, context, this, args.concat(callArgs));
+        });
+        return bound;
+      });
+    }
+  });
+
+  // node_modules/underscore/modules/_isArrayLike.js
+  var isArrayLike_default2;
+  var init_isArrayLike2 = __esm({
+    "node_modules/underscore/modules/_isArrayLike.js"() {
+      init_esbuild_process_shim();
+      init_createSizePropertyCheck2();
+      init_getLength2();
+      isArrayLike_default2 = createSizePropertyCheck2(getLength_default2);
+    }
+  });
+
+  // node_modules/underscore/modules/_flatten.js
+  function flatten3(input, depth, strict) {
+    if (!depth && depth !== 0) depth = Infinity;
+    var output = [], idx = 0, i = 0, length = getLength_default2(input) || 0, stack = [];
+    while (true) {
+      if (i >= length) {
+        if (!stack.length) break;
+        var frame = stack.pop();
+        i = frame.i;
+        input = frame.v;
+        length = getLength_default2(input);
+        continue;
+      }
+      var value = input[i++];
+      if (stack.length >= depth) {
+        output[idx++] = value;
+      } else if (isArrayLike_default2(value) && (isArray_default2(value) || isArguments_default2(value))) {
+        stack.push({ i, v: input });
+        i = 0;
+        input = value;
+        length = getLength_default2(input);
+      } else if (!strict) {
+        output[idx++] = value;
+      }
+    }
+    return output;
+  }
+  var init_flatten3 = __esm({
+    "node_modules/underscore/modules/_flatten.js"() {
+      init_esbuild_process_shim();
+      init_getLength2();
+      init_isArrayLike2();
+      init_isArray2();
+      init_isArguments2();
+    }
+  });
+
+  // node_modules/underscore/modules/bindAll.js
+  var bindAll_default2;
+  var init_bindAll2 = __esm({
+    "node_modules/underscore/modules/bindAll.js"() {
+      init_esbuild_process_shim();
+      init_restArguments2();
+      init_flatten3();
+      init_bind2();
+      bindAll_default2 = restArguments2(function(obj, keys3) {
+        keys3 = flatten3(keys3, false, false);
+        var index = keys3.length;
+        if (index < 1) throw new Error("bindAll must be passed function names");
+        while (index--) {
+          var key = keys3[index];
+          obj[key] = bind_default2(obj[key], obj);
+        }
+        return obj;
+      });
+    }
+  });
+
+  // node_modules/underscore/modules/memoize.js
+  function memoize2(func2, hasher) {
+    var memoize3 = function(key) {
+      var cache = memoize3.cache;
+      var address = "" + (hasher ? hasher.apply(this, arguments) : key);
+      if (!has3(cache, address)) cache[address] = func2.apply(this, arguments);
+      return cache[address];
+    };
+    memoize3.cache = {};
+    return memoize3;
+  }
+  var init_memoize2 = __esm({
+    "node_modules/underscore/modules/memoize.js"() {
+      init_esbuild_process_shim();
+      init_has3();
+    }
+  });
+
+  // node_modules/underscore/modules/delay.js
+  var delay_default2;
+  var init_delay2 = __esm({
+    "node_modules/underscore/modules/delay.js"() {
+      init_esbuild_process_shim();
+      init_restArguments2();
+      delay_default2 = restArguments2(function(func2, wait, args) {
+        return setTimeout(function() {
+          return func2.apply(null, args);
+        }, wait);
+      });
+    }
+  });
+
+  // node_modules/underscore/modules/defer.js
+  var defer_default2;
+  var init_defer2 = __esm({
+    "node_modules/underscore/modules/defer.js"() {
+      init_esbuild_process_shim();
+      init_partial2();
+      init_delay2();
+      init_underscore2();
+      defer_default2 = partial_default2(delay_default2, _5, 1);
+    }
+  });
+
+  // node_modules/underscore/modules/throttle.js
+  function throttle2(func2, wait, options2) {
+    var timeout, context, args, result4;
+    var previous = 0;
+    if (!options2) options2 = {};
+    var later = function() {
+      previous = options2.leading === false ? 0 : now_default2();
+      timeout = null;
+      result4 = func2.apply(context, args);
+      if (!timeout) context = args = null;
+    };
+    var throttled = function() {
+      var _now = now_default2();
+      if (!previous && options2.leading === false) previous = _now;
+      var remaining = wait - (_now - previous);
+      context = this;
+      args = arguments;
+      if (remaining <= 0 || remaining > wait) {
+        if (timeout) {
+          clearTimeout(timeout);
+          timeout = null;
+        }
+        previous = _now;
+        result4 = func2.apply(context, args);
+        if (!timeout) context = args = null;
+      } else if (!timeout && options2.trailing !== false) {
+        timeout = setTimeout(later, remaining);
+      }
+      return result4;
+    };
+    throttled.cancel = function() {
+      clearTimeout(timeout);
+      previous = 0;
+      timeout = context = args = null;
+    };
+    return throttled;
+  }
+  var init_throttle2 = __esm({
+    "node_modules/underscore/modules/throttle.js"() {
+      init_esbuild_process_shim();
+      init_now2();
+    }
+  });
+
+  // node_modules/underscore/modules/debounce.js
+  function debounce2(func2, wait, immediate) {
+    var timeout, previous, args, result4, context;
+    var later = function() {
+      var passed = now_default2() - previous;
+      if (wait > passed) {
+        timeout = setTimeout(later, wait - passed);
+      } else {
+        timeout = null;
+        if (!immediate) result4 = func2.apply(context, args);
+        if (!timeout) args = context = null;
+      }
+    };
+    var debounced = restArguments2(function(_args) {
+      context = this;
+      args = _args;
+      previous = now_default2();
+      if (!timeout) {
+        timeout = setTimeout(later, wait);
+        if (immediate) result4 = func2.apply(context, args);
+      }
+      return result4;
+    });
+    debounced.cancel = function() {
+      clearTimeout(timeout);
+      timeout = args = context = null;
+    };
+    return debounced;
+  }
+  var init_debounce2 = __esm({
+    "node_modules/underscore/modules/debounce.js"() {
+      init_esbuild_process_shim();
+      init_restArguments2();
+      init_now2();
+    }
+  });
+
+  // node_modules/underscore/modules/wrap.js
+  function wrap2(func2, wrapper) {
+    return partial_default2(wrapper, func2);
+  }
+  var init_wrap2 = __esm({
+    "node_modules/underscore/modules/wrap.js"() {
+      init_esbuild_process_shim();
+      init_partial2();
+    }
+  });
+
+  // node_modules/underscore/modules/negate.js
+  function negate2(predicate) {
+    return function() {
+      return !predicate.apply(this, arguments);
+    };
+  }
+  var init_negate2 = __esm({
+    "node_modules/underscore/modules/negate.js"() {
+      init_esbuild_process_shim();
+    }
+  });
+
+  // node_modules/underscore/modules/compose.js
+  function compose2() {
+    var args = arguments;
+    var start = args.length - 1;
+    return function() {
+      var i = start;
+      var result4 = args[start].apply(this, arguments);
+      while (i--) result4 = args[i].call(this, result4);
+      return result4;
+    };
+  }
+  var init_compose2 = __esm({
+    "node_modules/underscore/modules/compose.js"() {
+      init_esbuild_process_shim();
+    }
+  });
+
+  // node_modules/underscore/modules/after.js
+  function after2(times3, func2) {
+    return function() {
+      if (--times3 < 1) {
+        return func2.apply(this, arguments);
+      }
+    };
+  }
+  var init_after2 = __esm({
+    "node_modules/underscore/modules/after.js"() {
+      init_esbuild_process_shim();
+    }
+  });
+
+  // node_modules/underscore/modules/before.js
+  function before2(times3, func2) {
+    var memo;
+    return function() {
+      if (--times3 > 0) {
+        memo = func2.apply(this, arguments);
+      }
+      if (times3 <= 1) func2 = null;
+      return memo;
+    };
+  }
+  var init_before2 = __esm({
+    "node_modules/underscore/modules/before.js"() {
+      init_esbuild_process_shim();
+    }
+  });
+
+  // node_modules/underscore/modules/once.js
+  var once_default2;
+  var init_once2 = __esm({
+    "node_modules/underscore/modules/once.js"() {
+      init_esbuild_process_shim();
+      init_partial2();
+      init_before2();
+      once_default2 = partial_default2(before2, 2);
+    }
+  });
+
+  // node_modules/underscore/modules/findKey.js
+  function findKey2(obj, predicate, context) {
+    predicate = cb2(predicate, context);
+    var _keys = keys2(obj), key;
+    for (var i = 0, length = _keys.length; i < length; i++) {
+      key = _keys[i];
+      if (predicate(obj[key], key, obj)) return key;
+    }
+  }
+  var init_findKey2 = __esm({
+    "node_modules/underscore/modules/findKey.js"() {
+      init_esbuild_process_shim();
+      init_cb2();
+      init_keys2();
+    }
+  });
+
+  // node_modules/underscore/modules/_createPredicateIndexFinder.js
+  function createPredicateIndexFinder2(dir) {
+    return function(array, predicate, context) {
+      predicate = cb2(predicate, context);
+      var length = getLength_default2(array);
+      var index = dir > 0 ? 0 : length - 1;
+      for (; index >= 0 && index < length; index += dir) {
+        if (predicate(array[index], index, array)) return index;
+      }
+      return -1;
+    };
+  }
+  var init_createPredicateIndexFinder2 = __esm({
+    "node_modules/underscore/modules/_createPredicateIndexFinder.js"() {
+      init_esbuild_process_shim();
+      init_cb2();
+      init_getLength2();
+    }
+  });
+
+  // node_modules/underscore/modules/findIndex.js
+  var findIndex_default2;
+  var init_findIndex2 = __esm({
+    "node_modules/underscore/modules/findIndex.js"() {
+      init_esbuild_process_shim();
+      init_createPredicateIndexFinder2();
+      findIndex_default2 = createPredicateIndexFinder2(1);
+    }
+  });
+
+  // node_modules/underscore/modules/findLastIndex.js
+  var findLastIndex_default2;
+  var init_findLastIndex2 = __esm({
+    "node_modules/underscore/modules/findLastIndex.js"() {
+      init_esbuild_process_shim();
+      init_createPredicateIndexFinder2();
+      findLastIndex_default2 = createPredicateIndexFinder2(-1);
+    }
+  });
+
+  // node_modules/underscore/modules/sortedIndex.js
+  function sortedIndex2(array, obj, iteratee3, context) {
+    iteratee3 = cb2(iteratee3, context, 1);
+    var value = iteratee3(obj);
+    var low = 0, high = getLength_default2(array);
+    while (low < high) {
+      var mid = Math.floor((low + high) / 2);
+      if (iteratee3(array[mid]) < value) low = mid + 1;
+      else high = mid;
+    }
+    return low;
+  }
+  var init_sortedIndex2 = __esm({
+    "node_modules/underscore/modules/sortedIndex.js"() {
+      init_esbuild_process_shim();
+      init_cb2();
+      init_getLength2();
+    }
+  });
+
+  // node_modules/underscore/modules/_createIndexFinder.js
+  function createIndexFinder2(dir, predicateFind, sortedIndex3) {
+    return function(array, item, idx) {
+      var i = 0, length = getLength_default2(array);
+      if (typeof idx == "number") {
+        if (dir > 0) {
+          i = idx >= 0 ? idx : Math.max(idx + length, i);
+        } else {
+          length = idx >= 0 ? Math.min(idx + 1, length) : idx + length + 1;
+        }
+      } else if (sortedIndex3 && idx && length) {
+        idx = sortedIndex3(array, item);
+        return array[idx] === item ? idx : -1;
+      }
+      if (item !== item) {
+        idx = predicateFind(slice2.call(array, i, length), isNaN3);
+        return idx >= 0 ? idx + i : -1;
+      }
+      for (idx = dir > 0 ? i : length - 1; idx >= 0 && idx < length; idx += dir) {
+        if (array[idx] === item) return idx;
+      }
+      return -1;
+    };
+  }
+  var init_createIndexFinder2 = __esm({
+    "node_modules/underscore/modules/_createIndexFinder.js"() {
+      init_esbuild_process_shim();
+      init_getLength2();
+      init_setup2();
+      init_isNaN2();
+    }
+  });
+
+  // node_modules/underscore/modules/indexOf.js
+  var indexOf_default2;
+  var init_indexOf2 = __esm({
+    "node_modules/underscore/modules/indexOf.js"() {
+      init_esbuild_process_shim();
+      init_sortedIndex2();
+      init_findIndex2();
+      init_createIndexFinder2();
+      indexOf_default2 = createIndexFinder2(1, findIndex_default2, sortedIndex2);
+    }
+  });
+
+  // node_modules/underscore/modules/lastIndexOf.js
+  var lastIndexOf_default2;
+  var init_lastIndexOf2 = __esm({
+    "node_modules/underscore/modules/lastIndexOf.js"() {
+      init_esbuild_process_shim();
+      init_findLastIndex2();
+      init_createIndexFinder2();
+      lastIndexOf_default2 = createIndexFinder2(-1, findLastIndex_default2);
+    }
+  });
+
+  // node_modules/underscore/modules/find.js
+  function find2(obj, predicate, context) {
+    var keyFinder = isArrayLike_default2(obj) ? findIndex_default2 : findKey2;
+    var key = keyFinder(obj, predicate, context);
+    if (key !== void 0 && key !== -1) return obj[key];
+  }
+  var init_find2 = __esm({
+    "node_modules/underscore/modules/find.js"() {
+      init_esbuild_process_shim();
+      init_isArrayLike2();
+      init_findIndex2();
+      init_findKey2();
+    }
+  });
+
+  // node_modules/underscore/modules/findWhere.js
+  function findWhere2(obj, attrs) {
+    return find2(obj, matcher2(attrs));
+  }
+  var init_findWhere2 = __esm({
+    "node_modules/underscore/modules/findWhere.js"() {
+      init_esbuild_process_shim();
+      init_find2();
+      init_matcher2();
+    }
+  });
+
+  // node_modules/underscore/modules/each.js
+  function each2(obj, iteratee3, context) {
+    iteratee3 = optimizeCb2(iteratee3, context);
+    var i, length;
+    if (isArrayLike_default2(obj)) {
+      for (i = 0, length = obj.length; i < length; i++) {
+        iteratee3(obj[i], i, obj);
+      }
+    } else {
+      var _keys = keys2(obj);
+      for (i = 0, length = _keys.length; i < length; i++) {
+        iteratee3(obj[_keys[i]], _keys[i], obj);
+      }
+    }
+    return obj;
+  }
+  var init_each2 = __esm({
+    "node_modules/underscore/modules/each.js"() {
+      init_esbuild_process_shim();
+      init_optimizeCb2();
+      init_isArrayLike2();
+      init_keys2();
+    }
+  });
+
+  // node_modules/underscore/modules/map.js
+  function map2(obj, iteratee3, context) {
+    iteratee3 = cb2(iteratee3, context);
+    var _keys = !isArrayLike_default2(obj) && keys2(obj), length = (_keys || obj).length, results = Array(length);
+    for (var index = 0; index < length; index++) {
+      var currentKey = _keys ? _keys[index] : index;
+      results[index] = iteratee3(obj[currentKey], currentKey, obj);
+    }
+    return results;
+  }
+  var init_map2 = __esm({
+    "node_modules/underscore/modules/map.js"() {
+      init_esbuild_process_shim();
+      init_cb2();
+      init_isArrayLike2();
+      init_keys2();
+    }
+  });
+
+  // node_modules/underscore/modules/_createReduce.js
+  function createReduce2(dir) {
+    var reducer = function(obj, iteratee3, memo, initial3) {
+      var _keys = !isArrayLike_default2(obj) && keys2(obj), length = (_keys || obj).length, index = dir > 0 ? 0 : length - 1;
+      if (!initial3) {
+        memo = obj[_keys ? _keys[index] : index];
+        index += dir;
+      }
+      for (; index >= 0 && index < length; index += dir) {
+        var currentKey = _keys ? _keys[index] : index;
+        memo = iteratee3(memo, obj[currentKey], currentKey, obj);
+      }
+      return memo;
+    };
+    return function(obj, iteratee3, memo, context) {
+      var initial3 = arguments.length >= 3;
+      return reducer(obj, optimizeCb2(iteratee3, context, 4), memo, initial3);
+    };
+  }
+  var init_createReduce2 = __esm({
+    "node_modules/underscore/modules/_createReduce.js"() {
+      init_esbuild_process_shim();
+      init_isArrayLike2();
+      init_keys2();
+      init_optimizeCb2();
+    }
+  });
+
+  // node_modules/underscore/modules/reduce.js
+  var reduce_default2;
+  var init_reduce2 = __esm({
+    "node_modules/underscore/modules/reduce.js"() {
+      init_esbuild_process_shim();
+      init_createReduce2();
+      reduce_default2 = createReduce2(1);
+    }
+  });
+
+  // node_modules/underscore/modules/reduceRight.js
+  var reduceRight_default2;
+  var init_reduceRight2 = __esm({
+    "node_modules/underscore/modules/reduceRight.js"() {
+      init_esbuild_process_shim();
+      init_createReduce2();
+      reduceRight_default2 = createReduce2(-1);
+    }
+  });
+
+  // node_modules/underscore/modules/filter.js
+  function filter2(obj, predicate, context) {
+    var results = [];
+    predicate = cb2(predicate, context);
+    each2(obj, function(value, index, list) {
+      if (predicate(value, index, list)) results.push(value);
+    });
+    return results;
+  }
+  var init_filter2 = __esm({
+    "node_modules/underscore/modules/filter.js"() {
+      init_esbuild_process_shim();
+      init_cb2();
+      init_each2();
+    }
+  });
+
+  // node_modules/underscore/modules/reject.js
+  function reject2(obj, predicate, context) {
+    return filter2(obj, negate2(cb2(predicate)), context);
+  }
+  var init_reject2 = __esm({
+    "node_modules/underscore/modules/reject.js"() {
+      init_esbuild_process_shim();
+      init_filter2();
+      init_negate2();
+      init_cb2();
+    }
+  });
+
+  // node_modules/underscore/modules/every.js
+  function every2(obj, predicate, context) {
+    predicate = cb2(predicate, context);
+    var _keys = !isArrayLike_default2(obj) && keys2(obj), length = (_keys || obj).length;
+    for (var index = 0; index < length; index++) {
+      var currentKey = _keys ? _keys[index] : index;
+      if (!predicate(obj[currentKey], currentKey, obj)) return false;
+    }
+    return true;
+  }
+  var init_every2 = __esm({
+    "node_modules/underscore/modules/every.js"() {
+      init_esbuild_process_shim();
+      init_cb2();
+      init_isArrayLike2();
+      init_keys2();
+    }
+  });
+
+  // node_modules/underscore/modules/some.js
+  function some2(obj, predicate, context) {
+    predicate = cb2(predicate, context);
+    var _keys = !isArrayLike_default2(obj) && keys2(obj), length = (_keys || obj).length;
+    for (var index = 0; index < length; index++) {
+      var currentKey = _keys ? _keys[index] : index;
+      if (predicate(obj[currentKey], currentKey, obj)) return true;
+    }
+    return false;
+  }
+  var init_some2 = __esm({
+    "node_modules/underscore/modules/some.js"() {
+      init_esbuild_process_shim();
+      init_cb2();
+      init_isArrayLike2();
+      init_keys2();
+    }
+  });
+
+  // node_modules/underscore/modules/contains.js
+  function contains2(obj, item, fromIndex, guard) {
+    if (!isArrayLike_default2(obj)) obj = values2(obj);
+    if (typeof fromIndex != "number" || guard) fromIndex = 0;
+    return indexOf_default2(obj, item, fromIndex) >= 0;
+  }
+  var init_contains2 = __esm({
+    "node_modules/underscore/modules/contains.js"() {
+      init_esbuild_process_shim();
+      init_isArrayLike2();
+      init_values2();
+      init_indexOf2();
+    }
+  });
+
+  // node_modules/underscore/modules/invoke.js
+  var invoke_default2;
+  var init_invoke2 = __esm({
+    "node_modules/underscore/modules/invoke.js"() {
+      init_esbuild_process_shim();
+      init_restArguments2();
+      init_isFunction2();
+      init_map2();
+      init_deepGet2();
+      init_toPath4();
+      invoke_default2 = restArguments2(function(obj, path, args) {
+        var contextPath, func2;
+        if (isFunction_default2(path)) {
+          func2 = path;
+        } else {
+          path = toPath4(path);
+          contextPath = path.slice(0, -1);
+          path = path[path.length - 1];
+        }
+        return map2(obj, function(context) {
+          var method = func2;
+          if (!method) {
+            if (contextPath && contextPath.length) {
+              context = deepGet2(context, contextPath);
+            }
+            if (context == null) return void 0;
+            method = context[path];
+          }
+          return method == null ? method : method.apply(context, args);
+        });
+      });
+    }
+  });
+
+  // node_modules/underscore/modules/pluck.js
+  function pluck2(obj, key) {
+    return map2(obj, property2(key));
+  }
+  var init_pluck2 = __esm({
+    "node_modules/underscore/modules/pluck.js"() {
+      init_esbuild_process_shim();
+      init_map2();
+      init_property2();
+    }
+  });
+
+  // node_modules/underscore/modules/where.js
+  function where2(obj, attrs) {
+    return filter2(obj, matcher2(attrs));
+  }
+  var init_where2 = __esm({
+    "node_modules/underscore/modules/where.js"() {
+      init_esbuild_process_shim();
+      init_filter2();
+      init_matcher2();
+    }
+  });
+
+  // node_modules/underscore/modules/max.js
+  function max2(obj, iteratee3, context) {
+    var result4 = -Infinity, lastComputed = -Infinity, value, computed;
+    if (iteratee3 == null || typeof iteratee3 == "number" && typeof obj[0] != "object" && obj != null) {
+      obj = isArrayLike_default2(obj) ? obj : values2(obj);
+      for (var i = 0, length = obj.length; i < length; i++) {
+        value = obj[i];
+        if (value != null && value > result4) {
+          result4 = value;
+        }
+      }
+    } else {
+      iteratee3 = cb2(iteratee3, context);
+      each2(obj, function(v, index, list) {
+        computed = iteratee3(v, index, list);
+        if (computed > lastComputed || computed === -Infinity && result4 === -Infinity) {
+          result4 = v;
+          lastComputed = computed;
+        }
+      });
+    }
+    return result4;
+  }
+  var init_max2 = __esm({
+    "node_modules/underscore/modules/max.js"() {
+      init_esbuild_process_shim();
+      init_isArrayLike2();
+      init_values2();
+      init_cb2();
+      init_each2();
+    }
+  });
+
+  // node_modules/underscore/modules/min.js
+  function min2(obj, iteratee3, context) {
+    var result4 = Infinity, lastComputed = Infinity, value, computed;
+    if (iteratee3 == null || typeof iteratee3 == "number" && typeof obj[0] != "object" && obj != null) {
+      obj = isArrayLike_default2(obj) ? obj : values2(obj);
+      for (var i = 0, length = obj.length; i < length; i++) {
+        value = obj[i];
+        if (value != null && value < result4) {
+          result4 = value;
+        }
+      }
+    } else {
+      iteratee3 = cb2(iteratee3, context);
+      each2(obj, function(v, index, list) {
+        computed = iteratee3(v, index, list);
+        if (computed < lastComputed || computed === Infinity && result4 === Infinity) {
+          result4 = v;
+          lastComputed = computed;
+        }
+      });
+    }
+    return result4;
+  }
+  var init_min2 = __esm({
+    "node_modules/underscore/modules/min.js"() {
+      init_esbuild_process_shim();
+      init_isArrayLike2();
+      init_values2();
+      init_cb2();
+      init_each2();
+    }
+  });
+
+  // node_modules/underscore/modules/toArray.js
+  function toArray2(obj) {
+    if (!obj) return [];
+    if (isArray_default2(obj)) return slice2.call(obj);
+    if (isString_default2(obj)) {
+      return obj.match(reStrSymbol2);
+    }
+    if (isArrayLike_default2(obj)) return map2(obj, identity2);
+    return values2(obj);
+  }
+  var reStrSymbol2;
+  var init_toArray2 = __esm({
+    "node_modules/underscore/modules/toArray.js"() {
+      init_esbuild_process_shim();
+      init_isArray2();
+      init_setup2();
+      init_isString2();
+      init_isArrayLike2();
+      init_map2();
+      init_identity2();
+      init_values2();
+      reStrSymbol2 = /[^\ud800-\udfff]|[\ud800-\udbff][\udc00-\udfff]|[\ud800-\udfff]/g;
+    }
+  });
+
+  // node_modules/underscore/modules/sample.js
+  function sample2(obj, n, guard) {
+    if (n == null || guard) {
+      if (!isArrayLike_default2(obj)) obj = values2(obj);
+      return obj[random2(obj.length - 1)];
+    }
+    var sample3 = toArray2(obj);
+    var length = getLength_default2(sample3);
+    n = Math.max(Math.min(n, length), 0);
+    var last3 = length - 1;
+    for (var index = 0; index < n; index++) {
+      var rand = random2(index, last3);
+      var temp = sample3[index];
+      sample3[index] = sample3[rand];
+      sample3[rand] = temp;
+    }
+    return sample3.slice(0, n);
+  }
+  var init_sample2 = __esm({
+    "node_modules/underscore/modules/sample.js"() {
+      init_esbuild_process_shim();
+      init_isArrayLike2();
+      init_values2();
+      init_getLength2();
+      init_random2();
+      init_toArray2();
+    }
+  });
+
+  // node_modules/underscore/modules/shuffle.js
+  function shuffle2(obj) {
+    return sample2(obj, Infinity);
+  }
+  var init_shuffle2 = __esm({
+    "node_modules/underscore/modules/shuffle.js"() {
+      init_esbuild_process_shim();
+      init_sample2();
+    }
+  });
+
+  // node_modules/underscore/modules/sortBy.js
+  function sortBy2(obj, iteratee3, context) {
+    var index = 0;
+    iteratee3 = cb2(iteratee3, context);
+    return pluck2(map2(obj, function(value, key, list) {
+      return {
+        value,
+        index: index++,
+        criteria: iteratee3(value, key, list)
+      };
+    }).sort(function(left, right) {
+      var a = left.criteria;
+      var b2 = right.criteria;
+      if (a !== b2) {
+        if (a > b2 || a === void 0) return 1;
+        if (a < b2 || b2 === void 0) return -1;
+      }
+      return left.index - right.index;
+    }), "value");
+  }
+  var init_sortBy2 = __esm({
+    "node_modules/underscore/modules/sortBy.js"() {
+      init_esbuild_process_shim();
+      init_cb2();
+      init_pluck2();
+      init_map2();
+    }
+  });
+
+  // node_modules/underscore/modules/_group.js
+  function group2(behavior, partition) {
+    return function(obj, iteratee3, context) {
+      var result4 = partition ? [[], []] : {};
+      iteratee3 = cb2(iteratee3, context);
+      each2(obj, function(value, index) {
+        var key = iteratee3(value, index, obj);
+        behavior(result4, value, key);
+      });
+      return result4;
+    };
+  }
+  var init_group2 = __esm({
+    "node_modules/underscore/modules/_group.js"() {
+      init_esbuild_process_shim();
+      init_cb2();
+      init_each2();
+    }
+  });
+
+  // node_modules/underscore/modules/groupBy.js
+  var groupBy_default2;
+  var init_groupBy2 = __esm({
+    "node_modules/underscore/modules/groupBy.js"() {
+      init_esbuild_process_shim();
+      init_group2();
+      init_has3();
+      groupBy_default2 = group2(function(result4, value, key) {
+        if (has3(result4, key)) result4[key].push(value);
+        else result4[key] = [value];
+      });
+    }
+  });
+
+  // node_modules/underscore/modules/indexBy.js
+  var indexBy_default2;
+  var init_indexBy2 = __esm({
+    "node_modules/underscore/modules/indexBy.js"() {
+      init_esbuild_process_shim();
+      init_group2();
+      indexBy_default2 = group2(function(result4, value, key) {
+        result4[key] = value;
+      });
+    }
+  });
+
+  // node_modules/underscore/modules/countBy.js
+  var countBy_default2;
+  var init_countBy2 = __esm({
+    "node_modules/underscore/modules/countBy.js"() {
+      init_esbuild_process_shim();
+      init_group2();
+      init_has3();
+      countBy_default2 = group2(function(result4, value, key) {
+        if (has3(result4, key)) result4[key]++;
+        else result4[key] = 1;
+      });
+    }
+  });
+
+  // node_modules/underscore/modules/partition.js
+  var partition_default2;
+  var init_partition2 = __esm({
+    "node_modules/underscore/modules/partition.js"() {
+      init_esbuild_process_shim();
+      init_group2();
+      partition_default2 = group2(function(result4, value, pass) {
+        result4[pass ? 0 : 1].push(value);
+      }, true);
+    }
+  });
+
+  // node_modules/underscore/modules/size.js
+  function size2(obj) {
+    if (obj == null) return 0;
+    return isArrayLike_default2(obj) ? obj.length : keys2(obj).length;
+  }
+  var init_size2 = __esm({
+    "node_modules/underscore/modules/size.js"() {
+      init_esbuild_process_shim();
+      init_isArrayLike2();
+      init_keys2();
+    }
+  });
+
+  // node_modules/underscore/modules/_keyInObj.js
+  function keyInObj2(value, key, obj) {
+    return key in obj;
+  }
+  var init_keyInObj2 = __esm({
+    "node_modules/underscore/modules/_keyInObj.js"() {
+      init_esbuild_process_shim();
+    }
+  });
+
+  // node_modules/underscore/modules/pick.js
+  var pick_default2;
+  var init_pick2 = __esm({
+    "node_modules/underscore/modules/pick.js"() {
+      init_esbuild_process_shim();
+      init_restArguments2();
+      init_isFunction2();
+      init_optimizeCb2();
+      init_allKeys2();
+      init_keyInObj2();
+      init_flatten3();
+      pick_default2 = restArguments2(function(obj, keys3) {
+        var result4 = {}, iteratee3 = keys3[0];
+        if (obj == null) return result4;
+        if (isFunction_default2(iteratee3)) {
+          if (keys3.length > 1) iteratee3 = optimizeCb2(iteratee3, keys3[1]);
+          keys3 = allKeys2(obj);
+        } else {
+          iteratee3 = keyInObj2;
+          keys3 = flatten3(keys3, false, false);
+          obj = Object(obj);
+        }
+        for (var i = 0, length = keys3.length; i < length; i++) {
+          var key = keys3[i];
+          var value = obj[key];
+          if (iteratee3(value, key, obj)) result4[key] = value;
+        }
+        return result4;
+      });
+    }
+  });
+
+  // node_modules/underscore/modules/omit.js
+  var omit_default2;
+  var init_omit2 = __esm({
+    "node_modules/underscore/modules/omit.js"() {
+      init_esbuild_process_shim();
+      init_restArguments2();
+      init_isFunction2();
+      init_negate2();
+      init_map2();
+      init_flatten3();
+      init_contains2();
+      init_pick2();
+      omit_default2 = restArguments2(function(obj, keys3) {
+        var iteratee3 = keys3[0], context;
+        if (isFunction_default2(iteratee3)) {
+          iteratee3 = negate2(iteratee3);
+          if (keys3.length > 1) context = keys3[1];
+        } else {
+          keys3 = map2(flatten3(keys3, false, false), String);
+          iteratee3 = function(value, key) {
+            return !contains2(keys3, key);
+          };
+        }
+        return pick_default2(obj, iteratee3, context);
+      });
+    }
+  });
+
+  // node_modules/underscore/modules/initial.js
+  function initial2(array, n, guard) {
+    return slice2.call(array, 0, Math.max(0, array.length - (n == null || guard ? 1 : n)));
+  }
+  var init_initial2 = __esm({
+    "node_modules/underscore/modules/initial.js"() {
+      init_esbuild_process_shim();
+      init_setup2();
+    }
+  });
+
+  // node_modules/underscore/modules/first.js
+  function first2(array, n, guard) {
+    if (array == null || array.length < 1) return n == null || guard ? void 0 : [];
+    if (n == null || guard) return array[0];
+    return initial2(array, array.length - n);
+  }
+  var init_first2 = __esm({
+    "node_modules/underscore/modules/first.js"() {
+      init_esbuild_process_shim();
+      init_initial2();
+    }
+  });
+
+  // node_modules/underscore/modules/rest.js
+  function rest2(array, n, guard) {
+    return slice2.call(array, n == null || guard ? 1 : n);
+  }
+  var init_rest2 = __esm({
+    "node_modules/underscore/modules/rest.js"() {
+      init_esbuild_process_shim();
+      init_setup2();
+    }
+  });
+
+  // node_modules/underscore/modules/last.js
+  function last2(array, n, guard) {
+    if (array == null || array.length < 1) return n == null || guard ? void 0 : [];
+    if (n == null || guard) return array[array.length - 1];
+    return rest2(array, Math.max(0, array.length - n));
+  }
+  var init_last2 = __esm({
+    "node_modules/underscore/modules/last.js"() {
+      init_esbuild_process_shim();
+      init_rest2();
+    }
+  });
+
+  // node_modules/underscore/modules/compact.js
+  function compact2(array) {
+    return filter2(array, Boolean);
+  }
+  var init_compact2 = __esm({
+    "node_modules/underscore/modules/compact.js"() {
+      init_esbuild_process_shim();
+      init_filter2();
+    }
+  });
+
+  // node_modules/underscore/modules/flatten.js
+  function flatten4(array, depth) {
+    return flatten3(array, depth, false);
+  }
+  var init_flatten4 = __esm({
+    "node_modules/underscore/modules/flatten.js"() {
+      init_esbuild_process_shim();
+      init_flatten3();
+    }
+  });
+
+  // node_modules/underscore/modules/difference.js
+  var difference_default2;
+  var init_difference2 = __esm({
+    "node_modules/underscore/modules/difference.js"() {
+      init_esbuild_process_shim();
+      init_restArguments2();
+      init_flatten3();
+      init_filter2();
+      init_contains2();
+      difference_default2 = restArguments2(function(array, rest3) {
+        rest3 = flatten3(rest3, true, true);
+        return filter2(array, function(value) {
+          return !contains2(rest3, value);
+        });
+      });
+    }
+  });
+
+  // node_modules/underscore/modules/without.js
+  var without_default2;
+  var init_without2 = __esm({
+    "node_modules/underscore/modules/without.js"() {
+      init_esbuild_process_shim();
+      init_restArguments2();
+      init_difference2();
+      without_default2 = restArguments2(function(array, otherArrays) {
+        return difference_default2(array, otherArrays);
+      });
+    }
+  });
+
+  // node_modules/underscore/modules/uniq.js
+  function uniq2(array, isSorted, iteratee3, context) {
+    if (!isBoolean2(isSorted)) {
+      context = iteratee3;
+      iteratee3 = isSorted;
+      isSorted = false;
+    }
+    if (iteratee3 != null) iteratee3 = cb2(iteratee3, context);
+    var result4 = [];
+    var seen = [];
+    for (var i = 0, length = getLength_default2(array); i < length; i++) {
+      var value = array[i], computed = iteratee3 ? iteratee3(value, i, array) : value;
+      if (isSorted && !iteratee3) {
+        if (!i || seen !== computed) result4.push(value);
+        seen = computed;
+      } else if (iteratee3) {
+        if (!contains2(seen, computed)) {
+          seen.push(computed);
+          result4.push(value);
+        }
+      } else if (!contains2(result4, value)) {
+        result4.push(value);
+      }
+    }
+    return result4;
+  }
+  var init_uniq2 = __esm({
+    "node_modules/underscore/modules/uniq.js"() {
+      init_esbuild_process_shim();
+      init_isBoolean2();
+      init_cb2();
+      init_getLength2();
+      init_contains2();
+    }
+  });
+
+  // node_modules/underscore/modules/union.js
+  var union_default2;
+  var init_union2 = __esm({
+    "node_modules/underscore/modules/union.js"() {
+      init_esbuild_process_shim();
+      init_restArguments2();
+      init_uniq2();
+      init_flatten3();
+      union_default2 = restArguments2(function(arrays) {
+        return uniq2(flatten3(arrays, true, true));
+      });
+    }
+  });
+
+  // node_modules/underscore/modules/intersection.js
+  function intersection2(array) {
+    var result4 = [];
+    var argsLength = arguments.length;
+    for (var i = 0, length = getLength_default2(array); i < length; i++) {
+      var item = array[i];
+      if (contains2(result4, item)) continue;
+      var j;
+      for (j = 1; j < argsLength; j++) {
+        if (!contains2(arguments[j], item)) break;
+      }
+      if (j === argsLength) result4.push(item);
+    }
+    return result4;
+  }
+  var init_intersection2 = __esm({
+    "node_modules/underscore/modules/intersection.js"() {
+      init_esbuild_process_shim();
+      init_getLength2();
+      init_contains2();
+    }
+  });
+
+  // node_modules/underscore/modules/unzip.js
+  function unzip2(array) {
+    var length = array && max2(array, getLength_default2).length || 0;
+    var result4 = Array(length);
+    for (var index = 0; index < length; index++) {
+      result4[index] = pluck2(array, index);
+    }
+    return result4;
+  }
+  var init_unzip2 = __esm({
+    "node_modules/underscore/modules/unzip.js"() {
+      init_esbuild_process_shim();
+      init_max2();
+      init_getLength2();
+      init_pluck2();
+    }
+  });
+
+  // node_modules/underscore/modules/zip.js
+  var zip_default2;
+  var init_zip2 = __esm({
+    "node_modules/underscore/modules/zip.js"() {
+      init_esbuild_process_shim();
+      init_restArguments2();
+      init_unzip2();
+      zip_default2 = restArguments2(unzip2);
+    }
+  });
+
+  // node_modules/underscore/modules/object.js
+  function object2(list, values3) {
+    var result4 = {};
+    for (var i = 0, length = getLength_default2(list); i < length; i++) {
+      if (values3) {
+        result4[list[i]] = values3[i];
+      } else {
+        result4[list[i][0]] = list[i][1];
+      }
+    }
+    return result4;
+  }
+  var init_object2 = __esm({
+    "node_modules/underscore/modules/object.js"() {
+      init_esbuild_process_shim();
+      init_getLength2();
+    }
+  });
+
+  // node_modules/underscore/modules/range.js
+  function range2(start, stop, step) {
+    if (stop == null) {
+      stop = start || 0;
+      start = 0;
+    }
+    if (!step) {
+      step = stop < start ? -1 : 1;
+    }
+    var length = Math.max(Math.ceil((stop - start) / step), 0);
+    var range3 = Array(length);
+    for (var idx = 0; idx < length; idx++, start += step) {
+      range3[idx] = start;
+    }
+    return range3;
+  }
+  var init_range2 = __esm({
+    "node_modules/underscore/modules/range.js"() {
+      init_esbuild_process_shim();
+    }
+  });
+
+  // node_modules/underscore/modules/chunk.js
+  function chunk2(array, count) {
+    if (count == null || count < 1) return [];
+    var result4 = [];
+    var i = 0, length = array.length;
+    while (i < length) {
+      result4.push(slice2.call(array, i, i += count));
+    }
+    return result4;
+  }
+  var init_chunk2 = __esm({
+    "node_modules/underscore/modules/chunk.js"() {
+      init_esbuild_process_shim();
+      init_setup2();
+    }
+  });
+
+  // node_modules/underscore/modules/_chainResult.js
+  function chainResult2(instance, obj) {
+    return instance._chain ? _5(obj).chain() : obj;
+  }
+  var init_chainResult2 = __esm({
+    "node_modules/underscore/modules/_chainResult.js"() {
+      init_esbuild_process_shim();
+      init_underscore2();
+    }
+  });
+
+  // node_modules/underscore/modules/mixin.js
+  function mixin2(obj) {
+    each2(functions2(obj), function(name) {
+      var func2 = _5[name] = obj[name];
+      _5.prototype[name] = function() {
+        var args = [this._wrapped];
+        push2.apply(args, arguments);
+        return chainResult2(this, func2.apply(_5, args));
+      };
+    });
+    return _5;
+  }
+  var init_mixin2 = __esm({
+    "node_modules/underscore/modules/mixin.js"() {
+      init_esbuild_process_shim();
+      init_underscore2();
+      init_each2();
+      init_functions2();
+      init_setup2();
+      init_chainResult2();
+    }
+  });
+
+  // node_modules/underscore/modules/underscore-array-methods.js
+  var underscore_array_methods_default2;
+  var init_underscore_array_methods2 = __esm({
+    "node_modules/underscore/modules/underscore-array-methods.js"() {
+      init_esbuild_process_shim();
+      init_underscore2();
+      init_each2();
+      init_setup2();
+      init_chainResult2();
+      each2(["pop", "push", "reverse", "shift", "sort", "splice", "unshift"], function(name) {
+        var method = ArrayProto2[name];
+        _5.prototype[name] = function() {
+          var obj = this._wrapped;
+          if (obj != null) {
+            method.apply(obj, arguments);
+            if ((name === "shift" || name === "splice") && obj.length === 0) {
+              delete obj[0];
+            }
+          }
+          return chainResult2(this, obj);
+        };
+      });
+      each2(["concat", "join", "slice"], function(name) {
+        var method = ArrayProto2[name];
+        _5.prototype[name] = function() {
+          var obj = this._wrapped;
+          if (obj != null) obj = method.apply(obj, arguments);
+          return chainResult2(this, obj);
+        };
+      });
+      underscore_array_methods_default2 = _5;
+    }
+  });
+
+  // node_modules/underscore/modules/index.js
+  var modules_exports2 = {};
+  __export(modules_exports2, {
+    VERSION: () => VERSION2,
+    after: () => after2,
+    all: () => every2,
+    allKeys: () => allKeys2,
+    any: () => some2,
+    assign: () => extendOwn_default2,
+    before: () => before2,
+    bind: () => bind_default2,
+    bindAll: () => bindAll_default2,
+    chain: () => chain2,
+    chunk: () => chunk2,
+    clone: () => clone2,
+    collect: () => map2,
+    compact: () => compact2,
+    compose: () => compose2,
+    constant: () => constant2,
+    contains: () => contains2,
+    countBy: () => countBy_default2,
+    create: () => create2,
+    debounce: () => debounce2,
+    default: () => underscore_array_methods_default2,
+    defaults: () => defaults_default2,
+    defer: () => defer_default2,
+    delay: () => delay_default2,
+    detect: () => find2,
+    difference: () => difference_default2,
+    drop: () => rest2,
+    each: () => each2,
+    escape: () => escape_default2,
+    every: () => every2,
+    extend: () => extend_default2,
+    extendOwn: () => extendOwn_default2,
+    filter: () => filter2,
+    find: () => find2,
+    findIndex: () => findIndex_default2,
+    findKey: () => findKey2,
+    findLastIndex: () => findLastIndex_default2,
+    findWhere: () => findWhere2,
+    first: () => first2,
+    flatten: () => flatten4,
+    foldl: () => reduce_default2,
+    foldr: () => reduceRight_default2,
+    forEach: () => each2,
+    functions: () => functions2,
+    get: () => get2,
+    groupBy: () => groupBy_default2,
+    has: () => has4,
+    head: () => first2,
+    identity: () => identity2,
+    include: () => contains2,
+    includes: () => contains2,
+    indexBy: () => indexBy_default2,
+    indexOf: () => indexOf_default2,
+    initial: () => initial2,
+    inject: () => reduce_default2,
+    intersection: () => intersection2,
+    invert: () => invert2,
+    invoke: () => invoke_default2,
+    isArguments: () => isArguments_default2,
+    isArray: () => isArray_default2,
+    isArrayBuffer: () => isArrayBuffer_default2,
+    isBoolean: () => isBoolean2,
+    isDataView: () => isDataView_default2,
+    isDate: () => isDate_default2,
+    isElement: () => isElement2,
+    isEmpty: () => isEmpty2,
+    isEqual: () => isEqual2,
+    isError: () => isError_default2,
+    isFinite: () => isFinite3,
+    isFunction: () => isFunction_default2,
+    isMap: () => isMap_default2,
+    isMatch: () => isMatch2,
+    isNaN: () => isNaN3,
+    isNull: () => isNull2,
+    isNumber: () => isNumber_default2,
+    isObject: () => isObject2,
+    isRegExp: () => isRegExp_default2,
+    isSet: () => isSet_default2,
+    isString: () => isString_default2,
+    isSymbol: () => isSymbol_default2,
+    isTypedArray: () => isTypedArray_default2,
+    isUndefined: () => isUndefined2,
+    isWeakMap: () => isWeakMap_default2,
+    isWeakSet: () => isWeakSet_default2,
+    iteratee: () => iteratee2,
+    keys: () => keys2,
+    last: () => last2,
+    lastIndexOf: () => lastIndexOf_default2,
+    map: () => map2,
+    mapObject: () => mapObject2,
+    matcher: () => matcher2,
+    matches: () => matcher2,
+    max: () => max2,
+    memoize: () => memoize2,
+    methods: () => functions2,
+    min: () => min2,
+    mixin: () => mixin2,
+    negate: () => negate2,
+    noop: () => noop2,
+    now: () => now_default2,
+    object: () => object2,
+    omit: () => omit_default2,
+    once: () => once_default2,
+    pairs: () => pairs2,
+    partial: () => partial_default2,
+    partition: () => partition_default2,
+    pick: () => pick_default2,
+    pluck: () => pluck2,
+    property: () => property2,
+    propertyOf: () => propertyOf2,
+    random: () => random2,
+    range: () => range2,
+    reduce: () => reduce_default2,
+    reduceRight: () => reduceRight_default2,
+    reject: () => reject2,
+    rest: () => rest2,
+    restArguments: () => restArguments2,
+    result: () => result3,
+    sample: () => sample2,
+    select: () => filter2,
+    shuffle: () => shuffle2,
+    size: () => size2,
+    some: () => some2,
+    sortBy: () => sortBy2,
+    sortedIndex: () => sortedIndex2,
+    tail: () => rest2,
+    take: () => first2,
+    tap: () => tap2,
+    template: () => template2,
+    templateSettings: () => templateSettings_default2,
+    throttle: () => throttle2,
+    times: () => times2,
+    toArray: () => toArray2,
+    toPath: () => toPath3,
+    transpose: () => unzip2,
+    unescape: () => unescape_default2,
+    union: () => union_default2,
+    uniq: () => uniq2,
+    unique: () => uniq2,
+    uniqueId: () => uniqueId2,
+    unzip: () => unzip2,
+    values: () => values2,
+    where: () => where2,
+    without: () => without_default2,
+    wrap: () => wrap2,
+    zip: () => zip_default2
+  });
+  var init_modules2 = __esm({
+    "node_modules/underscore/modules/index.js"() {
+      init_esbuild_process_shim();
+      init_setup2();
+      init_restArguments2();
+      init_isObject2();
+      init_isNull2();
+      init_isUndefined2();
+      init_isBoolean2();
+      init_isElement2();
+      init_isString2();
+      init_isNumber2();
+      init_isDate2();
+      init_isRegExp2();
+      init_isError2();
+      init_isSymbol2();
+      init_isArrayBuffer2();
+      init_isDataView2();
+      init_isArray2();
+      init_isFunction2();
+      init_isArguments2();
+      init_isFinite2();
+      init_isNaN2();
+      init_isTypedArray2();
+      init_isEmpty2();
+      init_isMatch2();
+      init_isEqual2();
+      init_isMap2();
+      init_isWeakMap2();
+      init_isSet2();
+      init_isWeakSet2();
+      init_keys2();
+      init_allKeys2();
+      init_values2();
+      init_pairs2();
+      init_invert2();
+      init_functions2();
+      init_extend2();
+      init_extendOwn2();
+      init_defaults2();
+      init_create2();
+      init_clone2();
+      init_tap2();
+      init_get2();
+      init_has4();
+      init_mapObject2();
+      init_identity2();
+      init_constant2();
+      init_noop2();
+      init_toPath3();
+      init_property2();
+      init_propertyOf2();
+      init_matcher2();
+      init_times2();
+      init_random2();
+      init_now2();
+      init_escape2();
+      init_unescape2();
+      init_templateSettings2();
+      init_template2();
+      init_result2();
+      init_uniqueId2();
+      init_chain2();
+      init_iteratee2();
+      init_partial2();
+      init_bind2();
+      init_bindAll2();
+      init_memoize2();
+      init_delay2();
+      init_defer2();
+      init_throttle2();
+      init_debounce2();
+      init_wrap2();
+      init_negate2();
+      init_compose2();
+      init_after2();
+      init_before2();
+      init_once2();
+      init_findKey2();
+      init_findIndex2();
+      init_findLastIndex2();
+      init_sortedIndex2();
+      init_indexOf2();
+      init_lastIndexOf2();
+      init_find2();
+      init_findWhere2();
+      init_each2();
+      init_map2();
+      init_reduce2();
+      init_reduceRight2();
+      init_filter2();
+      init_reject2();
+      init_every2();
+      init_some2();
+      init_contains2();
+      init_invoke2();
+      init_pluck2();
+      init_where2();
+      init_max2();
+      init_min2();
+      init_shuffle2();
+      init_sample2();
+      init_sortBy2();
+      init_groupBy2();
+      init_indexBy2();
+      init_countBy2();
+      init_partition2();
+      init_toArray2();
+      init_size2();
+      init_pick2();
+      init_omit2();
+      init_first2();
+      init_initial2();
+      init_last2();
+      init_rest2();
+      init_compact2();
+      init_flatten4();
+      init_without2();
+      init_uniq2();
+      init_union2();
+      init_intersection2();
+      init_difference2();
+      init_unzip2();
+      init_zip2();
+      init_object2();
+      init_range2();
+      init_chunk2();
+      init_mixin2();
+      init_underscore_array_methods2();
+    }
+  });
+
+  // node_modules/underscore/modules/index-default.js
+  var _6, index_default_default2;
+  var init_index_default2 = __esm({
+    "node_modules/underscore/modules/index-default.js"() {
+      init_esbuild_process_shim();
+      init_modules2();
+      init_modules2();
+      _6 = mixin2(modules_exports2);
+      _6._ = _6;
+      index_default_default2 = _6;
+    }
+  });
+
+  // node_modules/underscore/modules/index-all.js
+  var index_all_exports2 = {};
+  __export(index_all_exports2, {
+    VERSION: () => VERSION2,
+    after: () => after2,
+    all: () => every2,
+    allKeys: () => allKeys2,
+    any: () => some2,
+    assign: () => extendOwn_default2,
+    before: () => before2,
+    bind: () => bind_default2,
+    bindAll: () => bindAll_default2,
+    chain: () => chain2,
+    chunk: () => chunk2,
+    clone: () => clone2,
+    collect: () => map2,
+    compact: () => compact2,
+    compose: () => compose2,
+    constant: () => constant2,
+    contains: () => contains2,
+    countBy: () => countBy_default2,
+    create: () => create2,
+    debounce: () => debounce2,
+    default: () => index_default_default2,
+    defaults: () => defaults_default2,
+    defer: () => defer_default2,
+    delay: () => delay_default2,
+    detect: () => find2,
+    difference: () => difference_default2,
+    drop: () => rest2,
+    each: () => each2,
+    escape: () => escape_default2,
+    every: () => every2,
+    extend: () => extend_default2,
+    extendOwn: () => extendOwn_default2,
+    filter: () => filter2,
+    find: () => find2,
+    findIndex: () => findIndex_default2,
+    findKey: () => findKey2,
+    findLastIndex: () => findLastIndex_default2,
+    findWhere: () => findWhere2,
+    first: () => first2,
+    flatten: () => flatten4,
+    foldl: () => reduce_default2,
+    foldr: () => reduceRight_default2,
+    forEach: () => each2,
+    functions: () => functions2,
+    get: () => get2,
+    groupBy: () => groupBy_default2,
+    has: () => has4,
+    head: () => first2,
+    identity: () => identity2,
+    include: () => contains2,
+    includes: () => contains2,
+    indexBy: () => indexBy_default2,
+    indexOf: () => indexOf_default2,
+    initial: () => initial2,
+    inject: () => reduce_default2,
+    intersection: () => intersection2,
+    invert: () => invert2,
+    invoke: () => invoke_default2,
+    isArguments: () => isArguments_default2,
+    isArray: () => isArray_default2,
+    isArrayBuffer: () => isArrayBuffer_default2,
+    isBoolean: () => isBoolean2,
+    isDataView: () => isDataView_default2,
+    isDate: () => isDate_default2,
+    isElement: () => isElement2,
+    isEmpty: () => isEmpty2,
+    isEqual: () => isEqual2,
+    isError: () => isError_default2,
+    isFinite: () => isFinite3,
+    isFunction: () => isFunction_default2,
+    isMap: () => isMap_default2,
+    isMatch: () => isMatch2,
+    isNaN: () => isNaN3,
+    isNull: () => isNull2,
+    isNumber: () => isNumber_default2,
+    isObject: () => isObject2,
+    isRegExp: () => isRegExp_default2,
+    isSet: () => isSet_default2,
+    isString: () => isString_default2,
+    isSymbol: () => isSymbol_default2,
+    isTypedArray: () => isTypedArray_default2,
+    isUndefined: () => isUndefined2,
+    isWeakMap: () => isWeakMap_default2,
+    isWeakSet: () => isWeakSet_default2,
+    iteratee: () => iteratee2,
+    keys: () => keys2,
+    last: () => last2,
+    lastIndexOf: () => lastIndexOf_default2,
+    map: () => map2,
+    mapObject: () => mapObject2,
+    matcher: () => matcher2,
+    matches: () => matcher2,
+    max: () => max2,
+    memoize: () => memoize2,
+    methods: () => functions2,
+    min: () => min2,
+    mixin: () => mixin2,
+    negate: () => negate2,
+    noop: () => noop2,
+    now: () => now_default2,
+    object: () => object2,
+    omit: () => omit_default2,
+    once: () => once_default2,
+    pairs: () => pairs2,
+    partial: () => partial_default2,
+    partition: () => partition_default2,
+    pick: () => pick_default2,
+    pluck: () => pluck2,
+    property: () => property2,
+    propertyOf: () => propertyOf2,
+    random: () => random2,
+    range: () => range2,
+    reduce: () => reduce_default2,
+    reduceRight: () => reduceRight_default2,
+    reject: () => reject2,
+    rest: () => rest2,
+    restArguments: () => restArguments2,
+    result: () => result3,
+    sample: () => sample2,
+    select: () => filter2,
+    shuffle: () => shuffle2,
+    size: () => size2,
+    some: () => some2,
+    sortBy: () => sortBy2,
+    sortedIndex: () => sortedIndex2,
+    tail: () => rest2,
+    take: () => first2,
+    tap: () => tap2,
+    template: () => template2,
+    templateSettings: () => templateSettings_default2,
+    throttle: () => throttle2,
+    times: () => times2,
+    toArray: () => toArray2,
+    toPath: () => toPath3,
+    transpose: () => unzip2,
+    unescape: () => unescape_default2,
+    union: () => union_default2,
+    uniq: () => uniq2,
+    unique: () => uniq2,
+    uniqueId: () => uniqueId2,
+    unzip: () => unzip2,
+    values: () => values2,
+    where: () => where2,
+    without: () => without_default2,
+    wrap: () => wrap2,
+    zip: () => zip_default2
+  });
+  var init_index_all2 = __esm({
+    "node_modules/underscore/modules/index-all.js"() {
+      init_esbuild_process_shim();
+      init_index_default2();
+      init_modules2();
+    }
+  });
+
+  // node_modules/underscore-plus/lib/underscore-plus.js
+  var require_underscore_plus2 = __commonJS({
+    "node_modules/underscore-plus/lib/underscore-plus.js"(exports, module) {
+      init_esbuild_process_shim();
+      (function() {
+        var isEqual3, isPlainObject, macModifierKeyMap, nonMacModifierKeyMap, plus, shiftKeyMap, splitKeyPath, _9, __slice = [].slice;
+        _9 = (init_index_all2(), __toCommonJS(index_all_exports2));
+        macModifierKeyMap = {
+          cmd: "\u2318",
+          ctrl: "\u2303",
+          alt: "\u2325",
+          option: "\u2325",
+          shift: "\u21E7",
+          enter: "\u23CE",
+          left: "\u2190",
+          right: "\u2192",
+          up: "\u2191",
+          down: "\u2193"
+        };
+        nonMacModifierKeyMap = {
+          cmd: "Cmd",
+          ctrl: "Ctrl",
+          alt: "Alt",
+          option: "Alt",
+          shift: "Shift",
+          enter: "Enter",
+          left: "Left",
+          right: "Right",
+          up: "Up",
+          down: "Down"
+        };
+        shiftKeyMap = {
+          "~": "`",
+          "_": "-",
+          "+": "=",
+          "|": "\\",
+          "{": "[",
+          "}": "]",
+          ":": ";",
+          '"': "'",
+          "<": ",",
+          ">": ".",
+          "?": "/"
+        };
+        splitKeyPath = function(keyPath) {
+          var char, i, keyPathArray, startIndex, _i, _len;
+          startIndex = 0;
+          keyPathArray = [];
+          if (keyPath == null) {
+            return keyPathArray;
+          }
+          for (i = _i = 0, _len = keyPath.length; _i < _len; i = ++_i) {
+            char = keyPath[i];
+            if (char === "." && (i === 0 || keyPath[i - 1] !== "\\")) {
+              keyPathArray.push(keyPath.substring(startIndex, i));
+              startIndex = i + 1;
+            }
+          }
+          keyPathArray.push(keyPath.substr(startIndex, keyPath.length));
+          return keyPathArray;
+        };
+        isPlainObject = function(value) {
+          return _9.isObject(value) && !_9.isArray(value);
+        };
+        plus = {
+          adviseBefore: function(object3, methodName, advice) {
+            var original;
+            original = object3[methodName];
+            return object3[methodName] = function() {
+              var args;
+              args = 1 <= arguments.length ? __slice.call(arguments, 0) : [];
+              if (advice.apply(this, args) !== false) {
+                return original.apply(this, args);
+              }
+            };
+          },
+          camelize: function(string) {
+            if (string) {
+              return string.replace(/[_-]+(\w)/g, function(m) {
+                return m[1].toUpperCase();
+              });
+            } else {
+              return "";
+            }
+          },
+          capitalize: function(word) {
+            if (!word) {
+              return "";
+            }
+            if (word.toLowerCase() === "github") {
+              return "GitHub";
+            } else {
+              return word[0].toUpperCase() + word.slice(1);
+            }
+          },
+          compactObject: function(object3) {
+            var key, newObject, value;
+            newObject = {};
+            for (key in object3) {
+              value = object3[key];
+              if (value != null) {
+                newObject[key] = value;
+              }
+            }
+            return newObject;
+          },
+          dasherize: function(string) {
+            if (!string) {
+              return "";
+            }
+            string = string[0].toLowerCase() + string.slice(1);
+            return string.replace(/([A-Z])|(_)/g, function(m, letter) {
+              if (letter) {
+                return "-" + letter.toLowerCase();
+              } else {
+                return "-";
+              }
+            });
+          },
+          deepClone: function(object3) {
+            if (_9.isArray(object3)) {
+              return object3.map(function(value) {
+                return plus.deepClone(value);
+              });
+            } else if (_9.isObject(object3) && !_9.isFunction(object3)) {
+              return plus.mapObject(object3, /* @__PURE__ */ (function(_this) {
+                return function(key, value) {
+                  return [key, plus.deepClone(value)];
+                };
+              })(this));
+            } else {
+              return object3;
+            }
+          },
+          deepExtend: function(target) {
+            var i, key, object3, result4, _i, _len, _ref;
+            result4 = target;
+            i = 0;
+            while (++i < arguments.length) {
+              object3 = arguments[i];
+              if (isPlainObject(result4) && isPlainObject(object3)) {
+                _ref = Object.keys(object3);
+                for (_i = 0, _len = _ref.length; _i < _len; _i++) {
+                  key = _ref[_i];
+                  result4[key] = plus.deepExtend(result4[key], object3[key]);
+                }
+              } else {
+                result4 = plus.deepClone(object3);
+              }
+            }
+            return result4;
+          },
+          deepContains: function(array, target) {
+            var object3, _i, _len;
+            if (array == null) {
+              return false;
+            }
+            for (_i = 0, _len = array.length; _i < _len; _i++) {
+              object3 = array[_i];
+              if (_9.isEqual(object3, target)) {
+                return true;
+              }
+            }
+            return false;
+          },
+          endsWith: function(string, suffix) {
+            if (suffix == null) {
+              suffix = "";
+            }
+            if (string) {
+              return string.indexOf(suffix, string.length - suffix.length) !== -1;
+            } else {
+              return false;
+            }
+          },
+          escapeAttribute: function(string) {
+            if (string) {
+              return string.replace(/"/g, "&quot;").replace(/\n/g, "").replace(/\\/g, "-");
+            } else {
+              return "";
+            }
+          },
+          escapeRegExp: function(string) {
+            if (string) {
+              return string.replace(/[-\/\\^$*+?.()|[\]{}]/g, "\\$&");
+            } else {
+              return "";
+            }
+          },
+          humanizeEventName: function(eventName, eventDoc) {
+            var event, namespace, namespaceDoc, _ref;
+            _ref = eventName.split(":"), namespace = _ref[0], event = _ref[1];
+            if (event == null) {
+              return plus.undasherize(namespace);
+            }
+            namespaceDoc = plus.undasherize(namespace);
+            if (eventDoc == null) {
+              eventDoc = plus.undasherize(event);
+            }
+            return "" + namespaceDoc + ": " + eventDoc;
+          },
+          humanizeKey: function(key, platform) {
+            var modifierKeyMap;
+            if (platform == null) {
+              platform = process.platform;
+            }
+            if (!key) {
+              return key;
+            }
+            modifierKeyMap = platform === "darwin" ? macModifierKeyMap : nonMacModifierKeyMap;
+            if (modifierKeyMap[key]) {
+              return modifierKeyMap[key];
+            } else if (key.length === 1 && shiftKeyMap[key] != null) {
+              return [modifierKeyMap.shift, shiftKeyMap[key]];
+            } else if (key.length === 1 && key === key.toUpperCase() && key.toUpperCase() !== key.toLowerCase()) {
+              return [modifierKeyMap.shift, key.toUpperCase()];
+            } else if (key.length === 1 || /f[0-9]{1,2}/.test(key)) {
+              return key.toUpperCase();
+            } else {
+              if (platform === "darwin") {
+                return key;
+              } else {
+                return plus.capitalize(key);
+              }
+            }
+          },
+          humanizeKeystroke: function(keystroke, platform) {
+            var humanizedKeystrokes, index, key, keys3, keystrokes, splitKeystroke, _i, _j, _len, _len1;
+            if (platform == null) {
+              platform = process.platform;
+            }
+            if (!keystroke) {
+              return keystroke;
+            }
+            keystrokes = keystroke.split(" ");
+            humanizedKeystrokes = [];
+            for (_i = 0, _len = keystrokes.length; _i < _len; _i++) {
+              keystroke = keystrokes[_i];
+              keys3 = [];
+              splitKeystroke = keystroke.split("-");
+              for (index = _j = 0, _len1 = splitKeystroke.length; _j < _len1; index = ++_j) {
+                key = splitKeystroke[index];
+                if (key === "" && splitKeystroke[index - 1] === "") {
+                  key = "-";
+                }
+                if (key) {
+                  keys3.push(plus.humanizeKey(key, platform));
+                }
+              }
+              keys3 = _9.uniq(_9.flatten(keys3));
+              if (platform === "darwin") {
+                keys3 = keys3.join("");
+              } else {
+                keys3 = keys3.join("+");
+              }
+              humanizedKeystrokes.push(keys3);
+            }
+            return humanizedKeystrokes.join(" ");
+          },
+          isSubset: function(potentialSubset, potentialSuperset) {
+            return _9.every(potentialSubset, function(element) {
+              return _9.include(potentialSuperset, element);
+            });
+          },
+          losslessInvert: function(hash) {
+            var inverted, key, value;
+            inverted = {};
+            for (key in hash) {
+              value = hash[key];
+              if (inverted[value] == null) {
+                inverted[value] = [];
+              }
+              inverted[value].push(key);
+            }
+            return inverted;
+          },
+          mapObject: function(object3, iterator) {
+            var key, newObject, value, _i, _len, _ref, _ref1;
+            newObject = {};
+            _ref = Object.keys(object3);
+            for (_i = 0, _len = _ref.length; _i < _len; _i++) {
+              key = _ref[_i];
+              _ref1 = iterator(key, object3[key]), key = _ref1[0], value = _ref1[1];
+              newObject[key] = value;
+            }
+            return newObject;
+          },
+          multiplyString: function(string, n) {
+            var finalString, i;
+            finalString = "";
+            i = 0;
+            while (i < n) {
+              finalString += string;
+              i++;
+            }
+            return finalString;
+          },
+          pluralize: function(count, singular, plural) {
+            if (count == null) {
+              count = 0;
+            }
+            if (plural == null) {
+              plural = singular + "s";
+            }
+            if (count === 1) {
+              return "" + count + " " + singular;
+            } else {
+              return "" + count + " " + plural;
+            }
+          },
+          remove: function(array, element) {
+            var index;
+            index = array.indexOf(element);
+            if (index >= 0) {
+              array.splice(index, 1);
+            }
+            return array;
+          },
+          setValueForKeyPath: function(object3, keyPath, value) {
+            var key, keys3;
+            keys3 = splitKeyPath(keyPath);
+            while (keys3.length > 1) {
+              key = keys3.shift();
+              if (object3[key] == null) {
+                object3[key] = {};
+              }
+              object3 = object3[key];
+            }
+            if (value != null) {
+              return object3[keys3.shift()] = value;
+            } else {
+              return delete object3[keys3.shift()];
+            }
+          },
+          hasKeyPath: function(object3, keyPath) {
+            var key, keys3, _i, _len;
+            keys3 = splitKeyPath(keyPath);
+            for (_i = 0, _len = keys3.length; _i < _len; _i++) {
+              key = keys3[_i];
+              if (!object3.hasOwnProperty(key)) {
+                return false;
+              }
+              object3 = object3[key];
+            }
+            return true;
+          },
+          spliceWithArray: function(originalArray, start, length, insertedArray, chunkSize) {
+            var chunkStart, _i, _ref, _results;
+            if (chunkSize == null) {
+              chunkSize = 1e5;
+            }
+            if (insertedArray.length < chunkSize) {
+              return originalArray.splice.apply(originalArray, [start, length].concat(__slice.call(insertedArray)));
+            } else {
+              originalArray.splice(start, length);
+              _results = [];
+              for (chunkStart = _i = 0, _ref = insertedArray.length; chunkSize > 0 ? _i <= _ref : _i >= _ref; chunkStart = _i += chunkSize) {
+                _results.push(originalArray.splice.apply(originalArray, [start + chunkStart, 0].concat(__slice.call(insertedArray.slice(chunkStart, chunkStart + chunkSize)))));
+              }
+              return _results;
+            }
+          },
+          sum: function(array) {
+            var elt, sum, _i, _len;
+            sum = 0;
+            for (_i = 0, _len = array.length; _i < _len; _i++) {
+              elt = array[_i];
+              sum += elt;
+            }
+            return sum;
+          },
+          uncamelcase: function(string) {
+            var result4;
+            if (!string) {
+              return "";
+            }
+            result4 = string.replace(/([A-Z])|_+/g, function(match2, letter) {
+              if (letter == null) {
+                letter = "";
+              }
+              return " " + letter;
+            });
+            return plus.capitalize(result4.trim());
+          },
+          undasherize: function(string) {
+            if (string) {
+              return string.split("-").map(plus.capitalize).join(" ");
+            } else {
+              return "";
+            }
+          },
+          underscore: function(string) {
+            if (!string) {
+              return "";
+            }
+            string = string[0].toLowerCase() + string.slice(1);
+            return string.replace(/([A-Z])|-+/g, function(match2, letter) {
+              if (letter == null) {
+                letter = "";
+              }
+              return "_" + letter.toLowerCase();
+            });
+          },
+          valueForKeyPath: function(object3, keyPath) {
+            var key, keys3, _i, _len;
+            keys3 = splitKeyPath(keyPath);
+            for (_i = 0, _len = keys3.length; _i < _len; _i++) {
+              key = keys3[_i];
+              object3 = object3[key];
+              if (object3 == null) {
+                return;
+              }
+            }
+            return object3;
+          },
+          isEqual: function(a, b2, aStack, bStack) {
+            if (_9.isArray(aStack) && _9.isArray(bStack)) {
+              return isEqual3(a, b2, aStack, bStack);
+            } else {
+              return isEqual3(a, b2);
+            }
+          },
+          isEqualForProperties: function() {
+            var a, b2, properties, property3, _i, _len;
+            a = arguments[0], b2 = arguments[1], properties = 3 <= arguments.length ? __slice.call(arguments, 2) : [];
+            for (_i = 0, _len = properties.length; _i < _len; _i++) {
+              property3 = properties[_i];
+              if (!_9.isEqual(a[property3], b2[property3])) {
+                return false;
+              }
+            }
+            return true;
+          }
+        };
+        isEqual3 = function(a, b2, aStack, bStack) {
+          var aCtor, aCtorValid, aElement, aKeyCount, aValue, bCtor, bCtorValid, bKeyCount, bValue, equal, i, key, stackIndex, _i, _len;
+          if (aStack == null) {
+            aStack = [];
+          }
+          if (bStack == null) {
+            bStack = [];
+          }
+          if (a === b2) {
+            return _9.isEqual(a, b2);
+          }
+          if (_9.isFunction(a) || _9.isFunction(b2)) {
+            return _9.isEqual(a, b2);
+          }
+          stackIndex = aStack.length;
+          while (stackIndex--) {
+            if (aStack[stackIndex] === a) {
+              return bStack[stackIndex] === b2;
+            }
+          }
+          aStack.push(a);
+          bStack.push(b2);
+          equal = false;
+          if (_9.isFunction(a != null ? a.isEqual : void 0)) {
+            equal = a.isEqual(b2, aStack, bStack);
+          } else if (_9.isFunction(b2 != null ? b2.isEqual : void 0)) {
+            equal = b2.isEqual(a, bStack, aStack);
+          } else if (_9.isArray(a) && _9.isArray(b2) && a.length === b2.length) {
+            equal = true;
+            for (i = _i = 0, _len = a.length; _i < _len; i = ++_i) {
+              aElement = a[i];
+              if (!isEqual3(aElement, b2[i], aStack, bStack)) {
+                equal = false;
+                break;
+              }
+            }
+          } else if (_9.isRegExp(a) && _9.isRegExp(b2)) {
+            equal = _9.isEqual(a, b2);
+          } else if (_9.isElement(a) && _9.isElement(b2)) {
+            equal = a === b2;
+          } else if (_9.isObject(a) && _9.isObject(b2)) {
+            aCtor = a.constructor;
+            bCtor = b2.constructor;
+            aCtorValid = _9.isFunction(aCtor) && aCtor instanceof aCtor;
+            bCtorValid = _9.isFunction(bCtor) && bCtor instanceof bCtor;
+            if (aCtor !== bCtor && !(aCtorValid && bCtorValid)) {
+              equal = false;
+            } else {
+              aKeyCount = 0;
+              equal = true;
+              for (key in a) {
+                aValue = a[key];
+                if (!_9.has(a, key)) {
+                  continue;
+                }
+                aKeyCount++;
+                if (!(_9.has(b2, key) && isEqual3(aValue, b2[key], aStack, bStack))) {
+                  equal = false;
+                  break;
+                }
+              }
+              if (equal) {
+                bKeyCount = 0;
+                for (key in b2) {
+                  bValue = b2[key];
+                  if (_9.has(b2, key)) {
+                    bKeyCount++;
+                  }
+                }
+                equal = aKeyCount === bKeyCount;
+              }
+            }
+          } else {
+            equal = _9.isEqual(a, b2);
+          }
+          aStack.pop();
+          bStack.pop();
+          return equal;
+        };
+        module.exports = _9.extend({}, _9, plus);
+      }).call(exports);
+    }
+  });
+
+  // src/commands.ts
+  var import_event_kit7, import_underscore_plus3, Commands;
+  var init_commands = __esm({
+    "src/commands.ts"() {
+      "use strict";
+      init_esbuild_process_shim();
+      import_event_kit7 = __toESM(require_event_kit2());
+      init_util();
+      import_underscore_plus3 = __toESM(require_underscore_plus2());
+      Commands = class {
+        constructor() {
+          this.commands = /* @__PURE__ */ new Map();
+        }
+        add(target, commandName, callback, override) {
+          if (typeof commandName === "object") {
+            const commands = commandName;
+            const disposable = new import_event_kit7.CompositeDisposable();
+            for (const eachName in commands) {
+              disposable.add(this.add(target, eachName, commands[eachName]));
+            }
+            return disposable;
+          }
+          if (override) {
+            assert(this.commands.get(commandName) != null);
+          } else {
+            assert(!this.commands.get(commandName));
+          }
+          this.commands.set(commandName, callback);
+          return new import_event_kit7.Disposable(() => {
+            this.commands.delete(commandName);
+          });
+        }
+        override(target, commandName, callback) {
+          if (typeof commandName === "object") {
+            const commands = commandName;
+            const disposable = new import_event_kit7.CompositeDisposable();
+            for (const eachName in commands) {
+              disposable.add(this.add(target, eachName, commands[eachName], true));
+            }
+            return disposable;
+          }
+          return this.add(target, commandName, callback, true);
+        }
+        hasCommand(target, commandName) {
+          return this.commands.get(commandName) != null;
+        }
+        findCommands(_target) {
+          const results = [];
+          this.commands.forEach((callback, commandName) => results.push({
+            command: commandName,
+            displayName: import_underscore_plus3.default.humanizeEventName(commandName)
+          }));
+          results.sort((a, b2) => a.displayName.localeCompare(b2.displayName));
+          return results;
+        }
+        dispatch(target, commandName, detail, completedCallback) {
+          const callback = this.commands.get(commandName);
+          if (callback) {
+            if (callback.length > 1) {
+              return callback.call(target, detail, completedCallback);
+            } else {
+              callback.call(target, detail);
+              return typeof completedCallback === "function" ? completedCallback(true) : void 0;
+            }
+          } else {
+            return typeof completedCallback === "function" ? completedCallback(false) : void 0;
+          }
+        }
+      };
+    }
+  });
+
+  // ../../BirchOutline/birch-outline.js/src/extensions.ts
+  var _Extensions, Extensions;
+  var init_extensions = __esm({
+    "../../BirchOutline/birch-outline.js/src/extensions.ts"() {
+      "use strict";
+      init_esbuild_process_shim();
+      _Extensions = class _Extensions {
+        constructor() {
+          this.extensionPointsToExtensions = /* @__PURE__ */ new Map();
+        }
+        add(extensionPoint, extension, priority) {
+          if (priority == null) {
+            priority = _Extensions.PRIORITY_NORMAL;
+          }
+          let extensions = this.extensionPointsToExtensions.get(extensionPoint);
+          if (!extensions) {
+            extensions = [];
+            this.extensionPointsToExtensions.set(extensionPoint, extensions);
+          }
+          extensions.needsSort = true;
+          return extensions.push({
+            extension,
+            priority
+          });
+        }
+        // NOTE: preserved quirk from the original CoffeeScript — this returns the
+        // extension array's (uncalled) filter function, so nothing is actually
+        // removed. Kept byte-equivalent; fix separately if removal is ever needed.
+        remove(extensionPoint, _extension) {
+          return this.extensionPointsToExtensions.get(extensionPoint)?.filter;
+        }
+        processExtensions(extensionPoint, callback, returnFirst) {
+          const extensions = this.extensionPointsToExtensions.get(extensionPoint);
+          if (extensions) {
+            if (extensions.needsSort) {
+              extensions.sort((a, b2) => a.priority - b2.priority);
+            }
+            for (const each3 of extensions) {
+              const result4 = callback(each3);
+              if (result4 !== void 0 && returnFirst) {
+                return result4;
+              }
+            }
+          }
+          return void 0;
+        }
+      };
+      _Extensions.PRIORITY_NORMAL = 0;
+      _Extensions.PRIORITY_FIRST = -1;
+      _Extensions.PRIORITY_LAST = 1;
+      Extensions = _Extensions;
+    }
+  });
+
+  // ../../BirchOutline/birch-outline.js/src/index.ts
+  var require_src = __commonJS({
+    "../../BirchOutline/birch-outline.js/src/index.ts"(exports, module) {
+      "use strict";
+      init_esbuild_process_shim();
+      init_birch();
+      init_outline();
+      init_item();
+      init_mutation();
+      init_item_serializer();
+      init_item_path();
+      init_date_time();
+      init_attributed_string();
+      init_extensions();
+      init_item_path_query();
+      init_span_buffer();
+      init_span();
+      var import_shortid3 = __toESM(require_shortid2());
+      init_util();
+      module.exports = {
+        Birch,
+        Outline,
+        Item,
+        Mutation,
+        ItemSerializer,
+        ItemPath,
+        DateTime,
+        AttributedString,
+        Extensions,
+        // Private exports
+        ItemPathQuery,
+        SpanBuffer,
+        Span,
+        shortid: import_shortid3.default,
+        util: util_exports
+      };
+    }
+  });
+
+  // src/birch.ts
+  var require_birch = __commonJS({
+    "src/birch.ts"(exports, module) {
+      "use strict";
+      init_esbuild_process_shim();
+      init_preferences();
+      init_commands();
+      var BirchOutline = require_src();
+      var Birch5 = BirchOutline;
+      Birch5.preferences = new Preferences();
+      Birch5.commands = new Commands();
+      module.exports = Birch5;
+    }
+  });
+
+  // src/item-buffer/index.ts
+  var import_event_kit8, import_birch3, ItemBuffer;
   var init_item_buffer = __esm({
     "src/item-buffer/index.ts"() {
       "use strict";
@@ -40562,175 +40393,8 @@ var bircheditor = (() => {
       init_line_buffer();
       init_selection();
       init_item_span();
-      import_birch4 = __toESM(require_birch());
-      ({
-        assert: assert6
-      } = util_exports);
-      ItemBuffer = class _ItemBuffer extends LineBuffer {
-        static initClass() {
-          Object.defineProperty(
-            this.prototype,
-            "hoistedItem",
-            {
-              get() {
-                return this.bufferState.hoistedItem;
-              },
-              set(hoistedItem) {
-                return this.bufferState = { hoistedItem };
-              }
-            }
-          );
-          Object.defineProperty(
-            this.prototype,
-            "focusedItem",
-            {
-              get() {
-                return this.bufferState.focusedItem;
-              },
-              set(focusedItem) {
-                return this.bufferState = { focusedItem };
-              }
-            }
-          );
-          Object.defineProperty(
-            this.prototype,
-            "itemPathFilter",
-            {
-              get() {
-                return this.bufferState.itemPathFilter;
-              },
-              set(itemPathFilter) {
-                return this.bufferState = { itemPathFilter };
-              }
-            }
-          );
-          Object.defineProperty(
-            this.prototype,
-            "bufferState",
-            {
-              get() {
-                return this._bufferState;
-              },
-              set(bufferState) {
-                const {
-                  outline
-                } = this;
-                const prevHoistedItem = this.hoistedItem;
-                const prevFocusedItem = this.focusedItem;
-                const prevItemPathFilter = this.itemPathFilter;
-                if (bufferState.focusedItem) {
-                  if (bufferState.focusedItem.isOutlineRoot) {
-                    bufferState.hoistedItem = bufferState.focusedItem;
-                    bufferState.focusedItem = null;
-                  } else {
-                    bufferState.hoistedItem = bufferState.focusedItem.parent;
-                  }
-                }
-                if (bufferState.hoistedItem) {
-                  if (import_birch4.default.preferences.get("BMaintainItemPathFilterWhenHoisting")) {
-                    if (bufferState.itemPathFilter == null) {
-                      bufferState.itemPathFilter = prevItemPathFilter;
-                    }
-                  }
-                } else {
-                  if (import_birch4.default.preferences.get("BMaintainHoistedItemWhenFiltering")) {
-                    bufferState.hoistedItem = prevHoistedItem != null ? prevHoistedItem : outline.root;
-                    bufferState.focusedItem = prevFocusedItem;
-                  } else {
-                    bufferState.hoistedItem = outline.root;
-                    bufferState.focusedItem = null;
-                  }
-                }
-                assert6(bufferState.hoistedItem.outline === this.outline);
-                assert6(bufferState.hoistedItem.isInOutline);
-                if (bufferState.focusedItem) {
-                  assert6(bufferState.focusedItem.isInOutline);
-                  assert6(bufferState.focusedItem.parent === bufferState.hoistedItem);
-                }
-                if (bufferState.hoistedItem == null) {
-                  bufferState.hoistedItem = null;
-                }
-                if (bufferState.focusedItem == null) {
-                  bufferState.focusedItem = null;
-                }
-                if (bufferState.itemPathFilter == null) {
-                  bufferState.itemPathFilter = "";
-                }
-                const {
-                  displayedItems
-                } = bufferState;
-                delete bufferState.displayedItems;
-                this._bufferState = bufferState;
-                this._itemsToItemSpansMap = /* @__PURE__ */ new Map();
-                this.updateIndex(() => {
-                  let each3;
-                  this.removeSpans(0, this.getSpanCount());
-                  if (displayedItems) {
-                    this.insertSpans(0, (() => {
-                      const result4 = [];
-                      for (each3 of Array.from(displayedItems)) {
-                        result4.push(this.createSpanForItem(each3));
-                      }
-                      return result4;
-                    })());
-                  } else {
-                    this.insertSpans(0, (() => {
-                      const result1 = [];
-                      for (each3 of Array.from(this._buildBufferItemsList())) {
-                        result1.push(this.createSpanForItem(each3));
-                      }
-                      return result1;
-                    })());
-                  }
-                  if (this.emitter) {
-                    if (this.hoistedItem !== prevHoistedItem) {
-                      this.emitter.emit("did-change-hoisted-item", this.hoistedItem);
-                    }
-                    if (this.focusedItem !== prevFocusedItem) {
-                      this.emitter.emit("did-change-focused-item", this.focusedItem);
-                    }
-                    if (this.itemPathFilter !== prevItemPathFilter) {
-                      return this.emitter.emit("did-change-item-path-filter", this.itemPathFilter);
-                    }
-                  }
-                });
-                return this.editor != null ? this.editor.invalidateRestorableState() : void 0;
-              }
-            }
-          );
-          Object.defineProperty(
-            this.prototype,
-            "displayedItems",
-            {
-              get() {
-                const items = [];
-                this.iterateLines(0, this.getLineCount(), (each3) => items.push(each3.item));
-                return items;
-              }
-            }
-          );
-          Object.defineProperty(
-            this.prototype,
-            "firstDisplayedItem",
-            { get() {
-              return this.getNextDisplayedItem(this.hoistedItem);
-            } }
-          );
-          Object.defineProperty(
-            this.prototype,
-            "lastDisplayedItem",
-            {
-              get() {
-                const last3 = this.hoistedItem.lastBranchItem;
-                if (this.isDisplayed(last3)) {
-                  return last3;
-                } else {
-                  return this.getPreviousDisplayedItem(last3);
-                }
-              }
-            }
-          );
-        }
+      import_birch3 = __toESM(require_birch());
+      ItemBuffer = class extends LineBuffer {
         constructor(outline, editor) {
           super();
           this.outline = outline;
@@ -40753,7 +40417,125 @@ var bircheditor = (() => {
           if (!this.destroyed) {
             this.subscriptions.dispose();
             super.destroy();
-            return this.outline.release();
+            this.outline.release();
+          }
+        }
+        /*
+        Section: Buffer State
+        */
+        get hoistedItem() {
+          return this.bufferState.hoistedItem;
+        }
+        set hoistedItem(hoistedItem) {
+          this.bufferState = { hoistedItem };
+        }
+        get focusedItem() {
+          return this.bufferState.focusedItem;
+        }
+        set focusedItem(focusedItem) {
+          this.bufferState = { focusedItem };
+        }
+        // The setter normalizes missing filters to '', so post-construction reads
+        // always see a string.
+        get itemPathFilter() {
+          return this.bufferState.itemPathFilter;
+        }
+        set itemPathFilter(itemPathFilter) {
+          this.bufferState = { itemPathFilter };
+        }
+        get bufferState() {
+          return this._bufferState;
+        }
+        set bufferState(bufferState) {
+          const {
+            outline
+          } = this;
+          const prevHoistedItem = this.bufferState.hoistedItem;
+          const prevFocusedItem = this.bufferState.focusedItem;
+          const prevItemPathFilter = this.bufferState.itemPathFilter;
+          if (bufferState.focusedItem) {
+            if (bufferState.focusedItem.isOutlineRoot) {
+              bufferState.hoistedItem = bufferState.focusedItem;
+              bufferState.focusedItem = null;
+            } else {
+              bufferState.hoistedItem = bufferState.focusedItem.parent;
+            }
+          }
+          if (bufferState.hoistedItem) {
+            if (import_birch3.default.preferences.get("BMaintainItemPathFilterWhenHoisting")) {
+              if (bufferState.itemPathFilter == null) {
+                bufferState.itemPathFilter = prevItemPathFilter;
+              }
+            }
+          } else {
+            if (import_birch3.default.preferences.get("BMaintainHoistedItemWhenFiltering")) {
+              bufferState.hoistedItem = prevHoistedItem != null ? prevHoistedItem : outline.root;
+              bufferState.focusedItem = prevFocusedItem;
+            } else {
+              bufferState.hoistedItem = outline.root;
+              bufferState.focusedItem = null;
+            }
+          }
+          assert(bufferState.hoistedItem.outline === this.outline);
+          assert(bufferState.hoistedItem.isInOutline);
+          if (bufferState.focusedItem) {
+            assert(bufferState.focusedItem.isInOutline);
+            assert(bufferState.focusedItem.parent === bufferState.hoistedItem);
+          }
+          if (bufferState.hoistedItem == null) {
+            bufferState.hoistedItem = null;
+          }
+          if (bufferState.focusedItem == null) {
+            bufferState.focusedItem = null;
+          }
+          if (bufferState.itemPathFilter == null) {
+            bufferState.itemPathFilter = "";
+          }
+          const {
+            displayedItems
+          } = bufferState;
+          delete bufferState.displayedItems;
+          this._bufferState = bufferState;
+          this._itemsToItemSpansMap = /* @__PURE__ */ new Map();
+          this.updateIndex(() => {
+            this.removeSpans(0, this.getSpanCount());
+            if (displayedItems) {
+              this.insertSpans(0, displayedItems.map((each3) => this.createSpanForItem(each3)));
+            } else {
+              this.insertSpans(0, this._buildBufferItemsList().map((each3) => this.createSpanForItem(each3)));
+            }
+            if (this.emitter) {
+              if (this.hoistedItem !== prevHoistedItem) {
+                this.emitter.emit("did-change-hoisted-item", this.hoistedItem);
+              }
+              if (this.focusedItem !== prevFocusedItem) {
+                this.emitter.emit("did-change-focused-item", this.focusedItem);
+              }
+              if (this.itemPathFilter !== prevItemPathFilter) {
+                this.emitter.emit("did-change-item-path-filter", this.itemPathFilter);
+              }
+            }
+          });
+          if (this.editor != null) {
+            this.editor.invalidateRestorableState();
+          }
+        }
+        get displayedItems() {
+          const items = [];
+          this.iterateLines(0, this.getLineCount(), (each3) => {
+            items.push(each3.item);
+          });
+          return items;
+        }
+        get firstDisplayedItem() {
+          return this.getNextDisplayedItem(this.hoistedItem);
+        }
+        get lastDisplayedItem() {
+          const last3 = this.hoistedItem.lastBranchItem;
+          if (this.isDisplayed(last3)) {
+            return last3;
+          } else {
+            return this.getPreviousDisplayedItem(last3);
           }
         }
         /*
@@ -40766,7 +40548,7 @@ var bircheditor = (() => {
           if (this.changing === 0) {
             this._invalidateItemCalculatedStyles = /* @__PURE__ */ new Set();
           }
-          return super.beginChanges(changeEvent);
+          super.beginChanges(changeEvent);
         }
         endChanges() {
           if (!this.isUpdatingIndex && !this.isUpdatingOutline) {
@@ -40775,29 +40557,31 @@ var bircheditor = (() => {
           if (this.changing === 1) {
             this._invalidateItemCalculatedStyles.forEach((each3) => {
               this._itemsToExpansionStateCache.delete(each3);
-              return this.editor != null ? this.editor.invalidateItem(each3, null) : void 0;
+              if (this.editor != null) {
+                this.editor.invalidateItem(each3, null);
+              }
             });
           }
-          return super.endChanges();
+          super.endChanges();
         }
         beginUpdatingIndex() {
           if (this.isUpdatingOutline) {
             throw new Error("Can not update index at same time as outline");
           }
           this.isUpdatingIndex++;
-          return this.beginChanges();
+          this.beginChanges();
         }
         endUpdatingIndex() {
           this.endChanges();
           this.isUpdatingIndex--;
           if (this.isUpdatingIndex === 0) {
-            return this._validateBufferState();
+            this._validateBufferState();
           }
         }
         updateIndex(callback) {
           this.beginUpdatingIndex();
           callback();
-          return this.endUpdatingIndex();
+          this.endUpdatingIndex();
         }
         beginUpdatingOutline() {
           if (this.isUpdatingIndex) {
@@ -40805,7 +40589,7 @@ var bircheditor = (() => {
           }
           this.isUpdatingOutline++;
           this.outline.beginChanges();
-          return this.beginChanges();
+          this.beginChanges();
         }
         endUpdatingOutline() {
           this.endChanges();
@@ -40815,23 +40599,23 @@ var bircheditor = (() => {
           this.outline.endChanges();
           this.isUpdatingOutline--;
           if (this.isUpdatingOutline === 0) {
-            return this._validateBufferState();
+            this._validateBufferState();
           }
         }
         updateOutline(callback) {
           this.beginUpdatingOutline();
           callback();
-          return this.endUpdatingOutline();
+          this.endUpdatingOutline();
         }
         _validateBufferState() {
-          let focusedItem;
           if (!this.hoistedItem.isInOutline) {
             this.hoistedItem = this.outline.root;
           }
-          if (focusedItem = this.focusedItem) {
-            if (this.focusedItem.parent !== this.hoistedItem) {
+          const focusedItem = this.focusedItem;
+          if (focusedItem) {
+            if (focusedItem.parent !== this.hoistedItem) {
               this._bufferState.focusedItem = null;
-              return this.emitter.emit("did-change-focused-item", this.focusedItem);
+              this.emitter.emit("did-change-focused-item", this.focusedItem);
             }
           }
         }
@@ -40854,7 +40638,7 @@ var bircheditor = (() => {
           return this._getEmitter().on("did-change-item-path-filter", callback);
         }
         _buildBufferItemsList() {
-          let each3, localRoot;
+          let localRoot;
           const itemsList = [];
           if (this.focusedItem) {
             localRoot = this.focusedItem;
@@ -40863,11 +40647,11 @@ var bircheditor = (() => {
             localRoot = this.hoistedItem;
           }
           if (this.itemPathFilter) {
-            for (each3 of Array.from(this._buildMatchedItemsList(localRoot))) {
+            for (const each3 of this._buildMatchedItemsList(localRoot)) {
               itemsList.push(each3);
             }
           } else {
-            for (each3 of Array.from(this._buildExpandedItemsList(localRoot))) {
+            for (const each3 of this._buildExpandedItemsList(localRoot)) {
               itemsList.push(each3);
             }
           }
@@ -40879,10 +40663,10 @@ var bircheditor = (() => {
           const {
             outline
           } = item;
-          for (var each3 of Array.from(outline.evaluateItemPath(this.itemPathFilter, item, { root: item }))) {
+          for (const each3 of outline.evaluateItemPath(this.itemPathFilter, item, { root: item })) {
             if (each3 !== item && item.contains(each3)) {
-              var ancestor = each3.parent;
-              var ancestorInsertIndex = matchedList.length;
+              let ancestor = each3.parent;
+              const ancestorInsertIndex = matchedList.length;
               while (ancestor !== item) {
                 if (matchedSet.has(ancestor)) {
                   break;
@@ -40912,11 +40696,11 @@ var bircheditor = (() => {
           }
           return expandedList;
         }
-        _outlineDidBeginChanges(mutation) {
+        _outlineDidBeginChanges() {
           if (this.isUpdatingOutline) {
             return;
           }
-          return this.beginUpdatingIndex();
+          this.beginUpdatingIndex();
         }
         _outlineDidChange(mutation) {
           if (this.isUpdatingOutline) {
@@ -40927,19 +40711,20 @@ var bircheditor = (() => {
             this.emitter.emit("will-process-outline-mutation", mutation);
           }
           this.updateIndex(() => {
-            let itemSpan;
             const {
               target
             } = mutation;
             switch (mutation.type) {
-              case Mutation.BODY_CHANGED:
-                if (itemSpan = this.getItemSpanForItem(target)) {
+              case Mutation.BODY_CHANGED: {
+                const itemSpan = this.getItemSpanForItem(target);
+                if (itemSpan) {
                   const localLocation = mutation.insertedTextLocation;
                   const insertedString = target.bodyString.substr(localLocation, mutation.insertedTextLength);
                   const location = itemSpan.getLocation() + localLocation;
                   this.replaceRange(location, mutation.replacedText.length, insertedString);
                 }
                 break;
+              }
               case Mutation.CHILDREN_CHANGED:
                 if (mutation.removedItems.length) {
                   this._outlineDidRemoveItems(target, mutation.getFlattendedRemovedItems());
@@ -40949,9 +40734,11 @@ var bircheditor = (() => {
                 }
                 break;
             }
-            return this._invalidateItemCalculatedStyles.add(mutation.target);
+            this._invalidateItemCalculatedStyles.add(mutation.target);
           });
-          return this.emitter != null ? this.emitter.emit("did-process-outline-mutation", mutation) : void 0;
+          if (this.emitter != null) {
+            this.emitter.emit("did-process-outline-mutation", mutation);
+          }
         }
         _outlineDidRemoveItems(target, removedDescendants) {
           let removeStartIndex = void 0;
@@ -40959,11 +40746,11 @@ var bircheditor = (() => {
           const removeRangeIfDefined = () => {
             this.removeLines(removeStartIndex, removeCount);
             removeStartIndex = void 0;
-            return removeCount = 0;
+            removeCount = 0;
           };
-          for (var each3 of Array.from(removedDescendants)) {
-            var itemSpan;
-            if (itemSpan = this.getItemSpanForItem(each3)) {
+          for (const each3 of removedDescendants) {
+            const itemSpan = this.getItemSpanForItem(each3);
+            if (itemSpan) {
               if (removeStartIndex == null) {
                 removeStartIndex = itemSpan.getSpanIndex();
               }
@@ -40972,7 +40759,7 @@ var bircheditor = (() => {
               removeRangeIfDefined();
             }
           }
-          return removeRangeIfDefined();
+          removeRangeIfDefined();
         }
         _outlineDidAddItems(target, addedChildren) {
           if (this.ignoreItemsAddedToOutline) {
@@ -40998,16 +40785,17 @@ var bircheditor = (() => {
             return;
           }
           const addedItemSpans = [];
-          for (var each3 of Array.from(addedChildren)) {
+          for (const each3 of addedChildren) {
             addedItemSpans.push(this.createSpanForItem(each3));
             if (this.isExpanded(each3)) {
-              for (each3 of Array.from(this._buildExpandedItemsList(each3))) {
-                addedItemSpans.push(this.createSpanForItem(each3));
+              for (const eachExpanded of this._buildExpandedItemsList(each3)) {
+                addedItemSpans.push(this.createSpanForItem(eachExpanded));
               }
             }
           }
           if (addedItemSpans.length) {
-            let insertBeforeLine, insertIndex;
+            let insertBeforeLine;
+            let insertIndex;
             let insertBeforeItem = addedItemSpans[addedItemSpans.length - 1].item.nextItem;
             while (insertBeforeItem && !(insertBeforeLine = this.getItemSpanForItem(insertBeforeItem))) {
               insertBeforeItem = insertBeforeItem.nextItem;
@@ -41026,14 +40814,14 @@ var bircheditor = (() => {
                 insertIndex = this.getLineCount();
               }
             }
-            return this.insertSpans(insertIndex, addedItemSpans);
+            this.insertSpans(insertIndex, addedItemSpans);
           }
         }
-        _outlineDidEndChanges(mutation) {
+        _outlineDidEndChanges() {
           if (this.isUpdatingOutline) {
             return;
           }
-          return this.endUpdatingIndex();
+          this.endUpdatingIndex();
         }
         /*
         Section: Buffer Expansion State
@@ -41051,65 +40839,60 @@ var bircheditor = (() => {
           return this._collapsedItems.has(item);
         }
         getItemExpandedState(item) {
-          let state;
           if (!item) {
             return;
           }
-          if (state = this._itemsToExpansionStateCache.get(item)) {
-            state;
-          } else if (item != null ? item.hasChildren : void 0) {
-            if (this.isDisplayed(item)) {
-              let childrenShowing = false;
-              let childrenHiding = false;
-              let each3 = item.firstChild;
-              while (each3 && !(childrenShowing && childrenHiding)) {
-                if (this.isDisplayed(each3)) {
-                  childrenShowing = true;
-                } else {
-                  childrenHiding = true;
+          let state = this._itemsToExpansionStateCache.get(item);
+          if (!state) {
+            if (item != null ? item.hasChildren : void 0) {
+              if (this.isDisplayed(item)) {
+                let childrenShowing = false;
+                let childrenHiding = false;
+                let each3 = item.firstChild;
+                while (each3 && !(childrenShowing && childrenHiding)) {
+                  if (this.isDisplayed(each3)) {
+                    childrenShowing = true;
+                  } else {
+                    childrenHiding = true;
+                  }
+                  each3 = each3.nextSibling;
                 }
-                each3 = each3.nextSibling;
-              }
-              if (childrenHiding) {
-                if (childrenShowing) {
-                  state = "filtered";
+                if (childrenHiding) {
+                  if (childrenShowing) {
+                    state = "filtered";
+                  } else {
+                    state = "collapsed";
+                  }
                 } else {
-                  state = "collapsed";
+                  state = "expanded";
                 }
               } else {
-                state = "expanded";
+                if (this._collapsedItems.has(item)) {
+                  state = "collapsed";
+                } else {
+                  state = "expanded";
+                }
               }
             } else {
-              if (this._collapsedItems.has(item)) {
-                state = "collapsed";
-              } else {
-                state = "expanded";
-              }
+              state = "leaf";
             }
-          } else {
-            state = "leaf";
           }
           this._itemsToExpansionStateCache.set(item, state);
           return state;
         }
-        setExpandedState(items, state, completely) {
-          if (completely == null) {
-            completely = false;
-          }
+        // NOTE: the completely param has never been read (preserved from the
+        // original CoffeeScript, where it defaulted to false and was ignored).
+        setExpandedState(items, state, _completely) {
           this.updateIndex(() => {
-            let each3;
-            const parents = (() => {
-              const result4 = [];
-              for (each3 of Array.from(items)) {
-                if (each3.hasChildren) {
-                  result4.push(each3);
-                }
+            const parents = [];
+            for (const each3 of items) {
+              if (each3.hasChildren) {
+                parents.push(each3);
               }
-              return result4;
-            })();
-            parents.sort((a, b2) => a.depth < b2.depth);
-            for (each3 of Array.from(parents)) {
-              var branchDisplayState = this.getItemExpandedState(each3);
+            }
+            parents.sort((a, b2) => Number(a.depth < b2.depth));
+            for (const each3 of parents) {
+              const branchDisplayState = this.getItemExpandedState(each3);
               if (branchDisplayState === "filtered" || state && branchDisplayState === "collapsed" || !state && branchDisplayState === "expanded") {
                 this._invalidateItemCalculatedStyles.add(each3);
                 if (state) {
@@ -41122,31 +40905,27 @@ var bircheditor = (() => {
               }
             }
             if (state) {
-              return (() => {
-                const result1 = [];
-                for (each3 of Array.from(items)) {
-                  if (!each3.hasChildren) {
-                    result1.push(this._collapsedItems.delete(each3));
-                  } else {
-                    result1.push(void 0);
-                  }
+              for (const each3 of items) {
+                if (!each3.hasChildren) {
+                  this._collapsedItems.delete(each3);
                 }
-                return result1;
-              })();
+              }
             }
           });
-          return this.editor != null ? this.editor.invalidateRestorableState() : void 0;
+          if (this.editor != null) {
+            this.editor.invalidateRestorableState();
+          }
         }
         _insertNeededDescendantLines(item) {
-          let itemSpan;
           this._removeDescendantLines(item);
-          if (itemSpan = this.getItemSpanForItem(item)) {
-            return this.insertLines(itemSpan.getSpanIndex() + 1, Array.from(this._buildExpandedItemsList(item)).map((each3) => this.createSpanForItem(each3)));
+          const itemSpan = this.getItemSpanForItem(item);
+          if (itemSpan) {
+            this.insertLines(itemSpan.getSpanIndex() + 1, this._buildExpandedItemsList(item).map((each3) => this.createSpanForItem(each3)));
           }
         }
         _removeDescendantLines(item) {
-          let itemSpan;
-          if (itemSpan = this.getItemSpanForItem(item)) {
+          const itemSpan = this.getItemSpanForItem(item);
+          if (itemSpan) {
             const startIndex = itemSpan.getSpanIndex() + 1;
             let endIndex = startIndex;
             let each3 = item.firstChild;
@@ -41157,7 +40936,7 @@ var bircheditor = (() => {
               }
               each3 = each3.nextItem;
             }
-            return this.removeLines(startIndex, endIndex - startIndex);
+            this.removeLines(startIndex, endIndex - startIndex);
           }
         }
         /*
@@ -41173,61 +40952,46 @@ var bircheditor = (() => {
           if (!Array.isArray(items)) {
             items = [items];
           }
-          return this.updateIndex(() => {
-            return (() => {
-              const result4 = [];
-              for (var item of Array.from(items)) {
-                assert6(item.isInOutline, "force displayed item must be in outline.");
-                assert6(this.hoistedItem.contains(item), "force displayed item must descend from hoisted item.");
-                var eachAncestor = item;
-                result4.push((() => {
-                  const result1 = [];
-                  while (eachAncestor !== this.hoistedItem && !this.isDisplayed(eachAncestor)) {
-                    var each3 = eachAncestor.previousItem;
-                    while (each3 && each3 !== this.hoistedItem) {
-                      var eachItemSpan;
-                      if (eachItemSpan = this.getItemSpanForItem(each3)) {
-                        this.insertLines(eachItemSpan.getSpanIndex() + 1, [this.createSpanForItem(eachAncestor)]);
-                        break;
-                      }
-                      each3 = each3.previousItem;
-                    }
-                    if (!each3 || each3 === this.hoistedItem) {
-                      this.insertLines(0, [this.createSpanForItem(eachAncestor)]);
-                    }
-                    if (showAncestors) {
-                      result1.push(eachAncestor = eachAncestor.parent);
-                    } else {
-                      result1.push(eachAncestor = this.hoistedItem);
-                    }
+          this.updateIndex(() => {
+            for (const item of items) {
+              assert(item.isInOutline, "force displayed item must be in outline.");
+              assert(this.hoistedItem.contains(item), "force displayed item must descend from hoisted item.");
+              let eachAncestor = item;
+              while (eachAncestor !== this.hoistedItem && !this.isDisplayed(eachAncestor)) {
+                let each3 = eachAncestor.previousItem;
+                while (each3 && each3 !== this.hoistedItem) {
+                  const eachItemSpan = this.getItemSpanForItem(each3);
+                  if (eachItemSpan) {
+                    this.insertLines(eachItemSpan.getSpanIndex() + 1, [this.createSpanForItem(eachAncestor)]);
+                    break;
                   }
-                  return result1;
-                })());
+                  each3 = each3.previousItem;
+                }
+                if (!each3 || each3 === this.hoistedItem) {
+                  this.insertLines(0, [this.createSpanForItem(eachAncestor)]);
+                }
+                if (showAncestors) {
+                  eachAncestor = eachAncestor.parent;
+                } else {
+                  eachAncestor = this.hoistedItem;
+                }
               }
-              return result4;
-            })();
+            }
           });
         }
-        forceHidden(items, hideDescendants) {
-          if (hideDescendants == null) {
-            hideDescendants = false;
-          }
+        // NOTE: the hideDescendants param has never been read (preserved from the
+        // original CoffeeScript, where it defaulted to false and was ignored).
+        forceHidden(items, _hideDescendants) {
           if (!Array.isArray(items)) {
             items = [items];
           }
-          return this.updateIndex(() => {
-            return (() => {
-              const result4 = [];
-              for (var each3 of Array.from(items)) {
-                var eachItemSpan;
-                if (eachItemSpan = this.getItemSpanForItem(each3)) {
-                  result4.push(this.removeLines(eachItemSpan.getSpanIndex(), 1));
-                } else {
-                  result4.push(void 0);
-                }
+          this.updateIndex(() => {
+            for (const each3 of items) {
+              const eachItemSpan = this.getItemSpanForItem(each3);
+              if (eachItemSpan) {
+                this.removeLines(eachItemSpan.getSpanIndex(), 1);
               }
-              return result4;
-            })();
+            }
           });
         }
         getDisplayedAncestor(item) {
@@ -41325,12 +41089,10 @@ var bircheditor = (() => {
           }
         }
         getFirstDisplayedDescendantOrSelf(item) {
-          let left;
-          return (left = this.getFirstDisplayedDescendant(item)) != null ? left : item;
+          return this.getFirstDisplayedDescendant(item) ?? item;
         }
         getLastDisplayedDescendantOrSelf(item) {
-          let left;
-          return (left = this.getLastDisplayedDescendant(item)) != null ? left : item;
+          return this.getLastDisplayedDescendant(item) ?? item;
         }
         getDisplayedBodyCharacterRange(item) {
           if (typeof item === "string") {
@@ -41368,7 +41130,6 @@ var bircheditor = (() => {
         Section: Characters
         */
         getItemOffsetForLocation(location) {
-          let item;
           const length = this.getLength();
           if (location === -1) {
             location = length;
@@ -41376,7 +41137,8 @@ var bircheditor = (() => {
           location = Math.min(Math.max(location, 0), length);
           const spanInfo = this.getSpanInfoAtLocation(location, true);
           if (location === length) {
-            if (item = spanInfo != null ? spanInfo.span.item : void 0) {
+            let item = spanInfo != null ? spanInfo.span.item : void 0;
+            if (item) {
               let each3 = item.nextItem;
               while (each3 && this.getDisplayedSelfOrAncestor(each3)) {
                 item = each3;
@@ -41407,30 +41169,30 @@ var bircheditor = (() => {
           return this.getItemSpanForItem(visibleItem).getLocation() + offset;
         }
         replaceRange(location, length, string, lineSpans) {
-          let each3;
           if (location < 0 || location + length > this.getLength()) {
             throw new Error(`Invalide text range: ${location}-${location + length}`);
           }
           if (lineSpans) {
-            for (each3 of Array.from(lineSpans)) {
-              assert6(!each3.isInOutline, "Inserted items must be deteched first");
+            for (const each3 of lineSpans) {
+              assert(!each3.isInOutline, "Inserted items must be deteched first");
             }
           }
-          return this.groupChanges(null, () => {
+          this.groupChanges(void 0, () => {
             const selection = this.editor != null ? this.editor.selection : void 0;
             if (length > 0 && selection && selection.location === location && selection.length === length) {
               const start = this.getItemOffsetForLocation(location);
               const startItem = start != null ? start.item : void 0;
               const end = this.getItemOffsetForLocation(location + length);
-              let endItem = end != null ? end.item : void 0;
+              const endItem = end != null ? end.item : void 0;
+              let endItemOrNull = endItem;
               if (!this.isDisplayed(endItem)) {
-                assert6(location + length === this.getLength(), "can only happen at end of buffer");
-                endItem = this.hoistedItem.nextBranch;
+                assert(location + length === this.getLength(), "can only happen at end of buffer");
+                endItemOrNull = this.hoistedItem.nextBranch;
               }
               const previouslySelectedItems = /* @__PURE__ */ new Set();
               const hiddenItems = [];
-              each3 = startItem;
-              while (each3 !== endItem) {
+              let each3 = startItem;
+              while (each3 !== endItemOrNull) {
                 if (this.isDisplayed(each3)) {
                   previouslySelectedItems.add(each3);
                 } else if (Selection.isSelectable(this, each3, previouslySelectedItems)) {
@@ -41441,7 +41203,7 @@ var bircheditor = (() => {
               }
               this.outline.removeItems(hiddenItems);
             }
-            return _ItemBuffer.prototype.__proto__.replaceRange.call(this, location, length, string, lineSpans);
+            super.replaceRange(location, length, string, lineSpans);
           });
         }
         /*
@@ -41449,23 +41211,23 @@ var bircheditor = (() => {
         */
         getAttributedString(spanIndex, count) {
           const runSpans = [];
-          for (var each3 of Array.from(this.getSpans(spanIndex, count))) {
-            var spanString = each3.getString();
-            var {
+          for (const each3 of this.getSpans(spanIndex, count)) {
+            const spanString = each3.getString();
+            const {
               item
             } = each3;
-            var itemAttributes = {
+            const itemAttributes = {
               id: item.id,
               parentID: item.parent.id,
               attributes: item.attributes
             };
-            var body = item.bodyHighlightedAttributedString;
-            var bodyRunBuffer = body.runBuffer;
+            const body = item.bodyHighlightedAttributedString;
+            const bodyRunBuffer = body.runBuffer;
             if (bodyRunBuffer) {
-              body.runBuffer.iterateRuns(0, body.runBuffer.getRunCount(), function(run) {
+              bodyRunBuffer.iterateRuns(0, bodyRunBuffer.getRunCount(), function(run) {
                 const attributes = Object.assign({}, run.attributes);
                 attributes.item = itemAttributes;
-                return runSpans.push({
+                runSpans.push({
                   string: run.string,
                   attributes
                 });
@@ -41498,22 +41260,22 @@ var bircheditor = (() => {
         }
         getBodyAttributeAtIndex(attribute, location, effectiveRange, longestEffectiveRange) {
           const start = this.getSpanInfoAtLocation(location, true);
-          attribute = start.span.item.getBodyAttributesAtIndex(attribute, start.location, effectiveRange, longestEffectiveRange);
+          const value = start.span.item.getBodyAttributeAtIndex(attribute, start.location, effectiveRange, longestEffectiveRange);
           if (effectiveRange) {
             effectiveRange.location += start.spanLocation;
           }
           if (longestEffectiveRange) {
             longestEffectiveRange.location += start.spanLocation;
           }
-          return attribute;
+          return value;
         }
-        setAttributesInRange(attributes, location, length) {
+        setAttributesInRange(_attributes, _location, _length) {
         }
-        addAttributeInRange(attribute, value, location, length) {
+        addAttributeInRange(_attribute, _value, _location, _length) {
         }
-        addAttributesInRange(attributes, location, length) {
+        addAttributesInRange(_attributes, _location, _length) {
         }
-        removeAttributeInRange(attribute, location, length) {
+        removeAttributeInRange(_attribute, _location, _length) {
         }
         /*
         Section: Serialization
@@ -41545,7 +41307,7 @@ var bircheditor = (() => {
           let each3 = startItem;
           const stopItem = endItem.nextItem;
           while (each3 !== stopItem) {
-            if (shouldSerializeItem(each3)) {
+            if (shouldSerializeItem(each3 ?? void 0)) {
               serializeItems.push(each3);
             }
             each3 = each3.nextItem;
@@ -41554,8 +41316,7 @@ var bircheditor = (() => {
             startOffset = 0;
           }
           if (!shouldSerializeItem(endItem)) {
-            let left;
-            endOffset = (left = __guard__3(serializeItems[serializeItems.length - 1], (x) => x.bodyString.length)) != null ? left : 0;
+            endOffset = serializeItems[serializeItems.length - 1]?.bodyString.length ?? 0;
           }
           if (options2["startOffset"] == null) {
             options2["startOffset"] = startOffset;
@@ -41581,7 +41342,7 @@ var bircheditor = (() => {
           }
           if (!options2.collapsedItems) {
             const collapsedItems = [];
-            for (var each3 of Array.from(items)) {
+            for (const each3 of items) {
               if (this.isCollapsed(each3)) {
                 collapsedItems.push(each3);
               }
@@ -41596,7 +41357,7 @@ var bircheditor = (() => {
           }
           try {
             return ItemSerializer.deserializeItems(serializedItems, this.outline, options2);
-          } catch (e) {
+          } catch {
             return null;
           }
         }
@@ -41615,71 +41376,57 @@ var bircheditor = (() => {
           return this._itemsToItemSpansMap.get(item);
         }
         insertSpans(spanIndex, itemSpans) {
-          let each3;
           if (itemSpans.length === 0) {
             return;
           }
           const hoistedDepth = this.hoistedItem.depth;
-          for (each3 of Array.from(itemSpans)) {
-            var parent;
-            assert6(each3.item.depth > hoistedDepth, "Span item depth must be greater then hoisted item depth");
+          for (const each3 of itemSpans) {
+            assert(each3.item.depth > hoistedDepth, "Span item depth must be greater then hoisted item depth");
             this._itemsToItemSpansMap.set(each3.item, each3);
-            if (parent = each3.item.parent) {
+            const parent = each3.item.parent;
+            if (parent) {
               this._invalidateItemCalculatedStyles.add(parent);
             }
           }
           if (!this.isUpdatingIndex) {
-            let insertBefore;
-            if (!(insertBefore = __guard__3(this.getSpan(spanIndex), (x) => x.item))) {
-              let insertAfter;
-              if (insertAfter = this.lastDisplayedItem) {
+            let insertBefore = this.getSpan(spanIndex)?.item;
+            if (!insertBefore) {
+              const insertAfter = this.lastDisplayedItem;
+              if (insertAfter) {
                 insertBefore = insertAfter.nextBranch;
               } else {
                 insertBefore = this.hoistedItem.nextSibling;
               }
             }
-            const items = (() => {
-              const result4 = [];
-              for (each3 of Array.from(itemSpans)) {
-                result4.push(each3.item);
-              }
-              return result4;
-            })();
+            const items = itemSpans.map((each3) => each3.item);
             this.beginUpdatingOutline();
             this.outline.insertItemsBefore(items, insertBefore);
             this.endUpdatingOutline();
           }
-          return super.insertSpans(spanIndex, itemSpans);
+          super.insertSpans(spanIndex, itemSpans);
         }
         removeSpans(spanIndex, removeCount) {
-          let each3;
           if (removeCount === 0) {
             return;
           }
           const lineSpans = [];
-          this.iterateLines(spanIndex, removeCount, (each4) => {
-            let parent;
-            this._itemsToItemSpansMap.delete(each4.item);
-            if (parent = each4.item.parent) {
+          this.iterateLines(spanIndex, removeCount, (each3) => {
+            const itemSpan = each3;
+            this._itemsToItemSpansMap.delete(itemSpan.item);
+            const parent = itemSpan.item.parent;
+            if (parent) {
               this._invalidateItemCalculatedStyles.add(parent);
             }
-            return lineSpans.push(each4);
+            lineSpans.push(itemSpan);
           });
           if (!this.isUpdatingIndex) {
             this.beginUpdatingOutline();
-            this.outline.removeItems((() => {
-              const result4 = [];
-              for (each3 of Array.from(lineSpans)) {
-                result4.push(each3.item);
-              }
-              return result4;
-            })());
+            this.outline.removeItems(lineSpans.map((each3) => each3.item));
             this.endUpdatingOutline();
           }
-          return super.removeSpans(spanIndex, removeCount);
+          super.removeSpans(spanIndex, removeCount);
         }
       };
-      ItemBuffer.initClass();
     }
   });
 
@@ -45632,13 +45379,13 @@ var bircheditor = (() => {
   });
 
   // src/outline-editor-commands.ts
-  var import_birch5;
+  var import_birch4;
   var init_outline_editor_commands = __esm({
     "src/outline-editor-commands.ts"() {
       "use strict";
       init_esbuild_process_shim();
-      import_birch5 = __toESM(require_birch());
-      import_birch5.default.commands.add(
+      import_birch4 = __toESM(require_birch());
+      import_birch4.default.commands.add(
         "outline-editor",
         {
           /*
@@ -45655,65 +45402,65 @@ var bircheditor = (() => {
             'outline-editor:paste-text': (e) -> @pasteToSelection(clipboardAsDatatransfer, ItemSerializer.TEXTMimeType)
             */
           // Text Commands
-          "outline-editor:undo"(e) {
+          "outline-editor:undo"(_e) {
             return this.undo();
           },
-          "outline-editor:redo"(e) {
+          "outline-editor:redo"(_e) {
             return this.redo();
           },
-          "outline-editor:backspace"(e) {
+          "outline-editor:backspace"(_e) {
             return this.backspace();
           },
-          "outline-editor:insert-tab"(e) {
+          "outline-editor:insert-tab"(_e) {
             return this.insertTab();
           },
-          "outline-editor:insert-backtab"(e) {
+          "outline-editor:insert-backtab"(_e) {
             return this.insertBacktab();
           },
-          "outline-editor:newline"(e) {
+          "outline-editor:newline"(_e) {
             return this.insertNewline();
           },
-          "outline-editor:newline-above"(e) {
+          "outline-editor:newline-above"(_e) {
             return this.insertNewlineAbove();
           },
-          "outline-editor:newline-below"(e) {
+          "outline-editor:newline-below"(_e) {
             return this.insertNewlineBelow();
           },
-          "outline-editor:newline-without-indent"(e) {
+          "outline-editor:newline-without-indent"(_e) {
             return this.insertNewlineWithoutIndent();
           },
-          "outline-editor:move-lines-right"(e) {
+          "outline-editor:move-lines-right"(_e) {
             return this.moveLinesRight();
           },
-          "outline-editor:move-lines-left"(e) {
+          "outline-editor:move-lines-left"(_e) {
             return this.moveLinesLeft();
           },
-          "outline-editor:move-lines-up"(e) {
+          "outline-editor:move-lines-up"(_e) {
             return this.moveLinesUp();
           },
-          "outline-editor:move-lines-down"(e) {
+          "outline-editor:move-lines-down"(_e) {
             return this.moveLinesDown();
           },
-          "outline-editor:group-lines"(e) {
+          "outline-editor:group-lines"(_e) {
             return this.groupLines();
           },
-          "outline-editor:duplicate-lines"(e) {
+          "outline-editor:duplicate-lines"(_e) {
             return this.duplicateLines();
           },
-          "outline-editor:delete-lines"(e) {
+          "outline-editor:delete-lines"(_e) {
             return this.deleteLines();
           },
           // Outline Commands
-          "outline-editor:move-branches-left"(e) {
+          "outline-editor:move-branches-left"(_e) {
             return this.moveBranchesLeft();
           },
-          "outline-editor:move-branches-right"(e) {
+          "outline-editor:move-branches-right"(_e) {
             return this.moveBranchesRight();
           },
-          "outline-editor:move-branches-up"(e) {
+          "outline-editor:move-branches-up"(_e) {
             return this.moveBranchesUp();
           },
-          "outline-editor:move-branches-down"(e) {
+          "outline-editor:move-branches-down"(_e) {
             return this.moveBranchesDown();
           },
           /*
@@ -45724,10 +45471,10 @@ var bircheditor = (() => {
           'outline-editor:duplicate-branches': (e) -> @duplicateBranches()
           */
           // Text Insert Commands
-          "outline-editor:insert-date"(e, completedCallback) {
+          "outline-editor:insert-date"(_e, completedCallback) {
             return this.insertDate(completedCallback);
           },
-          "outline-editor:tag-with"(e, completedCallback) {
+          "outline-editor:tag-with"(_e, completedCallback) {
             return this.toggleUserSelectedAttribute(null, true, completedCallback);
           },
           // Text Formatting Commands
@@ -45751,58 +45498,61 @@ var bircheditor = (() => {
           'outline-editor:toggle-variable': (e) -> @toggleTextAttribute 'VAR'
           'outline-editor:clear-formatting': (e) -> @clearFormatting()
           */
-          "outline-editor:upper-case"(e) {
+          "outline-editor:upper-case"(_e) {
             return this.upperCase();
           },
-          "outline-editor:lower-case"(e) {
+          "outline-editor:lower-case"(_e) {
             return this.lowerCase();
           },
           "outline-editor:fold"(e) {
-            return this.fold(e != null ? e.item : void 0, void 0, e != null ? e.allowFoldAncestor : void 0);
+            const detail = e;
+            return this.fold(detail != null ? detail.item : void 0, void 0, detail != null ? detail.allowFoldAncestor : void 0);
           },
           "outline-editor:fold-completely"(e) {
-            return this.fold(e != null ? e.item : void 0, true);
+            const detail = e;
+            return this.fold(detail != null ? detail.item : void 0, true);
           },
-          "outline-editor:expand"(e) {
+          "outline-editor:expand"(_e) {
             return this.expand();
           },
-          "outline-editor:expand-completely"(e) {
+          "outline-editor:expand-completely"(_e) {
             return this.expand(null, true);
           },
-          "outline-editor:expand-all"(e) {
+          "outline-editor:expand-all"(_e) {
             return this.setExpanded(this.hoistedItem.descendants);
           },
-          "outline-editor:collapse"(e) {
+          "outline-editor:collapse"(_e) {
             return this.collapse();
           },
-          "outline-editor:collapse-completely"(e) {
+          "outline-editor:collapse-completely"(_e) {
             return this.collapse(null, true);
           },
-          "outline-editor:collapse-all"(e) {
+          "outline-editor:collapse-all"(_e) {
             return this.setCollapsed(this.hoistedItem.descendants);
           },
-          "outline-editor:increase-expansion-level"(e) {
+          "outline-editor:increase-expansion-level"(_e) {
             return this.increaseExpansionLevel();
           },
-          "outline-editor:decrease-expansion-level"(e) {
+          "outline-editor:decrease-expansion-level"(_e) {
             return this.decreaseExpansionLevel();
           },
-          "outline-editor:home"(e) {
+          "outline-editor:home"(_e) {
             return this.hoistedItem = null;
           },
-          "outline-editor:hoist"(e) {
+          "outline-editor:hoist"(_e) {
             return this.hoist();
           },
-          "outline-editor:unhoist"(e) {
+          "outline-editor:unhoist"(_e) {
             return this.unhoist();
           },
           "outline-editor:focus-in"(e) {
-            return this.focusIn(e != null ? e.item : void 0);
+            const detail = e;
+            return this.focusIn(detail != null ? detail.item : void 0);
           },
-          "outline-editor:focus-out"(e) {
+          "outline-editor:focus-out"(_e) {
             return this.focusOut();
           },
-          "outline-editor:refresh-search"(e) {
+          "outline-editor:refresh-search"(_e) {
             return this.refreshFilter();
           },
           /*
@@ -45814,25 +45564,25 @@ var bircheditor = (() => {
           'outline-editor:show-link-in-file-manager': (e) -> @showLinkInFileManager()
           'outline-editor:open-link-with-file-manager': (e) -> @openLinkWithFileManager()
           */
-          "outline-editor:select-word"(e) {
+          "outline-editor:select-word"(_e) {
             return this.selectWord();
           },
-          "outline-editor:select-sentence"(e) {
+          "outline-editor:select-sentence"(_e) {
             return this.selectSentence();
           },
-          "outline-editor:select-item"(e) {
+          "outline-editor:select-item"(_e) {
             return this.selectItem();
           },
-          "outline-editor:select-branch"(e) {
+          "outline-editor:select-branch"(_e) {
             return this.selectBranch();
           },
-          "outline-editor:select-all"(e) {
+          "outline-editor:select-all"(_e) {
             return this.selectAll();
           },
-          "outline-editor:expand-selection"(e) {
+          "outline-editor:expand-selection"(_e) {
             return this.expandSelection();
           },
-          "outline-editor:contract-selection"(e) {
+          "outline-editor:contract-selection"(_e) {
             return this.contractSelection();
           }
         }
@@ -45841,10 +45591,7 @@ var bircheditor = (() => {
   });
 
   // src/outline-editor.ts
-  function __guard__4(value, transform) {
-    return typeof value !== "undefined" && value !== null ? transform(value) : void 0;
-  }
-  var import_shortid2, import_event_kit9, import_reduce_flatten, import_underscore_plus4, import_moment2, import_birch6, assert7, OutlineEditor;
+  var import_shortid2, import_event_kit9, import_reduce_flatten, import_underscore_plus4, import_moment2, import_birch5, OutlineEditor;
   var init_outline_editor = __esm({
     "src/outline-editor.ts"() {
       "use strict";
@@ -45862,385 +45609,19 @@ var bircheditor = (() => {
       init_selection();
       import_underscore_plus4 = __toESM(require_underscore_plus2());
       import_moment2 = __toESM(require_moment2());
-      import_birch6 = __toESM(require_birch());
+      import_birch5 = __toESM(require_birch());
       init_outline_editor_commands();
-      ({
-        assert: assert7
-      } = util_exports);
-      OutlineEditor = class _OutlineEditor {
-        static initClass() {
-          this.outlineEditors = [];
-          this.prototype.outline = null;
-          Object.defineProperty(
-            this.prototype,
-            "outline",
-            { get() {
-              return this.itemBuffer.outline;
-            } }
-          );
-          this.prototype.hoistedItem = null;
-          Object.defineProperty(
-            this.prototype,
-            "hoistedItem",
-            {
-              get() {
-                return this.itemBuffer.hoistedItem;
-              },
-              set(item) {
-                return this.editorState = { hoistedItem: item };
-              }
-            }
-          );
-          this.prototype.focusedItem = null;
-          Object.defineProperty(
-            this.prototype,
-            "focusedItem",
-            {
-              get() {
-                return this.itemBuffer.focusedItem;
-              },
-              set(item) {
-                return this.editorState = { focusedItem: item };
-              }
-            }
-          );
-          this.prototype.itemPathFilter = null;
-          Object.defineProperty(
-            this.prototype,
-            "itemPathFilter",
-            {
-              get() {
-                return this.itemBuffer.itemPathFilter;
-              },
-              set(itemPathFilter) {
-                return this.editorState = { itemPathFilter };
-              }
-            }
-          );
-          Object.defineProperty(
-            this.prototype,
-            "editorState",
-            {
-              get() {
-                return this.itemBuffer.bufferState;
-              },
-              set(editorState) {
-                if (this.itemPathFilter) {
-                  this.editorStyleElement.attributes["searching"] = null;
-                } else {
-                  this.editorStyleElement.attributes["searching"] = "true";
-                }
-                this.maintainScrollPoint(() => {
-                  return this.itemBuffer.bufferState = editorState;
-                });
-                this.moveSelectionToRange(0, 0);
-                return this.scrollRangeToVisible();
-              }
-            }
-          );
-          this.prototype.displayedItems = null;
-          Object.defineProperty(
-            this.prototype,
-            "displayedItems",
-            { get() {
-              return this.itemBuffer.displayedItems;
-            } }
-          );
-          this.prototype.firstDisplayedItem = null;
-          Object.defineProperty(
-            this.prototype,
-            "firstDisplayedItem",
-            { get() {
-              return this.itemBuffer.firstDisplayedItem;
-            } }
-          );
-          this.prototype.lastDisplayedItem = null;
-          Object.defineProperty(
-            this.prototype,
-            "lastDisplayedItem",
-            { get() {
-              return this.itemBuffer.lastDisplayedItem;
-            } }
-          );
-          this.prototype.numberOfDisplayedItems = null;
-          Object.defineProperty(
-            this.prototype,
-            "numberOfDisplayedItems",
-            { get() {
-              return this.itemBuffer.getLineCount();
-            } }
-          );
-          this.prototype.heightOfDisplayedItems = null;
-          Object.defineProperty(
-            this.prototype,
-            "heightOfDisplayedItems",
-            { get() {
-              return this.itemBuffer.getHeight();
-            } }
-          );
-          Object.defineProperty(
-            this.prototype,
-            "mouseOverItem",
-            {
-              get() {
-                return this._mouseOverItem;
-              },
-              set(newItem) {
-                const oldItem = this._mouseOverItem;
-                if (newItem === oldItem) {
-                  return;
-                } else {
-                  this._mouseOverItem = newItem;
-                }
-                if (this.nativeEditor != null) {
-                  this.nativeEditor.beginEditing();
-                }
-                if (oldItem) {
-                  this.invalidateItem(oldItem);
-                }
-                if (newItem) {
-                  this.invalidateItem(newItem);
-                }
-                return this.nativeEditor != null ? this.nativeEditor.endEditing() : void 0;
-              }
-            }
-          );
-          Object.defineProperty(
-            this.prototype,
-            "mouseOverItemHandle",
-            {
-              get() {
-                return this._mouseOverItemHandle;
-              },
-              set(newItem) {
-                const oldItem = this._mouseOverItemHandle;
-                if (newItem === oldItem) {
-                  return;
-                } else {
-                  this._mouseOverItemHandle = newItem;
-                }
-                if (this.nativeEditor != null) {
-                  this.nativeEditor.beginEditing();
-                }
-                if (oldItem) {
-                  this.invalidateItem(oldItem);
-                }
-                if (newItem) {
-                  this.invalidateItem(newItem);
-                }
-                return this.nativeEditor != null ? this.nativeEditor.endEditing() : void 0;
-              }
-            }
-          );
-          this.prototype.styleSheet = null;
-          Object.defineProperty(
-            this.prototype,
-            "styleSheet",
-            {
-              get() {
-                return this._styleSheet;
-              },
-              set(newStyleSheet) {
-                if (this._styleSheet !== newStyleSheet) {
-                  this._styleSheet = newStyleSheet != null ? newStyleSheet : new StyleSheet();
-                  this.styleSheetComputedStyleCache = {};
-                  if (this.editorStyleElement != null) {
-                    this.editorStyleElement.computedStyle = null;
-                  }
-                  if (this.editorStyleElement != null) {
-                    this.editorStyleElement.computedStyleKeyPath = null;
-                  }
-                  if (this.itemStyleElement != null) {
-                    this.itemStyleElement.computedStyle = null;
-                  }
-                  if (this.itemStyleElement != null) {
-                    this.itemStyleElement.computedStyleKeyPath = null;
-                  }
-                  if (this.runStyleElement != null) {
-                    this.runStyleElement.computedStyle = null;
-                  }
-                  if (this.runStyleElement != null) {
-                    this.runStyleElement.computedStyleKeyPath = null;
-                  }
-                  if (this.nativeEditor != null) {
-                    this.nativeEditor.beginEditing();
-                  }
-                  this.invalidateRange({ location: 0, length: this.textLength });
-                  return this.nativeEditor != null ? this.nativeEditor.endEditing() : void 0;
-                }
-              }
-            }
-          );
-          this.prototype.textLength = null;
-          Object.defineProperty(
-            this.prototype,
-            "textLength",
-            { get() {
-              let left;
-              return (left = this.itemBuffer != null ? this.itemBuffer.getLength() : void 0) != null ? left : 0;
-            } }
-          );
-          this.prototype.selection = null;
-          Object.defineProperty(
-            this.prototype,
-            "selection",
-            {
-              get() {
-                let endItemOffset;
-                const nsRange = this.nativeEditor.selectedRange;
-                const start = nsRange.location;
-                const end = nsRange.location + nsRange.length;
-                const startItemOffset = this.getItemOffsetForLocation(start);
-                if (start === end) {
-                  endItemOffset = startItemOffset;
-                } else {
-                  endItemOffset = this.getItemOffsetForLocation(end);
-                }
-                return new Selection(this, start, end, startItemOffset.item, startItemOffset.offset, endItemOffset.item, endItemOffset.offset);
-              }
-            }
-          );
-          Object.defineProperty(
-            this.prototype,
-            "scrollPoint",
-            {
-              get() {
-                return this.nativeEditor.scrollPoint;
-              },
-              set(scrollPoint) {
-                if (!this.maintainScrollPointCount) {
-                  return this.nativeEditor.scrollPoint = scrollPoint;
-                }
-              }
-            }
-          );
-          Object.defineProperty(
-            this.prototype,
-            "typingAttributes",
-            {
-              get() {
-                if (!this._typingAttributes) {
-                  const {
-                    selection
-                  } = this;
-                  const {
-                    startItem
-                  } = selection;
-                  let formattingOffset = selection.startOffset;
-                  if (!selection.isCollapsed) {
-                    formattingOffset += 1;
-                  }
-                  if (formattingOffset > 0) {
-                    this._typingAttributes = startItem.getBodyAttributesAtIndex(formattingOffset - 1);
-                  } else {
-                    this._typingAttributes = startItem.getBodyAttributesAtIndex(formattingOffset);
-                  }
-                }
-                return this._typingAttributes;
-              },
-              set(typingAttributes) {
-                if (typingAttributes != null) {
-                  return this._typingAttributes = Object.assign({}, typingAttributes);
-                } else {
-                  return this._typingAttributes = null;
-                }
-              }
-            }
-          );
-          this.prototype.getSerializedItemsInRange = _OutlineEditor.prototype.serializeRange;
-          Object.defineProperty(
-            this.prototype,
-            "restorableState",
-            {
-              get() {
-                const collapsedItems = [];
-                let each3 = this.outline.root.firstChild;
-                while (each3) {
-                  if (this.isExplicitlyCollapsed(each3)) {
-                    collapsedItems.push(each3);
-                  }
-                  each3 = each3.nextItem;
-                }
-                return {
-                  hoistedItem: this.hoistedItem,
-                  focusedItem: this.focusedItem,
-                  itemPathFilter: this.itemPathFilter,
-                  collapsedItems,
-                  displayedItems: this.displayedItems
-                };
-              },
-              set(state) {
-                return this.maintainScrollPoint(() => {
-                  if (state.collapsedItems) {
-                    this.itemBuffer.updateIndex(() => {
-                      return this.setCollapsed(state.collapsedItems);
-                    });
-                  }
-                  return this.editorState = {
-                    hoistedItem: state.hoistedItem != null ? state.hoistedItem : this.outline.root,
-                    focusedItem: state.focusedItem,
-                    itemPathFilter: state.itemPathFilter != null ? state.itemPathFilter : "",
-                    displayedItems: state.displayedItems
-                  };
-                });
-              }
-            }
-          );
-          Object.defineProperty(
-            this.prototype,
-            "serializedRestorableState",
-            {
-              get() {
-                const collapsedItemIDs = [];
-                let each3 = this.outline.root.firstChild;
-                while (each3) {
-                  if (this.isExplicitlyCollapsed(each3)) {
-                    collapsedItemIDs.push(each3.branchContentID);
-                  }
-                  each3 = each3.nextItem;
-                }
-                const state = {
-                  hoistedID: this.hoistedItem.branchContentID,
-                  focusedID: this.focusedItem != null ? this.focusedItem.branchContentID : void 0,
-                  collapsedItemIDs,
-                  itemPathFilter: this.itemPathFilter
-                };
-                return JSON.stringify(state);
-              },
-              set(jsonState) {
-                let state;
-                if (this._reloadingSerializedRestorableState) {
-                  return;
-                }
-                if (state = JSON.parse(jsonState)) {
-                  let collapsedItemIDs;
-                  const {
-                    outline
-                  } = this;
-                  const collapsedItems = [];
-                  if (collapsedItemIDs = state.collapsedItemIDs) {
-                    for (var eachID of Array.from(collapsedItemIDs)) {
-                      var eachItem;
-                      if (eachItem = outline.getItemForBranchContentID(eachID)) {
-                        collapsedItems.push(eachItem);
-                      }
-                    }
-                  }
-                  return this.restorableState = {
-                    hoistedItem: outline.getItemForBranchContentID(state.hoistedID),
-                    focusedItem: outline.getItemForBranchContentID(state.focusedID),
-                    collapsedItems,
-                    itemPathFilter: state.itemPathFilter
-                  };
-                }
-              }
-            }
-          );
-        }
+      OutlineEditor = class {
         /*
         Section: Construction
         */
         constructor(outline, styleSheet, nativeEditor) {
+          this.maintainScrollPointData = null;
+          this._mouseOverItem = null;
+          this._mouseOverItemHandle = null;
+          this._styleSheet = null;
+          this._typingAttributes = null;
+          this._reloadingSerializedRestorableState = null;
           if (styleSheet == null) {
             styleSheet = new StyleSheet();
           }
@@ -46295,16 +45676,16 @@ var bircheditor = (() => {
             })
           );
           this.subscriptions.add(
-            undoManager.onWillUndo((undoGroupMetadata) => {
+            undoManager.onWillUndo(() => {
               undoManager.setUndoGroupMetadata(`${this.id}redoSelection`, this.selection);
-              return this._beginMaintainScrollPoint();
+              this._beginMaintainScrollPoint();
             })
           );
           this.subscriptions.add(
             undoManager.onDidUndo((undoGroupMetadata) => {
               this.forceSelectionDisplayed(undoGroupMetadata != null ? undoGroupMetadata[`${this.id}undoSelection`] : void 0);
               this._endMaintainScrollPoint();
-              return this.scrollRangeToVisible();
+              this.scrollRangeToVisible();
             })
           );
           this.subscriptions.add(
@@ -46315,15 +45696,15 @@ var bircheditor = (() => {
             })
           );
           this.subscriptions.add(
-            undoManager.onWillRedo((undoGroupMetadata) => {
-              return this._beginMaintainScrollPoint();
+            undoManager.onWillRedo(() => {
+              this._beginMaintainScrollPoint();
             })
           );
           this.subscriptions.add(
             undoManager.onDidRedo((undoGroupMetadata) => {
               this.forceSelectionDisplayed(undoGroupMetadata != null ? undoGroupMetadata[`${this.id}redoSelection`] : void 0);
               this._endMaintainScrollPoint();
-              return this.scrollRangeToVisible();
+              this.scrollRangeToVisible();
             })
           );
           this.editorStyleElement = {
@@ -46347,12 +45728,307 @@ var bircheditor = (() => {
           };
           this.hoistedItem = this.outline.root;
         }
+        /*
+        Section: Outline
+        */
+        // Public: {Outline} that is edited.
+        get outline() {
+          return this.itemBuffer.outline;
+        }
+        // Public: Root of all items displayed in the text buffer.
+        get hoistedItem() {
+          return this.itemBuffer.hoistedItem;
+        }
+        set hoistedItem(item) {
+          this.editorState = { hoistedItem: item };
+        }
+        // Public: Focused item in the text buffer. Similar to {::hoistedItem}, but
+        // the hoisted item is never displayed in the text buffer, while
+        // {::focusedItem} is displayed (and temporarily expanded) to show any
+        // children.
+        get focusedItem() {
+          return this.itemBuffer.focusedItem;
+        }
+        set focusedItem(item) {
+          this.editorState = { focusedItem: item };
+        }
+        // Public: Item path formatted {String}. When set only matching items display in the text buffer.
+        get itemPathFilter() {
+          return this.itemBuffer.itemPathFilter;
+        }
+        set itemPathFilter(itemPathFilter) {
+          this.editorState = { itemPathFilter };
+        }
+        get editorState() {
+          return this.itemBuffer.bufferState;
+        }
+        set editorState(editorState) {
+          if (this.itemPathFilter) {
+            this.editorStyleElement.attributes["searching"] = null;
+          } else {
+            this.editorStyleElement.attributes["searching"] = "true";
+          }
+          this.maintainScrollPoint(() => {
+            this.itemBuffer.bufferState = editorState;
+          });
+          this.moveSelectionToRange(0, 0);
+          this.scrollRangeToVisible();
+        }
+        // Public: {Array} of visible {Item}s in editor (readonly).
+        get displayedItems() {
+          return this.itemBuffer.displayedItems;
+        }
+        // Public: First displayed {Item} in editor (readonly).
+        get firstDisplayedItem() {
+          return this.itemBuffer.firstDisplayedItem;
+        }
+        // Public: Last displayed {Item} in editor (readonly).
+        get lastDisplayedItem() {
+          return this.itemBuffer.lastDisplayedItem;
+        }
+        get numberOfDisplayedItems() {
+          return this.itemBuffer.getLineCount();
+        }
+        get heightOfDisplayedItems() {
+          return this.itemBuffer.getHeight();
+        }
+        get mouseOverItem() {
+          return this._mouseOverItem;
+        }
+        set mouseOverItem(newItem) {
+          const oldItem = this._mouseOverItem;
+          if (newItem === oldItem) {
+            return;
+          } else {
+            this._mouseOverItem = newItem;
+          }
+          if (this.nativeEditor != null) {
+            this.nativeEditor.beginEditing();
+          }
+          if (oldItem) {
+            this.invalidateItem(oldItem);
+          }
+          if (newItem) {
+            this.invalidateItem(newItem);
+          }
+          if (this.nativeEditor != null) {
+            this.nativeEditor.endEditing();
+          }
+        }
+        get mouseOverItemHandle() {
+          return this._mouseOverItemHandle;
+        }
+        set mouseOverItemHandle(newItem) {
+          const oldItem = this._mouseOverItemHandle;
+          if (newItem === oldItem) {
+            return;
+          } else {
+            this._mouseOverItemHandle = newItem;
+          }
+          if (this.nativeEditor != null) {
+            this.nativeEditor.beginEditing();
+          }
+          if (oldItem) {
+            this.invalidateItem(oldItem);
+          }
+          if (newItem) {
+            this.invalidateItem(newItem);
+          }
+          if (this.nativeEditor != null) {
+            this.nativeEditor.endEditing();
+          }
+        }
+        get styleSheet() {
+          return this._styleSheet;
+        }
+        set styleSheet(newStyleSheet) {
+          if (this._styleSheet !== newStyleSheet) {
+            this._styleSheet = newStyleSheet != null ? newStyleSheet : new StyleSheet();
+            this.styleSheetComputedStyleCache = {};
+            if (this.editorStyleElement != null) {
+              this.editorStyleElement.computedStyle = null;
+            }
+            if (this.editorStyleElement != null) {
+              this.editorStyleElement.computedStyleKeyPath = null;
+            }
+            if (this.itemStyleElement != null) {
+              this.itemStyleElement.computedStyle = null;
+            }
+            if (this.itemStyleElement != null) {
+              this.itemStyleElement.computedStyleKeyPath = null;
+            }
+            if (this.runStyleElement != null) {
+              this.runStyleElement.computedStyle = null;
+            }
+            if (this.runStyleElement != null) {
+              this.runStyleElement.computedStyleKeyPath = null;
+            }
+            if (this.nativeEditor != null) {
+              this.nativeEditor.beginEditing();
+            }
+            this.invalidateRange({ location: 0, length: this.textLength });
+            if (this.nativeEditor != null) {
+              this.nativeEditor.endEditing();
+            }
+          }
+        }
+        /*
+        Section: Text Buffer
+        */
+        // Public: Read-only text buffer {Number} length.
+        get textLength() {
+          return (this.itemBuffer != null ? this.itemBuffer.getLength() : void 0) ?? 0;
+        }
+        /*
+        Section: Selection
+        */
+        // Public: Read-only {Selection} snapshot.
+        get selection() {
+          let endItemOffset;
+          const nsRange = this.nativeEditor.selectedRange;
+          const start = nsRange.location;
+          const end = nsRange.location + nsRange.length;
+          const startItemOffset = this.getItemOffsetForLocation(start);
+          if (start === end) {
+            endItemOffset = startItemOffset;
+          } else {
+            endItemOffset = this.getItemOffsetForLocation(end);
+          }
+          return new Selection(this, start, end, startItemOffset.item, startItemOffset.offset, endItemOffset.item, endItemOffset.offset);
+        }
+        //atom.views.getView(@).focus()
+        /*
+        Section: Scrolling
+        */
+        // Public: Scroll point {Object} with keys:
+        //
+        // - `x` {Number} x posisition.
+        // - `y` {Number} y posisition.
+        get scrollPoint() {
+          return this.nativeEditor.scrollPoint;
+        }
+        set scrollPoint(scrollPoint) {
+          if (!this.maintainScrollPointCount) {
+            this.nativeEditor.scrollPoint = scrollPoint;
+          }
+        }
+        /*
+        Section: Formatting
+        */
+        get typingAttributes() {
+          if (!this._typingAttributes) {
+            const {
+              selection
+            } = this;
+            const {
+              startItem
+            } = selection;
+            let formattingOffset = selection.startOffset;
+            if (!selection.isCollapsed) {
+              formattingOffset += 1;
+            }
+            if (formattingOffset > 0) {
+              this._typingAttributes = startItem.getBodyAttributesAtIndex(formattingOffset - 1);
+            } else {
+              this._typingAttributes = startItem.getBodyAttributesAtIndex(formattingOffset);
+            }
+          }
+          return this._typingAttributes;
+        }
+        set typingAttributes(typingAttributes) {
+          if (typingAttributes != null) {
+            this._typingAttributes = Object.assign({}, typingAttributes);
+          } else {
+            this._typingAttributes = null;
+          }
+        }
+        // Swift-facing alias for serializeRange (kept as a delegating method; the
+        // original aliased the prototype function object directly).
+        getSerializedItemsInRange(location, length, options2) {
+          return this.serializeRange(location, length, options2);
+        }
+        get restorableState() {
+          const collapsedItems = [];
+          let each3 = this.outline.root.firstChild;
+          while (each3) {
+            if (this.isExplicitlyCollapsed(each3)) {
+              collapsedItems.push(each3);
+            }
+            each3 = each3.nextItem;
+          }
+          return {
+            hoistedItem: this.hoistedItem,
+            focusedItem: this.focusedItem,
+            itemPathFilter: this.itemPathFilter,
+            collapsedItems,
+            displayedItems: this.displayedItems
+          };
+        }
+        set restorableState(state) {
+          this.maintainScrollPoint(() => {
+            if (state.collapsedItems) {
+              this.itemBuffer.updateIndex(() => {
+                this.setCollapsed(state.collapsedItems);
+              });
+            }
+            this.editorState = {
+              hoistedItem: state.hoistedItem != null ? state.hoistedItem : this.outline.root,
+              focusedItem: state.focusedItem,
+              itemPathFilter: state.itemPathFilter != null ? state.itemPathFilter : "",
+              displayedItems: state.displayedItems
+            };
+          });
+        }
+        get serializedRestorableState() {
+          const collapsedItemIDs = [];
+          let each3 = this.outline.root.firstChild;
+          while (each3) {
+            if (this.isExplicitlyCollapsed(each3)) {
+              collapsedItemIDs.push(each3.branchContentID);
+            }
+            each3 = each3.nextItem;
+          }
+          const state = {
+            hoistedID: this.hoistedItem.branchContentID,
+            focusedID: this.focusedItem != null ? this.focusedItem.branchContentID : void 0,
+            collapsedItemIDs,
+            itemPathFilter: this.itemPathFilter
+          };
+          return JSON.stringify(state);
+        }
+        set serializedRestorableState(jsonState) {
+          if (this._reloadingSerializedRestorableState) {
+            return;
+          }
+          const state = JSON.parse(jsonState);
+          if (state) {
+            const {
+              outline
+            } = this;
+            const collapsedItems = [];
+            const collapsedItemIDs = state.collapsedItemIDs;
+            if (collapsedItemIDs) {
+              for (const eachID of collapsedItemIDs) {
+                const eachItem = outline.getItemForBranchContentID(eachID);
+                if (eachItem) {
+                  collapsedItems.push(eachItem);
+                }
+              }
+            }
+            this.restorableState = {
+              hoistedItem: outline.getItemForBranchContentID(state.hoistedID),
+              focusedItem: outline.getItemForBranchContentID(state.focusedID),
+              collapsedItems,
+              itemPathFilter: state.itemPathFilter
+            };
+          }
+        }
         destroy() {
           if (!this.destroyed) {
             this.itemBuffer.destroy();
             this.subscriptions.dispose();
             this.emitter.emit("did-destroy");
-            return this.destroyed = true;
+            this.destroyed = true;
           }
         }
         // Public: Retrieves all open {OutlineEditor}s.
@@ -46364,7 +46040,7 @@ var bircheditor = (() => {
         // API backward, compatibility, replaced by getOutlineEditorsForOutline
         static getOutlineEditorForOutline(outline) {
           const outlineEditors = [];
-          for (var each3 of Array.from(this.outlineEditors)) {
+          for (const each3 of this.outlineEditors) {
             if (each3.outline === outline) {
               outlineEditors.push(each3);
             }
@@ -46377,7 +46053,7 @@ var bircheditor = (() => {
         // - `outline` Edited {Outline}.
         static getOutlineEditorsForOutline(outline) {
           const outlineEditors = [];
-          for (var each3 of Array.from(this.outlineEditors)) {
+          for (const each3 of this.outlineEditors) {
             if (each3.outline === outline) {
               outlineEditors.push(each3);
             }
@@ -46435,17 +46111,17 @@ var bircheditor = (() => {
         Section: State
         */
         hoist(item) {
-          return this.hoistedItem = item != null ? item : this.selection.startItem;
+          this.hoistedItem = item != null ? item : this.selection.startItem;
         }
         unhoist() {
-          return this.hoistedItem = this.outline.root;
+          this.hoistedItem = this.outline.root;
         }
         focusIn(item) {
           item = item != null ? item : this.selection.startItem;
           if (this.focusedItem === item && item.hasChildren) {
-            return this.hoistedItem = item;
+            this.hoistedItem = item;
           } else {
-            return this.focusedItem = item != null ? item : this.selection.startItem;
+            this.focusedItem = item != null ? item : this.selection.startItem;
           }
         }
         focusOut() {
@@ -46456,9 +46132,7 @@ var bircheditor = (() => {
           const {
             focusedItem
           } = this;
-          let {
-            startItem
-          } = selection;
+          let startItem = selection.startItem;
           let scrollDocumentY = this.scrollPoint.y;
           let selectedDocumentY = this.getRectForRange(selection.location, 1).y;
           const selectedWindowY = selectedDocumentY - scrollDocumentY;
@@ -46477,7 +46151,7 @@ var bircheditor = (() => {
           scrollDocumentY = this.scrollPoint.y;
           selectedDocumentY = this.getRectForRange(this.selection.location, 1).y;
           const newSelectedWindowY = selectedDocumentY - scrollDocumentY;
-          return this.scrollBy(0, newSelectedWindowY - selectedWindowY);
+          this.scrollBy(0, newSelectedWindowY - selectedWindowY);
         }
         refreshFilter() {
           const {
@@ -46485,11 +46159,11 @@ var bircheditor = (() => {
           } = this;
           selection.prepareForMove();
           this.maintainScrollPoint(() => {
-            return this.itemBuffer.bufferState = this.itemBuffer.bufferState;
+            this.itemBuffer.bufferState = this.itemBuffer.bufferState;
           });
           selection.restoreAfterMove();
           this.moveSelectionToItems(selection);
-          return this.scrollRangeToVisible();
+          this.scrollRangeToVisible();
         }
         revealItem() {
           const {
@@ -46504,7 +46178,7 @@ var bircheditor = (() => {
           this.forceDisplayed(selectedItems, true);
           selection.restoreAfterMove();
           this.moveSelectionToItems(selection);
-          return this.scrollRangeToVisible();
+          this.scrollRangeToVisible();
         }
         /*
         Section: Folding Items
@@ -46578,8 +46252,8 @@ var bircheditor = (() => {
             return result4;
           })();
           if (!parentBranches.length) {
-            let ancestor;
-            if (ancestor = this.getDisplayedAncestor(items[0])) {
+            const ancestor = this.getDisplayedAncestor(items[0]);
+            if (ancestor) {
               parentBranches = [ancestor];
             }
           }
@@ -46625,11 +46299,8 @@ var bircheditor = (() => {
             return result4;
           })();
           if (!parentBranches.length) {
-            let ancestor;
-            if (ancestor = this.getDisplayedAncestor(items[0])) {
-              const {
-                selection
-              } = this;
+            const ancestor = this.getDisplayedAncestor(items[0]);
+            if (ancestor) {
               this.moveSelectionToItems(ancestor, ancestor.bodyString.length);
               this.collapse(null, completely);
               return;
@@ -46662,15 +46333,11 @@ var bircheditor = (() => {
           let maxCollapsedDepth = Number.MAX_VALUE;
           let maxItemDepth = 0;
           this.itemBuffer.iterateLines(0, this.itemBuffer.getLineCount(), (line) => {
-            const {
-              item
-            } = line;
-            const {
-              depth
-            } = item;
+            const { item } = line;
+            const { depth } = item;
             maxItemDepth = Math.max(depth, maxItemDepth);
             if (item.hasChildren && !this.isExpanded(item)) {
-              return maxCollapsedDepth = Math.max(depth, maxCollapsedDepth);
+              maxCollapsedDepth = Math.max(depth, maxCollapsedDepth);
             }
           });
           if (maxCollapsedDepth === Number.MAX_VALUE) {
@@ -46752,15 +46419,12 @@ var bircheditor = (() => {
           if (items == null) {
             items = selection.displayedSelectedItems;
           }
-          if (!Array.isArray(items)) {
-            items = [items];
-          }
+          let itemArray = Array.isArray(items) ? items : [items];
           if (completely) {
-            items = Item.getCommonAncestors(items).map((each3) => each3.branchItems);
-            items = items.reduce(import_reduce_flatten.default, []);
+            itemArray = Item.getCommonAncestors(itemArray).map((each3) => each3.branchItems).reduce(import_reduce_flatten.default, []);
           }
           this.maintainScrollPoint(() => {
-            return this.itemBuffer.setExpandedState(items, expand, completely);
+            this.itemBuffer.setExpandedState(itemArray, expand, completely);
           });
           if (!this.itemBuffer.isChanging) {
             return this.moveSelectionToItems(selection);
@@ -46826,7 +46490,7 @@ var bircheditor = (() => {
           return this.itemBuffer.getSpanInfoAtYOffset(yOffset).spanIndex;
         }
         setDisplayedItemHeightAtIndex(height, index) {
-          return this.itemBuffer.getLine(index).setHeight(height);
+          this.itemBuffer.getLine(index).setHeight(height);
         }
         // Public: Returns next displayed {Item} relative to given item.
         //
@@ -46891,7 +46555,7 @@ var bircheditor = (() => {
         getComputedStyleKeyPathForItem(item) {
           const attributes = Object.assign({}, item.attributes != null ? item.attributes : {});
           attributes["depth"] = item.depth;
-          attributes["focusDepth"] = item.depth - ((this.focusedItem != null ? this.focusedItem.depth : void 0) != null ? this.focusedItem != null ? this.focusedItem.depth : void 0 : 0);
+          attributes["focusDepth"] = item.depth - (this.focusedItem?.depth ?? 0);
           attributes["bodyContent"] = item.bodyContentString;
           if (item === this.focusedItem) {
             attributes["focused"] = "true";
@@ -46912,7 +46576,7 @@ var bircheditor = (() => {
           return this.styleSheet.getComputedStyleKeyPathForElement(this.itemStyleElement, this.styleSheetComputedStyleCache);
         }
         getComputedStyleKeyPathForItemRun(item, run) {
-          assert7(this.itemStyleElement.item === item);
+          assert(this.itemStyleElement.item === item);
           this.runStyleElement.attributes = run.attributes != null ? run.attributes : {};
           this.runStyleElement.computedStyleKeyPath = null;
           return this.styleSheet.getComputedStyleKeyPathForElement(this.runStyleElement, this.styleSheetComputedStyleCache);
@@ -46920,15 +46584,14 @@ var bircheditor = (() => {
         getComputedStyleMetadataForItemIDs(ids) {
           const hoistedDepth = this.hoistedItem.depth;
           const styles = [];
-          for (var each3 of Array.from(this.outline.getItemsForIDs(ids))) {
-            var left;
+          for (const each3 of this.outline.getItemsForIDs(ids)) {
             styles.push(each3.id);
-            styles.push((left = each3.getAttribute("data-type")) != null ? left : "notype");
+            styles.push(each3.getAttribute("data-type") ?? "notype");
             styles.push(each3.depth - hoistedDepth);
             styles.push(this.getComputedStyleKeyPathForItem(each3));
-            var runs = each3.bodyHighlightedAttributedString.getRuns();
+            const runs = each3.bodyHighlightedAttributedString.getRuns();
             styles.push(runs.length);
-            for (var run of Array.from(runs)) {
+            for (const run of runs) {
               styles.push(this.getComputedStyleKeyPathForItemRun(each3, run));
               styles.push(run.attributes.link != null ? run.attributes.link : "");
               styles.push(run.getLength());
@@ -46957,7 +46620,7 @@ var bircheditor = (() => {
         getItemIDsInRange(location, length) {
           const ids = [];
           const spans = this.itemBuffer.getSpansInRange(location, length, true);
-          for (var each3 of Array.from(spans)) {
+          for (const each3 of spans) {
             ids.push(each3.item.id);
           }
           return ids;
@@ -47015,11 +46678,11 @@ var bircheditor = (() => {
               });
             });
             if (fromNativeEditorHack) {
-              return this.isUpdatingItemBuffer--;
+              this.isUpdatingItemBuffer--;
             } else {
               this._endMaintainScrollPoint();
               this.moveSelectionToRange(location + string.length);
-              return this.scrollRangeToVisible();
+              this.scrollRangeToVisible();
             }
           }
         }
@@ -47029,50 +46692,34 @@ var bircheditor = (() => {
         // - `length` {Number} character range length.
         // - `items` {Array} of {Item}s to insert.
         replaceRangeWithItems(location, length, items) {
-          let each3;
           const {
             outline
           } = this;
-          const {
-            undoManager
-          } = outline;
           const insertAtItemOffset = this.getItemOffsetForLocation(location);
           const insertAtItem = insertAtItemOffset != null ? insertAtItemOffset.item : void 0;
           items = Item.flattenItemHiearchy(items);
-          const itemsString = (() => {
-            const result4 = [];
-            for (each3 of Array.from(items)) {
-              result4.push(each3.bodyString);
-            }
-            return result4;
-          })().join("\n");
-          const itemSpans = (() => {
-            const result1 = [];
-            for (each3 of Array.from(items)) {
-              result1.push(this.itemBuffer.createSpanForItem(each3));
-            }
-            return result1;
-          })();
+          const itemsString = items.map((each3) => each3.bodyString).join("\n");
+          const itemSpans = items.map((each3) => this.itemBuffer.createSpanForItem(each3));
           this.maintainScrollPoint(() => {
-            return this.itemBuffer.updateOutline(() => {
-              return outline.groupUndoAndChanges(() => {
+            this.itemBuffer.updateOutline(() => {
+              outline.groupUndoAndChanges(() => {
                 if (insertAtItem) {
-                  for (each3 of Array.from(items)) {
+                  for (const each3 of items) {
                     each3.indent += insertAtItem.depth - 1;
                   }
                 }
-                return this.itemBuffer.replaceRange(location, length, itemsString, itemSpans);
+                this.itemBuffer.replaceRange(location, length, itemsString, itemSpans);
               });
             });
           });
           this.moveSelectionToRange(location + itemsString.length);
-          return this.scrollRangeToVisible();
+          this.scrollRangeToVisible();
         }
         // Public: Set selection by character locations in text buffer.
         //
         // - `headLocation` Selection focus character {Number} location.
         // - `anchorLocation` (optional) Selection anchor character {Number} location.
-        moveSelectionToRange(headLocation, anchorLocation, selectionAffinity) {
+        moveSelectionToRange(headLocation, anchorLocation, _selectionAffinity) {
           this.typingAttributes = null;
           if (anchorLocation == null) {
             anchorLocation = headLocation;
@@ -47089,7 +46736,7 @@ var bircheditor = (() => {
           const length = Math.abs(anchorLocation - headLocation);
           const nsRange = this.nativeEditor.selectedRange;
           if (location !== nsRange.location || length !== nsRange.length) {
-            return this.nativeEditor.selectedRange = {
+            this.nativeEditor.selectedRange = {
               location,
               length
             };
@@ -47103,24 +46750,18 @@ var bircheditor = (() => {
         // - `anchorItem` (optional) Selection anchor {Item}
         // - `anchorOffset` (optional) Selection anchor offset index. Or `undefined`
         //    when selecting at item level.
-        moveSelectionToItems(headItem, headOffset, anchorItem, anchorOffset, selectionAffinity) {
-          let end, left, left1, start;
-          if ((headItem != null ? headItem.startItem : void 0) != null || (headItem != null ? headItem.start : void 0) != null) {
-            const selection = headItem;
-            ({
-              headItem
-            } = selection);
-            ({
-              headOffset
-            } = selection);
-            ({
-              anchorItem
-            } = selection);
-            ({
-              anchorOffset
-            } = selection);
-            if (headItem == null) {
-              headItem = selection.startItem;
+        moveSelectionToItems(headItem, headOffset, anchorItem, anchorOffset, _selectionAffinity) {
+          let end, start;
+          let headItemResolved;
+          const selectionLike = headItem;
+          if ((selectionLike != null ? selectionLike.startItem : void 0) != null || (selectionLike != null ? selectionLike.start : void 0) != null) {
+            const selection = selectionLike;
+            headItemResolved = selection.headItem;
+            headOffset = selection.headOffset;
+            anchorItem = selection.anchorItem;
+            anchorOffset = selection.anchorOffset;
+            if (headItemResolved == null) {
+              headItemResolved = selection.startItem;
             }
             if (headOffset == null) {
               headOffset = selection.startOffset;
@@ -47131,14 +46772,12 @@ var bircheditor = (() => {
             if (anchorOffset == null) {
               anchorOffset = selection.endOffset;
             }
-            ({
-              start
-            } = selection);
-            ({
-              end
-            } = selection);
+            ({ start } = selection);
+            ({ end } = selection);
+          } else {
+            headItemResolved = headItem;
           }
-          if (!headItem) {
+          if (!headItemResolved) {
             this.moveSelectionToRange(start != null ? start : 0, end != null ? end : 0);
             return;
           }
@@ -47146,7 +46785,7 @@ var bircheditor = (() => {
             headOffset = 0;
           }
           if (headOffset === -1) {
-            headOffset = headItem.bodyString.length;
+            headOffset = headItemResolved.bodyString.length;
           }
           if (anchorItem) {
             if (anchorOffset == null) {
@@ -47156,25 +46795,25 @@ var bircheditor = (() => {
               anchorOffset = anchorItem.bodyString.length;
             }
           } else {
-            anchorItem = headItem;
+            anchorItem = headItemResolved;
             anchorOffset = headOffset;
           }
-          if (headItem === anchorItem && headOffset === anchorOffset) {
-            headOffset = Math.min(headOffset, headItem.bodyString.length);
+          if (headItemResolved === anchorItem && headOffset === anchorOffset) {
+            headOffset = Math.min(headOffset, headItemResolved.bodyString.length);
             anchorOffset = Math.min(anchorOffset, anchorItem.bodyString.length);
           } else {
-            headOffset = Math.min(headOffset, headItem.bodyString.length + 1);
+            headOffset = Math.min(headOffset, headItemResolved.bodyString.length + 1);
             anchorOffset = Math.min(anchorOffset, anchorItem.bodyString.length + 1);
           }
-          const focusLocation = (left = this.getLocationForItemOffset(headItem, headOffset)) != null ? left : 0;
-          const anchorLocation = (left1 = this.getLocationForItemOffset(anchorItem, anchorOffset)) != null ? left1 : focusLocation;
+          const focusLocation = this.getLocationForItemOffset(headItemResolved, headOffset) ?? 0;
+          const anchorLocation = this.getLocationForItemOffset(anchorItem, anchorOffset) ?? focusLocation;
           return this.moveSelectionToRange(focusLocation, anchorLocation);
         }
         selectWord() {
-          return this.nativeEditor.selectWord();
+          this.nativeEditor.selectWord();
         }
         selectSentence() {
-          return this.nativeEditor.selectSentence();
+          this.nativeEditor.selectSentence();
         }
         selectItem() {
           return this.moveSelectionToItems(this.selection.selectionByExtendingToItem());
@@ -47186,13 +46825,15 @@ var bircheditor = (() => {
           return this.moveSelectionToRange(0, this.textLength);
         }
         expandSelection() {
-          return this.nativeEditor.expandSelection();
+          this.nativeEditor.expandSelection();
         }
         contractSelection() {
-          return this.nativeEditor.contractSelection();
+          this.nativeEditor.contractSelection();
         }
         focus() {
-          return this.nativeEditor != null ? this.nativeEditor.focus() : void 0;
+          if (this.nativeEditor != null) {
+            this.nativeEditor.focus();
+          }
         }
         maintainScrollPoint(callback) {
           this._beginMaintainScrollPoint();
@@ -47212,7 +46853,7 @@ var bircheditor = (() => {
               characterIndexOffset: scrollPoint.y - rect.y
             };
           }
-          return this.maintainScrollPointCount++;
+          this.maintainScrollPointCount++;
         }
         _endMaintainScrollPoint() {
           this.maintainScrollPointCount--;
@@ -47223,7 +46864,7 @@ var bircheditor = (() => {
               characterIndexOffset
             } = data;
             this.maintainScrollPointData = null;
-            return this.scrollPoint = {
+            this.scrollPoint = {
               x: rect.x,
               y: rect.y + characterIndexOffset
             };
@@ -47237,7 +46878,7 @@ var bircheditor = (() => {
           const p = this.scrollPoint;
           p.x += xDelta;
           p.y += yDelta;
-          return this.scrollPoint = p;
+          this.scrollPoint = p;
         }
         // Public: Scroll the given range to visible in the text buffer.
         //
@@ -47313,7 +46954,7 @@ var bircheditor = (() => {
               let match2;
               if (!selection.isCollapsed) {
                 this.itemBuffer.updateOutline(() => {
-                  return this.itemBuffer.replaceRange(selection.location, selection.length, "");
+                  this.itemBuffer.replaceRange(selection.location, selection.length, "");
                 });
                 this.moveSelectionToRange(selection.location);
                 ({
@@ -47327,21 +46968,19 @@ var bircheditor = (() => {
                 this.insertItem();
                 return;
               }
-              const startItemSpan = this.itemBuffer.getItemSpanForItem(startItem);
-              const {
-                startOffset
-              } = selection;
-              if (autoFormat && import_birch6.default.preferences.get("BAutoformatListsAsYouType")) {
+              const startOffset = selection.startOffset;
+              if (autoFormat && import_birch5.default.preferences.get("BAutoformatListsAsYouType")) {
                 match2 = startItem.bodyString.match(/(^- )(.*)/);
               }
-              const prefix = (match2 != null ? match2[1] : void 0) != null ? match2 != null ? match2[1] : void 0 : "";
-              const content = (match2 != null ? match2[2] : void 0) != null ? match2 != null ? match2[2] : void 0 : startItem.bodyString;
+              const prefix = match2?.[1] ?? "";
+              const content = match2?.[2] ?? startItem.bodyString;
               const lead = prefix.length;
               if (startOffset <= lead && (!prefix || content)) {
                 this.insertItem("", true, autoIndent);
                 return this.moveSelectionToItems(startItem, startOffset);
               } else if (startOffset === lead && (prefix && !content)) {
-                return startItem.bodyString = "";
+                startItem.bodyString = "";
+                return;
               } else {
                 const splitText = startItem.bodyAttributedSubstringFromRange(startOffset, -1);
                 startItem.replaceBodyRange(startOffset, -1, "");
@@ -47387,7 +47026,6 @@ var bircheditor = (() => {
           const firstSelected = selectedItems[0];
           const lastSelected = selectedItems[selectedItems.length - 1];
           const insertItem = outline.createItem(text);
-          const insetItemDepth = null;
           if (above) {
             if (!firstSelected) {
               insertBefore = this.firstDisplayedItem;
@@ -47396,10 +47034,11 @@ var bircheditor = (() => {
             }
           } else {
             if (!lastSelected) {
-              insertBefore = this.glastDisplayedItem != null ? this.glastDisplayedItem.nextBranch : void 0;
+              const glastDisplayedItem = this["glastDisplayedItem"];
+              insertBefore = glastDisplayedItem != null ? glastDisplayedItem.nextBranch : void 0;
             } else {
               insertBefore = this.getNextDisplayedItem(lastSelected);
-              if (!lastSelected.contains(insertBefore)) {
+              if (!lastSelected.contains(insertBefore ?? null)) {
                 insertBefore = lastSelected.nextBranch;
               }
             }
@@ -47408,7 +47047,7 @@ var bircheditor = (() => {
             insertBefore = (lastSelected != null ? lastSelected.nextBranch : void 0) != null ? lastSelected != null ? lastSelected.nextBranch : void 0 : this.hoistedItem.nextBranch;
           }
           if (autoIndent) {
-            insertItem.indent = Math.max((lastSelected != null ? lastSelected.depth : void 0) != null ? lastSelected != null ? lastSelected.depth : void 0 : 0, (insertBefore != null ? insertBefore.depth : void 0) != null ? insertBefore != null ? insertBefore.depth : void 0 : 0, this.hoistedItem.depth + 1);
+            insertItem.indent = Math.max(lastSelected?.depth ?? 0, insertBefore?.depth ?? 0, this.hoistedItem.depth + 1);
           } else {
             insertItem.indent = this.hoistedItem.depth + 1;
           }
@@ -47458,32 +47097,21 @@ var bircheditor = (() => {
           return this._moveLinesInDirection("right");
         }
         _moveLinesInDirection(direction) {
-          let each3;
           const {
             selection
           } = this;
           const moveItems = selection.displayedAncestorSelectedItems;
-          const lastMoveItem = moveItems[moveItems.length - 1];
           if (moveItems.length) {
             let insertAfterItem;
             const {
               outline
             } = this;
-            const {
-              undoManager
-            } = outline;
             const minDepth = this.hoistedItem.depth + 1;
             let minMovedItemDepth = Number.MAX_VALUE;
-            for (each3 of Array.from(moveItems)) {
+            for (const each3 of moveItems) {
               minMovedItemDepth = Math.min(each3.depth, minMovedItemDepth);
             }
-            const displayedItems = (() => {
-              const result4 = [];
-              for (each3 of Array.from(this.itemBuffer.getSpans(0, this.itemBuffer.getSpanCount()))) {
-                result4.push(each3.item);
-              }
-              return result4;
-            })();
+            const displayedItems = this.itemBuffer.getSpans(0, this.itemBuffer.getSpanCount()).map((each3) => each3.item);
             const items = moveItems.concat(selection.trailingHiddenDescendentItems);
             const firstItem = items[0];
             const lastItem = items[items.length - 1];
@@ -47508,9 +47136,9 @@ var bircheditor = (() => {
                 break;
               case "left":
                 indentDelta = -1;
-                for (each3 of Array.from(items)) {
+                for (const each3 of items) {
                   if (!this.isDisplayed(each3)) {
-                    var ancestor = this.getDisplayedAncestor(each3);
+                    const ancestor = this.getDisplayedAncestor(each3);
                     if (ancestor != null && ancestor.depth === minDepth) {
                       dontShiftItems.add(each3);
                     }
@@ -47531,18 +47159,18 @@ var bircheditor = (() => {
               outline.groupUndoAndChanges(function() {
                 outline.removeItems(items);
                 if (indentDelta) {
-                  for (each3 of Array.from(items)) {
+                  for (const each3 of items) {
                     if (!dontShiftItems.has(each3)) {
                       each3.indent = Math.max(minDepth, each3.indent + indentDelta);
                     }
                   }
                 }
-                return outline.insertItemsBefore(items, insertBeforeItem);
+                outline.insertItemsBefore(items, insertBeforeItem);
               });
               this.itemBuffer.ignoreItemsAddedToOutline--;
               this.forceDisplayed(displayedItems);
               selection.restoreAfterMove();
-              return this.moveSelectionToItems(selection);
+              this.moveSelectionToItems(selection);
             });
             return this.scrollRangeToVisible();
           }
@@ -47581,7 +47209,7 @@ var bircheditor = (() => {
             } = this;
             const collapsedClones = [];
             const clonedItems = [];
-            for (var each3 of Array.from(items)) {
+            for (const each3 of items) {
               clonedItems.push(
                 each3.clone(false, (oldID, cloneID, clonedItem) => {
                   const oldItem = outline.getItemForID(oldID);
@@ -47592,7 +47220,7 @@ var bircheditor = (() => {
                     selection.endItem = clonedItem;
                   }
                   if (this.isCollapsed(oldItem)) {
-                    return collapsedClones.push(clonedItem);
+                    collapsedClones.push(clonedItem);
                   }
                 })
               );
@@ -47615,7 +47243,7 @@ var bircheditor = (() => {
           } = this;
           const items = selection.displayedAncestorSelectedItems.concat(selection.trailingHiddenDescendentItems);
           if (items.length) {
-            const displayedItems = Array.from(this.itemBuffer.getSpans(0, this.itemBuffer.getSpanCount())).map((each3) => each3.item);
+            const displayedItems = this.itemBuffer.getSpans(0, this.itemBuffer.getSpanCount()).map((each3) => each3.item);
             const spanIndex = this.itemBuffer.getItemSpanForItem(items[0]).getSpanIndex();
             const {
               outline
@@ -47629,9 +47257,9 @@ var bircheditor = (() => {
                 });
               });
             });
-            let nextSelectedItem = __guard__4(this.itemBuffer.getSpan(spanIndex), (x) => x.item);
+            let nextSelectedItem = this.itemBuffer.getSpan(spanIndex)?.item;
             if (nextSelectedItem == null) {
-              nextSelectedItem = __guard__4(this.itemBuffer.getSpan(spanIndex - 1), (x1) => x1.item);
+              nextSelectedItem = this.itemBuffer.getSpan(spanIndex - 1)?.item;
             }
             if (nextSelectedItem) {
               this.moveSelectionToItems(nextSelectedItem);
@@ -47659,8 +47287,6 @@ var bircheditor = (() => {
           if (items.length > 0) {
             let newNextSibling, newParent;
             const startItem = items[0];
-            newNextSibling;
-            newParent;
             if (direction === "up") {
               newNextSibling = this.getPreviousDisplayedItem(startItem);
               if (newNextSibling) {
@@ -47682,7 +47308,7 @@ var bircheditor = (() => {
               if (startItemParent !== this.hoistedItem) {
                 newParent = startItemParent.parent;
                 newNextSibling = this.getNextDisplayedSibling(startItemParent);
-                while (newNextSibling && Array.from(items).includes(newNextSibling)) {
+                while (newNextSibling && items.includes(newNextSibling)) {
                   newNextSibling = this.getNextDisplayedSibling(newNextSibling);
                 }
               }
@@ -47723,7 +47349,7 @@ var bircheditor = (() => {
             } = this;
             const expandedClones = [];
             const clonedItems = [];
-            for (var each3 of Array.from(items)) {
+            for (const each3 of items) {
               clonedItems.push(
                 each3.clone(true, (oldID, cloneID, clonedItem) => {
                   const oldItem = outline.getItemForID(oldID);
@@ -47734,14 +47360,14 @@ var bircheditor = (() => {
                     selection.endItem = clonedItem;
                   }
                   if (this.isExpanded(oldItem)) {
-                    return expandedClones.push(clonedItem);
+                    expandedClones.push(clonedItem);
                   }
                 })
               );
             }
             const last3 = items[items.length - 1];
             const insertBefore = last3.nextSibling;
-            const parent = (insertBefore != null ? insertBefore.parent : void 0) != null ? insertBefore != null ? insertBefore.parent : void 0 : items[0].parent;
+            const parent = insertBefore?.parent ?? items[0].parent;
             this.maintainScrollPoint(() => {
               this.setExpanded(expandedClones);
               return parent.insertChildrenBefore(clonedItems, insertBefore);
@@ -47754,7 +47380,7 @@ var bircheditor = (() => {
           const item = this.selection.startItem;
           if (item) {
             this.moveBranches(item.children, item.parent, item.nextSibling);
-            return this.outline.undoManager.setActionName("Promote Children");
+            this.outline.undoManager.setActionName("Promote Children");
           }
         }
         demoteTrailingSiblingBranches() {
@@ -47768,13 +47394,13 @@ var bircheditor = (() => {
             }
             if (trailingSiblings.length > 0) {
               this.moveBranches(trailingSiblings, item, null);
-              return this.outline.undoManager.setActionName("Demote Siblings");
+              this.outline.undoManager.setActionName("Demote Siblings");
             }
           }
         }
         moveBranchesToParent(items, newParent) {
           const selectedCommonAncestors = Item.getCommonAncestors(items != null ? items : this.selection.displayedAncestorSelectedItems);
-          for (var each3 of Array.from(selectedCommonAncestors)) {
+          for (const each3 of selectedCommonAncestors) {
             if (each3 === newParent || each3.contains(newParent)) {
               return;
             }
@@ -47793,7 +47419,6 @@ var bircheditor = (() => {
           return this.scrollRangeToVisible();
         }
         moveBranches(items, newParent, newNextSibling, options2) {
-          let each3;
           if (options2 == null) {
             options2 = {};
           }
@@ -47804,7 +47429,7 @@ var bircheditor = (() => {
             options2.scrollRangeToVisible = true;
           }
           items = Item.getCommonAncestors(items != null ? items : this.selection.displayedAncestorSelectedItems);
-          for (each3 of Array.from(items)) {
+          for (const each3 of items) {
             if (each3 === newParent || each3.contains(newParent)) {
               return;
             }
@@ -47818,56 +47443,55 @@ var bircheditor = (() => {
           const {
             outline
           } = this;
-          let {
-            selection
-          } = this;
+          let selection = this.selection;
           const itemsOutline = items[0].outline;
-          assert7(newParent.outline === outline, "newParent must be in editor outline");
-          assert7(!newNextSibling || newNextSibling.outline === outline, "newNextSibling must be in editor outline");
-          for (each3 of Array.from(items)) {
-            assert7(each3.outline === itemsOutline, "items must all be part of same outline");
+          assert(newParent.outline === outline, "newParent must be in editor outline");
+          assert(!newNextSibling || newNextSibling.outline === outline, "newNextSibling must be in editor outline");
+          for (const each3 of items) {
+            assert(each3.outline === itemsOutline, "items must all be part of same outline");
           }
           if (outline !== itemsOutline) {
             itemsOutline.groupUndoAndChanges(() => Item.removeItemsFromParents(items));
             const importedItems = [];
-            for (each3 of Array.from(items)) {
+            for (const each3 of items) {
               importedItems.push(outline.importItem(each3));
             }
             items = importedItems;
           }
           const forceDisplayItems = [];
           if (this.isDisplayed(newParent)) {
-            for (each3 of Array.from(items)) {
+            for (const each3 of items) {
               if (this.isDisplayed(each3)) {
                 forceDisplayItems.push(each3);
               }
-              for (each3 of Array.from(each3.descendants)) {
-                if (this.isDisplayed(each3)) {
-                  forceDisplayItems.push(each3);
+              for (const eachDescendant of each3.descendants) {
+                if (this.isDisplayed(eachDescendant)) {
+                  forceDisplayItems.push(eachDescendant);
                 }
               }
             }
           }
           if (!options2.moveSelectionWithItems) {
-            let endItem, startItem;
             let moveSelectionAwayFromItems = false;
-            if (startItem = selection.startItem) {
-              for (each3 of Array.from(items)) {
+            const startItem = selection.startItem;
+            if (startItem) {
+              for (const each3 of items) {
                 if (each3 === startItem || each3.contains(startItem)) {
                   moveSelectionAwayFromItems = true;
                 }
               }
             }
-            if (endItem = selection.endItem) {
-              for (each3 of Array.from(items)) {
+            const endItem = selection.endItem;
+            if (endItem) {
+              for (const each3 of items) {
                 if (each3 === endItem || each3.contains(endItem)) {
                   moveSelectionAwayFromItems = true;
                 }
               }
             }
             if (moveSelectionAwayFromItems) {
-              let left, newStartItem;
-              if (newStartItem = (left = this.getNextDisplayedItem(items[items.length - 1].lastBranchItem)) != null ? left : this.getPreviousDisplayedItem(items[0])) {
+              const newStartItem = this.getNextDisplayedItem(items[items.length - 1].lastBranchItem) ?? this.getPreviousDisplayedItem(items[0]);
+              if (newStartItem) {
                 selection = { startItem: newStartItem };
               } else {
                 selection = { start: 0 };
@@ -47880,7 +47504,7 @@ var bircheditor = (() => {
           this.maintainScrollPoint(() => {
             outline.groupUndoAndChanges(function() {
               Item.removeItemsFromParents(items);
-              return newParent.insertChildrenBefore(items, newNextSibling);
+              newParent.insertChildrenBefore(items, newNextSibling);
             });
             return this.forceDisplayed(forceDisplayItems);
           });
@@ -47899,9 +47523,9 @@ var bircheditor = (() => {
             this.maintainScrollPoint(() => {
               return this.outline.groupUndoAndChanges(() => Item.removeItemsFromParents(items));
             });
-            let nextSelection = __guard__4(this.itemBuffer.getSpan(spanIndex), (x) => x.item);
+            let nextSelection = this.itemBuffer.getSpan(spanIndex)?.item;
             if (nextSelection == null) {
-              nextSelection = __guard__4(this.itemBuffer.getSpan(spanIndex - 1), (x1) => x1.item);
+              nextSelection = this.itemBuffer.getSpan(spanIndex - 1)?.item;
             }
             if (nextSelection) {
               this.moveSelectionToItems(nextSelection);
@@ -47918,7 +47542,7 @@ var bircheditor = (() => {
           } else {
             typingAttributes[name] = value || null;
           }
-          return this.typingAttributes = typingAttributes;
+          this.typingAttributes = typingAttributes;
         }
         toggleTextAttribute(name, attributes) {
           if (attributes == null) {
@@ -47950,12 +47574,8 @@ var bircheditor = (() => {
           } = this;
           if (selection.length === 0) {
             const longestRange = {};
-            const {
-              startItem
-            } = selection;
-            let {
-              startOffset
-            } = selection;
+            const startItem = selection.startItem;
+            let startOffset = selection.startOffset;
             const startTextLength = startItem.bodyString.length;
             if (startTextLength === 0) {
               return;
@@ -47994,21 +47614,27 @@ var bircheditor = (() => {
             const {
               startItem
             } = selection;
-            const {
-              startOffset
-            } = selection;
+            const startOffset = selection.startOffset;
             const {
               endItem
             } = selection;
-            const {
-              endOffset
-            } = selection;
-            return Array.from(selection.displayedAncestorSelectedItems).map((each3) => each3 === startItem && each3 === endItem ? transform(each3, startOffset, endOffset) : each3 === startItem ? transform(each3, startOffset, each3.bodyString.length) : each3 === endItem ? transform(each3, 0, endOffset) : transform(each3, 0, each3.bodyString.length));
+            const endOffset = selection.endOffset;
+            for (const each3 of selection.displayedAncestorSelectedItems) {
+              if (each3 === startItem && each3 === endItem) {
+                transform(each3, startOffset, endOffset);
+              } else if (each3 === startItem) {
+                transform(each3, startOffset, each3.bodyString.length);
+              } else if (each3 === endItem) {
+                transform(each3, 0, endOffset);
+              } else {
+                transform(each3, 0, each3.bodyString.length);
+              }
+            }
           }));
           return this.moveSelectionToItems(selection);
         }
         insertDate(completedCallback) {
-          return this.getDateFromUser("Insert Date", "%@", (date) => {
+          this.getDateFromUser("Insert Date", "%@", (date) => {
             if (date) {
               this.insertText(DateTime.format(date, false, false));
               return typeof completedCallback === "function" ? completedCallback(true) : void 0;
@@ -48021,10 +47647,10 @@ var bircheditor = (() => {
         Section: Util
         */
         getItemAttributesFromUser(placeholder, callback) {
-          return this.nativeEditor.getItemAttributesFromUserCallback(placeholder, callback);
+          this.nativeEditor.getItemAttributesFromUserCallback(placeholder, callback);
         }
         getDateFromUser(placeholder, stringTemplate, callback) {
-          return this.nativeEditor.getDateFromUserDateStringTemplateCallback(placeholder, stringTemplate, callback);
+          this.nativeEditor.getDateFromUserDateStringTemplateCallback(placeholder, stringTemplate, callback);
         }
         setAttribute(items, name, value, scrollRangeToVisible) {
           if (scrollRangeToVisible == null) {
@@ -48064,8 +47690,8 @@ var bircheditor = (() => {
             items = this.selection.displayedSelectedItems;
           }
           if (items) {
-            for (var eachItem of Array.from(items)) {
-              for (var eachAttribute of Array.from(attributes)) {
+            for (const eachItem of items) {
+              for (const eachAttribute of attributes) {
                 if (!eachItem.hasAttribute(eachAttribute)) {
                   return false;
                 }
@@ -48100,10 +47726,10 @@ var bircheditor = (() => {
           }
           return this.getItemAttributesFromUser("Tag With", (attributeNames) => {
             if (attributeNames) {
-              let attributes, each3;
+              let attributes;
               if (this.hasAllAttributes(attributeNames, items)) {
                 attributes = {};
-                for (each3 of Array.from(attributeNames)) {
+                for (const each3 of attributeNames) {
                   attributes[each3] = null;
                 }
                 this.setAllAttributes(items, attributes, scrollRangeToVisible);
@@ -48120,9 +47746,9 @@ var bircheditor = (() => {
                 };
                 const directSetAttributes = [];
                 const commandSetAttributes = [];
-                for (each3 of Array.from(attributeNames)) {
-                  var commandName = `outline-editor:toggle-${each3.substring(5)}`;
-                  if (import_birch6.default.commands.hasCommand(this, commandName)) {
+                for (const each3 of attributeNames) {
+                  const commandName = `outline-editor:toggle-${each3.substring(5)}`;
+                  if (import_birch5.default.commands.hasCommand(this, commandName)) {
                     commandSetAttributes.push({
                       name: commandName
                     });
@@ -48132,7 +47758,7 @@ var bircheditor = (() => {
                 }
                 if (directSetAttributes.length > 0) {
                   attributes = {};
-                  for (each3 of Array.from(directSetAttributes)) {
+                  for (const each3 of directSetAttributes) {
                     attributes[each3] = "";
                   }
                   this.setAllAttributes(items, attributes, scrollRangeToVisible);
@@ -48199,15 +47825,17 @@ var bircheditor = (() => {
             }
             const func = eval(`(${script})`);
             const API_VERSION = { major: 0, minor: 9, patch: 0 };
+            void API_VERSION;
             let r = func(this, options);
             if (r === void 0) {
               r = null;
             }
             result._wrappedValue = r;
           } catch (e) {
-            result._wrappedValue = `${e.toString()}
+            const error = e;
+            result._wrappedValue = `${error.toString()}
 
-${e.stack}
+${error.stack}
 
 	Use the Help > SDKRunner to debug`;
           }
@@ -48217,7 +47845,7 @@ ${e.stack}
         Section: Commands
         */
         performCommand(commandName, details, completedCallback) {
-          return import_birch6.default.commands.dispatch(this, commandName, details, completedCallback);
+          return import_birch5.default.commands.dispatch(this, commandName, details, completedCallback);
         }
         performCommands(commands, completedCallback) {
           const next = commands.shift();
@@ -48229,7 +47857,7 @@ ${e.stack}
             return typeof completedCallback === "function" ? completedCallback() : void 0;
           }
         }
-        validateCommandMenuItem(commandName, menuItem) {
+        validateCommandMenuItem(commandName, _menuItem) {
           switch (commandName) {
             case "outline-editor:undo":
               return this.outline.undoManager.canUndo();
@@ -48237,15 +47865,15 @@ ${e.stack}
               return this.outline.undoManager.canRedo();
           }
         }
-        insertTab(e) {
+        insertTab(_e) {
           const {
             selection
           } = this;
           return this.replaceRangeWithString(selection.location, selection.length, "	");
         }
-        insertBacktab(e) {
+        insertBacktab(_e) {
         }
-        backspace(e) {
+        backspace(_e) {
           const {
             selection
           } = this;
@@ -48257,10 +47885,10 @@ ${e.stack}
           return this.replaceRangeWithString(deleteRange.location, deleteRange.length, "");
         }
         undo() {
-          return this.outline.undoManager.undo();
+          this.outline.undoManager.undo();
         }
         redo() {
-          return this.outline.undoManager.redo();
+          this.outline.undoManager.redo();
         }
         /*
         Section: Delegate
@@ -48268,7 +47896,7 @@ ${e.stack}
         clickedOnItemLink(item, link) {
           if (link === "button://toggledone") {
             let value;
-            if (import_birch6.default.preferences.get("BIncludeDateWhenTaggingDone")) {
+            if (import_birch5.default.preferences.get("BIncludeDateWhenTaggingDone")) {
               value = (0, import_moment2.default)().format("YYYY-MM-DD");
             }
             this.toggleAttribute("data-done", value, [item], false);
@@ -48291,17 +47919,17 @@ ${e.stack}
           const ancestors = /* @__PURE__ */ new Set();
           ancestors.add(hoistedItem);
           const guideRanges = [];
-          for (var eachSpan of Array.from(itemSpansInRange)) {
-            var {
+          for (const eachSpan of itemSpansInRange) {
+            const {
               item
             } = eachSpan;
-            var ancestor = item;
+            let ancestor = item;
             while (!ancestors.has(ancestor)) {
-              var ancestorSpan = this.itemBuffer.getItemSpanForItem(ancestor);
-              var lastDisplayedSpan = this.itemBuffer.getItemSpanForItem(this.getLastDisplayedDescendantOrSelf(ancestor));
+              const ancestorSpan = this.itemBuffer.getItemSpanForItem(ancestor);
+              const lastDisplayedSpan = this.itemBuffer.getItemSpanForItem(this.getLastDisplayedDescendantOrSelf(ancestor));
               if (ancestorSpan && ancestorSpan !== lastDisplayedSpan) {
                 location = ancestorSpan.getLocation();
-                var end = lastDisplayedSpan.getEnd();
+                const end = lastDisplayedSpan.getEnd();
                 guideRanges.push(location);
                 guideRanges.push(end - location);
               }
@@ -48323,17 +47951,16 @@ ${e.stack}
           const selectionEnd = selection.end;
           const gapLocations = [];
           for (let index = 0; index < itemSpansInRange.length; index++) {
-            var eachSpan = itemSpansInRange[index];
-            var eachItem = eachSpan.item;
-            var nextItemInBuffer = __guard__4(itemSpansInRange[index + 1], (x) => x.item);
+            const eachSpan = itemSpansInRange[index];
+            const eachItem = eachSpan.item;
+            const nextItemInBuffer = itemSpansInRange[index + 1]?.item;
             if (nextItemInBuffer || eachItem.firstChild) {
-              var nextItem;
-              if ((nextItem = eachItem.nextItem) && nextItem !== nextItemInBuffer) {
+              const nextItem = eachItem.nextItem;
+              if (nextItem && nextItem !== nextItemInBuffer) {
                 if (this.getDisplayedAncestor(nextItem) != null) {
-                  var eachGapItem = eachItem.nextItem;
-                  var gapItemLocation = eachSpan.getLocation();
-                  var gapItemEnd = gapItemLocation + eachItem.bodyString.length;
-                  var gapSelected = 0;
+                  const gapItemLocation = eachSpan.getLocation();
+                  const gapItemEnd = gapItemLocation + eachItem.bodyString.length;
+                  let gapSelected = 0;
                   if (gapItemEnd >= selectionStart && gapItemEnd < selectionEnd) {
                     if (selectedItems.includes(nextItem)) {
                       gapSelected = 1;
@@ -48347,7 +47974,10 @@ ${e.stack}
           return gapLocations;
         }
       };
-      OutlineEditor.initClass();
+      /*
+      Section: Finding Outline Editors
+      */
+      OutlineEditor.outlineEditors = [];
     }
   });
 
@@ -48358,143 +47988,104 @@ ${e.stack}
       "use strict";
       init_esbuild_process_shim();
       fuzzaldrinPlus2 = __toESM(require_fuzzaldrin());
-      ChoicePalette = (function() {
-        ChoicePalette = class ChoicePalette {
-          static initClass() {
-            Object.defineProperty(
-              this.prototype,
-              "choicePaletteItems",
-              {
-                get() {
-                  return this._choicePaletteItems;
-                },
-                set(choicePaletteItems) {
-                  this._choicePaletteItems = choicePaletteItems != null ? choicePaletteItems : [];
-                  this._matchingChoicePaletteItems = null;
-                  return this._topChoicePaletteItemIndex = null;
+      ChoicePalette = class {
+        constructor(filterKey) {
+          this.filterKey = filterKey;
+          this._filterQuery = "";
+          this._choicePaletteItems = [];
+          this._matchingChoicePaletteItems = [];
+          this._topChoicePaletteItemIndex = null;
+        }
+        get choicePaletteItems() {
+          return this._choicePaletteItems;
+        }
+        set choicePaletteItems(choicePaletteItems) {
+          this._choicePaletteItems = choicePaletteItems != null ? choicePaletteItems : [];
+          this._matchingChoicePaletteItems = null;
+          this._topChoicePaletteItemIndex = null;
+        }
+        get filterQuery() {
+          return this._filterQuery;
+        }
+        set filterQuery(filterQuery) {
+          this._filterQuery = filterQuery != null ? filterQuery : "";
+          this._matchingChoicePaletteItems = null;
+          this._topChoicePaletteItemIndex = null;
+        }
+        get topChoicePaletteItemIndex() {
+          if (!this._topChoicePaletteItemIndex) {
+            this.matchingChoicePaletteItems;
+          }
+          return this._topChoicePaletteItemIndex;
+        }
+        get matchingChoicePaletteItems() {
+          if (!this._matchingChoicePaletteItems) {
+            if (this._filterQuery.length > 0) {
+              this._topChoicePaletteItemIndex = -1;
+              const parentsToChildren = /* @__PURE__ */ new Map();
+              let topChoiceItem = null;
+              const inserted = /* @__PURE__ */ new Set();
+              const insertIntoTree = function(item) {
+                if (inserted.has(item)) {
+                  return;
                 }
-              }
-            );
-            Object.defineProperty(
-              this.prototype,
-              "filterQuery",
-              {
-                get() {
-                  return this._filterQuery;
-                },
-                set(filterQuery) {
-                  this._filterQuery = filterQuery != null ? filterQuery : "";
-                  this._matchingChoicePaletteItems = null;
-                  return this._topChoicePaletteItemIndex = null;
+                if (!item) {
+                  inserted.add(null);
+                  return;
                 }
-              }
-            );
-            Object.defineProperty(
-              this.prototype,
-              "topChoicePaletteItemIndex",
-              {
-                get() {
-                  if (!this._topChoicePaletteItemIndex) {
-                    this.matchingChoicePaletteItems;
+                const parent = item.parent != null ? item.parent : null;
+                insertIntoTree(parent);
+                let childrenList = parentsToChildren.get(parent);
+                if (!childrenList) {
+                  childrenList = [];
+                  parentsToChildren.set(parent, childrenList);
+                }
+                childrenList.push(item);
+                inserted.add(item);
+              };
+              const flattenTree = function(children, results) {
+                if (!children) {
+                  return;
+                }
+                for (const each3 of children) {
+                  results.push(each3);
+                  flattenTree(parentsToChildren.get(each3), results);
+                }
+              };
+              const matches = fuzzaldrinPlus2.filter(this.choicePaletteItems, this.filterQuery, { key: this.filterKey });
+              for (const each3 of matches) {
+                if (each3.isSelectable) {
+                  if (topChoiceItem == null) {
+                    topChoiceItem = each3;
                   }
-                  return this._topChoicePaletteItemIndex;
+                  insertIntoTree(each3);
                 }
               }
-            );
-            Object.defineProperty(
-              this.prototype,
-              "matchingChoicePaletteItems",
-              {
-                get() {
-                  if (!this._matchingChoicePaletteItems) {
-                    let each3;
-                    if (this._filterQuery.length > 0) {
-                      this._topChoicePaletteItemIndex = -1;
-                      const parentsToChildren = /* @__PURE__ */ new Map();
-                      let topChoiceItem = null;
-                      const inserted = /* @__PURE__ */ new Set();
-                      var insertIntoTree = function(item) {
-                        let childrenList;
-                        if (inserted.has(item)) {
-                          return;
-                        }
-                        if (!item) {
-                          inserted.add(null);
-                          return;
-                        }
-                        const parent = item.parent != null ? item.parent : null;
-                        insertIntoTree(parent);
-                        if (!(childrenList = parentsToChildren.get(parent))) {
-                          childrenList = [];
-                          parentsToChildren.set(parent, childrenList);
-                        }
-                        childrenList.push(item);
-                        return inserted.add(item);
-                      };
-                      var flattenTree = function(children, results) {
-                        if (!children) {
-                          return;
-                        }
-                        return (() => {
-                          const result4 = [];
-                          for (var each4 of Array.from(children)) {
-                            results.push(each4);
-                            result4.push(flattenTree(parentsToChildren.get(each4), results));
-                          }
-                          return result4;
-                        })();
-                      };
-                      const matches = fuzzaldrinPlus2.filter(this.choicePaletteItems, this.filterQuery, { key: this.filterKey });
-                      for (each3 of Array.from(matches)) {
-                        if (each3.isSelectable) {
-                          if (topChoiceItem == null) {
-                            topChoiceItem = each3;
-                          }
-                          insertIntoTree(each3);
-                        }
-                      }
-                      this._matchingChoicePaletteItems = [];
-                      flattenTree(parentsToChildren.get(null), this._matchingChoicePaletteItems);
-                      this._topChoicePaletteItemIndex = this._matchingChoicePaletteItems.indexOf(topChoiceItem);
-                    } else {
-                      this._matchingChoicePaletteItems = this.choicePaletteItems;
-                      this._topChoicePaletteItemIndex = -1;
-                      for (let index = 0; index < this._matchingChoicePaletteItems.length; index++) {
-                        each3 = this._matchingChoicePaletteItems[index];
-                        if (each3.isSelectable && this._topChoicePaletteItemIndex === -1) {
-                          this._topChoicePaletteItemIndex = index;
-                        }
-                      }
-                    }
-                  }
-                  return this._matchingChoicePaletteItems;
+              this._matchingChoicePaletteItems = [];
+              flattenTree(parentsToChildren.get(null), this._matchingChoicePaletteItems);
+              this._topChoicePaletteItemIndex = this._matchingChoicePaletteItems.indexOf(topChoiceItem);
+            } else {
+              this._matchingChoicePaletteItems = this.choicePaletteItems;
+              this._topChoicePaletteItemIndex = -1;
+              for (let index = 0; index < this._matchingChoicePaletteItems.length; index++) {
+                const each3 = this._matchingChoicePaletteItems[index];
+                if (each3.isSelectable && this._topChoicePaletteItemIndex === -1) {
+                  this._topChoicePaletteItemIndex = index;
                 }
               }
-            );
-            Object.defineProperty(
-              this.prototype,
-              "numberOfMatchingChoicePaletteItems",
-              { get() {
-                return this.matchingChoicePaletteItems.length;
-              } }
-            );
+            }
           }
-          constructor(filterKey) {
-            this.filterKey = filterKey;
-            this._filterQuery = "";
-            this._choicePaletteItems = [];
-            this._matchingChoicePaletteItems = [];
-            this._topChoicePaletteItemIndex = null;
-          }
-          matchingChoicePaletteItemAtIndex(index) {
-            const choicePaletteItem = this.matchingChoicePaletteItems[index];
-            choicePaletteItem.titleMatchIndexes = fuzzaldrinPlus2.match(choicePaletteItem.title, this.filterQuery);
-            return choicePaletteItem;
-          }
-        };
-        ChoicePalette.initClass();
-        return ChoicePalette;
-      })();
+          return this._matchingChoicePaletteItems;
+        }
+        get numberOfMatchingChoicePaletteItems() {
+          return this.matchingChoicePaletteItems.length;
+        }
+        matchingChoicePaletteItemAtIndex(index) {
+          const choicePaletteItem = this.matchingChoicePaletteItems[index];
+          choicePaletteItem.titleMatchIndexes = fuzzaldrinPlus2.match(choicePaletteItem.title, this.filterQuery);
+          return choicePaletteItem;
+        }
+      };
     }
   });
 
@@ -48505,54 +48096,47 @@ ${e.stack}
       init_esbuild_process_shim();
       init_item();
       var import_moment3 = __toESM(require_moment2());
-      var import_birch7 = __toESM(require_birch());
+      var import_birch6 = __toESM(require_birch());
       var archiveDone = function(editor) {
         const {
           outline
         } = editor;
-        let {
-          selection
-        } = editor;
-        const {
-          startItem
-        } = selection;
-        const {
-          endItem
-        } = selection;
+        let selection = editor.selection;
+        const { startItem, endItem } = editor.selection;
         let archive = outline.evaluateItemPath("//@text = Archive:")[0];
         const doneItems = Item.getCommonAncestors(outline.evaluateItemPath("//@done except //@text = Archive://@done"));
-        const removeExtraTags = import_birch7.default.preferences.get("BRemoveExtraTagsWhenArchivingDone");
-        const addProjectTag = import_birch7.default.preferences.get("BIncludeProjectWhenArchivingDone");
+        const removeExtraTags = import_birch6.default.preferences.get("BRemoveExtraTagsWhenArchivingDone");
+        const addProjectTag = import_birch6.default.preferences.get("BIncludeProjectWhenArchivingDone");
         outline.groupUndoAndChanges(function() {
           if (!archive) {
             outline.root.appendChildren(archive = outline.createItem("Archive:"));
           }
-          for (var each3 of Array.from(doneItems)) {
+          for (const each3 of doneItems) {
             if (removeExtraTags) {
-              for (var eachName of Array.from(each3.attributeNames)) {
+              for (const eachName of each3.attributeNames) {
                 if (eachName.indexOf("data-") === 0 && eachName !== "data-type" && eachName !== "data-done") {
                   each3.removeAttribute(eachName);
                 }
               }
             }
             if (addProjectTag) {
-              var projects;
-              if (projects = Array.from(outline.evaluateItemPath("ancestor::@type=project", each3)).map((eachProject) => eachProject.bodyContentString).join(" / ")) {
+              const projects = outline.evaluateItemPath("ancestor::@type=project", each3).map((eachProject) => eachProject.bodyContentString).join(" / ");
+              if (projects) {
                 each3.setAttribute("data-project", projects);
               }
             }
             if (each3 === startItem || each3.contains(startItem) || (each3 === endItem || each3.contains(endItem))) {
-              var previousItem;
-              if (previousItem = editor.getPreviousDisplayedItem(startItem)) {
+              const previousItem = editor.getPreviousDisplayedItem(startItem);
+              if (previousItem) {
                 selection = { startItem: previousItem, startOffset: -1 };
               } else {
                 selection = { start: 0 };
               }
             }
           }
-          return archive.insertChildrenBefore(doneItems, archive.firstChild);
+          archive.insertChildrenBefore(doneItems, archive.firstChild);
         });
-        return editor.moveSelectionToItems(selection);
+        editor.moveSelectionToItems(selection);
       };
       var toggleDateAttribute = function(editor, placeholder, tag, completedCallback) {
         const attributeName = `data-${tag}`;
@@ -48563,7 +48147,7 @@ ${e.stack}
         } else {
           return editor.getDateFromUser(placeholder, `@${tag}(%@)`, function(date) {
             if (date) {
-              editor.toggleAttribute(attributeName, import_birch7.default.DateTime.format(date, false, false), items);
+              editor.toggleAttribute(attributeName, import_birch6.default.DateTime.format(date, false, false), items);
               return typeof completedCallback === "function" ? completedCallback(true) : void 0;
             } else {
               return typeof completedCallback === "function" ? completedCallback(false) : void 0;
@@ -48575,32 +48159,30 @@ ${e.stack}
         const {
           selection
         } = editor;
-        editor.outline.groupUndoAndChanges(() => Array.from(selection.displayedSelectedItems).map((each3) => (() => {
-          const result4 = [];
-          for (var eachName of Array.from(each3.attributeNames)) {
-            if (eachName.indexOf("data-") === 0 && eachName !== "data-type") {
-              result4.push(each3.removeAttribute(eachName));
-            } else {
-              result4.push(void 0);
+        editor.outline.groupUndoAndChanges(() => {
+          for (const each3 of selection.displayedSelectedItems) {
+            for (const eachName of each3.attributeNames) {
+              if (eachName.indexOf("data-") === 0 && eachName !== "data-type") {
+                each3.removeAttribute(eachName);
+              }
             }
           }
-          return result4;
-        })()));
-        return editor.moveSelectionToItems(selection);
+        });
+        editor.moveSelectionToItems(selection);
       };
       var importReminders = (editor, completedCallback) => editor.nativeEditor.importRemindersWithCallback(completedCallback);
-      var importReminderCopies = (editor, completedCallback) => editor.nativeEditor.importReminderCopiesWithCallback(completedCallback);
+      var importReminderCopies = (editor, completedCallback) => editor.nativeEditor["importReminderCopiesWithCallback"](completedCallback);
       var exportToReminders = (editor, completedCallback) => editor.nativeEditor.exportToRemindersWithCallback(completedCallback);
       var exportCopyToReminders = (editor, completedCallback) => editor.nativeEditor.exportCopyToRemindersWithCallback(completedCallback);
       var taskPaperPluginInitFunction = function() {
-        import_birch7.default.commands.override(
+        import_birch6.default.commands.override(
           "outline-editor",
           {
             // This doesn't seem right ... insert-Tab command should "insert tab"?
-            "outline-editor:insert-tab"(e) {
+            "outline-editor:insert-tab"(_e) {
               return this.moveLinesRight();
             },
-            "outline-editor:insert-backtab"(e) {
+            "outline-editor:insert-backtab"(_e) {
               return this.moveLinesLeft();
             },
             "outline-editor:backspace"(e) {
@@ -48615,65 +48197,65 @@ ${e.stack}
             }
           }
         );
-        return import_birch7.default.commands.add(
+        return import_birch6.default.commands.add(
           "outline-editor",
           {
-            "outline-editor:format-project"(e) {
+            "outline-editor:format-project"(_e) {
               return this.setAttribute(null, "data-type", "project");
             },
-            "outline-editor:format-task"(e) {
+            "outline-editor:format-task"(_e) {
               return this.setAttribute(null, "data-type", "task");
             },
-            "outline-editor:format-note"(e) {
+            "outline-editor:format-note"(_e) {
               return this.setAttribute(null, "data-type", "note");
             },
-            "outline-editor:toggle-done"(e) {
+            "outline-editor:toggle-done"(_e) {
               let value;
-              if (import_birch7.default.preferences.get("BIncludeDateWhenTaggingDone")) {
+              if (import_birch6.default.preferences.get("BIncludeDateWhenTaggingDone")) {
                 value = (0, import_moment3.default)().format("YYYY-MM-DD");
               }
               return this.toggleAttribute("data-done", value);
             },
-            "outline-editor:toggle-today"(e) {
+            "outline-editor:toggle-today"(_e) {
               return this.toggleAttribute("data-today");
             },
-            "outline-editor:toggle-start"(e, completedCallback) {
+            "outline-editor:toggle-start"(_e, completedCallback) {
               return toggleDateAttribute(this, "Start Date", "start", completedCallback);
             },
-            "outline-editor:toggle-due"(e, completedCallback) {
+            "outline-editor:toggle-due"(_e, completedCallback) {
               return toggleDateAttribute(this, "Due Date", "due", completedCallback);
             },
-            "outline-editor:remove-tags"(e) {
+            "outline-editor:remove-tags"(_e) {
               return clearTags(this);
             },
-            "outline-editor:archive-done"(e) {
+            "outline-editor:archive-done"(_e) {
               return archiveDone(this);
             },
-            "outline-editor:new-task"(e) {
+            "outline-editor:new-task"(_e) {
               this.focus();
               const task = this.insertItem("- New Task");
               return this.moveSelectionToItems(task, 2, task, task.bodyString.length);
             },
-            "outline-editor:new-note"(e) {
+            "outline-editor:new-note"(_e) {
               this.focus();
               const note = this.insertItem("New Note");
               return this.moveSelectionToItems(note, 0, note, note.bodyString.length);
             },
-            "outline-editor:new-project"(e) {
+            "outline-editor:new-project"(_e) {
               this.focus();
               const project = this.insertItem("New Project:");
               return this.moveSelectionToItems(project, 0, project, project.bodyString.length - 1);
             },
-            "outline-editor:import-reminders"(e, completedCallback) {
+            "outline-editor:import-reminders"(_e, completedCallback) {
               return importReminders(this, completedCallback);
             },
-            "outline-editor:import-reminder-copies"(e, completedCallback) {
+            "outline-editor:import-reminder-copies"(_e, completedCallback) {
               return importReminderCopies(this, completedCallback);
             },
-            "outline-editor:export-to-reminders"(e, completedCallback) {
+            "outline-editor:export-to-reminders"(_e, completedCallback) {
               return exportToReminders(this, completedCallback);
             },
-            "outline-editor:export-copy-to-reminders"(e, completedCallback) {
+            "outline-editor:export-copy-to-reminders"(_e, completedCallback) {
               return exportCopyToReminders(this, completedCallback);
             }
           }
@@ -48688,15 +48270,15 @@ ${e.stack}
     "src/plugins/writeroom.ts"(exports, module) {
       "use strict";
       init_esbuild_process_shim();
-      var import_birch7 = __toESM(require_birch());
+      var import_birch6 = __toESM(require_birch());
       var writeRoomPluginInitFunction = function() {
-        return import_birch7.default.commands.add(
+        return import_birch6.default.commands.add(
           "outline-editor",
           {
-            "outline-editor:toggle-bold"(e) {
+            "outline-editor:toggle-bold"(_e) {
               return this.toggleTextAttribute("b");
             },
-            "outline-editor:toggle-italic"(e) {
+            "outline-editor:toggle-italic"(_e) {
               return this.toggleTextAttribute("i");
             }
           }
@@ -48720,11 +48302,11 @@ ${e.stack}
       init_outline_editor();
       init_choice_palette();
       init_style_sheet();
-      var import_birch7 = __toESM(require_birch());
+      var import_birch6 = __toESM(require_birch());
       var import_taskpaper = __toESM(require_taskpaper());
       var import_writeroom = __toESM(require_writeroom());
       module.exports = {
-        Birch: import_birch7.default,
+        Birch: import_birch6.default,
         OutlineSidebar,
         OutlineEditor,
         ChoicePalette,
