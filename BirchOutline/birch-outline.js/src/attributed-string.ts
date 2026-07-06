@@ -7,9 +7,9 @@
  * DS207: Consider shorter variations of null checks
  * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
  */
-const RunBuffer = require('./run-buffer');
-const {Emitter} = require('event-kit');
-const _ = require('underscore-plus');
+import { RunBuffer } from './run-buffer';
+import { Emitter } from 'event-kit';
+import _ from 'underscore-plus';
 
 // Public: A container holding both characters and associated attributes.
 //
@@ -332,14 +332,14 @@ AttributedString.initClass();
 AttributedString.ObjectReplacementCharacter = '\ufffc';
 AttributedString.LineSeparatorCharacter = '\u2028';
 
-module.exports = AttributedString;
+export { AttributedString };
 
 // BML conversion members live in sibling modules (which require this one —
 // a cycle). They export plain functions and never touch AttributedString at
 // module evaluation time; the delegation here runs after this module's
 // export is complete, so the cycle stays safe under both CJS and ESM.
-const fromBML = require('./attributed-string-from-bml');
-const toBML = require('./attributed-string-to-bml');
+import * as fromBML from './attributed-string-from-bml';
+import * as toBML from './attributed-string-to-bml';
 
 AttributedString.prototype.toInlineBMLString = function() {
   return toBML.toInlineBMLString(this);

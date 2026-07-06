@@ -6,8 +6,8 @@
  * DS202: Simplify dynamic range loops
  * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
  */
-const SpanBuffer = require('../src/span-buffer');
-const Outline = require('../src/outline');
+const { SpanBuffer } = require('../src/span-buffer');
+const { Outline } = require('../src/outline');
 const should = require('chai').should();
 
 describe('SpanBuffer', function() {

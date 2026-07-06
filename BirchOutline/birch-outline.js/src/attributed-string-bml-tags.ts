@@ -1,5 +1,5 @@
 // @ts-nocheck
-module.exports = {
+export const bmlTags = {
   // Inline text semantics
   'a': true,
   'abbr': true,

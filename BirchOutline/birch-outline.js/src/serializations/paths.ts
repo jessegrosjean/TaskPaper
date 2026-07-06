@@ -20,5 +20,6 @@ const deserializeItems = function(pathList, outline, options) {
   return items;
 };
 
-module.exports =
-  {deserializeItems};
+export {
+  deserializeItems
+};

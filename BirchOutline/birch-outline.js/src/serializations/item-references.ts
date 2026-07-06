@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { Outline } from '../outline';
 /*
  * decaffeinate suggestions:
  * DS101: Remove unnecessary use of Array.from
@@ -6,8 +7,8 @@
  * DS207: Consider shorter variations of null checks
  * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
  */
-const _ = require('underscore-plus');
-const Item = require('../item');
+import _ from 'underscore-plus';
+import { Item } from '../item';
 
 /*
 Serialization
@@ -54,7 +55,6 @@ Deserialization
 */
 
 const deserializeItems = function(json, outline, options) {
-  const Outline = require('../outline');
   json = JSON.parse(json);
   const items = [];
   const expandedItemIDs = [];
@@ -77,7 +77,7 @@ const deserializeItems = function(json, outline, options) {
   return Item.getCommonAncestors(items);
 };
 
-module.exports = {
+export {
   beginSerialization,
   beginSerializeItem,
   serializeItemBody,

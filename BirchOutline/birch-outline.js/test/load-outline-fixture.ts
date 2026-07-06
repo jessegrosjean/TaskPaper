@@ -4,7 +4,7 @@
  * DS102: Remove unnecessary code created because of implicit returns
  * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
  */
-const Outline = require('../src/outline');
+const { Outline } = require('../src/outline');
 
 // one
 //   two

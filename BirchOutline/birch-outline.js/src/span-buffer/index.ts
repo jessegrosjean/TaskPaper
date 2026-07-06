@@ -9,11 +9,11 @@
  * DS207: Consider shorter variations of null checks
  * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
  */
-const SpanBranch = require('./span-branch');
-const SpanLeaf = require('./span-leaf');
-const {Emitter} = require('event-kit');
-const { assert } = require('../util');
-const Span = require('./span');
+import { SpanBranch } from './span-branch';
+import { SpanLeaf } from './span-leaf';
+import { Emitter } from 'event-kit';
+import { assert } from '../util';
+import { Span } from './span';
 
 class SpanBuffer extends SpanBranch {
   static initClass() {
@@ -386,7 +386,7 @@ class SpanBuffer extends SpanBranch {
 }
 SpanBuffer.initClass();
 
-module.exports = SpanBuffer;
+export { SpanBuffer };
 
 function __guard__(value, transform) {
   return (typeof value !== 'undefined' && value !== null) ? transform(value) : undefined;

@@ -9,7 +9,6 @@
  * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
  */
 let Extensions;
-module.exports =
 (Extensions = (function() {
   Extensions = class Extensions {
     static initClass() {
@@ -65,3 +64,5 @@ module.exports =
 function __guard__(value, transform) {
   return (typeof value !== 'undefined' && value !== null) ? transform(value) : undefined;
 }
+
+export { Extensions };

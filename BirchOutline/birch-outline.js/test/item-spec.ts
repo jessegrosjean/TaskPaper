@@ -6,10 +6,10 @@
  * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
  */
 const loadOutlineFixture = require('./load-outline-fixture');
-const AttributedString = require('../src/attributed-string');
-const Outline = require('../src/outline');
+const { AttributedString } = require('../src/attributed-string');
+const { Outline } = require('../src/outline');
 const should = require('chai').should();
-const Item = require('../src/item');
+const { Item } = require('../src/item');
 
 describe('Item', function() {
   let [outline, root, one, two, three, four, five, six] = Array.from([]);

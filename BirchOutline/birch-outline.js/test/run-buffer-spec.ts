@@ -5,7 +5,7 @@
  * DS102: Remove unnecessary code created because of implicit returns
  * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
  */
-const RunBuffer = require('../src/run-buffer');
+const { RunBuffer } = require('../src/run-buffer');
 const should = require('chai').should();
 
 describe('RunBuffer', function() {

@@ -7,10 +7,9 @@
  * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
  */
 let UndoManager;
-const {Emitter} = require('event-kit');
-const { assert } = require('./util');
+import { Emitter } from 'event-kit';
+import { assert } from './util';
 
-module.exports =
 (UndoManager = class UndoManager {
 
   constructor() {
@@ -197,3 +196,5 @@ module.exports =
 function __guard__(value, transform) {
   return (typeof value !== 'undefined' && value !== null) ? transform(value) : undefined;
 }
+
+export { UndoManager };

@@ -8,14 +8,13 @@
  * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
  */
 let Mutation;
-const { assert } = require('./util');
+import { assert } from './util';
 
 // Public: A record of a single change in an {Item}.
 //
 // A new mutation is created to record each attribute set, body text change,
 // and child item update. Use {Outline::onDidChange} to receive this mutation
 // record so you can track what changes as an outline is edited.
-module.exports =
 (Mutation = (function() {
   Mutation = class Mutation {
     static initClass() {
@@ -230,3 +229,5 @@ module.exports =
   Mutation.initClass();
   return Mutation;
 })());
+
+export { Mutation };

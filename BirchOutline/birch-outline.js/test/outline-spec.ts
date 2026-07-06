@@ -7,8 +7,8 @@
  * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
  */
 const loadOutlineFixture = require('./load-outline-fixture');
-const Outline = require('../src/outline');
-const Item = require('../src/item');
+const { Outline } = require('../src/outline');
+const { Item } = require('../src/item');
 const shortid = require('../src/shortid');
 const should = require('chai').should();
 const path = require('path');

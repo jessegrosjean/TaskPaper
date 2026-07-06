@@ -187,4 +187,4 @@ class SpanLeaf {
   }
 }
 
-module.exports = SpanLeaf;
+export { SpanLeaf };

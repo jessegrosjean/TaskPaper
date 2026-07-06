@@ -7,12 +7,11 @@
  * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
  */
 let ItemPathQuery;
-const {Emitter, CompositeDisposable} = require('event-kit');
-const util = require('./util');
-const _ = require('underscore-plus');
+import { Emitter, CompositeDisposable } from 'event-kit';
+import * as util from './util';
+import _ from 'underscore-plus';
 
 // Private: A live query.
-module.exports =
 (ItemPathQuery = (function() {
   ItemPathQuery = class ItemPathQuery {
     static initClass() {
@@ -177,3 +176,5 @@ module.exports =
   ItemPathQuery.initClass();
   return ItemPathQuery;
 })());
+
+export { ItemPathQuery };

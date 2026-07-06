@@ -4,7 +4,7 @@
  * DS102: Remove unnecessary code created because of implicit returns
  * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
  */
-const DateTime = require('../src/date-time');
+const { DateTime } = require('../src/date-time');
 const should = require('chai').should();
 
 describe('DateTime', function() {

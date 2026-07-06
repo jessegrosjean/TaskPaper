@@ -6,8 +6,8 @@
  * DS207: Consider shorter variations of null checks
  * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
  */
-const { repeat } = require('../util');
-const Item = require('../item');
+import { repeat } from '../util';
+import { Item } from '../item';
 
 // This is a lossy serialization, both item attributes and attribute runs in
 // the body string are lost.
@@ -134,7 +134,7 @@ const deserializeItems = function(text, outline, options, deserializeItemCallbac
   return roots;
 };
 
-module.exports = {
+export {
   beginSerialization,
   beginSerializeItem,
   serializeItemBody,

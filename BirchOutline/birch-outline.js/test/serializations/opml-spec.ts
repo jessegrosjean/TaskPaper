@@ -5,9 +5,9 @@
  * DS102: Remove unnecessary code created because of implicit returns
  * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
  */
-const ItemSerializer = require('../../src/item-serializer');
+const { ItemSerializer } = require('../../src/item-serializer');
 const loadOutlineFixture = require('../load-outline-fixture');
-const Outline = require('../../src/outline');
+const { Outline } = require('../../src/outline');
 const should = require('chai').should();
 
 const fixtureAsOPMLString = `\

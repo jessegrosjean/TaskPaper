@@ -56,5 +56,6 @@ const highlightLinks = function(item) {
   })();
 };
 
-module.exports =
-  {highlightLinks};
+export {
+  highlightLinks
+};

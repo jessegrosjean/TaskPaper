@@ -9,11 +9,11 @@
 // toInlineBML* members (see the delegation block at the bottom of
 // attributed-string.ts). This file must not touch AttributedString at module
 // evaluation time — it participates in a require cycle with it.
-const AttributedString = require('./attributed-string');
-const bmlTags = require('./attributed-string-bml-tags');
-const ElementType = require('domelementtype');
-const _ = require('underscore-plus');
-const dom = require('./dom');
+import { AttributedString } from './attributed-string';
+import { bmlTags } from './attributed-string-bml-tags';
+import ElementType from 'domelementtype';
+import _ from 'underscore-plus';
+import * as dom from './dom';
 
 function toInlineBMLString(attributedString) {
   const p = dom.createElement('p');
@@ -195,7 +195,7 @@ var buildFragmentFromNodeRanges = function(nodeRanges, nodeRangeStack) {
   return nodeRangeStack[0].node;
 };
 
-module.exports = {
+export {
   toInlineBMLString,
   toInlineBMLInContainer
 };

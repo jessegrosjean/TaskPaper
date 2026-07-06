@@ -6,16 +6,15 @@
  * DS207: Consider shorter variations of null checks
  * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
  */
-const ElementType = require('domelementtype');
+import ElementType from 'domelementtype';
 // Import only the pieces used (Parser, DomHandler): htmlparser2's package
 // index lazily requires its Node-streams API, which would drag Node builtins
 // into the JSC bundle.
-const htmlparser = {
-  Parser: require('htmlparser2/lib/Parser.js'),
-  DomHandler: require('domhandler'),
-};
-const domutils = require('domutils');
-const _ = require('underscore-plus');
+import Parser from 'htmlparser2/lib/Parser.js';
+import DomHandler from 'domhandler';
+const htmlparser = { Parser, DomHandler };
+import domutils from 'domutils';
+import _ from 'underscore-plus';
 
 /*
 Create
@@ -244,7 +243,7 @@ const stopEventPropagation = function(commandListeners) {
   return newCommandListeners;
 };
 
-module.exports = {
+export {
   parseDOM,
   createElement,
   createTextNode,

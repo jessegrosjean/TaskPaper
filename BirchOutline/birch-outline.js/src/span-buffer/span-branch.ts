@@ -7,7 +7,7 @@
  * DS207: Consider shorter variations of null checks
  * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
  */
-const SpanLeaf = require('./span-leaf');
+import { SpanLeaf } from './span-leaf';
 
 class SpanBranch {
 
@@ -321,4 +321,4 @@ class SpanBranch {
   }
 }
 
-module.exports = SpanBranch;
+export { SpanBranch };

@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { Item } from './item';
 /*
  * decaffeinate suggestions:
  * DS101: Remove unnecessary use of Array.from
@@ -9,15 +10,14 @@
  * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
  */
 let ItemPath;
-const ItemPathParser = require('./item-path-parser');
-const DateTime = require('./date-time');
-const util = require('./util');
-const _ = require('underscore-plus');
+import * as ItemPathParser from './item-path-parser';
+import { DateTime } from './date-time';
+import * as util from './util';
+import _ from 'underscore-plus';
 const {
   shallowArrayEqual
 } = util;
 
-module.exports=
 (ItemPath = class ItemPath {
 
   static parse(path, startRule, types) {
@@ -494,7 +494,6 @@ module.exports=
   }
 
   convertValueForModifier(value, modifier) {
-    const Item = require('./item');
 
     if (modifier.element === 'i') {
       if (modifier.list) {
@@ -980,3 +979,5 @@ function __guardMethod__(obj, methodName, transform) {
     return undefined;
   }
 }
+
+export { ItemPath };

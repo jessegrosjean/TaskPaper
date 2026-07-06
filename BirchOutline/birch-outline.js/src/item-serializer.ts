@@ -9,7 +9,7 @@
  * DS207: Consider shorter variations of null checks
  * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
  */
-const _ = require('underscore-plus');
+import _ from 'underscore-plus';
 
 // Public: A class for serializing and deserializing {Item}s.
 class ItemSerializer {
@@ -281,7 +281,7 @@ ItemSerializer.registerSerialization({
   serialization: require('./serializations/text')
 });
 
-module.exports = ItemSerializer;
+export { ItemSerializer };
 
 function __guard__(value, transform) {
   return (typeof value !== 'undefined' && value !== null) ? transform(value) : undefined;

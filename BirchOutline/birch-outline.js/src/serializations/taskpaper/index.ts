@@ -6,10 +6,10 @@
  * DS207: Consider shorter variations of null checks
  * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
  */
-const tagsHelper = require('./tags');
-const changeDelegate = require('./change-delegate');
-const { repeat } = require('../../util');
-const text = require('../text');
+import * as tagsHelper from './tags';
+import * as changeDelegate from './change-delegate';
+import { repeat } from '../../util';
+import * as text from '../text';
 
 const serializeItemBody = function(item, bodyAttributedString, options, context) {
   let bodyString = bodyAttributedString.string;
@@ -67,15 +67,11 @@ const deserializeItems = function(itemsString, outline, options) {
   return text.deserializeItems(itemsString, outline, options, deserializeItem);
 };
 
-module.exports = {
-  changeDelegate: require('./change-delegate'),
-  beginSerialization: text.beginSerialization,
-  beginSerializeItem: text.beginSerializeItem,
-  serializeItemBody,
-  endSerializeItem: text.endSerializeItem,
-  endSerialization: text.endSerialization,
-  emptyEncodeLastItem: text.emptyEncodeLastItem,
-  deserializeItems,
-  itemPathTypes: { 'project': true, 'task': true, 'note': true
-}
-};
+export { changeDelegate };
+export const beginSerialization = text.beginSerialization;
+export const beginSerializeItem = text.beginSerializeItem;
+export { serializeItemBody, deserializeItems };
+export const endSerializeItem = text.endSerializeItem;
+export const endSerialization = text.endSerialization;
+export const emptyEncodeLastItem = text.emptyEncodeLastItem;
+export const itemPathTypes = { 'project': true, 'task': true, 'note': true };

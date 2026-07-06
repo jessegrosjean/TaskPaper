@@ -5,7 +5,7 @@
  * DS102: Remove unnecessary code created because of implicit returns
  * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
  */
-const AttributedString = require('../src/attributed-string');
+const { AttributedString } = require('../src/attributed-string');
 const should = require('chai').should();
 
 describe('AttributedString', function() {

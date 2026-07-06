@@ -10,14 +10,14 @@
  * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
  */
 let Item;
-const AttributedString = require('./attributed-string');
-const stringHash = require('string-hash');
-const DateTime = require('./date-time');
-const ItemPath = require('./item-path');
-const Mutation = require('./mutation');
-const _ = require('underscore-plus');
-const { assert } = require('./util');
-const ctphHash = require('ctph.js');
+import { AttributedString } from './attributed-string';
+import stringHash from 'string-hash';
+import { DateTime } from './date-time';
+import { ItemPath } from './item-path';
+import { Mutation } from './mutation';
+import _ from 'underscore-plus';
+import { assert } from './util';
+import ctphHash from 'ctph.js';
 
 
 // Public: A paragraph of text in an {Outline}.
@@ -68,7 +68,6 @@ const ctphHash = require('ctph.js');
 //   index += effectiveRange.length;
 // }
 //```
-module.exports =
 (Item = (function() {
   Item = class Item {
     static initClass() {
@@ -1287,3 +1286,5 @@ module.exports =
   Item.initClass();
   return Item;
 })());
+
+export { Item };

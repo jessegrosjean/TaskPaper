@@ -6,16 +6,15 @@
  * DS207: Consider shorter variations of null checks
  * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
  */
-module.exports = {
 
-  assert(condition, message) {
+export function assert(condition, message) {
     if (message == null) { message = 'Failed Assert'; }
     if (!condition) {
       throw new Error(message);
     }
-  },
+}
 
-  repeat(pattern, count) {
+export function repeat(pattern, count) {
     if (count <= 0) {
       return '';
     } else {
@@ -29,9 +28,9 @@ module.exports = {
       }
       return result + pattern;
     }
-  },
+}
 
-  shallowArrayEqual(a, b) {
+export function shallowArrayEqual(a, b) {
     if (!a && !b) {
       return true;
     }
@@ -51,9 +50,9 @@ module.exports = {
     }
 
     return true;
-  },
+}
 
-  shallowObjectEqual(a, b) {
+export function shallowObjectEqual(a, b) {
     let key;
     if (!a && !b) {
       return true;
@@ -75,5 +74,4 @@ module.exports = {
       numKeysA++;
     }
     return numKeysA === numKeysB;
-  }
-};
+}

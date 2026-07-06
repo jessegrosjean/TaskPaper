@@ -7,12 +7,12 @@
  * DS207: Consider shorter variations of null checks
  * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
  */
-const AttributedString = require('../attributed-string');
-const ElementType = require('domelementtype');
-const { assert } = require('../util');
-const Birch = require('../birch');
-const Item = require('../item');
-const dom = require('../dom');
+import { AttributedString } from '../attributed-string';
+import ElementType from 'domelementtype';
+import { assert } from '../util';
+import { Birch } from '../birch';
+import { Item } from '../item';
+import * as dom from '../dom';
 
 /*
 Serialization
@@ -183,7 +183,7 @@ var createItem = function(outline, liOrRootUL, depth, flatItems, remapIDCallback
   return item;
 };
 
-module.exports = {
+export {
   beginSerialization,
   beginSerializeItem,
   serializeItemBody,

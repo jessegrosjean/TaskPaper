@@ -9,8 +9,8 @@
  * DS207: Consider shorter variations of null checks
  * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
  */
-const { assert, shallowObjectEqual } = require('../util');
-const Span = require('../span-buffer/span');
+import { assert, shallowObjectEqual } from '../util';
+import { Span } from '../span-buffer/span';
 
 // Still trying to figure this out. Isn't really an issue for TaskPaper format,
 // but becomes an issue when serializaing to HTML. Question... how do you map
@@ -126,4 +126,4 @@ class RunSpan extends Span {
 }
 RunSpan.initClass();
 
-module.exports = RunSpan;
+export { RunSpan };

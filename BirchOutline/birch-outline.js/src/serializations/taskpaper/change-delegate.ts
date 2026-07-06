@@ -7,9 +7,9 @@
  * DS207: Consider shorter variations of null checks
  * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
  */
-const smartLinks = require('./smart-links');
-const typesHelper = require('./types');
-const tagsHelper = require('./tags');
+import * as smartLinks from './smart-links';
+import * as typesHelper from './types';
+import * as tagsHelper from './tags';
 
 // Hook to insert @one(two) into body text when item.setAttribute('one', 'two')
 // is called.
@@ -152,7 +152,7 @@ var highlightItemBody = function(item, type, tags, tagMatches, contentString) {
   return smartLinks.highlightLinks(item);
 };
 
-module.exports = {
+export {
   processItemDidChangeBody,
   processItemDidChangeAttribute
 };

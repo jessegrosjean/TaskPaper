@@ -7,7 +7,7 @@
  * DS207: Consider shorter variations of null checks
  * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
  */
-const tagsHelper = require('./tags');
+import * as tagsHelper from './tags';
 const taskRegex = /^\-\s/;
 const projectRegex = /:$/;
 
@@ -46,7 +46,7 @@ const syncTypeAttributeToItemBody = function(item, newType, oldType) {
   }
 };
 
-module.exports = {
+export {
   taskRegex,
   projectRegex,
   parseType,

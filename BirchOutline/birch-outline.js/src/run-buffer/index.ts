@@ -4,9 +4,9 @@
  * DS102: Remove unnecessary code created because of implicit returns
  * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
  */
-const { shallowObjectEqual } = require('../util');
-const SpanBuffer = require('../span-buffer');
-const RunSpan = require('./run-span');
+import { shallowObjectEqual } from '../util';
+import { SpanBuffer } from '../span-buffer';
+import { RunSpan } from './run-span';
 
 class RunBuffer extends SpanBuffer {
 
@@ -157,4 +157,4 @@ class RunBuffer extends SpanBuffer {
   insertRunBuffer(runIndex, index) {}
 }
 
-module.exports = RunBuffer;
+export { RunBuffer };

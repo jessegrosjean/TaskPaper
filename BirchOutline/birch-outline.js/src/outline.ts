@@ -10,17 +10,17 @@
  * DS207: Consider shorter variations of null checks
  * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
  */
-const {Emitter, Disposable, CompositeDisposable} = require('event-kit');
-const AttributedString = require('./attributed-string');
-const ItemSerializer = require('./item-serializer');
-const UndoManager = require('./undo-manager');
-const ItemPath = require('./item-path');
-const Mutation = require('./mutation');
-const shortid = require('./shortid');
-const _ = require('underscore-plus');
-const { assert } = require('./util');
-const Birch = require('./birch');
-const Item = require('./item');
+import { Emitter, Disposable, CompositeDisposable } from 'event-kit';
+import { AttributedString } from './attributed-string';
+import { ItemSerializer } from './item-serializer';
+import { UndoManager } from './undo-manager';
+import { ItemPath } from './item-path';
+import { Mutation } from './mutation';
+import shortid from './shortid';
+import _ from 'underscore-plus';
+import { assert } from './util';
+import { Birch } from './birch';
+import { Item } from './item';
 
 // Public: A mutable outline of {Item}s.
 //
@@ -991,7 +991,7 @@ Outline.ChangeUndone = 'Undone';
 Outline.ChangeRedone = 'Redone';
 Outline.ChangeCleared = 'Cleared';
 
-module.exports = Outline;
+export { Outline };
 
 function __guard__(value, transform) {
   return (typeof value !== 'undefined' && value !== null) ? transform(value) : undefined;

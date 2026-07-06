@@ -6,11 +6,10 @@
  * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
  */
 let DateTime;
-const DateTimeParser = require('./date-time-parser');
-const moment = require('moment');
+import * as DateTimeParser from './date-time-parser';
+import moment from 'moment';
 
 // Public: Date and time parsing and conversion.
-module.exports =
 (DateTime = class DateTime {
 
   // Public: Parse the given string and return associated {Date}.
@@ -60,3 +59,5 @@ module.exports =
     }
   }
 });
+
+export { DateTime };

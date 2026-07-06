@@ -10,19 +10,18 @@
 // fromInlineBML* statics (see the delegation block at the bottom of
 // attributed-string.ts). This file must not touch AttributedString at module
 // evaluation time — it participates in a require cycle with it.
-const AttributedString = require('./attributed-string');
-const bmlTags = require('./attributed-string-bml-tags');
-const ItemSerializer = require('./item-serializer');
-const ElementType = require('domelementtype');
+import { AttributedString } from './attributed-string';
+import { bmlTags } from './attributed-string-bml-tags';
+import { ItemSerializer } from './item-serializer';
+import ElementType from 'domelementtype';
 // Import only the pieces used (Parser, DomHandler): htmlparser2's package
 // index lazily requires its Node-streams API, which would drag Node builtins
 // into the JSC bundle.
-const htmlparser = {
-  Parser: require('htmlparser2/lib/Parser.js'),
-  DomHandler: require('domhandler'),
-};
-const { assert } = require('./util');
-const dom = require('./dom');
+import Parser from 'htmlparser2/lib/Parser.js';
+import DomHandler from 'domhandler';
+const htmlparser = { Parser, DomHandler };
+import { assert } from './util';
+import * as dom from './dom';
 
 function fromInlineBMLString(inlineBMLString) {
   let result = null;
@@ -137,7 +136,7 @@ function inlineBMLToText(inlineBMLContainer) {
   }
 }
 
-module.exports = {
+export {
   fromInlineBMLString,
   fromInlineBML,
   validateInlineBML,

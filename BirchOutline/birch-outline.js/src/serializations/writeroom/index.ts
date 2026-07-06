@@ -5,8 +5,8 @@
  * DS207: Consider shorter variations of null checks
  * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
  */
-const { repeat } = require('../../util');
-const text = require('../text');
+import { repeat } from '../../util';
+import * as text from '../text';
 
 const serializeItemBody = function(item, bodyAttributedString, options, context) {
   const bodyString = bodyAttributedString.string;
@@ -27,13 +27,16 @@ const deserializeItems = function(itemsString, outline, options) {
   return text.deserializeItems(itemsString, outline, options, deserializeItem);
 };
 
-module.exports = {
-  beginSerialization: text.beginSerialization,
-  beginSerializeItem: text.beginSerializeItem,
-  serializeItemBody: text.serializeItemBody,
-  endSerializeItem: text.endSerializeItem,
-  endSerialization: text.endSerialization,
-  emptyEncodeLastItem: text.emptyEncodeLastItem,
-  deserializeItems: text.deserializeItems,
-  itemPathTypes: {}
-};
+// NOTE: the pre-conversion module.exports aliased text.serializeItemBody and
+// text.deserializeItems, shadowing the local functions above (which were and
+// remain dead code). Preserved exactly; revisit during type-tightening.
+export const beginSerialization = text.beginSerialization;
+export const beginSerializeItem = text.beginSerializeItem;
+const textSerializeItemBody = text.serializeItemBody;
+export { textSerializeItemBody as serializeItemBody };
+export const endSerializeItem = text.endSerializeItem;
+export const endSerialization = text.endSerialization;
+export const emptyEncodeLastItem = text.emptyEncodeLastItem;
+const textDeserializeItems = text.deserializeItems;
+export { textDeserializeItems as deserializeItems };
+export const itemPathTypes = {};

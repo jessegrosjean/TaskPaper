@@ -9,14 +9,13 @@
 // Import only the pieces used (Parser, DomHandler): htmlparser2's package
 // index lazily requires its Node-streams API, which would drag Node builtins
 // into the JSC bundle.
-const htmlparser = {
-  Parser: require('htmlparser2/lib/Parser.js'),
-  DomHandler: require('domhandler'),
-};
-const { assert } = require('../util');
-const _ = require('underscore-plus');
-const Item = require('../item');
-const dom = require('../dom');
+import Parser from 'htmlparser2/lib/Parser.js';
+import DomHandler from 'domhandler';
+const htmlparser = { Parser, DomHandler };
+import { assert } from '../util';
+import _ from 'underscore-plus';
+import { Item } from '../item';
+import * as dom from '../dom';
 
 /*
 Serialization
@@ -132,7 +131,7 @@ var createItem = function(outline, outlineElement, depth, flatItems, remapIDCall
   })();
 };
 
-module.exports = {
+export {
   beginSerialization,
   beginSerializeItem,
   serializeItemBody,

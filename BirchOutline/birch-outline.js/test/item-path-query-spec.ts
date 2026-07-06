@@ -6,8 +6,8 @@
  * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
  */
 const loadOutlineFixture = require('./load-outline-fixture');
-const ItemPathQuery = require('../src/item-path-query');
-const Outline = require('../src/outline');
+const { ItemPathQuery } = require('../src/item-path-query');
+const { Outline } = require('../src/outline');
 const should = require('chai').should();
 
 describe('ItemPathQuery', function() {
