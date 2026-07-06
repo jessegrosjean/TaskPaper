@@ -1,7 +1,6 @@
 // @ts-nocheck
-const { Outline, ItemSerializer } = require('birch-outline');
+import { Outline } from 'birch-outline/src/outline';
+import { ItemSerializer } from 'birch-outline/src/item-serializer';
 
-module.exports = {
-  searches: new Outline(ItemSerializer.TaskPaperType),
-  tags: new Outline(ItemSerializer.TaskPaperType)
-};
+export const searches = new Outline(ItemSerializer.TaskPaperType);
+export const tags = new Outline(ItemSerializer.TaskPaperType);

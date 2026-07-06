@@ -6,12 +6,12 @@
  * DS205: Consider reworking code to avoid use of IIFEs
  * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
  */
-const loadOutlineFixture = require('./load-outline-fixture');
-const OutlineEditor = require('../src/outline-editor');
-const StyleSheet = require('../src/style-sheet');
-const { Outline }  = require('birch-outline');
-const Birch = require('../src/birch');
-const simple = require('simple-mock');
+import { loadOutlineFixture } from './load-outline-fixture';
+import { OutlineEditor } from '../src/outline-editor';
+import { StyleSheet } from '../src/style-sheet';
+import { Outline } from 'birch-outline/src/outline';
+import Birch from '../src/birch';
+import * as simple from 'simple-mock';
 
 const lessRules = `\
 editor {

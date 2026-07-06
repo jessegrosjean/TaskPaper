@@ -5,7 +5,10 @@
  * DS207: Consider shorter variations of null checks
  * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
  */
-const { Itme, Span, util } = require('birch-outline');
+// (The original destructured a dead `Itme` binding here — a typo'd `Item`
+// that was never used; dropped during the ESM conversion.)
+import { Span } from 'birch-outline/src/span-buffer/span';
+import * as util from 'birch-outline/src/util';
 const {
   assert
 } = util;
@@ -49,4 +52,4 @@ class LineSpan extends Span {
   }
 }
 
-module.exports = LineSpan;
+export { LineSpan };

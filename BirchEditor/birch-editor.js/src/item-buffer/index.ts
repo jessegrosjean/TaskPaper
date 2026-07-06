@@ -11,12 +11,16 @@
  * DS207: Consider shorter variations of null checks
  * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
  */
-const { Outline, Item, Mutation, ItemSerializer, util }  = require('birch-outline');
-const { CompositeDisposable } = require('event-kit');
-const LineBuffer = require('../line-buffer');
-const Selection = require('../selection');
-const ItemSpan = require('./item-span');
-const Birch = require('../birch');
+import { Outline } from 'birch-outline/src/outline';
+import { Item } from 'birch-outline/src/item';
+import { Mutation } from 'birch-outline/src/mutation';
+import { ItemSerializer } from 'birch-outline/src/item-serializer';
+import * as util from 'birch-outline/src/util';
+import { CompositeDisposable } from 'event-kit';
+import { LineBuffer } from '../line-buffer';
+import { Selection } from '../selection';
+import { ItemSpan } from './item-span';
+import Birch from '../birch';
 const {
   assert
 } = util;
@@ -1196,7 +1200,7 @@ class ItemBuffer extends LineBuffer {
 }
 ItemBuffer.initClass();
 
-module.exports = ItemBuffer;
+export { ItemBuffer };
 
 function __guard__(value, transform) {
   return (typeof value !== 'undefined' && value !== null) ? transform(value) : undefined;

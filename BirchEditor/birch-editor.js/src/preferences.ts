@@ -6,9 +6,8 @@
  * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
  */
 let Preferences;
-const {Emitter, CompositeDisposable} = require('event-kit');
+import { Emitter, CompositeDisposable } from 'event-kit';
 
-module.exports =
 (Preferences = (function() {
   Preferences = class Preferences {
     static initClass() {
@@ -50,3 +49,5 @@ module.exports =
   Preferences.initClass();
   return Preferences;
 })());
+
+export { Preferences };

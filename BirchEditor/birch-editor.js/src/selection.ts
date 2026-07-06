@@ -10,7 +10,7 @@
 // Copyright (c) 2015 Jesse Grosjean. All rights reserved.
 
 let Selection;
-const { Item }  = require('birch-outline');
+import { Item } from 'birch-outline/src/item';
 
 // Public: Read-only selection snapshot from {OutlineEditor::selection}.
 //
@@ -27,7 +27,6 @@ const { Item }  = require('birch-outline');
 // For example if {::endItem} doesn't equal {::startItem} and {::endOffset} is
 // 0 then {::endItem} isn't included in the selected items because it doesn't
 // overlap the selection, it's just an endpoint anchor, not a selcted item.
-module.exports =
 (Selection = (function() {
   Selection = class Selection {
     static initClass() {
@@ -307,3 +306,5 @@ module.exports =
   Selection.initClass();
   return Selection;
 })());
+
+export { Selection };

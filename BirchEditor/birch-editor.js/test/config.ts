@@ -5,7 +5,6 @@
  * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
  */
 let Config;
-module.exports =
 (Config = class Config {
 
   constructor() {
@@ -20,3 +19,5 @@ module.exports =
     return this.map.set(key, value);
   }
 });
+
+export { Config };

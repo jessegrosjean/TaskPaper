@@ -4,7 +4,7 @@
  * DS102: Remove unnecessary code created because of implicit returns
  * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
  */
-const { Outline } = require('birch-outline');
+import { Outline } from 'birch-outline/src/outline';
 
 // one
 //   two
@@ -13,7 +13,7 @@ const { Outline } = require('birch-outline');
 //   five
 //     six @t(23)
 
-module.exports = function(type) {
+const loadOutlineFixture = function(type) {
 
   const outline = new Outline(type);
 
@@ -54,3 +54,5 @@ module.exports = function(type) {
       six: outline.getItemForID('6')
   };
 };
+
+export { loadOutlineFixture };

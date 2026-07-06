@@ -6,14 +6,13 @@
  * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
  */
 let Commands;
-const { CompositeDisposable, Disposable } = require('event-kit');
-const { util }  = require('birch-outline');
-const _ = require('underscore-plus');
+import { CompositeDisposable, Disposable } from 'event-kit';
+import * as util from 'birch-outline/src/util';
+import _ from 'underscore-plus';
 const {
   assert
 } = util;
 
-module.exports =
 (Commands = class Commands {
 
   constructor() {
@@ -85,3 +84,5 @@ module.exports =
     }
   }
 });
+
+export { Commands };

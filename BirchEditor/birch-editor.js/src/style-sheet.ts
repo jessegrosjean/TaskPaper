@@ -12,14 +12,12 @@
 // Copyright (c) 2015 Jesse Grosjean. All rights reserved.
 
 let StyleSheet;
-const {
-  CssSelectorParser
-} = require('css-selector-parser');
-const parseColorLib = require('parse-color');
-const specificity = require('specificity');
-const { Item }  = require('birch-outline');
-const cssParse = require('css/lib/parse');
-const less = require('./less');
+import { CssSelectorParser } from 'css-selector-parser';
+import parseColorLib from 'parse-color';
+import * as specificity from 'specificity';
+import { Item } from 'birch-outline/src/item';
+import cssParse from 'css/lib/parse';
+import less = require('./less');
 
 const selectorParser = new CssSelectorParser();
 selectorParser.registerNestingOperators('>');
@@ -116,7 +114,6 @@ const parsePropertyValue = function(property, value) {
   }
 };
 
-module.exports =
 (StyleSheet = class StyleSheet {
 
   constructor(lessRules) {
@@ -409,3 +406,5 @@ module.exports =
 function __guard__(value, transform) {
   return (typeof value !== 'undefined' && value !== null) ? transform(value) : undefined;
 }
+
+export { StyleSheet };

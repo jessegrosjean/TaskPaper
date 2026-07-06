@@ -1,20 +1,24 @@
 // @ts-nocheck
-// module.exports becomes the `bircheditor` global in the esbuild IIFE
-// bundle (a CommonJS entry's exports object is exposed as the global, same
-// shape webpack produced). Swift reads these exact property names via
-// jsBirchExports.forProperty(...) — keep them stable.
-const { Outline, Item, Mutation, ItemPath, DateTime } = require('birch-outline');
-const configurationOutlines = require('./configuration-outlines');
-const OutlineSidebar = require('./outline-sidebar');
-const OutlineEditor = require('./outline-editor');
-const ChoicePalette = require('./choice-palette');
-const StyleSheet = require('./style-sheet');
-const Birch = require('./birch');
+// The exported object becomes the `bircheditor` global in the esbuild IIFE
+// bundle (TS `export =` lowers to `module.exports =`, so the global carries
+// exactly these property names — no __esModule marker, no .default nesting).
+// Swift reads them via jsBirchExports.forProperty(...) — keep them stable.
+import { Outline } from 'birch-outline/src/outline';
+import { Item } from 'birch-outline/src/item';
+import { Mutation } from 'birch-outline/src/mutation';
+import { ItemPath } from 'birch-outline/src/item-path';
+import { DateTime } from 'birch-outline/src/date-time';
+import * as configurationOutlines from './configuration-outlines';
+import { OutlineSidebar } from './outline-sidebar';
+import { OutlineEditor } from './outline-editor';
+import { ChoicePalette } from './choice-palette';
+import { StyleSheet } from './style-sheet';
+import Birch from './birch';
 
-const taskPaperPluginInitFunction = require('./plugins/taskpaper');
-const writeRoomPluginInitFunction = require('./plugins/writeroom');
+import taskPaperPluginInitFunction from './plugins/taskpaper';
+import writeRoomPluginInitFunction from './plugins/writeroom';
 
-module.exports = {
+export = {
   Birch,
   OutlineSidebar,
   OutlineEditor,

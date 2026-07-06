@@ -9,10 +9,9 @@
  * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
  */
 let OutlineSidebarItem;
-const stringHash = require('string-hash');
-const ChoicePaletteItem = require('./choice-palette-item');
+import stringHash from 'string-hash';
+import { ChoicePaletteItem } from './choice-palette-item';
 
-module.exports =
 (OutlineSidebarItem = (function() {
   OutlineSidebarItem = class OutlineSidebarItem extends ChoicePaletteItem {
     static initClass() {
@@ -104,3 +103,5 @@ module.exports =
   OutlineSidebarItem.initClass();
   return OutlineSidebarItem;
 })());
+
+export { OutlineSidebarItem };

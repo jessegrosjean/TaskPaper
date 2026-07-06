@@ -6,7 +6,6 @@
  * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
  */
 let ChoicePaletteItem;
-module.exports =
 (ChoicePaletteItem = (function() {
   ChoicePaletteItem = class ChoicePaletteItem {
     static initClass() {
@@ -57,3 +56,5 @@ module.exports =
   ChoicePaletteItem.initClass();
   return ChoicePaletteItem;
 })());
+
+export { ChoicePaletteItem };

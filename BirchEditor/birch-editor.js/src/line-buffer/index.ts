@@ -7,8 +7,9 @@
  * DS207: Consider shorter variations of null checks
  * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
  */
-const { SpanBuffer, util } = require('birch-outline');
-const LineSpan = require('./line-span');
+import { SpanBuffer } from 'birch-outline/src/span-buffer';
+import * as util from 'birch-outline/src/util';
+import { LineSpan } from './line-span';
 const {
   assert
 } = util;
@@ -122,4 +123,4 @@ class LineBuffer extends SpanBuffer {
   }
 }
 
-module.exports = LineBuffer;
+export { LineBuffer };

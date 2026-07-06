@@ -5,8 +5,8 @@
  * DS102: Remove unnecessary code created because of implicit returns
  * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
  */
-const { AttributedString }  = require('birch-outline');
-const LineSpan = require('../line-buffer/line-span');
+import { AttributedString } from 'birch-outline/src/attributed-string';
+import { LineSpan } from '../line-buffer/line-span';
 
 class ItemSpan extends LineSpan {
 
@@ -68,4 +68,4 @@ class ItemSpan extends LineSpan {
   }
 }
 
-module.exports = ItemSpan;
+export { ItemSpan };

@@ -5,9 +5,10 @@
  * DS102: Remove unnecessary code created because of implicit returns
  * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
  */
-const loadOutlineFixture = require('./load-outline-fixture');
-const StyleSheet = require('../src/style-sheet');
-const should = require('chai').should();
+import { loadOutlineFixture } from './load-outline-fixture';
+import { StyleSheet } from '../src/style-sheet';
+import chai from 'chai';
+const should = chai.should();
 
 describe('StyleSheet', function() {
   let [styleSheet, outline, root, one, two, three, four, five, six] = Array.from([]);

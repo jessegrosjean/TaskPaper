@@ -5,9 +5,10 @@
  * DS102: Remove unnecessary code created because of implicit returns
  * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
  */
-const LineBuffer = require('../src/line-buffer');
-const { Outline } = require('birch-outline');
-const should = require('chai').should();
+import { LineBuffer } from '../src/line-buffer';
+import { Outline } from 'birch-outline/src/outline';
+import chai from 'chai';
+const should = chai.should();
 
 describe('LineBuffer', function() {
   let [lineBuffer, bufferSubscription, indexDidChangeExpects] = Array.from([]);

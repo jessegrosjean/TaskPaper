@@ -12,15 +12,17 @@
 // Copyright (c) 2015 Jesse Grosjean. All rights reserved.
 
 let OutlineSidebar;
-const { Mutation, ItemPath, ItemPathQuery, util }  = require('birch-outline');
-const configurationOutlines = require('./configuration-outlines');
-const OutlineSidebarItem = require('./outline-sidebar-item');
-const {Emitter, CompositeDisposable} = require('event-kit');
-const fuzzaldrinPlus = require('fuzzaldrin-plus');
+import { Mutation } from 'birch-outline/src/mutation';
+import { ItemPath } from 'birch-outline/src/item-path';
+import { ItemPathQuery } from 'birch-outline/src/item-path-query';
+import * as util from 'birch-outline/src/util';
+import * as configurationOutlines from './configuration-outlines';
+import { OutlineSidebarItem } from './outline-sidebar-item';
+import { Emitter, CompositeDisposable } from 'event-kit';
+import * as fuzzaldrinPlus from 'fuzzaldrin-plus';
 
-const Birch = require('./birch');
+import Birch from './birch';
 
-module.exports =
 (OutlineSidebar = (function() {
   OutlineSidebar = class OutlineSidebar {
     static initClass() {
@@ -444,3 +446,5 @@ module.exports =
 function __guard__(value, transform) {
   return (typeof value !== 'undefined' && value !== null) ? transform(value) : undefined;
 }
+
+export { OutlineSidebar };

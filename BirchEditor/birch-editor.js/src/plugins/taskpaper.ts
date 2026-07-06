@@ -6,9 +6,9 @@
  * DS205: Consider reworking code to avoid use of IIFEs
  * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
  */
-const { Item }  = require('birch-outline');
-const moment = require('moment');
-const Birch = require('../birch');
+import { Item } from 'birch-outline/src/item';
+import moment from 'moment';
+import Birch from '../birch';
 
 const archiveDone = function(editor) {
   const {
@@ -105,7 +105,7 @@ const exportToReminders = (editor, completedCallback) => editor.nativeEditor.exp
 
 const exportCopyToReminders = (editor, completedCallback) => editor.nativeEditor.exportCopyToRemindersWithCallback(completedCallback);
 
-module.exports = function() {
+const taskPaperPluginInitFunction = function() {
 
   Birch.commands.override('outline-editor', {
     // This doesn't seem right ... insert-Tab command should "insert tab"?
@@ -174,3 +174,5 @@ module.exports = function() {
   }
   );
 };
+
+export = taskPaperPluginInitFunction;

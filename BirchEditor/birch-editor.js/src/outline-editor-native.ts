@@ -7,12 +7,11 @@
  * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
  */
 let OutlineEditorNative;
-const { util } = require('birch-outline');
+import * as util from 'birch-outline/src/util';
 const {
   assert
 } = util;
 
-module.exports =
 (OutlineEditorNative = (function() {
   OutlineEditorNative = class OutlineEditorNative {
     static initClass() {
@@ -150,3 +149,5 @@ module.exports =
   OutlineEditorNative.initClass();
   return OutlineEditorNative;
 })());
+
+export { OutlineEditorNative };

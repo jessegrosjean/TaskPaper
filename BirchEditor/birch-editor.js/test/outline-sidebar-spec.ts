@@ -5,12 +5,14 @@
  * DS102: Remove unnecessary code created because of implicit returns
  * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
  */
-const { Outline, ItemSerializer }  = require('birch-outline');
-const loadOutlineFixture = require('./load-outline-fixture');
-const OutlineSidebar = require('../src/outline-sidebar');
-const OutlineEditor = require('../src/outline-editor');
-const should = require('chai').should();
-const simple = require('simple-mock');
+import { Outline } from 'birch-outline/src/outline';
+import { ItemSerializer } from 'birch-outline/src/item-serializer';
+import { loadOutlineFixture } from './load-outline-fixture';
+import { OutlineSidebar } from '../src/outline-sidebar';
+import { OutlineEditor } from '../src/outline-editor';
+import chai from 'chai';
+import * as simple from 'simple-mock';
+const should = chai.should();
 
 describe('OutlineSidebar', function() {
   let [outline, root, one, two, three, four, five, six, editor, nativeEditor, itemBuffer, sidebar] = Array.from([]);

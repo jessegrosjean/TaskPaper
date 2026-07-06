@@ -11,10 +11,9 @@
 // Copyright (c) 2015 Jesse Grosjean. All rights reserved.
 
 let ChoicePalette;
-const {Emitter, CompositeDisposable} = require('event-kit');
-const fuzzaldrinPlus = require('fuzzaldrin-plus');
+import { Emitter, CompositeDisposable } from 'event-kit';
+import * as fuzzaldrinPlus from 'fuzzaldrin-plus';
 
-module.exports =
 (ChoicePalette = (function() {
   ChoicePalette = class ChoicePalette {
     static initClass() {
@@ -138,3 +137,5 @@ module.exports =
   ChoicePalette.initClass();
   return ChoicePalette;
 })());
+
+export { ChoicePalette };

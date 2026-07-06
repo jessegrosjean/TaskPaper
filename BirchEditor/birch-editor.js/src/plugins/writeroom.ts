@@ -4,9 +4,9 @@
  * DS102: Remove unnecessary code created because of implicit returns
  * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
  */
-const Birch = require('../birch');
+import Birch from '../birch';
 
-module.exports = function() {
+const writeRoomPluginInitFunction = function() {
 
   return Birch.commands.add('outline-editor', {
     'outline-editor:toggle-bold'(e) { return this.toggleTextAttribute('b'); },
@@ -14,3 +14,5 @@ module.exports = function() {
   }
   );
 };
+
+export = writeRoomPluginInitFunction;

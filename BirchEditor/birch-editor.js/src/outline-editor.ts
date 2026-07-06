@@ -10,22 +10,29 @@
  * DS207: Consider shorter variations of null checks
  * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
  */
-const { Outline, Item, AttributedString, Mutation, ItemSerializer, ItemPath, DateTime, shortid, util }  = require('birch-outline');
-const {Emitter, CompositeDisposable, Disposable} = require('event-kit');
-const OutlineEditorNative = require('./outline-editor-native');
-const StyleSheet = require('./style-sheet');
-const ItemBuffer = require('./item-buffer');
-const stringHash = require('string-hash');
-const flatten = require('reduce-flatten');
-const Selection = require('./selection');
-const _ = require('underscore-plus');
-const moment = require('moment');
-const Birch = require('./birch');
+import { Outline } from 'birch-outline/src/outline';
+import { Item } from 'birch-outline/src/item';
+import { AttributedString } from 'birch-outline/src/attributed-string';
+import { Mutation } from 'birch-outline/src/mutation';
+import { ItemSerializer } from 'birch-outline/src/item-serializer';
+import { ItemPath } from 'birch-outline/src/item-path';
+import { DateTime } from 'birch-outline/src/date-time';
+import shortid from 'birch-outline/src/shortid';
+import * as util from 'birch-outline/src/util';
+import { Emitter, CompositeDisposable, Disposable } from 'event-kit';
+import { OutlineEditorNative } from './outline-editor-native';
+import { StyleSheet } from './style-sheet';
+import { ItemBuffer } from './item-buffer';
+import stringHash from 'string-hash';
+import flatten from 'reduce-flatten';
+import { Selection } from './selection';
+import _ from 'underscore-plus';
+import moment from 'moment';
+import Birch from './birch';
+import './outline-editor-commands';
 const {
   assert
 } = util;
-
-require('./outline-editor-commands');
 
 // Public: Maps an {Outline} into an editable text buffer.
 //
@@ -2668,7 +2675,7 @@ class OutlineEditor {
 }
 OutlineEditor.initClass();
 
-module.exports = OutlineEditor;
+export { OutlineEditor };
 
 function __guard__(value, transform) {
   return (typeof value !== 'undefined' && value !== null) ? transform(value) : undefined;
