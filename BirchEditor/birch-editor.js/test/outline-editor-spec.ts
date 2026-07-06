@@ -1,17 +1,20 @@
-// @ts-nocheck
-/*
- * decaffeinate suggestions:
- * DS101: Remove unnecessary use of Array.from
- * DS102: Remove unnecessary code created because of implicit returns
- * DS205: Consider reworking code to avoid use of IIFEs
- * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
- */
+/* eslint-disable @typescript-eslint/no-unused-expressions --
+   dozens of chai property assertions (.should.be.true / .to.be.ok). */
 import { loadOutlineFixture } from './load-outline-fixture';
 import { OutlineEditor } from '../src/outline-editor';
+import { OutlineEditorNative } from '../src/outline-editor-native';
+import { ItemBuffer } from '../src/item-buffer';
+import type { ItemSpan } from '../src/item-buffer/item-span';
 import { StyleSheet } from '../src/style-sheet';
 import { Outline } from 'birch-outline/src/outline';
+import type { Item } from 'birch-outline/src/item';
 import Birch from '../src/birch';
 import * as simple from 'simple-mock';
+import type { MockedFunction } from 'simple-mock';
+
+// simple.mock replaces the method on the instance; these casts recover the
+// mock's inspection surface at the call sites.
+const asMock = (fn: unknown): MockedFunction => fn as MockedFunction;
 
 const lessRules = `\
 editor {
@@ -36,7 +39,8 @@ run[A] {
 `;
 
 describe('OutlineEditor', function() {
-  let [outline, root, one, two, three, four, five, six, styleSheet, editor, nativeEditor, itemBuffer] = Array.from([]);
+  let outline: Outline, root: Item, one: Item, two: Item, three: Item, four: Item, five: Item, six: Item;
+  let styleSheet: StyleSheet, editor: OutlineEditor, nativeEditor: OutlineEditorNative, itemBuffer: ItemBuffer;
 
   beforeEach(function() {
     ({outline, root, one, two, three, four, five, six} = loadOutlineFixture());
@@ -147,16 +151,16 @@ describe('OutlineEditor', function() {
 
       it('should calculate item style', function() {
         const keyPath = editor.getComputedStyleKeyPathForItem(one);
-        keyPath.should.equal('id-0>id-1');
-        return editor.styleSheet.getComputedStyleForKeyPath(keyPath).should.eql({ 'handle-color': [ 0, 0, 255, 1 ], color: [ 255, 0, 0, 1 ], 'font-family': ['Jesse'], 'font-size': 20, 'font-style': 'normal', 'font-weight': 'normal', 'line-height-multiple': 1.1 });
+        keyPath!.should.equal('id-0>id-1');
+        return editor.styleSheet.getComputedStyleForKeyPath(keyPath!).should.eql({ 'handle-color': [ 0, 0, 255, 1 ], color: [ 255, 0, 0, 1 ], 'font-family': ['Jesse'], 'font-size': 20, 'font-style': 'normal', 'font-weight': 'normal', 'line-height-multiple': 1.1 });
       });
 
       return it('should calculate run style', function() {
         one.addBodyAttributeInRange('a', 'www.apple.com', 0, 1);
         editor.getComputedStyleKeyPathForItem(one);
         const keyPath = editor.getComputedStyleKeyPathForItemRun(one, one.bodyAttributedString.getRuns()[1]);
-        keyPath.should.equal('id-0>id-1>*');
-        return editor.styleSheet.getComputedStyleForKeyPath(keyPath).should.eql({ color: [ 255, 0, 0, 1 ], 'font-family': ['Jesse'], 'font-size': 20, 'font-style': 'normal', 'font-weight': 'normal', 'line-height-multiple': 1.1 });
+        keyPath!.should.equal('id-0>id-1>*');
+        return editor.styleSheet.getComputedStyleForKeyPath(keyPath!).should.eql({ color: [ 255, 0, 0, 1 ], 'font-family': ['Jesse'], 'font-size': 20, 'font-style': 'normal', 'font-weight': 'normal', 'line-height-multiple': 1.1 });
       });
     });
 
@@ -193,8 +197,8 @@ describe('OutlineEditor', function() {
       editor.moveSelectionToItems(two, 3);
       editor.insertNewline();
       const inserted = two.nextItem;
-      inserted.bodyString.should.equal('');
-      inserted.depth.should.equal(3);
+      inserted!.bodyString.should.equal('');
+      inserted!.depth.should.equal(3);
       editor.selection.toString().should.eql('8,8');
       return itemBuffer.getString().should.equal('one\ntwo\n\nthree\nfour\nfive\nsix\n');
     });
@@ -211,8 +215,8 @@ describe('OutlineEditor', function() {
       editor.moveSelectionToItems(two, 1);
       editor.insertNewline();
       const inserted = four.nextItem;
-      inserted.bodyString.should.equal('wo');
-      inserted.depth.should.equal(2);
+      inserted!.bodyString.should.equal('wo');
+      inserted!.depth.should.equal(2);
       editor.selection.toString().should.eql('6,6');
       return itemBuffer.getString().should.equal('one\nt\nwo\nfive\nsix\n');
     });
@@ -228,8 +232,8 @@ describe('OutlineEditor', function() {
       editor.moveSelectionToItems(four, 4);
       editor.insertNewline();
       const inserted = four.nextItem;
-      inserted.bodyString.should.equal('');
-      inserted.depth.should.equal(four.depth);
+      inserted!.bodyString.should.equal('');
+      inserted!.depth.should.equal(four.depth);
       editor.selection.toString().should.eql('19,19');
       return itemBuffer.getString().should.equal('one\ntwo\nthree\nfour\n\nfive\nsix\n');
     });
@@ -238,8 +242,8 @@ describe('OutlineEditor', function() {
       editor.moveSelectionToItems(six, 3);
       editor.insertNewline();
       const inserted = six.nextItem;
-      inserted.bodyString.should.equal('');
-      inserted.depth.should.equal(3);
+      inserted!.bodyString.should.equal('');
+      inserted!.depth.should.equal(3);
       editor.selection.toString().should.eql('28,28');
       return itemBuffer.getString().should.equal('one\ntwo\nthree\nfour\nfive\nsix\n\n');
     });
@@ -251,15 +255,15 @@ describe('OutlineEditor', function() {
       editor.moveSelectionToItems(two, 1);
       editor.insertNewline();
       const inserted = four.nextItem;
-      inserted.bodyString.should.equal('wo');
-      inserted.depth.should.equal(3);
+      inserted!.bodyString.should.equal('wo');
+      inserted!.depth.should.equal(3);
       return itemBuffer.getString().should.equal('one\nt\nwo\nfive\nsix\n');
     });
 
     it('should insert empty above current (move current down) if selection at start', function() {
       editor.moveSelectionToItems(two, 0);
       editor.insertNewline();
-      itemBuffer.getLine(2).item.should.equal(two);
+      (itemBuffer.getLine(2) as ItemSpan).item.should.equal(two);
       editor.selection.toString().should.eql('5,5');
       return itemBuffer.getString().should.equal('one\n\ntwo\nthree\nfour\nfive\nsix\n');
     });
@@ -267,7 +271,7 @@ describe('OutlineEditor', function() {
     it('should insert newline ignoring field editor', function() {
       editor.moveSelectionToItems(three, 5);
       editor.insertNewlineWithoutIndent();
-      itemBuffer.getLine(3).item.depth.should.equal(1);
+      (itemBuffer.getLine(3) as ItemSpan).item.depth.should.equal(1);
       editor.selection.toString().should.eql('14,14');
       return itemBuffer.getString().should.equal('one\ntwo\nthree\n\nfour\nfive\nsix\n');
     });
@@ -275,7 +279,7 @@ describe('OutlineEditor', function() {
     it('should insert newline ignoring field editor at end of list', function() {
       editor.moveSelectionToItems(four, 4);
       editor.insertNewlineWithoutIndent();
-      itemBuffer.getLine(4).item.depth.should.equal(1);
+      (itemBuffer.getLine(4) as ItemSpan).item.depth.should.equal(1);
       editor.selection.toString().should.eql('19,19');
       return itemBuffer.getString().should.equal('one\ntwo\nthree\nfour\n\nfive\nsix\n');
     });
@@ -295,7 +299,7 @@ describe('OutlineEditor', function() {
       Birch.preferences.set('BAutoformatListsAsYouType', true);
       editor.moveSelectionToRange(4, 4);
       editor.insertNewline();
-      return one.firstChild.bodyString.should.equal('- e');
+      return one.firstChild!.bodyString.should.equal('- e');
     });
 
     return it('should not autoformat list items unless they start with dash space', function() {
@@ -303,7 +307,7 @@ describe('OutlineEditor', function() {
       Birch.preferences.set('BAutoformatListsAsYouType', true);
       editor.moveSelectionToRange(6, 6);
       editor.insertNewline();
-      return one.firstChild.bodyString.should.equal('');
+      return one.firstChild!.bodyString.should.equal('');
     });
   });
 
@@ -384,7 +388,7 @@ describe('OutlineEditor', function() {
       editor.isCollapsed(five).should.be.true;
       editor.isExpanded(two).should.be.true; // since hoisted on save state
       editor.hoistedItem.should.equal(one);
-      return editor.focusedItem.should.equal(two);
+      return editor.focusedItem!.should.equal(two);
     });
 
     it('should encode and decode restorable state after edits', function() {
@@ -399,11 +403,12 @@ describe('OutlineEditor', function() {
       root.insertChildrenBefore(outline.createItem('hello'), one);
 
       editor.restorableState = state;
-      editor.isCollapsed(one, true).should.be.true;
-      editor.isCollapsed(five, true).should.be.true;
-      editor.isExpanded(two, true).should.be.true; // since hoisted on save state
+      // The original passed a silently-ignored second argument to these.
+      editor.isCollapsed(one).should.be.true;
+      editor.isCollapsed(five).should.be.true;
+      editor.isExpanded(two).should.be.true; // since hoisted on save state
       editor.hoistedItem.should.equal(one);
-      return editor.focusedItem.should.equal(two);
+      return editor.focusedItem!.should.equal(two);
     });
 
     return it('should encode and decode serialized restorable state', function() {
@@ -421,7 +426,7 @@ describe('OutlineEditor', function() {
       editor.isCollapsed(five).should.be.true;
       editor.isExpanded(two).should.be.true; // since hoisted on save state
       editor.hoistedItem.should.equal(one);
-      return editor.focusedItem.should.equal(two);
+      return editor.focusedItem!.should.equal(two);
     });
   });
 
@@ -465,12 +470,12 @@ describe('OutlineEditor', function() {
     it('should replace range with items (in plain text)', function() {
       const serialized = editor.serializeRange(4, 10, {type: 'text/plain'});
       const deserializedItems = editor.deserializeItems(serialized, {type: 'text/plain'});
-      editor.replaceRangeWithItems(4, 10, deserializedItems);
+      editor.replaceRangeWithItems(4, 10, deserializedItems!);
       itemBuffer.getString().should.equal('one\ntwo\nthree\nfour\nfive\nsix\n');
-      deserializedItems[0].depth.should.equal(2);
-      deserializedItems[0].isInOutline.should.be.ok;
-      deserializedItems[0].firstChild.depth.should.equal(3);
-      deserializedItems[0].lastChild.depth.should.equal(3);
+      deserializedItems![0].depth.should.equal(2);
+      deserializedItems![0].isInOutline.should.be.ok;
+      deserializedItems![0].firstChild!.depth.should.equal(3);
+      deserializedItems![0].lastChild!.depth.should.equal(3);
       return two.isInOutline.should.not.be.ok;
     });
 
@@ -560,10 +565,10 @@ describe('OutlineEditor', function() {
         editor.moveSelectionToItems(five, 1);
         editor.moveLinesUp();
         editor.isFiltered(five).should.be.ok;
-        four.parent.should.equal(five);
-        six.parent.should.equal(five);
-        five.parent.should.equal(one);
-        five.previousSibling.should.equal(two);
+        four.parent!.should.equal(five);
+        six.parent!.should.equal(five);
+        five.parent!.should.equal(one);
+        five.previousSibling!.should.equal(two);
         editor.selection.toString().should.eql('15,15');
         return itemBuffer.getString().should.equal('one\ntwo\nthree\nfive\nfour\n');
       });
@@ -571,10 +576,10 @@ describe('OutlineEditor', function() {
       it('should move fully selected lines up', function() {
         editor.moveSelectionToItems(five, 0, six, 0);
         editor.moveLinesUp();
-        four.parent.should.equal(five);
-        six.parent.should.equal(five);
-        five.parent.should.equal(one);
-        five.previousSibling.should.equal(two);
+        four.parent!.should.equal(five);
+        six.parent!.should.equal(five);
+        five.parent!.should.equal(one);
+        five.previousSibling!.should.equal(two);
         editor.selection.toString().should.eql('14,19');
         return itemBuffer.getString().should.equal('one\ntwo\nthree\nfive\nfour\nsix\n');
       });
@@ -604,9 +609,9 @@ describe('OutlineEditor', function() {
         editor.moveSelectionToItems(two);
         editor.moveLinesDown();
         editor.isFiltered(two).should.be.ok;
-        six.parent.should.equal(two);
-        five.parent.should.equal(one);
-        two.previousSibling.should.equal(five);
+        six.parent!.should.equal(two);
+        five.parent!.should.equal(one);
+        two.previousSibling!.should.equal(five);
         editor.selection.toString().should.eql('9,9');
         return itemBuffer.getString().should.equal('one\nfive\ntwo\nsix\n');
       });
@@ -615,9 +620,9 @@ describe('OutlineEditor', function() {
         editor.setCollapsed([two, five]);
         editor.moveSelectionToItems(two);
         editor.moveLinesDown();
-        six.parent.should.equal(five);
-        five.parent.should.equal(one);
-        two.previousSibling.should.equal(five);
+        six.parent!.should.equal(five);
+        five.parent!.should.equal(one);
+        two.previousSibling!.should.equal(five);
         editor.selection.toString().should.eql('9,9');
         return itemBuffer.getString().should.equal('one\nfive\ntwo\n');
       });
@@ -626,9 +631,9 @@ describe('OutlineEditor', function() {
         editor.setCollapsed(five);
         editor.moveSelectionToItems(two, 0, five, 0);
         editor.moveLinesDown();
-        six.parent.should.equal(five);
-        five.parent.should.equal(one);
-        two.previousSibling.should.equal(five);
+        six.parent!.should.equal(five);
+        five.parent!.should.equal(one);
+        two.previousSibling!.should.equal(five);
         editor.selection.toString().should.eql('9,24');
         return itemBuffer.getString().should.equal('one\nfive\ntwo\nthree\nfour\n');
       });
@@ -638,8 +643,8 @@ describe('OutlineEditor', function() {
         four.removeFromParent();
         editor.moveSelectionToItems(two);
         editor.moveLinesDown();
-        six.parent.should.equal(two);
-        two.previousSibling.should.equal(five);
+        six.parent!.should.equal(two);
+        two.previousSibling!.should.equal(five);
         editor.isExpanded(two).should.equal(true);
         editor.selection.toString().should.eql('9,9');
         return itemBuffer.getString().should.equal('one\nfive\ntwo\nsix\n');
@@ -650,7 +655,7 @@ describe('OutlineEditor', function() {
         editor.moveSelectionToItems(three, 1);
         editor.moveLinesDown();
         editor.moveLinesDown();
-        return three.previousSibling.should.equal(four);
+        return three.previousSibling!.should.equal(four);
       });
 
       it('should not move lines down out of focused item', function() {
@@ -660,7 +665,7 @@ describe('OutlineEditor', function() {
         editor.isDisplayed(three).should.be.true;
         editor.moveLinesDown();
         editor.isDisplayed(three).should.be.true;
-        return three.previousSibling.should.equal(four);
+        return three.previousSibling!.should.equal(four);
       });
 
       it('should not move lines up out of focused item', function() {
@@ -670,7 +675,7 @@ describe('OutlineEditor', function() {
         editor.isDisplayed(six).should.be.true;
         editor.moveLinesUp();
         editor.isDisplayed(six).should.be.true;
-        return six.nextItem.should.equal(five);
+        return six.nextItem!.should.equal(five);
       });
 
       it('should move lines down without changing indent level', function() {
@@ -690,16 +695,16 @@ describe('OutlineEditor', function() {
         editor.setCollapsed(five);
         editor.moveSelectionToItems(five, 1);
         editor.moveLinesRight();
-        six.parent.should.equal(five);
-        five.parent.should.equal(two);
-        five.previousSibling.should.equal(four);
-        five.firstChild.should.equal(six);
+        six.parent!.should.equal(five);
+        five.parent!.should.equal(two);
+        five.previousSibling!.should.equal(four);
+        five.firstChild!.should.equal(six);
         editor.selection.toString().should.eql('20,20');
         return itemBuffer.getString().should.equal('one\ntwo\nthree\nfour\nfive\n');
       });
 
       it('should move lines right special case', function() {
-        for (var each of Array.from(outline.root.descendants)) { each.removeFromParent(); }
+        for (const each of Array.from(outline.root.descendants)) { each.removeFromParent(); }
         one.indent = 1;
         two.indent = 3;
         three.indent = 2;
@@ -707,7 +712,7 @@ describe('OutlineEditor', function() {
         outline.insertItemsBefore([one, two, three, four]);
         editor.moveSelectionToItems(one, 1, two, 1);
         editor.moveLinesRight();
-        return root.firstChild.should.equal(one);
+        return root.firstChild!.should.equal(one);
       });
 
       it('should undo move lines right', function() {
@@ -728,9 +733,9 @@ describe('OutlineEditor', function() {
         editor.moveLinesRight();
         one.depth.should.equal(2);
         two.indent.should.equal(1);
-        two.parent.should.equal(one);
+        two.parent!.should.equal(one);
         editor.outline.undoManager.undo();
-        two.parent.should.equal(one);
+        two.parent!.should.equal(one);
         one.depth.should.equal(1);
         return two.indent.should.equal(1);
       });
@@ -739,10 +744,10 @@ describe('OutlineEditor', function() {
         editor.setCollapsed(five);
         editor.moveSelectionToItems(five);
         editor.moveLinesLeft();
-        six.parent.should.equal(five);
+        six.parent!.should.equal(five);
         six.indent.should.equal(1);
-        five.parent.should.equal(root);
-        five.previousSibling.should.equal(one);
+        five.parent!.should.equal(root);
+        five.previousSibling!.should.equal(one);
         editor.selection.toString().should.eql('19,19');
         return itemBuffer.getString().should.equal('one\ntwo\nthree\nfour\nfive\n');
       });
@@ -834,12 +839,12 @@ describe('OutlineEditor', function() {
         editor.setCollapsed([two, five]);
         editor.moveSelectionToItems(five);
         editor.moveBranchesUp();
-        one.firstChild.should.equal(five);
-        one.lastChild.should.equal(two);
+        one.firstChild!.should.equal(five);
+        one.lastChild!.should.equal(two);
         itemBuffer.getString().should.equal('one\nfive\ntwo\n');
         editor.moveBranchesUp();
-        one.firstChild.should.equal(two);
-        root.firstChild.should.equal(five);
+        one.firstChild!.should.equal(two);
+        root.firstChild!.should.equal(five);
         return editor.moveBranchesUp();
       }); // should do nothinbg
 
@@ -853,11 +858,11 @@ describe('OutlineEditor', function() {
         editor.setExpanded(one);
         editor.moveSelectionToItems(two);
         editor.moveBranchesDown();
-        one.firstChild.should.equal(five);
-        one.lastChild.should.equal(five);
-        five.firstChild.should.equal(two);
+        one.firstChild!.should.equal(five);
+        one.lastChild!.should.equal(five);
+        five.firstChild!.should.equal(two);
         editor.moveBranchesDown();
-        five.lastChild.should.equal(two);
+        five.lastChild!.should.equal(two);
         return editor.moveBranchesDown();
       }); // should do nothinbg
 
@@ -865,10 +870,10 @@ describe('OutlineEditor', function() {
         editor.setExpanded(one);
         editor.moveSelectionToItems(two);
         editor.moveBranchesLeft();
-        one.firstChild.should.equal(five);
-        one.nextSibling.should.equal(two);
+        one.firstChild!.should.equal(five);
+        one.nextSibling!.should.equal(two);
         editor.moveBranchesLeft(); // should do nothing
-        return one.nextSibling.should.equal(two);
+        return one.nextSibling!.should.equal(two);
       });
 
       it('should move items left with prev sibling children selected', function() {
@@ -876,8 +881,8 @@ describe('OutlineEditor', function() {
         editor.setExpanded(two);
         editor.moveSelectionToItems(four, undefined, five);
         editor.moveBranchesLeft();
-        two.nextSibling.should.equal(four);
-        return four.nextSibling.should.equal(five);
+        two.nextSibling!.should.equal(four);
+        return four.nextSibling!.should.equal(five);
       });
 
       it('should move items right', function() {
@@ -885,31 +890,33 @@ describe('OutlineEditor', function() {
         editor.setExpanded(two);
         editor.moveSelectionToItems(four);
         editor.moveBranchesRight();
-        return three.firstChild.should.equal(four);
+        return three.firstChild!.should.equal(four);
       });
 
-      it('should move to same location as current without crash', () => editor.moveBranches([one], one.parent, one));
+      it('should move to same location as current without crash', () => editor.moveBranches([one], one.parent!, one));
 
-      it('should move to same location as current without crash', () => editor.moveBranches([one], one.parent));
+      it('should move to same location as current without crash', () => editor.moveBranches([one], one.parent!));
 
+      // These skipped tests document a joinItems/selection.headItem API that
+      // doesn't exist (and didn't when they were written) — hence the casts.
       xit('should join items', function() {
         editor.setExpanded(one);
         editor.moveSelectionToItems(one);
-        editor.joinItems();
+        (editor as unknown as { joinItems(): void }).joinItems();
         one.bodyString.should.equal('one two');
-        editor.selection.headItem.should.equal(one);
-        editor.selection.headOffset.should.equal(3);
-        one.firstChild.should.equal(three);
-        return one.firstChild.nextSibling.should.equal(four);
+        (editor.selection as unknown as { headItem: Item }).headItem.should.equal(one);
+        (editor.selection as unknown as { headOffset: number }).headOffset.should.equal(3);
+        one.firstChild!.should.equal(three);
+        return one.firstChild!.nextSibling!.should.equal(four);
       });
 
       return xit('should join items and undo', function() {
         editor.setExpanded(one);
         editor.moveSelectionToItems(one);
-        editor.joinItems();
+        (editor as unknown as { joinItems(): void }).joinItems();
         editor.outline.undoManager.undo();
-        two.firstChild.should.equal(three);
-        return two.lastChild.should.equal(four);
+        two.firstChild!.should.equal(three);
+        return two.lastChild!.should.equal(four);
       });
     });
 
@@ -943,33 +950,33 @@ describe('OutlineEditor', function() {
 
     return describe('Insert Locations', function() {
 
-      it('should calculate insert before location in unfiltered view', () => editor._getInsertBeforeItemFromInsertAfterItemAtDepth(five, one.depth).should.equal(six));
+      it('should calculate insert before location in unfiltered view', () => editor._getInsertBeforeItemFromInsertAfterItemAtDepth(five, one.depth)!.should.equal(six));
 
       it('should calculate insert before location in filtered view (case 1)', function() {
         const child = outline.createItem('child');
         two.appendChildren(child);
         editor.forceHidden([three, child]);
-        return editor._getInsertBeforeItemFromInsertAfterItemAtDepth(two, one.depth).should.equal(four);
+        return editor._getInsertBeforeItemFromInsertAfterItemAtDepth(two, one.depth)!.should.equal(four);
       });
 
       it('should calculate insert before location in filtered view (case 2)', function() {
         const child = outline.createItem('child');
         two.appendChildren(child);
         editor.forceHidden([three, child]);
-        return editor._getInsertBeforeItemFromInsertAfterItemAtDepth(four, one.depth).should.equal(five);
+        return editor._getInsertBeforeItemFromInsertAfterItemAtDepth(four, one.depth)!.should.equal(five);
       });
 
       it('should calculate insert before location in filtered view (case 3)', function() {
         const child = outline.createItem('child');
         two.appendChildren(child);
         editor.forceHidden([three, child]);
-        editor._getInsertBeforeItemFromInsertAfterItemAtDepth(four, one.depth).should.equal(five);
-        return editor._getInsertBeforeItemFromInsertAfterItemAtDepth(four, three.depth).should.equal(child);
+        editor._getInsertBeforeItemFromInsertAfterItemAtDepth(four, one.depth)!.should.equal(five);
+        return editor._getInsertBeforeItemFromInsertAfterItemAtDepth(four, three.depth)!.should.equal(child);
       });
 
       return it('should calculate insert before location in filtered view (case 4)', function() {
         editor.forceHidden([four, five, six]);
-        return editor._getInsertBeforeItemFromInsertAfterItemAtDepth(three, three.depth - 1).should.equal(five);
+        return editor._getInsertBeforeItemFromInsertAfterItemAtDepth(three, three.depth - 1)!.should.equal(five);
       });
     });
   });
@@ -985,7 +992,8 @@ describe('OutlineEditor', function() {
     });
 
     return xit('should toggle typing formatting tags if collapsed selection', function() {
-      one.bodyText = '';
+      // bodyText has never existed on Item (skipped test).
+      (one as unknown as { bodyText: string }).bodyText = '';
       editor.moveSelectionToItems(one, 0);
       editor.toggleTextAttribute('B');
       editor.insertText('hello');
@@ -1015,8 +1023,8 @@ describe('OutlineEditor', function() {
     it('should toggle attribute of selected items', function() {
       editor.moveSelectionToItems(one, 0, three, 0);
       editor.toggleAttribute('moose', 'goose');
-      one.getAttribute('moose').should.equal('goose');
-      two.getAttribute('moose').should.equal('goose');
+      one.getAttribute('moose')!.should.equal('goose');
+      two.getAttribute('moose')!.should.equal('goose');
       three.hasAttribute('moose').should.be.false;
       editor.toggleAttribute('moose', 'goose');
       one.hasAttribute('moose').should.be.false;
@@ -1097,56 +1105,50 @@ describe('OutlineEditor', function() {
     it('should minimally update native editor when replacing range', function() {
       editor.moveSelectionToRange(4, 4);
       editor.replaceRangeWithString(4, 0, 'a');
-      nativeEditor.replaceCharactersInRangeWithString.callCount.should.equal(1);
-      nativeEditor.replaceCharactersInRangeWithString.lastCall.args[0].should.eql({location: 4, length: 0});
-      nativeEditor.replaceCharactersInRangeWithString.lastCall.args[1].should.eql('a');
-      nativeEditor._setScrollPoint.callCount.should.equal(2);
-      nativeEditor._setSelectedRange.callCount.should.equal(2);
-      nativeEditor._setSelectedRange.lastCall.args[0].should.eql({location: 5, length: 0});
-      return nativeEditor._didEndEditing.callCount.should.equal(1);
+      asMock(nativeEditor.replaceCharactersInRangeWithString).callCount.should.equal(1);
+      asMock(nativeEditor.replaceCharactersInRangeWithString).lastCall.args[0].should.eql({location: 4, length: 0});
+      asMock(nativeEditor.replaceCharactersInRangeWithString).lastCall.args[1].should.eql('a');
+      asMock(nativeEditor._setScrollPoint).callCount.should.equal(2);
+      asMock(nativeEditor._setSelectedRange).callCount.should.equal(2);
+      asMock(nativeEditor._setSelectedRange).lastCall.args[0].should.eql({location: 5, length: 0});
+      return asMock(nativeEditor._didEndEditing).callCount.should.equal(1);
     });
 
     it('should minimally update native editor when insert newline', function() {
       editor.moveSelectionToRange(2, 2);
       editor.insertNewline();
-      nativeEditor.replaceCharactersInRangeWithString.callCount.should.equal(2);
-      nativeEditor._setScrollPoint.callCount.should.equal(2);
-      nativeEditor._setSelectedRange.callCount.should.equal(2);
-      return nativeEditor._didEndEditing.callCount.should.equal(3);
+      asMock(nativeEditor.replaceCharactersInRangeWithString).callCount.should.equal(2);
+      asMock(nativeEditor._setScrollPoint).callCount.should.equal(2);
+      asMock(nativeEditor._setSelectedRange).callCount.should.equal(2);
+      return asMock(nativeEditor._didEndEditing).callCount.should.equal(3);
     });
 
     return it('should minimally update native editor when insert item', function() {
       editor.moveSelectionToRange(2, 2);
       editor.insertItem('hello');
-      nativeEditor.replaceCharactersInRangeWithString.callCount.should.equal(1);
-      nativeEditor._setScrollPoint.callCount.should.equal(2);
-      nativeEditor._setSelectedRange.callCount.should.equal(2);
-      return nativeEditor._didEndEditing.callCount.should.equal(2);
+      asMock(nativeEditor.replaceCharactersInRangeWithString).callCount.should.equal(1);
+      asMock(nativeEditor._setScrollPoint).callCount.should.equal(2);
+      asMock(nativeEditor._setSelectedRange).callCount.should.equal(2);
+      return asMock(nativeEditor._didEndEditing).callCount.should.equal(2);
     });
   });
 
   return describe('Performance', () => it('should style 10,000 items', function() {
-    let each;
-    let lines = [];
+    const lineList = [];
     for (let i = 0; i <= 5000; i++) {
-      lines.push('hello world');
+      lineList.push('hello world');
     }
-    lines = lines.join('\n');
+    const lines = lineList.join('\n');
 
     editor.replaceRangeWithString(0, 0, lines);
-    for (each of Array.from(editor.outline.root.descendants)) {
+    for (const each of editor.outline.root.descendants) {
       if (each.bodyString.length > 5) {
         each.addBodyAttributeInRange('b', {}, 1, 2);
         each.addBodyAttributeInRange('i', {}, 2, 2);
       }
     }
 
-    const ids = ((() => {
-      const result = [];
-      for (each of Array.from(editor.outline.root.descendants)) {           result.push(each.id);
-      }
-      return result;
-    })());
+    const ids = editor.outline.root.descendants.map(each => each.id);
 
     if (typeof console.profile === 'function') {
       console.profile('Compute Style Metadata');

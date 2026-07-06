@@ -1,38 +1,72 @@
-// @ts-nocheck
-/*
- * decaffeinate suggestions:
- * DS101: Remove unnecessary use of Array.from
- * DS102: Remove unnecessary code created because of implicit returns
- * DS103: Rewrite code to no longer use __guard__, or convert again using --optional-chaining
- * DS104: Avoid inline assignments
- * DS205: Consider reworking code to avoid use of IIFEs
- * DS206: Consider reworking classes to avoid initClass
- * DS207: Consider shorter variations of null checks
- * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
- */
 import { Outline } from 'birch-outline/src/outline';
 import { Item } from 'birch-outline/src/item';
 import { AttributedString } from 'birch-outline/src/attributed-string';
-import { Mutation } from 'birch-outline/src/mutation';
-import { ItemSerializer } from 'birch-outline/src/item-serializer';
-import { ItemPath } from 'birch-outline/src/item-path';
 import { DateTime } from 'birch-outline/src/date-time';
 import shortid from 'birch-outline/src/shortid';
-import * as util from 'birch-outline/src/util';
+import { assert } from 'birch-outline/src/util';
+import type { Range } from 'birch-outline/src/types';
+import type { SerializationOptions } from 'birch-outline/src/types';
+import type { RunSpan } from 'birch-outline/src/run-buffer/run-span';
 import { Emitter, CompositeDisposable, Disposable } from 'event-kit';
 import { OutlineEditorNative } from './outline-editor-native';
 import { StyleSheet } from './style-sheet';
+import type { ComputedStyle } from './types';
 import { ItemBuffer } from './item-buffer';
-import stringHash from 'string-hash';
+import type { ItemBufferState, ItemExpandedState } from './item-buffer';
+import type { ItemSpan } from './item-buffer/item-span';
 import flatten from 'reduce-flatten';
 import { Selection } from './selection';
 import _ from 'underscore-plus';
 import moment from 'moment';
 import Birch from './birch';
 import './outline-editor-commands';
-const {
-  assert
-} = util;
+
+// The style elements the editor feeds to StyleSheet: StyledElement-shaped,
+// plus the computedStyle memo the styleSheet setter clears and the item the
+// item element currently represents.
+interface EditorStyleElement {
+  parentNode: EditorStyleElement | null;
+  computedStyleKeyPath: string | null;
+  computedStyle?: ComputedStyle | null;
+  tagName: string;
+  attributes: Record<string, unknown>;
+  item?: Item | null;
+}
+
+// moveSelectionToItems and moveBranches accept a real Selection, a plain
+// {startItem}/{start} literal, or a head item — resolved by duck-typing at
+// runtime exactly as the CoffeeScript did.
+interface SelectionLike {
+  startItem?: Item | null;
+  startOffset?: number | null;
+  endItem?: Item | null;
+  endOffset?: number | null;
+  headItem?: Item | null;
+  headOffset?: number | null;
+  anchorItem?: Item | null;
+  anchorOffset?: number | null;
+  start?: number | null;
+  end?: number | null;
+  prepareForMove?(): void;
+  restoreAfterMove?(): void;
+}
+
+// Selection commands implemented only by the Swift-side native editor; the
+// JS OutlineEditorNative stand-in doesn't stub them.
+interface NativeSelectionCommands {
+  selectWord(): void;
+  selectSentence(): void;
+  expandSelection(): void;
+  contractSelection(): void;
+}
+
+interface RestorableState {
+  hoistedItem?: Item | null;
+  focusedItem?: Item | null;
+  itemPathFilter?: string | null;
+  collapsedItems?: Item[];
+  displayedItems?: Item[];
+}
 
 // Public: Maps an {Outline} into an editable text buffer.
 //
@@ -40,371 +74,367 @@ const {
 // and selected items. It uses this state to determine which items are
 // displayed and selected in the text buffer.
 class OutlineEditor {
-  static initClass() {
-  
-    /*
-    Section: Finding Outline Editors
-    */
-  
-    this.outlineEditors = [];
-  
-    /*
-    Section: Outline
-    */
-  
-    // Public: {Outline} that is edited.
-    this.prototype.outline = null;
-    Object.defineProperty(this.prototype, 'outline',
-      {get() { return this.itemBuffer.outline; }});
-  
-    // Public: Root of all items displayed in the text buffer.
-    this.prototype.hoistedItem = null;
-    Object.defineProperty(this.prototype, 'hoistedItem', {
-      get() { return this.itemBuffer.hoistedItem; },
-      set(item) { return this.editorState = {hoistedItem: item}; }
+  /*
+  Section: Finding Outline Editors
+  */
+
+  static outlineEditors: OutlineEditor[] = [];
+
+  id: string;
+  nativeEditor: OutlineEditorNative;
+  emitter: Emitter;
+  isUpdatingNativeBuffer: number;
+  isUpdatingItemBuffer: number;
+  subscriptions: CompositeDisposable;
+  itemBuffer: ItemBuffer;
+  styleSheetComputedStyleCache: Record<string, ComputedStyle>;
+  maintainScrollPointCount: number;
+  maintainScrollPointData: { scrollPoint: { x: number; y: number }; characterIndex: number; characterIndexOffset: number } | null = null;
+  editorStyleElement: EditorStyleElement;
+  itemStyleElement: EditorStyleElement;
+  runStyleElement: EditorStyleElement;
+  destroyed?: boolean;
+  _mouseOverItem: Item | null = null;
+  _mouseOverItemHandle: Item | null = null;
+  _styleSheet: StyleSheet | null = null;
+  _typingAttributes: Record<string, unknown> | null = null;
+  _reloadingSerializedRestorableState: string | null = null;
+
+  /*
+  Section: Outline
+  */
+
+  // Public: {Outline} that is edited.
+  get outline(): Outline {
+    return this.itemBuffer.outline;
+  }
+
+  // Public: Root of all items displayed in the text buffer.
+  get hoistedItem(): Item {
+    return this.itemBuffer.hoistedItem;
+  }
+  set hoistedItem(item: Item | null | undefined) {
+    this.editorState = {hoistedItem: item};
+  }
+
+  // Public: Focused item in the text buffer. Similar to {::hoistedItem}, but
+  // the hoisted item is never displayed in the text buffer, while
+  // {::focusedItem} is displayed (and temporarily expanded) to show any
+  // children.
+  get focusedItem(): Item | null | undefined {
+    return this.itemBuffer.focusedItem;
+  }
+  set focusedItem(item: Item | null | undefined) {
+    this.editorState = {focusedItem: item};
+  }
+
+  // Public: Item path formatted {String}. When set only matching items display in the text buffer.
+  get itemPathFilter(): string {
+    return this.itemBuffer.itemPathFilter;
+  }
+  set itemPathFilter(itemPathFilter: string | null | undefined) {
+    this.editorState = {itemPathFilter};
+  }
+
+  get editorState(): ItemBufferState {
+    return this.itemBuffer.bufferState;
+  }
+  set editorState(editorState: ItemBufferState) {
+    // NOTE: Preserved from the original — this reads the OLD itemPathFilter
+    // (the new state hasn't been assigned yet) and sets searching='true'
+    // when there was no previous filter.
+    if (this.itemPathFilter) {
+      this.editorStyleElement.attributes['searching'] = null;
+    } else {
+      this.editorStyleElement.attributes['searching'] = 'true';
     }
-    );
-  
-    // Public: Focused item in the text buffer. Similar to {::hoistedItem}, but
-    // the hoisted item is never displayed in the text buffer, while
-    // {::focusedItem} is displayed (and temporarily expanded) to show any
-    // children.
-    this.prototype.focusedItem = null;
-    Object.defineProperty(this.prototype, 'focusedItem', {
-      get() { return this.itemBuffer.focusedItem; },
-      set(item) { return this.editorState = {focusedItem: item}; }
+    this.maintainScrollPoint(() => {
+      this.itemBuffer.bufferState = editorState;
+    });
+    this.moveSelectionToRange(0, 0);
+    this.scrollRangeToVisible();
+  }
+
+  // Public: {Array} of visible {Item}s in editor (readonly).
+  get displayedItems(): Item[] {
+    return this.itemBuffer.displayedItems;
+  }
+
+  // Public: First displayed {Item} in editor (readonly).
+  get firstDisplayedItem(): Item | null | undefined {
+    return this.itemBuffer.firstDisplayedItem;
+  }
+
+  // Public: Last displayed {Item} in editor (readonly).
+  get lastDisplayedItem(): Item | null | undefined {
+    return this.itemBuffer.lastDisplayedItem;
+  }
+
+  get numberOfDisplayedItems(): number {
+    return this.itemBuffer.getLineCount();
+  }
+
+  get heightOfDisplayedItems(): number {
+    return this.itemBuffer.getHeight();
+  }
+
+  get mouseOverItem(): Item | null {
+    return this._mouseOverItem;
+  }
+  set mouseOverItem(newItem: Item | null) {
+    const oldItem = this._mouseOverItem;
+
+    if (newItem === oldItem) {
+      return;
+    } else {
+      this._mouseOverItem = newItem;
     }
-    );
-  
-    // Public: Item path formatted {String}. When set only matching items display in the text buffer.
-    this.prototype.itemPathFilter = null;
-    Object.defineProperty(this.prototype, 'itemPathFilter', {
-      get() { return this.itemBuffer.itemPathFilter; },
-      set(itemPathFilter) { return this.editorState = {itemPathFilter}; }
+
+    if (this.nativeEditor != null) {
+      this.nativeEditor.beginEditing();
     }
-    );
-  
-    Object.defineProperty(this.prototype, 'editorState', {
-      get() { return this.itemBuffer.bufferState; },
-      set(editorState) {
-        if (this.itemPathFilter) {
-          this.editorStyleElement.attributes['searching'] = null;
-        } else {
-          this.editorStyleElement.attributes['searching'] = 'true';
-        }
-        this.maintainScrollPoint(() => {
-          return this.itemBuffer.bufferState = editorState;
-        });
-        this.moveSelectionToRange(0, 0);
-        return this.scrollRangeToVisible();
+    if (oldItem) {
+      this.invalidateItem(oldItem);
+    }
+    if (newItem) {
+      this.invalidateItem(newItem);
+    }
+    if (this.nativeEditor != null) { this.nativeEditor.endEditing(); }
+  }
+
+  get mouseOverItemHandle(): Item | null {
+    return this._mouseOverItemHandle;
+  }
+  set mouseOverItemHandle(newItem: Item | null) {
+    const oldItem = this._mouseOverItemHandle;
+
+    if (newItem === oldItem) {
+      return;
+    } else {
+      this._mouseOverItemHandle = newItem;
+    }
+
+    if (this.nativeEditor != null) {
+      this.nativeEditor.beginEditing();
+    }
+    if (oldItem) {
+      this.invalidateItem(oldItem);
+    }
+    if (newItem) {
+      this.invalidateItem(newItem);
+    }
+    if (this.nativeEditor != null) { this.nativeEditor.endEditing(); }
+  }
+
+  get styleSheet(): StyleSheet {
+    return this._styleSheet!;
+  }
+  set styleSheet(newStyleSheet: StyleSheet | null | undefined) {
+    if (this._styleSheet !== newStyleSheet) {
+      this._styleSheet = newStyleSheet != null ? newStyleSheet : new StyleSheet();
+      this.styleSheetComputedStyleCache = {};
+      if (this.editorStyleElement != null) {
+        this.editorStyleElement.computedStyle = null;
+      }
+      if (this.editorStyleElement != null) {
+        this.editorStyleElement.computedStyleKeyPath = null;
+      }
+      if (this.itemStyleElement != null) {
+        this.itemStyleElement.computedStyle = null;
+      }
+      if (this.itemStyleElement != null) {
+        this.itemStyleElement.computedStyleKeyPath = null;
+      }
+      if (this.runStyleElement != null) {
+        this.runStyleElement.computedStyle = null;
+      }
+      if (this.runStyleElement != null) {
+        this.runStyleElement.computedStyleKeyPath = null;
+      }
+      if (this.nativeEditor != null) {
+        this.nativeEditor.beginEditing();
+      }
+      this.invalidateRange({location: 0, length: this.textLength});
+      if (this.nativeEditor != null) { this.nativeEditor.endEditing(); }
+    }
+  }
+
+  /*
+  Section: Text Buffer
+  */
+
+  // Public: Read-only text buffer {Number} length.
+  get textLength(): number {
+    return (this.itemBuffer != null ? this.itemBuffer.getLength() : undefined) ?? 0;
+  }
+
+  /*
+  Section: Selection
+  */
+
+  // Public: Read-only {Selection} snapshot.
+  get selection(): Selection {
+    let endItemOffset;
+    const nsRange = this.nativeEditor.selectedRange;
+    const start = nsRange.location;
+    const end = nsRange.location + nsRange.length;
+    const startItemOffset = this.getItemOffsetForLocation(start);
+    if (start === end) {
+      endItemOffset = startItemOffset;
+    } else {
+      endItemOffset = this.getItemOffsetForLocation(end);
+    }
+    return new Selection(this, start, end, startItemOffset.item, startItemOffset.offset, endItemOffset.item, endItemOffset.offset);
+  }
+    //atom.views.getView(@).focus()
+
+  /*
+  Section: Scrolling
+  */
+
+  // Public: Scroll point {Object} with keys:
+  //
+  // - `x` {Number} x posisition.
+  // - `y` {Number} y posisition.
+  get scrollPoint(): { x: number; y: number } {
+    return this.nativeEditor.scrollPoint;
+  }
+  set scrollPoint(scrollPoint: { x: number; y: number }) {
+    if (!this.maintainScrollPointCount) {
+      this.nativeEditor.scrollPoint = scrollPoint;
+    }
+  }
+
+  /*
+  Section: Formatting
+  */
+
+  get typingAttributes(): Record<string, unknown> {
+    if (!this._typingAttributes) {
+      const {
+        selection
+      } = this;
+      const {
+        startItem
+      } = selection;
+      let formattingOffset = selection.startOffset!;
+      if (!selection.isCollapsed) {
+        formattingOffset += 1;
+      }
+      if (formattingOffset > 0) {
+        this._typingAttributes = startItem!.getBodyAttributesAtIndex(formattingOffset - 1);
+      } else {
+        this._typingAttributes = startItem!.getBodyAttributesAtIndex(formattingOffset);
       }
     }
-    );
-  
-    // Public: {Array} of visible {Item}s in editor (readonly).
-    this.prototype.displayedItems = null;
-    Object.defineProperty(this.prototype, 'displayedItems',
-      {get() { return this.itemBuffer.displayedItems; }});
-  
-    // Public: First displayed {Item} in editor (readonly).
-    this.prototype.firstDisplayedItem = null;
-    Object.defineProperty(this.prototype, 'firstDisplayedItem',
-      {get() { return this.itemBuffer.firstDisplayedItem; }});
-  
-    // Public: Last displayed {Item} in editor (readonly).
-    this.prototype.lastDisplayedItem = null;
-    Object.defineProperty(this.prototype, 'lastDisplayedItem',
-      {get() { return this.itemBuffer.lastDisplayedItem; }});
-  
-    this.prototype.numberOfDisplayedItems = null;
-    Object.defineProperty(this.prototype, 'numberOfDisplayedItems',
-      {get() { return this.itemBuffer.getLineCount(); }});
-  
-    this.prototype.heightOfDisplayedItems = null;
-    Object.defineProperty(this.prototype, 'heightOfDisplayedItems',
-      {get() { return this.itemBuffer.getHeight(); }});
-  
-    Object.defineProperty(this.prototype, 'mouseOverItem', {
-      get() {
-        return this._mouseOverItem;
-      },
-      set(newItem) {
-        const oldItem = this._mouseOverItem;
-  
-        if (newItem === oldItem) {
-          return;
-        } else {
-          this._mouseOverItem = newItem;
-        }
-  
-        if (this.nativeEditor != null) {
-          this.nativeEditor.beginEditing();
-        }
-        if (oldItem) {
-          this.invalidateItem(oldItem);
-        }
-        if (newItem) {
-          this.invalidateItem(newItem);
-        }
-        return (this.nativeEditor != null ? this.nativeEditor.endEditing() : undefined);
-      }
+    return this._typingAttributes;
+  }
+  set typingAttributes(typingAttributes: Record<string, unknown> | null) {
+    if (typingAttributes != null) {
+      this._typingAttributes = Object.assign({}, typingAttributes);
+    } else {
+      this._typingAttributes = null;
     }
-    );
-  
-    Object.defineProperty(this.prototype, 'mouseOverItemHandle', {
-      get() {
-        return this._mouseOverItemHandle;
-      },
-      set(newItem) {
-        const oldItem = this._mouseOverItemHandle;
-  
-        if (newItem === oldItem) {
-          return;
-        } else {
-          this._mouseOverItemHandle = newItem;
-        }
-  
-        if (this.nativeEditor != null) {
-          this.nativeEditor.beginEditing();
-        }
-        if (oldItem) {
-          this.invalidateItem(oldItem);
-        }
-        if (newItem) {
-          this.invalidateItem(newItem);
-        }
-        return (this.nativeEditor != null ? this.nativeEditor.endEditing() : undefined);
+  }
+
+  // Swift-facing alias for serializeRange (kept as a delegating method; the
+  // original aliased the prototype function object directly).
+  getSerializedItemsInRange(location: number, length: number, options?: SerializationOptions): string {
+    return this.serializeRange(location, length, options);
+  }
+
+  get restorableState(): RestorableState {
+    const collapsedItems = [];
+    let each = this.outline.root.firstChild;
+    while (each) {
+      if (this.isExplicitlyCollapsed(each)) {
+        collapsedItems.push(each);
       }
+      each = each.nextItem;
     }
-    );
-  
-    this.prototype.styleSheet = null;
-    Object.defineProperty(this.prototype, 'styleSheet', {
-      get() { return this._styleSheet; },
-      set(newStyleSheet) {
-        if (this._styleSheet !== newStyleSheet) {
-          this._styleSheet = newStyleSheet != null ? newStyleSheet : new StyleSheet;
-          this.styleSheetComputedStyleCache = {};
-          if (this.editorStyleElement != null) {
-            this.editorStyleElement.computedStyle = null;
-          }
-          if (this.editorStyleElement != null) {
-            this.editorStyleElement.computedStyleKeyPath = null;
-          }
-          if (this.itemStyleElement != null) {
-            this.itemStyleElement.computedStyle = null;
-          }
-          if (this.itemStyleElement != null) {
-            this.itemStyleElement.computedStyleKeyPath = null;
-          }
-          if (this.runStyleElement != null) {
-            this.runStyleElement.computedStyle = null;
-          }
-          if (this.runStyleElement != null) {
-            this.runStyleElement.computedStyleKeyPath = null;
-          }
-          if (this.nativeEditor != null) {
-            this.nativeEditor.beginEditing();
-          }
-          this.invalidateRange({location: 0, length: this.textLength});
-          return (this.nativeEditor != null ? this.nativeEditor.endEditing() : undefined);
-        }
-      }
-    }
-    );
-  
-    /*
-    Section: Text Buffer
-    */
-  
-    // Public: Read-only text buffer {Number} length.
-    this.prototype.textLength = null;
-    Object.defineProperty(this.prototype, 'textLength',
-      {get() { let left;
-      return (left = (this.itemBuffer != null ? this.itemBuffer.getLength() : undefined)) != null ? left : 0; }});
-  
-    /*
-    Section: Selection
-    */
-  
-    // Public: Read-only {Selection} snapshot.
-    this.prototype.selection = null;
-    Object.defineProperty(this.prototype, 'selection', {
-      get() {
-        let endItemOffset;
-        const nsRange = this.nativeEditor.selectedRange;
-        const start = nsRange.location;
-        const end = nsRange.location + nsRange.length;
-        const startItemOffset = this.getItemOffsetForLocation(start);
-        if (start === end) {
-          endItemOffset = startItemOffset;
-        } else {
-          endItemOffset = this.getItemOffsetForLocation(end);
-        }
-        return new Selection(this, start, end, startItemOffset.item, startItemOffset.offset, endItemOffset.item, endItemOffset.offset);
-      }
-    }
-    );
-      //atom.views.getView(@).focus()
-  
-    /*
-    Section: Scrolling
-    */
-  
-    // Public: Scroll point {Object} with keys:
-    //
-    // - `x` {Number} x posisition.
-    // - `y` {Number} y posisition.
-    Object.defineProperty(this.prototype, 'scrollPoint', {
-      get() {
-        return this.nativeEditor.scrollPoint;
-      },
-      set(scrollPoint) {
-        if (!this.maintainScrollPointCount) {
-          return this.nativeEditor.scrollPoint = scrollPoint;
-        }
-      }
-    }
-    );
-  
-    /*
-    Section: Formatting
-    */
-  
-    Object.defineProperty(this.prototype, 'typingAttributes', {
-      get() {
-        if (!this._typingAttributes) {
-          const {
-            selection
-          } = this;
-          const {
-            startItem
-          } = selection;
-          let formattingOffset = selection.startOffset;
-          if (!selection.isCollapsed) {
-            formattingOffset += 1;
-          }
-          if (formattingOffset > 0) {
-            this._typingAttributes = startItem.getBodyAttributesAtIndex(formattingOffset - 1);
-          } else {
-            this._typingAttributes = startItem.getBodyAttributesAtIndex(formattingOffset);
-          }
-        }
-        return this._typingAttributes;
-      },
-      set(typingAttributes) {
-        if (typingAttributes != null) {
-          return this._typingAttributes = Object.assign({}, typingAttributes);
-        } else {
-          return this._typingAttributes = null;
-        }
-      }
-    }
-    );
-  
-    this.prototype.getSerializedItemsInRange = OutlineEditor.prototype.serializeRange;
-  
-    Object.defineProperty(this.prototype, 'restorableState', {
-      get() {
-        const collapsedItems = [];
-        let each = this.outline.root.firstChild;
-        while (each) {
-          if (this.isExplicitlyCollapsed(each)) {
-            collapsedItems.push(each);
-          }
-          each = each.nextItem;
-        }
-  
-        return {
-          hoistedItem: this.hoistedItem,
-          focusedItem: this.focusedItem,
-          itemPathFilter: this.itemPathFilter,
-          collapsedItems,
-          displayedItems: this.displayedItems
-        };
-      },
-  
-      set(state) {
-        return this.maintainScrollPoint(() => {
-          if (state.collapsedItems) {
-            this.itemBuffer.updateIndex(() => {
-              return this.setCollapsed(state.collapsedItems);
-            });
-          }
-          return this.editorState = {
-            hoistedItem: state.hoistedItem != null ? state.hoistedItem : this.outline.root,
-            focusedItem: state.focusedItem,
-            itemPathFilter: state.itemPathFilter != null ? state.itemPathFilter : '',
-            displayedItems: state.displayedItems
-          };
+
+    return {
+      hoistedItem: this.hoistedItem,
+      focusedItem: this.focusedItem,
+      itemPathFilter: this.itemPathFilter,
+      collapsedItems,
+      displayedItems: this.displayedItems
+    };
+  }
+  set restorableState(state: RestorableState) {
+    this.maintainScrollPoint(() => {
+      if (state.collapsedItems) {
+        this.itemBuffer.updateIndex(() => {
+          this.setCollapsed(state.collapsedItems!);
         });
       }
+      this.editorState = {
+        hoistedItem: state.hoistedItem != null ? state.hoistedItem : this.outline.root,
+        focusedItem: state.focusedItem,
+        itemPathFilter: state.itemPathFilter != null ? state.itemPathFilter : '',
+        displayedItems: state.displayedItems
+      };
+    });
+  }
+
+  get serializedRestorableState(): string {
+    const collapsedItemIDs = [];
+    let each = this.outline.root.firstChild;
+    while (each) {
+      if (this.isExplicitlyCollapsed(each)) {
+        collapsedItemIDs.push(each.branchContentID);
+      }
+      each = each.nextItem;
     }
-    );
-  
-    Object.defineProperty(this.prototype, 'serializedRestorableState', {
-      get() {
-        const collapsedItemIDs = [];
-        let each = this.outline.root.firstChild;
-        while (each) {
-          if (this.isExplicitlyCollapsed(each)) {
-            collapsedItemIDs.push(each.branchContentID);
+
+    const state = {
+      hoistedID: this.hoistedItem.branchContentID,
+      focusedID: (this.focusedItem != null ? this.focusedItem.branchContentID : undefined),
+      collapsedItemIDs,
+      itemPathFilter: this.itemPathFilter
+    };
+
+    return JSON.stringify(state);
+  }
+  set serializedRestorableState(jsonState: string | null) {
+    if (this._reloadingSerializedRestorableState) {
+      return;
+    }
+
+    const state = JSON.parse(jsonState!);
+    if (state) {
+      const {
+        outline
+      } = this;
+
+      const collapsedItems = [];
+      const collapsedItemIDs = state.collapsedItemIDs;
+      if (collapsedItemIDs) {
+        for (const eachID of collapsedItemIDs) {
+          const eachItem = outline.getItemForBranchContentID(eachID);
+          if (eachItem) {
+            collapsedItems.push(eachItem);
           }
-          each = each.nextItem;
-        }
-  
-        const state = {
-          hoistedID: this.hoistedItem.branchContentID,
-          focusedID: (this.focusedItem != null ? this.focusedItem.branchContentID : undefined),
-          collapsedItemIDs,
-          itemPathFilter: this.itemPathFilter
-        };
-  
-        return JSON.stringify(state);
-      },
-  
-      set(jsonState) {
-        let state;
-        if (this._reloadingSerializedRestorableState) {
-          return;
-        }
-  
-        if (state = JSON.parse(jsonState)) {
-          let collapsedItemIDs;
-          const {
-            outline
-          } = this;
-  
-          const collapsedItems = [];
-          if (collapsedItemIDs = state.collapsedItemIDs) {
-            for (var eachID of Array.from(collapsedItemIDs)) {
-              var eachItem;
-              if (eachItem = outline.getItemForBranchContentID(eachID)) {
-                collapsedItems.push(eachItem);
-              }
-            }
-          }
-  
-          return this.restorableState = {
-            hoistedItem: outline.getItemForBranchContentID(state.hoistedID),
-            focusedItem: outline.getItemForBranchContentID(state.focusedID),
-            collapsedItems,
-            itemPathFilter: state.itemPathFilter
-          };
         }
       }
+
+      this.restorableState = {
+        hoistedItem: outline.getItemForBranchContentID(state.hoistedID),
+        focusedItem: outline.getItemForBranchContentID(state.focusedID),
+        collapsedItems,
+        itemPathFilter: state.itemPathFilter
+      };
     }
-    );
   }
 
   /*
   Section: Construction
   */
 
-  constructor(outline, styleSheet, nativeEditor) {
+  constructor(outline: Outline, styleSheet?: StyleSheet | null, nativeEditor?: OutlineEditorNative | null) {
     if (styleSheet == null) { styleSheet = new StyleSheet(); }
     this.styleSheet = styleSheet;
-    this.nativeEditor = nativeEditor;
+    this.nativeEditor = nativeEditor!;
     this.id = shortid();
     this.emitter = new Emitter;
     this.isUpdatingNativeBuffer = 0;
@@ -454,16 +484,16 @@ class OutlineEditor {
     })
     );
 
-    this.subscriptions.add(undoManager.onWillUndo(undoGroupMetadata => {
+    this.subscriptions.add(undoManager.onWillUndo(() => {
       undoManager.setUndoGroupMetadata(`${this.id}redoSelection`, this.selection);
-      return this._beginMaintainScrollPoint();
+      this._beginMaintainScrollPoint();
     })
     );
 
     this.subscriptions.add(undoManager.onDidUndo(undoGroupMetadata => {
-      this.forceSelectionDisplayed(undoGroupMetadata != null ? undoGroupMetadata[`${this.id}undoSelection`] : undefined);
+      this.forceSelectionDisplayed((undoGroupMetadata != null ? undoGroupMetadata[`${this.id}undoSelection`] : undefined) as SelectionLike | undefined);
       this._endMaintainScrollPoint();
-      return this.scrollRangeToVisible();
+      this.scrollRangeToVisible();
     })
     );
 
@@ -474,15 +504,15 @@ class OutlineEditor {
     })
     );
 
-    this.subscriptions.add(undoManager.onWillRedo(undoGroupMetadata => {
-      return this._beginMaintainScrollPoint();
+    this.subscriptions.add(undoManager.onWillRedo(() => {
+      this._beginMaintainScrollPoint();
     })
     );
 
     this.subscriptions.add(undoManager.onDidRedo(undoGroupMetadata => {
-      this.forceSelectionDisplayed(undoGroupMetadata != null ? undoGroupMetadata[`${this.id}redoSelection`] : undefined);
+      this.forceSelectionDisplayed((undoGroupMetadata != null ? undoGroupMetadata[`${this.id}redoSelection`] : undefined) as SelectionLike | undefined);
       this._endMaintainScrollPoint();
-      return this.scrollRangeToVisible();
+      this.scrollRangeToVisible();
     })
     );
 
@@ -511,26 +541,26 @@ class OutlineEditor {
     this.hoistedItem = this.outline.root;
   }
 
-  destroy() {
+  destroy(): void {
     if (!this.destroyed) {
       this.itemBuffer.destroy();
       this.subscriptions.dispose();
       this.emitter.emit('did-destroy');
-      return this.destroyed = true;
+      this.destroyed = true;
     }
   }
 
   // Public: Retrieves all open {OutlineEditor}s.
   //
   // Returns an {Array} of {OutlineEditor}s.
-  static getOutlineEditors() {
+  static getOutlineEditors(): OutlineEditor[] {
     return this.outlineEditors.slice();
   }
 
   // API backward, compatibility, replaced by getOutlineEditorsForOutline
-  static getOutlineEditorForOutline(outline) {
+  static getOutlineEditorForOutline(outline: Outline): OutlineEditor[] {
     const outlineEditors = [];
-    for (var each of Array.from(this.outlineEditors)) {
+    for (const each of this.outlineEditors) {
       if (each.outline === outline) {
         outlineEditors.push(each);
       }
@@ -542,9 +572,9 @@ class OutlineEditor {
   // {Outline}.
   //
   // - `outline` Edited {Outline}.
-  static getOutlineEditorsForOutline(outline) {
+  static getOutlineEditorsForOutline(outline: Outline): OutlineEditor[] {
     const outlineEditors = [];
-    for (var each of Array.from(this.outlineEditors)) {
+    for (const each of this.outlineEditors) {
       if (each.outline === outline) {
         outlineEditors.push(each);
       }
@@ -552,12 +582,12 @@ class OutlineEditor {
     return outlineEditors;
   }
 
-  static addOutlineEditor(outlineEditor, options) {
+  static addOutlineEditor(outlineEditor: OutlineEditor, options?: Record<string, unknown>): OutlineEditor {
     if (options == null) { options = {}; }
     return this.addOutlineEditorAtIndex(outlineEditor, this.outlineEditors.length, options);
   }
 
-  static addOutlineEditorAtIndex(outlineEditor, index, options) {
+  static addOutlineEditorAtIndex(outlineEditor: OutlineEditor, index: number, options?: Record<string, unknown>): OutlineEditor {
     if (options == null) { options = {}; }
     this.outlineEditors.splice(index, 0, outlineEditor);
     outlineEditor.onDidDestroy(() => {
@@ -566,12 +596,12 @@ class OutlineEditor {
     return outlineEditor;
   }
 
-  static removeOutlineEditor(outlineEditor) {
+  static removeOutlineEditor(outlineEditor: OutlineEditor): void {
     const index = this.outlineEditors.indexOf(outlineEditor);
     if (index !== -1) { return this.removeOutlineEditorAtIndex(index); }
   }
 
-  static removeOutlineEditorAtIndex(index, options) {
+  static removeOutlineEditorAtIndex(index: number, options?: Record<string, unknown>): void {
     if (options == null) { options = {}; }
     const [outlineEditor] = Array.from(this.outlineEditors.splice(index, 1));
     return (outlineEditor != null ? outlineEditor.destroy() : undefined);
@@ -581,23 +611,23 @@ class OutlineEditor {
   Section: Events
   */
 
-  onDidChangeSelection(callback) {
+  onDidChangeSelection(callback: (selection: Selection) => void): Disposable {
     return this.emitter.on('did-change-selection', callback);
   }
 
-  onDidChangeHoistedItem(callback) {
+  onDidChangeHoistedItem(callback: (item: Item | null | undefined) => void): Disposable {
     return this.itemBuffer.onDidChangeHoistedItem(callback);
   }
 
-  onDidChangeFocusedItem(callback) {
+  onDidChangeFocusedItem(callback: (item: Item | null | undefined) => void): Disposable {
     return this.itemBuffer.onDidChangeFocusedItem(callback);
   }
 
-  onDidChangeItemPathFilter(callback) {
+  onDidChangeItemPathFilter(callback: (itemPathFilter: string | null | undefined) => void): Disposable {
     return this.itemBuffer.onDidChangeItemPathFilter(callback);
   }
 
-  onDidDestroy(callback) {
+  onDidDestroy(callback: () => void): Disposable {
     return this.emitter.on('did-destroy', callback);
   }
 
@@ -605,36 +635,34 @@ class OutlineEditor {
   Section: State
   */
 
-  hoist(item) {
-    return this.hoistedItem = item != null ? item : this.selection.startItem;
+  hoist(item?: Item | null): void {
+    this.hoistedItem = item != null ? item : this.selection.startItem;
   }
 
-  unhoist() {
-    return this.hoistedItem = this.outline.root;
+  unhoist(): void {
+    this.hoistedItem = this.outline.root;
   }
 
-  focusIn(item) {
+  focusIn(item?: Item | null): void {
     item = item != null ? item : this.selection.startItem;
-    if ((this.focusedItem === item) && item.hasChildren) {
-      return this.hoistedItem = item;
+    if ((this.focusedItem === item) && item!.hasChildren) {
+      this.hoistedItem = item;
     } else {
-      return this.focusedItem = item != null ? item : this.selection.startItem;
+      this.focusedItem = item != null ? item : this.selection.startItem;
     }
   }
 
-  focusOut() {
-    let newFocusItem;
+  focusOut(): void {
+    let newFocusItem: Item | null | undefined;
     const {
       selection
     } = this;
     const {
       focusedItem
     } = this;
-    let {
-      startItem
-    } = selection;
+    let startItem: Item | null | undefined = selection.startItem;
     let scrollDocumentY = this.scrollPoint.y;
-    let selectedDocumentY = this.getRectForRange(selection.location, 1).y;
+    let selectedDocumentY = this.getRectForRange(selection.location!, 1).y;
     const selectedWindowY = selectedDocumentY - scrollDocumentY;
 
     if (focusedItem) {
@@ -643,7 +671,7 @@ class OutlineEditor {
       newFocusItem = this.hoistedItem;
     }
 
-    if (newFocusItem.isOutlineRoot) {
+    if (newFocusItem!.isOutlineRoot) {
       this.hoistedItem = newFocusItem;
     } else {
       this.focusedItem = newFocusItem;
@@ -652,25 +680,28 @@ class OutlineEditor {
     startItem = this.getDisplayedSelfOrAncestor(startItem);
     this.moveSelectionToItems(startItem);
     scrollDocumentY = this.scrollPoint.y;
-    selectedDocumentY = this.getRectForRange(this.selection.location, 1).y;
+    selectedDocumentY = this.getRectForRange(this.selection.location!, 1).y;
     const newSelectedWindowY = selectedDocumentY - scrollDocumentY;
-    return this.scrollBy(0, newSelectedWindowY - selectedWindowY);
+    this.scrollBy(0, newSelectedWindowY - selectedWindowY);
   }
 
-  refreshFilter() {
+  refreshFilter(): void {
     const {
       selection
     } = this;
     selection.prepareForMove();
     this.maintainScrollPoint(() => {
-      return this.itemBuffer.bufferState = this.itemBuffer.bufferState;
+      // Reassigning bufferState to itself re-runs the item-path filter — the
+      // setter rebuilds the displayed-items index.
+      // eslint-disable-next-line no-self-assign
+      this.itemBuffer.bufferState = this.itemBuffer.bufferState;
     });
     selection.restoreAfterMove();
     this.moveSelectionToItems(selection);
-    return this.scrollRangeToVisible();
+    this.scrollRangeToVisible();
   }
 
-  revealItem() {
+  revealItem(): void {
     const {
       selection
     } = this;
@@ -683,7 +714,7 @@ class OutlineEditor {
     this.forceDisplayed(selectedItems, true);
     selection.restoreAfterMove();
     this.moveSelectionToItems(selection);
-    return this.scrollRangeToVisible();
+    this.scrollRangeToVisible();
   }
 
   /*
@@ -691,7 +722,7 @@ class OutlineEditor {
   */
 
   // Public: Toggle folding status of current selection.
-  fold(items, completely, allowCollapseAncestor) {
+  fold(items?: Item | Item[] | null, completely?: boolean, allowCollapseAncestor?: boolean): void {
     let each;
     if (completely == null) { completely = false; }
     if (allowCollapseAncestor == null) { allowCollapseAncestor = true; }
@@ -729,7 +760,7 @@ class OutlineEditor {
     }
   }
 
-  expand(items, completely, allowExpandAncestor) {
+  expand(items?: Item | Item[] | null, completely?: boolean, allowExpandAncestor?: boolean): void {
     let each;
     if (completely == null) { completely = false; }
     if (allowExpandAncestor == null) { allowExpandAncestor = true; }
@@ -748,8 +779,8 @@ class OutlineEditor {
       return result;
     })());
     if (!parentBranches.length) {
-      let ancestor;
-      if (ancestor = this.getDisplayedAncestor(items[0])) {
+      const ancestor = this.getDisplayedAncestor(items[0]);
+      if (ancestor) {
         parentBranches = [ancestor];
       }
     }
@@ -771,7 +802,7 @@ class OutlineEditor {
     }
   }
 
-  collapse(items, completely, allowCollapseAncestor) {
+  collapse(items?: Item | Item[] | null, completely?: boolean, allowCollapseAncestor?: boolean): void {
     let each;
     if (completely == null) { completely = false; }
     if (allowCollapseAncestor == null) { allowCollapseAncestor = true; }
@@ -790,11 +821,8 @@ class OutlineEditor {
       return result;
     })());
     if (!parentBranches.length) {
-      let ancestor;
-      if (ancestor = this.getDisplayedAncestor(items[0])) {
-        const {
-          selection
-        } = this;
+      const ancestor = this.getDisplayedAncestor(items[0]);
+      if (ancestor) {
         this.moveSelectionToItems(ancestor, ancestor.bodyString.length);
         this.collapse(null, completely);
         return;
@@ -826,20 +854,16 @@ class OutlineEditor {
     return this.setExpansionLevel(this.getExpansionLevel() - 1);
   }
 
-  getExpansionLevel() {
+  getExpansionLevel(): number {
     let maxCollapsedDepth = Number.MAX_VALUE;
     let maxItemDepth = 0;
 
     this.itemBuffer.iterateLines(0, this.itemBuffer.getLineCount(), line => {
-      const {
-        item
-      } = line;
-      const {
-        depth
-      } = item;
+      const { item } = line as ItemSpan;
+      const { depth } = item;
       maxItemDepth = Math.max(depth, maxItemDepth);
       if (item.hasChildren && !this.isExpanded(item)) {
-        return maxCollapsedDepth = Math.max(depth, maxCollapsedDepth);
+        maxCollapsedDepth = Math.max(depth, maxCollapsedDepth);
       }
     });
 
@@ -850,7 +874,7 @@ class OutlineEditor {
     }
   }
 
-  setExpansionLevel(level) {
+  setExpansionLevel(level: number): void {
     const items = this.hoistedItem.descendants;
     return this.maintainScrollPoint(() => {
       return this.itemBuffer.updateIndex(() => {
@@ -878,7 +902,7 @@ class OutlineEditor {
   // Public: Return true of the given item is expanded.
   //
   // - `item` {Item} to check.
-  isExpanded(item) {
+  isExpanded(item: Item | null | undefined): boolean {
     return this.itemBuffer.isExpanded(item);
   }
 
@@ -886,56 +910,53 @@ class OutlineEditor {
   // others hidden.
   //
   // - `item` {Item} to check.
-  isFiltered(item) {
+  isFiltered(item: Item | null | undefined): boolean {
     return this.itemBuffer.isFiltered(item);
   }
 
   // Public: Return true of the given item is collapsed.
   //
   // - `item` {Item} to check.
-  isCollapsed(item) {
+  isCollapsed(item: Item | null | undefined): boolean {
     return this.itemBuffer.isCollapsed(item);
   }
 
-  isExplicitlyCollapsed(item) {
+  isExplicitlyCollapsed(item: Item): boolean {
     return this.itemBuffer.isExplicitlyCollapsed(item);
   }
 
-  getItemExpandedState(item) {
+  getItemExpandedState(item: Item | null | undefined): ItemExpandedState | undefined {
     return this.itemBuffer.getItemExpandedState(item);
   }
 
   // Public: Expand the given item(s).
   //
   // - `items` {Item} or {Array} of items to expand.
-  setExpanded(items) {
+  setExpanded(items?: Item | Item[] | null): void {
     return this.setExpandedState(items, true);
   }
 
   // Public: Collapse the given item(s).
   //
   // - `items` {Item} or {Array} of items to collapse.
-  setCollapsed(items) {
+  setCollapsed(items?: Item | Item[] | null): void {
     return this.setExpandedState(items, false);
   }
 
-  setExpandedState(items, expand, completely) {
+  setExpandedState(items: Item | Item[] | null | undefined, expand: boolean, completely?: boolean): void {
     if (completely == null) { completely = false; }
     const {
       selection
     } = this;
     if (items == null) { items = selection.displayedSelectedItems; }
-    if (!Array.isArray(items)) {
-      items = [items];
-    }
+    let itemArray: Item[] = Array.isArray(items) ? items : [items];
 
     if (completely) {
-      items = Item.getCommonAncestors(items).map(each => each.branchItems);
-      items = items.reduce(flatten, []);
+      itemArray = Item.getCommonAncestors(itemArray).map(each => each.branchItems).reduce(flatten, []);
     }
 
     this.maintainScrollPoint(() => {
-      return this.itemBuffer.setExpandedState(items, expand, completely);
+      this.itemBuffer.setExpandedState(itemArray, expand, completely);
     });
 
     if (!this.itemBuffer.isChanging) {
@@ -955,7 +976,7 @@ class OutlineEditor {
   // - `item` {Item} to test.
   //
   // Returns {Boolean} indicating if item is displayed.
-  isDisplayed(item) {
+  isDisplayed(item: Item | null | undefined): boolean {
     return this.itemBuffer.isDisplayed(item);
   }
 
@@ -964,9 +985,9 @@ class OutlineEditor {
   //
   // - `item` {Item} to make displayed.
   // - `showAncestors` (optional) {Boolean} defaults to false.
-  forceDisplayed(item, showAncestors) {
+  forceDisplayed(item: Item | Item[] | null | undefined, showAncestors?: boolean): void {
     if (showAncestors == null) { showAncestors = false; }
-    return this.itemBuffer.forceDisplayed(item, showAncestors);
+    return this.itemBuffer.forceDisplayed(item!, showAncestors);
   }
 
   // Public: Remove the given {Item}(s) from display in the editor's text
@@ -974,96 +995,96 @@ class OutlineEditor {
   //
   // - `item` {Item}(s) to hide.
   // - `hideDescendants` (optional) {Boolean} defaults to false.
-  forceHidden(items, hideDescendants) {
+  forceHidden(items: Item | Item[] | null | undefined, hideDescendants?: boolean): void {
     if (hideDescendants == null) { hideDescendants = false; }
-    return this.itemBuffer.forceHidden(items, hideDescendants);
+    return this.itemBuffer.forceHidden(items!, hideDescendants);
   }
 
-  forceSelectionDisplayed(selection) {
+  forceSelectionDisplayed(selection?: SelectionLike | null): void {
     if (selection != null ? selection.startItem : undefined) {
-      this.forceDisplayed(selection.startItem);
-      this.forceDisplayed(selection.endItem);
+      this.forceDisplayed(selection!.startItem);
+      this.forceDisplayed(selection!.endItem);
       return this.moveSelectionToItems(
-        selection.startItem,
-        selection.startOffset,
-        selection.endItem,
-        selection.endOffset);
+        selection!.startItem,
+        selection!.startOffset,
+        selection!.endItem,
+        selection!.endOffset);
     } else {
       return this.moveSelectionToRange(0, 0);
     }
   }
 
-  getDisplayedItemAtIndex(index) {
-    return this.itemBuffer.getLine(index).item;
+  getDisplayedItemAtIndex(index: number): Item {
+    return (this.itemBuffer.getLine(index) as ItemSpan).item;
   }
 
-  getDisplayedItemYOffsetAtIndex(index) {
-    return this.itemBuffer.getLine(index).getYOffset();
+  getDisplayedItemYOffsetAtIndex(index: number): number {
+    return this.itemBuffer.getLine(index)!.getYOffset();
   }
 
-  getDisplayedItemIndexAtYOffset(yOffset) {
-    return this.itemBuffer.getSpanInfoAtYOffset(yOffset).spanIndex;
+  getDisplayedItemIndexAtYOffset(yOffset: number): number {
+    return this.itemBuffer.getSpanInfoAtYOffset(yOffset)!.spanIndex;
   }
 
-  setDisplayedItemHeightAtIndex(height, index) {
-    return this.itemBuffer.getLine(index).setHeight(height);
+  setDisplayedItemHeightAtIndex(height: number, index: number): void {
+    this.itemBuffer.getLine(index)!.setHeight(height);
   }
 
   // Public: Returns next displayed {Item} relative to given item.
   //
   // - `item` {Item}
-  getNextDisplayedItem(item) {
+  getNextDisplayedItem(item: Item | null | undefined): Item | null | undefined {
     return this.itemBuffer.getNextDisplayedItem(item);
   }
 
   // Public: Returns previous displayed {Item} relative to given item.
   //
   // - `item` {Item}
-  getPreviousDisplayedItem(item) {
+  getPreviousDisplayedItem(item: Item | null | undefined): Item | null | undefined {
     return this.itemBuffer.getPreviousDisplayedItem(item);
   }
 
-  getDisplayedAncestor(item) {
+  getDisplayedAncestor(item: Item | null | undefined): Item | null | undefined {
     return this.itemBuffer.getDisplayedAncestor(item);
   }
 
-  getDisplayedSelfOrAncestor(item) {
+  getDisplayedSelfOrAncestor(item: Item | null | undefined): Item | null | undefined {
     return this.itemBuffer.getDisplayedSelfOrAncestor(item);
   }
 
-  getPreviousDisplayedSibling(item) {
+  getPreviousDisplayedSibling(item: Item | null | undefined): Item | null | undefined {
     return this.itemBuffer.getPreviousDisplayedSibling(item);
   }
 
-  getNextDisplayedSibling(item) {
+  getNextDisplayedSibling(item: Item | null | undefined): Item | null | undefined {
     return this.itemBuffer.getNextDisplayedSibling(item);
   }
 
-  getFirstDisplayedDescendant(item) {
+  getFirstDisplayedDescendant(item: Item | null | undefined): Item | null | undefined {
     return this.itemBuffer.getFirstDisplayedDescendant(item);
   }
 
-  getLastDisplayedDescendant(item) {
+  getLastDisplayedDescendant(item: Item | null | undefined): Item | null | undefined {
     return this.itemBuffer.getLastDisplayedDescendant(item);
   }
 
-  getFirstDisplayedDescendantOrSelf(item) {
+  getFirstDisplayedDescendantOrSelf(item: Item | null | undefined): Item | null | undefined {
     return this.itemBuffer.getFirstDisplayedDescendantOrSelf(item);
   }
 
-  getLastDisplayedDescendantOrSelf(item) {
+  getLastDisplayedDescendantOrSelf(item: Item | null | undefined): Item | null | undefined {
     return this.itemBuffer.getLastDisplayedDescendantOrSelf(item);
   }
 
-  getDisplayedBodyCharacterRange(item) {
+  getDisplayedBodyCharacterRange(item: Item | null | undefined): Range | null {
     return this.itemBuffer.getDisplayedBodyCharacterRange(item);
   }
 
-  getDisplayedBranchCharacterRange(item) {
+  getDisplayedBranchCharacterRange(item: Item | null | undefined): Range | null {
     return this.itemBuffer.getDisplayedBranchCharacterRange(item);
   }
 
-  invalidateItem(item, range) {
+  invalidateItem(item: Item, range?: Range | null): void {
     if (!range) {
       range = this.getDisplayedBodyCharacterRange(item);
       if (range) {
@@ -1073,7 +1094,7 @@ class OutlineEditor {
     }
   }
 
-  invalidateRange(range) {
+  invalidateRange(range: Range): void {
     return (this.nativeEditor != null ? this.nativeEditor.invalidateRange(range) : undefined);
   }
 
@@ -1081,14 +1102,14 @@ class OutlineEditor {
   Section: Computed Styles
   */
 
-  getComputedStyle() {
+  getComputedStyle(): ComputedStyle {
     return this.styleSheet.getComputedStyleForElement(this.editorStyleElement, this.styleSheetComputedStyleCache);
   }
 
-  getComputedStyleKeyPathForItem(item) {
-    const attributes = Object.assign({}, item.attributes != null ? item.attributes : {});
+  getComputedStyleKeyPathForItem(item: Item): string | null {
+    const attributes: Record<string, unknown> = Object.assign({}, item.attributes != null ? item.attributes : {});
     attributes['depth'] = item.depth;
-    attributes['focusDepth'] = item.depth - ((this.focusedItem != null ? this.focusedItem.depth : undefined) != null ? (this.focusedItem != null ? this.focusedItem.depth : undefined) : 0);
+    attributes['focusDepth'] = item.depth - (this.focusedItem?.depth ?? 0);
     attributes['bodyContent'] = item.bodyContentString;
     if (item === this.focusedItem) {
       attributes['focused'] = 'true';
@@ -1099,7 +1120,7 @@ class OutlineEditor {
     if (item === this.mouseOverItemHandle) {
       attributes['mouseOverHandle'] = 'true';
     }
-    attributes[this.getItemExpandedState(item)] = 'true';
+    attributes[this.getItemExpandedState(item)!] = 'true';
     if (attributes['leaf'] && (item.bodyString.length === 0)) {
       attributes['empty'] = 'true';
     }
@@ -1110,27 +1131,26 @@ class OutlineEditor {
     return this.styleSheet.getComputedStyleKeyPathForElement(this.itemStyleElement, this.styleSheetComputedStyleCache);
   }
 
-  getComputedStyleKeyPathForItemRun(item, run) {
+  getComputedStyleKeyPathForItemRun(item: Item, run: RunSpan): string | null {
     assert(this.itemStyleElement.item === item);
     this.runStyleElement.attributes = run.attributes != null ? run.attributes : {};
     this.runStyleElement.computedStyleKeyPath = null;
     return this.styleSheet.getComputedStyleKeyPathForElement(this.runStyleElement, this.styleSheetComputedStyleCache);
   }
 
-  getComputedStyleMetadataForItemIDs(ids) {
+  getComputedStyleMetadataForItemIDs(ids: string[]): (string | number | null)[] {
     const hoistedDepth = this.hoistedItem.depth;
-    const styles = [];
-    for (var each of Array.from(this.outline.getItemsForIDs(ids))) {
-      var left;
+    const styles: (string | number | null)[] = [];
+    for (const each of this.outline.getItemsForIDs(ids)) {
       styles.push(each.id);
-      styles.push((left = each.getAttribute('data-type')) != null ? left : 'notype');
+      styles.push(each.getAttribute('data-type') ?? 'notype');
       styles.push(each.depth - hoistedDepth);
       styles.push(this.getComputedStyleKeyPathForItem(each));
-      var runs = each.bodyHighlightedAttributedString.getRuns();
+      const runs = each.bodyHighlightedAttributedString.getRuns();
       styles.push(runs.length);
-      for (var run of Array.from(runs)) {
+      for (const run of runs) {
         styles.push(this.getComputedStyleKeyPathForItemRun(each, run));
-        styles.push(run.attributes.link != null ? run.attributes.link : '');
+        styles.push((run.attributes.link as string | undefined) != null ? (run.attributes.link as string) : '');
         styles.push(run.getLength());
       }
     }
@@ -1142,7 +1162,7 @@ class OutlineEditor {
   // - `location` Text buffer character {Number} location.
   //
   // Returns {Object} with `item` and `offset` properties.
-  getItemOffsetForLocation(location) {
+  getItemOffsetForLocation(location: number): { item: Item | undefined; offset: number | undefined } {
     return this.itemBuffer.getItemOffsetForLocation(location);
   }
 
@@ -1153,14 +1173,14 @@ class OutlineEditor {
   // - `offset` {Number} offset into the items text.
   //
   // Returns text buffer character offset {Number}.
-  getLocationForItemOffset(item, offset) {
+  getLocationForItemOffset(item: Item | null | undefined, offset: number): number {
     return this.itemBuffer.getLocationForItemOffset(item, offset);
   }
 
-  getItemIDsInRange(location, length) {
+  getItemIDsInRange(location: number, length: number): string[] {
     const ids = [];
-    const spans = this.itemBuffer.getSpansInRange(location, length, true);
-    for (var each of Array.from(spans)) {
+    const spans = this.itemBuffer.getSpansInRange(location, length, true) as ItemSpan[];
+    for (const each of spans) {
       ids.push(each.item.id);
     }
     return ids;
@@ -1170,15 +1190,16 @@ class OutlineEditor {
   //
   // - `location` {Number} character location.
   // - `length` {Number} character range length.
-  getTextInRange(location, length) {
+  getTextInRange(location: number, length: number): string {
     return this.itemBuffer.substr(location, length);
   }
 
-  insertText(string) {
+  insertText(string: string | AttributedString): void {
     const {
       selection
     } = this;
-    return this.replaceRangeWithString(selection.location, selection.length, string);
+    // The item buffer accepts AttributedString inserts as well as strings.
+    return this.replaceRangeWithString(selection.location!, selection.length, string as string);
   }
 
   /*
@@ -1206,7 +1227,7 @@ class OutlineEditor {
   // - `location` {Number} character location.
   // - `length` {Number} character range length.
   // - `string` {String} to insert.
-  replaceRangeWithString(location, length, string, fromNativeEditorHack) {
+  replaceRangeWithString(location: number, length: number, string: string, fromNativeEditorHack?: boolean): void {
     if (!this.isUpdatingNativeBuffer) {
       const {
         outline
@@ -1222,11 +1243,11 @@ class OutlineEditor {
         });
       });
       if (fromNativeEditorHack) {
-        return this.isUpdatingItemBuffer--;
+        this.isUpdatingItemBuffer--;
       } else {
         this._endMaintainScrollPoint();
         this.moveSelectionToRange(location + string.length);
-        return this.scrollRangeToVisible();
+        this.scrollRangeToVisible();
       }
     }
   }
@@ -1236,52 +1257,38 @@ class OutlineEditor {
   // - `location` {Number} character location.
   // - `length` {Number} character range length.
   // - `items` {Array} of {Item}s to insert.
-  replaceRangeWithItems(location, length, items) {
-    let each;
+  replaceRangeWithItems(location: number, length: number, items: Item[]): void {
     const {
       outline
     } = this;
-    const {
-      undoManager
-    } = outline;
     const insertAtItemOffset = this.getItemOffsetForLocation(location);
     const insertAtItem = insertAtItemOffset != null ? insertAtItemOffset.item : undefined;
     items = Item.flattenItemHiearchy(items);
-    const itemsString = ((() => {
-      const result = [];
-      for (each of Array.from(items)) {         result.push(each.bodyString);
-      }
-      return result;
-    })()).join('\n');
-    const itemSpans = ((() => {
-      const result1 = [];
-      for (each of Array.from(items)) {         result1.push(this.itemBuffer.createSpanForItem(each));
-      }
-      return result1;
-    })());
+    const itemsString = items.map(each => each.bodyString).join('\n');
+    const itemSpans = items.map(each => this.itemBuffer.createSpanForItem(each));
 
     this.maintainScrollPoint(() => {
-      return this.itemBuffer.updateOutline(() => {
-        return outline.groupUndoAndChanges(() => {
+      this.itemBuffer.updateOutline(() => {
+        outline.groupUndoAndChanges(() => {
           if (insertAtItem) {
-            for (each of Array.from(items)) {
+            for (const each of items) {
               each.indent += (insertAtItem.depth - 1);
             }
           }
-          return this.itemBuffer.replaceRange(location, length, itemsString, itemSpans);
+          this.itemBuffer.replaceRange(location, length, itemsString, itemSpans);
         });
       });
     });
 
     this.moveSelectionToRange(location + itemsString.length);
-    return this.scrollRangeToVisible();
+    this.scrollRangeToVisible();
   }
 
   // Public: Set selection by character locations in text buffer.
   //
   // - `headLocation` Selection focus character {Number} location.
   // - `anchorLocation` (optional) Selection anchor character {Number} location.
-  moveSelectionToRange(headLocation, anchorLocation, selectionAffinity) {
+  moveSelectionToRange(headLocation: number, anchorLocation?: number | null, _selectionAffinity?: unknown): void {
     this.typingAttributes = null;
     if (anchorLocation == null) { anchorLocation = headLocation; }
     headLocation = Math.max(0, headLocation);
@@ -1301,7 +1308,7 @@ class OutlineEditor {
 
     const nsRange = this.nativeEditor.selectedRange;
     if ((location !== nsRange.location) || (length !== nsRange.length)) {
-      return this.nativeEditor.selectedRange = {
+      this.nativeEditor.selectedRange = {
         location,
         length
       };
@@ -1316,42 +1323,34 @@ class OutlineEditor {
   // - `anchorItem` (optional) Selection anchor {Item}
   // - `anchorOffset` (optional) Selection anchor offset index. Or `undefined`
   //    when selecting at item level.
-  moveSelectionToItems(headItem, headOffset, anchorItem, anchorOffset, selectionAffinity) {
-    let end, left, left1, start;
-    if (((headItem != null ? headItem.startItem : undefined) != null) || ((headItem != null ? headItem.start : undefined) != null)) {
-      const selection = headItem;
-      ({
-        headItem
-      } = selection);
-      ({
-        headOffset
-      } = selection);
-      ({
-        anchorItem
-      } = selection);
-      ({
-        anchorOffset
-      } = selection);
-      if (headItem == null) { headItem = selection.startItem; }
+  moveSelectionToItems(headItem?: Item | Selection | SelectionLike | null, headOffset?: number | null, anchorItem?: Item | null, anchorOffset?: number | null, _selectionAffinity?: unknown): void {
+    let end, start;
+    let headItemResolved: Item | null | undefined;
+    const selectionLike = headItem as SelectionLike | null | undefined;
+    if (((selectionLike != null ? selectionLike.startItem : undefined) != null) || ((selectionLike != null ? selectionLike.start : undefined) != null)) {
+      const selection = selectionLike!;
+      headItemResolved = selection.headItem;
+      headOffset = selection.headOffset;
+      anchorItem = selection.anchorItem;
+      anchorOffset = selection.anchorOffset;
+      if (headItemResolved == null) { headItemResolved = selection.startItem; }
       if (headOffset == null) { headOffset = selection.startOffset; }
       if (anchorItem == null) { anchorItem = selection.endItem; }
       if (anchorOffset == null) { anchorOffset = selection.endOffset; }
-      ({
-        start
-      } = selection);
-      ({
-        end
-      } = selection);
+      ({ start } = selection);
+      ({ end } = selection);
+    } else {
+      headItemResolved = headItem as Item | null | undefined;
     }
 
-    if (!headItem) {
+    if (!headItemResolved) {
       this.moveSelectionToRange(start != null ? start : 0, end != null ? end : 0);
       return;
     }
 
     if (headOffset == null) { headOffset = 0; }
     if (headOffset === -1) {
-      headOffset = headItem.bodyString.length;
+      headOffset = headItemResolved.bodyString.length;
     }
     if (anchorItem) {
       if (anchorOffset == null) { anchorOffset = 0; }
@@ -1359,63 +1358,63 @@ class OutlineEditor {
         anchorOffset = anchorItem.bodyString.length;
       }
     } else {
-      anchorItem = headItem;
+      anchorItem = headItemResolved;
       anchorOffset = headOffset;
     }
 
-    if ((headItem === anchorItem) && (headOffset === anchorOffset)) {
-      headOffset = Math.min(headOffset, headItem.bodyString.length);
-      anchorOffset = Math.min(anchorOffset, anchorItem.bodyString.length);
+    if ((headItemResolved === anchorItem) && (headOffset === anchorOffset)) {
+      headOffset = Math.min(headOffset!, headItemResolved.bodyString.length);
+      anchorOffset = Math.min(anchorOffset!, anchorItem.bodyString.length);
     } else {
-      headOffset = Math.min(headOffset, headItem.bodyString.length + 1);
-      anchorOffset = Math.min(anchorOffset, anchorItem.bodyString.length + 1);
+      headOffset = Math.min(headOffset!, headItemResolved.bodyString.length + 1);
+      anchorOffset = Math.min(anchorOffset!, anchorItem.bodyString.length + 1);
     }
 
-    const focusLocation = (left = this.getLocationForItemOffset(headItem, headOffset)) != null ? left : 0;
-    const anchorLocation = (left1 = this.getLocationForItemOffset(anchorItem, anchorOffset)) != null ? left1 : focusLocation;
+    const focusLocation = this.getLocationForItemOffset(headItemResolved, headOffset) ?? 0;
+    const anchorLocation = this.getLocationForItemOffset(anchorItem, anchorOffset) ?? focusLocation;
 
     return this.moveSelectionToRange(focusLocation, anchorLocation);
   }
 
-  selectWord() {
-    return this.nativeEditor.selectWord();
+  selectWord(): void {
+    (this.nativeEditor as unknown as NativeSelectionCommands).selectWord();
   }
 
-  selectSentence() {
-    return this.nativeEditor.selectSentence();
+  selectSentence(): void {
+    (this.nativeEditor as unknown as NativeSelectionCommands).selectSentence();
   }
 
-  selectItem() {
+  selectItem(): void {
     return this.moveSelectionToItems(this.selection.selectionByExtendingToItem());
   }
 
-  selectBranch() {
+  selectBranch(): void {
     return this.moveSelectionToItems(this.selection.selectionByExtendingToBranch());
   }
 
-  selectAll() {
+  selectAll(): void {
     return this.moveSelectionToRange(0, this.textLength);
   }
 
-  expandSelection() {
-    return this.nativeEditor.expandSelection();
+  expandSelection(): void {
+    (this.nativeEditor as unknown as NativeSelectionCommands).expandSelection();
   }
 
-  contractSelection() {
-    return this.nativeEditor.contractSelection();
+  contractSelection(): void {
+    (this.nativeEditor as unknown as NativeSelectionCommands).contractSelection();
   }
 
-  focus() {
-    return (this.nativeEditor != null ? this.nativeEditor.focus() : undefined);
+  focus(): void {
+    if (this.nativeEditor != null) { this.nativeEditor.focus(); }
   }
 
-  maintainScrollPoint(callback) {
+  maintainScrollPoint(callback: () => void): void {
     this._beginMaintainScrollPoint();
     callback();
     return this._endMaintainScrollPoint();
   }
 
-  _beginMaintainScrollPoint() {
+  _beginMaintainScrollPoint(): void {
     if (this.maintainScrollPointCount === 0) {
       const {
         scrollPoint
@@ -1428,19 +1427,19 @@ class OutlineEditor {
         characterIndexOffset: scrollPoint.y - rect.y
       };
     }
-    return this.maintainScrollPointCount++;
+    this.maintainScrollPointCount++;
   }
 
-  _endMaintainScrollPoint() {
+  _endMaintainScrollPoint(): void {
     this.maintainScrollPointCount--;
     if (this.maintainScrollPointCount === 0) {
-      const data = this.maintainScrollPointData;
+      const data = this.maintainScrollPointData!;
       const rect = this.getRectForRange(Math.min(data.characterIndex, this.textLength), 1);
       const {
         characterIndexOffset
       } = data;
       this.maintainScrollPointData = null;
-      return this.scrollPoint = {
+      this.scrollPoint = {
         x: rect.x,
         y: rect.y + characterIndexOffset
       };
@@ -1451,18 +1450,18 @@ class OutlineEditor {
   //
   // - `xDelta` {Number} scroll point x delta.
   // - `yDelta` {Number} scroll point y delta.
-  scrollBy(xDelta, yDelta) {
+  scrollBy(xDelta: number, yDelta: number): void {
     const p = this.scrollPoint;
     p.x += xDelta;
     p.y += yDelta;
-    return this.scrollPoint = p;
+    this.scrollPoint = p;
   }
 
   // Public: Scroll the given range to visible in the text buffer.
   //
   // - `location` {Number} character location.
   // - `length` {Number} character range length.
-  scrollRangeToVisible(location, length) {
+  scrollRangeToVisible(location?: number | null, length?: number | null): void {
     if (this.maintainScrollPointCount) {
       return;
     }
@@ -1480,8 +1479,8 @@ class OutlineEditor {
     }
 
     return this.nativeEditor.scrollRangeToVisible({
-      location,
-      length
+      location: location!,
+      length: length!
     });
   }
 
@@ -1491,7 +1490,7 @@ class OutlineEditor {
   // - `length` {Number} character range length.
   //
   // Returns {Object} with `x`, `y`, `width`, and `height` keys.
-  getRectForRange(location, length) {
+  getRectForRange(location: number, length: number): { x: number; y: number; width: number; height: number } {
     const {
       textLength
     } = this;
@@ -1509,7 +1508,7 @@ class OutlineEditor {
   // - `y` {Number} y position.
   //
   // Returns {Number} character index.
-  getCharacterIndexForPoint(x, y) {
+  getCharacterIndexForPoint(x: number, y: number): number {
     return this.nativeEditor.getCharacterIndexForPoint({
       x,
       y
@@ -1520,7 +1519,7 @@ class OutlineEditor {
   Section: Insert
   */
 
-  insertNewline(e, autoIndent, autoFormat) {
+  insertNewline(e?: unknown, autoIndent?: boolean, autoFormat?: boolean): void {
     if (autoIndent == null) { autoIndent = true; }
     if (autoFormat == null) { autoFormat = true; }
     const {
@@ -1532,12 +1531,12 @@ class OutlineEditor {
 
     this.maintainScrollPoint(() => {
       return outline.groupUndo(() => {
-        let match;
+        let match: RegExpMatchArray | null | undefined;
         if (!selection.isCollapsed) {
           this.itemBuffer.updateOutline(() => {
-            return this.itemBuffer.replaceRange(selection.location, selection.length, '');
+            this.itemBuffer.replaceRange(selection.location!, selection.length, '');
           });
-          this.moveSelectionToRange(selection.location);
+          this.moveSelectionToRange(selection.location!);
           ({
             selection
           } = this);
@@ -1552,24 +1551,22 @@ class OutlineEditor {
           return;
         }
 
-        const startItemSpan = this.itemBuffer.getItemSpanForItem(startItem);
-        const {
-          startOffset
-        } = selection;
+        const startOffset = selection.startOffset!;
 
         if (autoFormat && Birch.preferences.get('BAutoformatListsAsYouType')) {
           match = startItem.bodyString.match(/(^- )(.*)/);
         }
 
-        const prefix = (match != null ? match[1] : undefined) != null ? (match != null ? match[1] : undefined) : '';
-        const content = (match != null ? match[2] : undefined) != null ? (match != null ? match[2] : undefined) : startItem.bodyString;
+        const prefix = match?.[1] ?? '';
+        const content = match?.[2] ?? startItem.bodyString;
         const lead = prefix.length;
 
         if ((startOffset <= lead) && (!prefix || content)) {
           this.insertItem('', true, autoIndent);
           return this.moveSelectionToItems(startItem, startOffset);
         } else if ((startOffset === lead) && (prefix && !content)) {
-          return startItem.bodyString = '';
+          startItem.bodyString = '';
+          return;
         } else {
           const splitText = startItem.bodyAttributedSubstringFromRange(startOffset, -1);
           startItem.replaceBodyRange(startOffset, -1, '');
@@ -1587,7 +1584,7 @@ class OutlineEditor {
     return this.scrollRangeToVisible();
   }
 
-  insertNewlineWithoutIndent(e) {
+  insertNewlineWithoutIndent(e?: unknown): void {
     return this.insertNewline(e, false, false);
   }
 
@@ -1599,8 +1596,8 @@ class OutlineEditor {
     return this.insertItem('');
   }
 
-  insertItem(text, above, autoIndent) {
-    let insertBefore;
+  insertItem(text?: string | AttributedString | null, above?: boolean, autoIndent?: boolean): Item {
+    let insertBefore: Item | null | undefined;
     if (text == null) { text = ''; }
     if (above == null) { above = false; }
     if (autoIndent == null) { autoIndent = true; }
@@ -1613,7 +1610,6 @@ class OutlineEditor {
     const firstSelected = selectedItems[0];
     const lastSelected = selectedItems[selectedItems.length - 1];
     const insertItem = outline.createItem(text);
-    const insetItemDepth = null;
 
     if (above) {
       if (!firstSelected) {
@@ -1623,10 +1619,15 @@ class OutlineEditor {
       }
     } else {
       if (!lastSelected) {
-        insertBefore = this.glastDisplayedItem != null ? this.glastDisplayedItem.nextBranch : undefined;
+        // NOTE: Preserved from the original — `glastDisplayedItem` is a typo
+        // for lastDisplayedItem that has always evaluated to undefined, so
+        // this branch falls through to the !insertBefore default below.
+        // Fixing it would change live insert behavior.
+        const glastDisplayedItem = (this as unknown as Record<string, Item | undefined>)['glastDisplayedItem'];
+        insertBefore = glastDisplayedItem != null ? glastDisplayedItem.nextBranch : undefined;
       } else {
         insertBefore = this.getNextDisplayedItem(lastSelected);
-        if (!lastSelected.contains(insertBefore)) {
+        if (!lastSelected.contains(insertBefore ?? null)) {
           insertBefore = lastSelected.nextBranch;
         }
       }
@@ -1637,7 +1638,7 @@ class OutlineEditor {
     }
 
     if (autoIndent) {
-      insertItem.indent = Math.max((lastSelected != null ? lastSelected.depth : undefined) != null ? (lastSelected != null ? lastSelected.depth : undefined) : 0, (insertBefore != null ? insertBefore.depth : undefined) != null ? (insertBefore != null ? insertBefore.depth : undefined) : 0, this.hoistedItem.depth + 1);
+      insertItem.indent = Math.max(lastSelected?.depth ?? 0, insertBefore?.depth ?? 0, this.hoistedItem.depth + 1);
     } else {
       insertItem.indent = this.hoistedItem.depth + 1;
     }
@@ -1669,7 +1670,7 @@ class OutlineEditor {
   // Must not insert such that moved item captures invisible items. Because
   // then those items will "stick" to the moved item so the move is not
   // reversable.
-  _getInsertBeforeItemFromInsertAfterItemAtDepth(insertAfterItem, depth) {
+  _getInsertBeforeItemFromInsertAfterItemAtDepth(insertAfterItem: Item | null | undefined, depth: number): Item | null | undefined {
     //return @getFirstDisplayedDescendant(insertAfterItem) ? insertAfterItem.nextBranch # old way
 
     let each = insertAfterItem != null ? insertAfterItem.nextItem : undefined;
@@ -1699,38 +1700,28 @@ class OutlineEditor {
     return this._moveLinesInDirection('right');
   }
 
-  _moveLinesInDirection(direction) {
-    let each;
+  _moveLinesInDirection(direction: 'up' | 'down' | 'left' | 'right'): void {
     const {
       selection
     } = this;
     const moveItems = selection.displayedAncestorSelectedItems;
-    const lastMoveItem = moveItems[moveItems.length - 1];
 
     if (moveItems.length) {
       let insertAfterItem;
       const {
         outline
       } = this;
-      const {
-        undoManager
-      } = outline;
       const minDepth = this.hoistedItem.depth + 1;
       let minMovedItemDepth = Number.MAX_VALUE;
-      for (each of Array.from(moveItems)) {
+      for (const each of moveItems) {
         minMovedItemDepth = Math.min(each.depth, minMovedItemDepth);
       }
-      const displayedItems = ((() => {
-        const result = [];
-        for (each of Array.from(this.itemBuffer.getSpans(0, this.itemBuffer.getSpanCount()))) {           result.push(each.item);
-        }
-        return result;
-      })());
+      const displayedItems = (this.itemBuffer.getSpans(0, this.itemBuffer.getSpanCount()) as ItemSpan[]).map(each => each.item);
       const items = moveItems.concat(selection.trailingHiddenDescendentItems);
       const firstItem = items[0];
       const lastItem = items[items.length - 1];
-      const dontShiftItems = new Set;
-      let insertBeforeItem = null;
+      const dontShiftItems = new Set<Item>();
+      let insertBeforeItem: Item | null | undefined = null;
       let indentDelta = 0;
 
       switch (direction) {
@@ -1738,13 +1729,13 @@ class OutlineEditor {
           if (!(insertBeforeItem = this.getPreviousDisplayedItem(firstItem))) {
             return;
           }
-          if (insertAfterItem = this.getPreviousDisplayedItem(insertBeforeItem)) {
+          if ((insertAfterItem = this.getPreviousDisplayedItem(insertBeforeItem))) {
             insertBeforeItem = this._getInsertBeforeItemFromInsertAfterItemAtDepth(insertAfterItem, minMovedItemDepth);
           }
           break;
 
         case 'down':
-          if (insertAfterItem = this.getNextDisplayedItem(lastItem)) {
+          if ((insertAfterItem = this.getNextDisplayedItem(lastItem))) {
             insertBeforeItem = this._getInsertBeforeItemFromInsertAfterItemAtDepth(insertAfterItem, minMovedItemDepth);
           } else {
             return;
@@ -1753,9 +1744,9 @@ class OutlineEditor {
 
         case 'left':
           indentDelta = -1;
-          for (each of Array.from(items)) {
+          for (const each of items) {
             if (!this.isDisplayed(each)) {
-              var ancestor = this.getDisplayedAncestor(each);
+              const ancestor = this.getDisplayedAncestor(each);
               if ((ancestor != null) && (ancestor.depth === minDepth)) {
                 dontShiftItems.add(each);
               }
@@ -1780,18 +1771,18 @@ class OutlineEditor {
         outline.groupUndoAndChanges(function() {
           outline.removeItems(items);
           if (indentDelta) {
-            for (each of Array.from(items)) {
+            for (const each of items) {
               if (!dontShiftItems.has(each)) {
                 each.indent = Math.max(minDepth, each.indent + indentDelta);
               }
             }
           }
-          return outline.insertItemsBefore(items, insertBeforeItem);
+          outline.insertItemsBefore(items, insertBeforeItem);
         });
         this.itemBuffer.ignoreItemsAddedToOutline--;
         this.forceDisplayed(displayedItems);
         selection.restoreAfterMove();
-        return this.moveSelectionToItems(selection);
+        this.moveSelectionToItems(selection);
       });
       return this.scrollRangeToVisible();
     }
@@ -1811,7 +1802,7 @@ class OutlineEditor {
       const group = outline.createItem('');
       this.maintainScrollPoint(() => {
         return outline.groupUndo(() => {
-          first.parent.insertChildrenBefore(group, first);
+          first.parent!.insertChildrenBefore(group, first);
           outline.removeItems(items);
           items = Item.buildItemHiearchy(items);
           return this.moveBranches(items, group, null, {scrollRangeToVisible: false});
@@ -1832,10 +1823,10 @@ class OutlineEditor {
       const {
         outline
       } = this;
-      const collapsedClones = [];
-      const clonedItems = [];
+      const collapsedClones: Item[] = [];
+      const clonedItems: Item[] = [];
 
-      for (var each of Array.from(items)) {
+      for (const each of items) {
         clonedItems.push(each.clone(false, (oldID, cloneID, clonedItem) => {
           const oldItem = outline.getItemForID(oldID);
           if (oldItem === selection.startItem) {
@@ -1845,7 +1836,7 @@ class OutlineEditor {
             selection.endItem = clonedItem;
           }
           if (this.isCollapsed(oldItem)) {
-            return collapsedClones.push(clonedItem);
+            collapsedClones.push(clonedItem);
           }
         })
         );
@@ -1872,8 +1863,8 @@ class OutlineEditor {
     const items = selection.displayedAncestorSelectedItems.concat(selection.trailingHiddenDescendentItems);
 
     if (items.length) {
-      const displayedItems = (Array.from(this.itemBuffer.getSpans(0, this.itemBuffer.getSpanCount())).map((each) => each.item));
-      const spanIndex = this.itemBuffer.getItemSpanForItem(items[0]).getSpanIndex();
+      const displayedItems = (this.itemBuffer.getSpans(0, this.itemBuffer.getSpanCount()) as ItemSpan[]).map((each) => each.item);
+      const spanIndex = this.itemBuffer.getItemSpanForItem(items[0])!.getSpanIndex();
       const {
         outline
       } = this;
@@ -1888,8 +1879,8 @@ class OutlineEditor {
         });
       });
 
-      let nextSelectedItem = __guard__(this.itemBuffer.getSpan(spanIndex), x => x.item);
-      if (nextSelectedItem == null) { nextSelectedItem = __guard__(this.itemBuffer.getSpan(spanIndex - 1), x1 => x1.item); }
+      let nextSelectedItem = (this.itemBuffer.getSpan(spanIndex) as ItemSpan | undefined)?.item;
+      if (nextSelectedItem == null) { nextSelectedItem = (this.itemBuffer.getSpan(spanIndex - 1) as ItemSpan | undefined)?.item; }
       if (nextSelectedItem) {
         this.moveSelectionToItems(nextSelectedItem);
       }
@@ -1917,14 +1908,12 @@ class OutlineEditor {
     return this._moveBranchesInDirection('right');
   }
 
-  _moveBranchesInDirection(direction) {
+  _moveBranchesInDirection(direction: 'up' | 'down' | 'left' | 'right'): void {
     const items = Item.getCommonAncestors(this.selection.displayedAncestorSelectedItems);
 
     if (items.length > 0) {
       let newNextSibling, newParent;
       const startItem = items[0];
-      newNextSibling;
-      newParent;
 
       if (direction === 'up') {
         newNextSibling = this.getPreviousDisplayedItem(startItem);
@@ -1945,9 +1934,9 @@ class OutlineEditor {
       } else if (direction === 'left') {
         const startItemParent = startItem.parent;
         if (startItemParent !== this.hoistedItem) {
-          newParent = startItemParent.parent;
+          newParent = startItemParent!.parent;
           newNextSibling = this.getNextDisplayedSibling(startItemParent);
-          while (newNextSibling && Array.from(items).includes(newNextSibling)) {
+          while (newNextSibling && items.includes(newNextSibling)) {
             newNextSibling = this.getNextDisplayedSibling(newNextSibling);
           }
         }
@@ -1971,7 +1960,7 @@ class OutlineEditor {
       outline.groupUndo(() => {
         const group = outline.createItem('');
         this.maintainScrollPoint(() => {
-          first.parent.insertChildrenBefore(group, first);
+          first.parent!.insertChildrenBefore(group, first);
           return this.moveBranches(items, group);
         });
         return this.moveSelectionToItems(group);
@@ -1990,10 +1979,10 @@ class OutlineEditor {
       const {
         outline
       } = this;
-      const expandedClones = [];
-      const clonedItems = [];
+      const expandedClones: Item[] = [];
+      const clonedItems: Item[] = [];
 
-      for (var each of Array.from(items)) {
+      for (const each of items) {
         clonedItems.push(each.clone(true, (oldID, cloneID, clonedItem) => {
           const oldItem = outline.getItemForID(oldID);
           if (oldItem === selection.startItem) {
@@ -2003,7 +1992,7 @@ class OutlineEditor {
             selection.endItem = clonedItem;
           }
           if (this.isExpanded(oldItem)) {
-            return expandedClones.push(clonedItem);
+            expandedClones.push(clonedItem);
           }
         })
         );
@@ -2011,26 +2000,26 @@ class OutlineEditor {
 
       const last = items[items.length - 1];
       const insertBefore = last.nextSibling;
-      const parent = (insertBefore != null ? insertBefore.parent : undefined) != null ? (insertBefore != null ? insertBefore.parent : undefined) : items[0].parent;
+      const parent = insertBefore?.parent ?? items[0].parent;
 
       this.maintainScrollPoint(() => {
         this.setExpanded(expandedClones);
-        return parent.insertChildrenBefore(clonedItems, insertBefore);
+        return parent!.insertChildrenBefore(clonedItems, insertBefore);
       });
       this.moveSelectionToItems(selection);
       return this.scrollRangeToVisible();
     }
   }
 
-  promoteChildBranches() {
+  promoteChildBranches(): void {
     const item = this.selection.startItem;
     if (item) {
-      this.moveBranches(item.children, item.parent, item.nextSibling);
-      return this.outline.undoManager.setActionName('Promote Children');
+      this.moveBranches(item.children, item.parent!, item.nextSibling);
+      this.outline.undoManager.setActionName('Promote Children');
     }
   }
 
-  demoteTrailingSiblingBranches() {
+  demoteTrailingSiblingBranches(): void {
     const item = this.selection.startItem;
     if (item) {
       const trailingSiblings = [];
@@ -2043,14 +2032,14 @@ class OutlineEditor {
 
       if (trailingSiblings.length > 0) {
         this.moveBranches(trailingSiblings, item, null);
-        return this.outline.undoManager.setActionName('Demote Siblings');
+        this.outline.undoManager.setActionName('Demote Siblings');
       }
     }
   }
 
-  moveBranchesToParent(items, newParent) {
+  moveBranchesToParent(items: Item[] | null | undefined, newParent: Item): void {
     const selectedCommonAncestors = Item.getCommonAncestors(items != null ? items : this.selection.displayedAncestorSelectedItems);
-    for (var each of Array.from(selectedCommonAncestors)) {
+    for (const each of selectedCommonAncestors) {
       if ((each === newParent) || each.contains(newParent)) {
         return;
       }
@@ -2070,14 +2059,13 @@ class OutlineEditor {
     return this.scrollRangeToVisible();
   }
 
-  moveBranches(items, newParent, newNextSibling, options) {
-    let each;
+  moveBranches(items: Item[] | null | undefined, newParent: Item, newNextSibling?: Item | null, options?: { moveSelectionWithItems?: boolean; scrollRangeToVisible?: boolean }): void {
     if (options == null) { options = {}; }
     if (options.moveSelectionWithItems == null) { options.moveSelectionWithItems = true; }
     if (options.scrollRangeToVisible == null) { options.scrollRangeToVisible = true; }
 
     items = Item.getCommonAncestors(items != null ? items : this.selection.displayedAncestorSelectedItems);
-    for (each of Array.from(items)) {
+    for (const each of items) {
       if ((each === newParent) || each.contains(newParent)) {
         return;
       }
@@ -2094,22 +2082,20 @@ class OutlineEditor {
     const {
       outline
     } = this;
-    let {
-      selection
-    } = this;
+    let selection: SelectionLike = this.selection;
     const itemsOutline = items[0].outline;
 
     assert(newParent.outline === outline, 'newParent must be in editor outline');
     assert(!newNextSibling || (newNextSibling.outline === outline), 'newNextSibling must be in editor outline');
 
-    for (each of Array.from(items)) {
+    for (const each of items) {
       assert(each.outline === itemsOutline, 'items must all be part of same outline');
     }
 
     if (outline !== itemsOutline) {
-      itemsOutline.groupUndoAndChanges(() => Item.removeItemsFromParents(items));
+      itemsOutline.groupUndoAndChanges(() => Item.removeItemsFromParents(items!));
       const importedItems = [];
-      for (each of Array.from(items)) {
+      for (const each of items) {
         importedItems.push(outline.importItem(each));
       }
       items = importedItems;
@@ -2117,15 +2103,19 @@ class OutlineEditor {
 
     // If new parent is displayed then make sure that all visible moved items
     // are also displayed after the move.
-    const forceDisplayItems = [];
+    // NOTE: The original reused one loop variable for both levels here, so the
+    // inner descendant loop clobbered the outer `each` — with for-of consts
+    // the loops are independent, but iteration order and pushes are identical
+    // because the outer binding was never read after the inner loop.
+    const forceDisplayItems: Item[] = [];
     if (this.isDisplayed(newParent)) {
-      for (each of Array.from(items)) {
+      for (const each of items) {
         if (this.isDisplayed(each)) {
           forceDisplayItems.push(each);
         }
-        for (each of Array.from(each.descendants)) {
-          if (this.isDisplayed(each)) {
-            forceDisplayItems.push(each);
+        for (const eachDescendant of each.descendants) {
+          if (this.isDisplayed(eachDescendant)) {
+            forceDisplayItems.push(eachDescendant);
           }
         }
       }
@@ -2135,25 +2125,26 @@ class OutlineEditor {
     // if selection is part of moved branches and if so move selection before
     // first branch, or after last branch.
     if (!options.moveSelectionWithItems) {
-      let endItem, startItem;
       let moveSelectionAwayFromItems = false;
-      if (startItem = selection.startItem) {
-        for (each of Array.from(items)) {
+      const startItem = selection.startItem;
+      if (startItem) {
+        for (const each of items) {
           if ((each === startItem) || each.contains(startItem)) {
             moveSelectionAwayFromItems = true;
           }
         }
       }
-      if (endItem = selection.endItem) {
-        for (each of Array.from(items)) {
+      const endItem = selection.endItem;
+      if (endItem) {
+        for (const each of items) {
           if ((each === endItem) || each.contains(endItem)) {
             moveSelectionAwayFromItems = true;
           }
         }
       }
       if (moveSelectionAwayFromItems) {
-        let left, newStartItem;
-        if ((newStartItem = (left = this.getNextDisplayedItem(items[items.length - 1].lastBranchItem)) != null ? left : this.getPreviousDisplayedItem(items[0]))) {
+        const newStartItem = this.getNextDisplayedItem(items[items.length - 1].lastBranchItem) ?? this.getPreviousDisplayedItem(items[0]);
+        if (newStartItem) {
           selection = {startItem: newStartItem};
         } else {
           selection = {start: 0};
@@ -2169,8 +2160,8 @@ class OutlineEditor {
       // Shouldn't manaully expand parents here... instead should get visible items of the moved branches
       // Make the outline change. Then manually make appropriate items visible in the buffer.
       outline.groupUndoAndChanges(function() {
-        Item.removeItemsFromParents(items);
-        return newParent.insertChildrenBefore(items, newNextSibling);
+        Item.removeItemsFromParents(items!);
+        newParent.insertChildrenBefore(items!, newNextSibling);
       });
       return this.forceDisplayed(forceDisplayItems);
     });
@@ -2185,15 +2176,15 @@ class OutlineEditor {
     }
   }
 
-  deleteBranches(items) {
+  deleteBranches(items?: Item[] | null): void {
     items = Item.getCommonAncestors(items != null ? items : this.selection.displayedAncestorSelectedItems);
     if (items.length) {
-      const spanIndex = this.itemBuffer.getItemSpanForItem(items[0]).getSpanIndex();
+      const spanIndex = this.itemBuffer.getItemSpanForItem(items[0])!.getSpanIndex();
       this.maintainScrollPoint(() => {
-        return this.outline.groupUndoAndChanges(() => Item.removeItemsFromParents(items));
+        return this.outline.groupUndoAndChanges(() => Item.removeItemsFromParents(items!));
       });
-      let nextSelection = __guard__(this.itemBuffer.getSpan(spanIndex), x => x.item);
-      if (nextSelection == null) { nextSelection = __guard__(this.itemBuffer.getSpan(spanIndex - 1), x1 => x1.item); }
+      let nextSelection = (this.itemBuffer.getSpan(spanIndex) as ItemSpan | undefined)?.item;
+      if (nextSelection == null) { nextSelection = (this.itemBuffer.getSpan(spanIndex - 1) as ItemSpan | undefined)?.item; }
       if (nextSelection) {
         this.moveSelectionToItems(nextSelection);
       }
@@ -2201,7 +2192,7 @@ class OutlineEditor {
     }
   }
 
-  toggleTypingAttribute(name, value) {
+  toggleTypingAttribute(name: string, value?: unknown): void {
     const {
       typingAttributes
     } = this;
@@ -2210,10 +2201,10 @@ class OutlineEditor {
     } else {
       typingAttributes[name] = value || null;
     }
-    return this.typingAttributes = typingAttributes;
+    this.typingAttributes = typingAttributes;
   }
 
-  toggleTextAttribute(name, attributes) {
+  toggleTextAttribute(name: string, attributes?: Record<string, unknown>): void {
     if (attributes == null) { attributes = {}; }
     const {
       startItem
@@ -2241,13 +2232,9 @@ class OutlineEditor {
       selection
     } = this;
     if (selection.length === 0) {
-      const longestRange = {};
-      const {
-        startItem
-      } = selection;
-      let {
-        startOffset
-      } = selection;
+      const longestRange: Partial<Range> = {};
+      const startItem = selection.startItem!;
+      let startOffset = selection.startOffset!;
       const startTextLength = startItem.bodyString.length;
 
       if (startTextLength === 0) {
@@ -2263,7 +2250,9 @@ class OutlineEditor {
         return;
       }
 
-      this.moveSelectionToItems(startItem, longestRange.location, startItem, longestRange.end);
+      // NOTE: Preserved from the original — longestRange is filled with
+      // location/length, so `end` here is always undefined (anchorOffset 0).
+      this.moveSelectionToItems(startItem, longestRange.location, startItem, (longestRange as { end?: number }).end);
     }
 
     return this._transformSelectedText(function(eachItem, start, end) {
@@ -2280,7 +2269,7 @@ class OutlineEditor {
     return this._transformSelectedText((item, start, end) => item.replaceBodyRange(start, end - start, item.bodyString.substring(start, end).toLowerCase()));
   }
 
-  _transformSelectedText(transform) {
+  _transformSelectedText(transform: (item: Item, start: number, end: number) => void): void {
     if (this.selection.isCollapsed) {
       this.selectWord();
     }
@@ -2296,32 +2285,30 @@ class OutlineEditor {
       const {
         startItem
       } = selection;
-      const {
-        startOffset
-      } = selection;
+      const startOffset = selection.startOffset!;
       const {
         endItem
       } = selection;
-      const {
-        endOffset
-      } = selection;
+      const endOffset = selection.endOffset!;
 
-      return Array.from(selection.displayedAncestorSelectedItems).map((each) =>
-        (each === startItem) && (each === endItem) ?
-          transform(each, startOffset, endOffset)
-        : each === startItem ?
-          transform(each, startOffset, each.bodyString.length)
-        : each === endItem ?
-          transform(each, 0, endOffset)
-        :
-          transform(each, 0, each.bodyString.length));
+      for (const each of selection.displayedAncestorSelectedItems) {
+        if ((each === startItem) && (each === endItem)) {
+          transform(each, startOffset, endOffset);
+        } else if (each === startItem) {
+          transform(each, startOffset, each.bodyString.length);
+        } else if (each === endItem) {
+          transform(each, 0, endOffset);
+        } else {
+          transform(each, 0, each.bodyString.length);
+        }
+      }
     }));
 
     return this.moveSelectionToItems(selection);
   }
 
-  insertDate(completedCallback) {
-    return this.getDateFromUser('Insert Date', '%@', date => {
+  insertDate(completedCallback?: (result: boolean) => void): void {
+    this.getDateFromUser('Insert Date', '%@', date => {
       if (date) {
         this.insertText(DateTime.format(date, false, false));
         return (typeof completedCallback === 'function' ? completedCallback(true) : undefined);
@@ -2335,22 +2322,22 @@ class OutlineEditor {
   Section: Util
   */
 
-  getItemAttributesFromUser(placeholder, callback) {
-    return this.nativeEditor.getItemAttributesFromUserCallback(placeholder, callback);
+  getItemAttributesFromUser(placeholder: string, callback: (attributeNames: string[] | null | undefined) => void): void {
+    this.nativeEditor.getItemAttributesFromUserCallback(placeholder, callback);
   }
 
-  getDateFromUser(placeholder, stringTemplate, callback) {
-    return this.nativeEditor.getDateFromUserDateStringTemplateCallback(placeholder, stringTemplate, callback);
+  getDateFromUser(placeholder: string, stringTemplate: string, callback: (date: Date | null | undefined) => void): void {
+    this.nativeEditor.getDateFromUserDateStringTemplateCallback(placeholder, stringTemplate, callback);
   }
 
-  setAttribute(items, name, value, scrollRangeToVisible) {
+  setAttribute(items: Item[] | null | undefined, name: string, value: unknown, scrollRangeToVisible?: boolean): void {
     if (scrollRangeToVisible == null) { scrollRangeToVisible = true; }
-    const attributes = {};
+    const attributes: Record<string, unknown> = {};
     attributes[name] = value;
     return this.setAllAttributes(items, attributes, scrollRangeToVisible);
   }
 
-  setAllAttributes(items, attributes, scrollRangeToVisible) {
+  setAllAttributes(items: Item[] | null | undefined, attributes: Record<string, unknown>, scrollRangeToVisible?: boolean): void {
     if (scrollRangeToVisible == null) { scrollRangeToVisible = true; }
     const {
       outline
@@ -2372,15 +2359,15 @@ class OutlineEditor {
     }
   }
 
-  hasAttribute(name, items) {
+  hasAttribute(name: string, items?: Item[] | null): boolean {
     return this.hasAllAttributes([name], items);
   }
 
-  hasAllAttributes(attributes, items) {
+  hasAllAttributes(attributes: string[], items?: Item[] | null): boolean {
     if (items == null) { items = this.selection.displayedSelectedItems; }
     if (items) {
-      for (var eachItem of Array.from(items)) {
-        for (var eachAttribute of Array.from(attributes)) {
+      for (const eachItem of items) {
+        for (const eachAttribute of attributes) {
           if (!eachItem.hasAttribute(eachAttribute)) {
             return false;
           }
@@ -2392,7 +2379,7 @@ class OutlineEditor {
     }
   }
 
-  toggleAttribute(name, value, items, scrollRangeToVisible) {
+  toggleAttribute(name: string, value?: string | null, items?: Item[] | null, scrollRangeToVisible?: boolean): void {
     if (value == null) { value = ''; }
     if (scrollRangeToVisible == null) { scrollRangeToVisible = true; }
     if (items == null) { items = this.selection.displayedSelectedItems; }
@@ -2402,15 +2389,15 @@ class OutlineEditor {
     return this.setAttribute(items, name, value, scrollRangeToVisible);
   }
 
-  toggleUserSelectedAttribute(items, scrollRangeToVisible, completedCallback) {
+  toggleUserSelectedAttribute(items?: Item[] | null, scrollRangeToVisible?: boolean, completedCallback?: (result: boolean) => void): void {
     if (scrollRangeToVisible == null) { scrollRangeToVisible = true; }
     if (items == null) { items = this.selection.displayedSelectedItems; }
     return this.getItemAttributesFromUser('Tag With', attributeNames => {
       if (attributeNames) {
-        let attributes, each;
+        let attributes: Record<string, unknown>;
         if (this.hasAllAttributes(attributeNames, items)) {
           attributes = {};
-          for (each of Array.from(attributeNames)) {
+          for (const each of attributeNames) {
             attributes[each] = null;
           }
           this.setAllAttributes(items, attributes, scrollRangeToVisible);
@@ -2421,14 +2408,14 @@ class OutlineEditor {
           } = this;
           outline.beginUndoGrouping();
           const oldCompletedCallback = completedCallback;
-          const newCompletedCallback = function(result) {
+          const newCompletedCallback = function(result?: boolean) {
             outline.endUndoGrouping();
-            return (typeof oldCompletedCallback === 'function' ? oldCompletedCallback(result) : undefined);
+            return (typeof oldCompletedCallback === 'function' ? oldCompletedCallback(result!) : undefined);
           };
           const directSetAttributes = [];
           const commandSetAttributes = [];
-          for (each of Array.from(attributeNames)) {
-            var commandName = `outline-editor:toggle-${each.substring(5)}`; // trim `data-` from front
+          for (const each of attributeNames) {
+            const commandName = `outline-editor:toggle-${each.substring(5)}`; // trim `data-` from front
             if (Birch.commands.hasCommand(this, commandName)) {
               commandSetAttributes.push({
                 name: commandName});
@@ -2438,7 +2425,7 @@ class OutlineEditor {
           }
           if (directSetAttributes.length > 0) {
             attributes = {};
-            for (each of Array.from(directSetAttributes)) {
+            for (const each of directSetAttributes) {
               attributes[each] = '';
             }
             this.setAllAttributes(items, attributes, scrollRangeToVisible);
@@ -2464,17 +2451,17 @@ class OutlineEditor {
   // - `location` {Number} character location.
   // - `length` {Number} character range length.
   // - `options` Serialization options as defined in {ItemSerializer}.
-  serializeRange(location, length, options) {
+  serializeRange(location: number, length: number, options?: SerializationOptions): string {
     if (options == null) { options = {}; }
     return this.itemBuffer.serializeRange(location, length, options);
   }
 
-  serializeItems(items, options) {
+  serializeItems(items: Item[], options?: SerializationOptions): string {
     if (options == null) { options = {}; }
     return this.itemBuffer.serializeItems(items, options);
   }
 
-  deserializeItems(serializedItems, options) {
+  deserializeItems(serializedItems: string, options?: SerializationOptions): Item[] | null {
     if (options == null) { options = {}; }
     return this.itemBuffer.deserializeItems(serializedItems, options); // Backward compatibilty API
   }
@@ -2501,21 +2488,24 @@ class OutlineEditor {
   Section: Scripting
   */
 
-  evaluateScript(script, options) {
-    const result = {'_wrappedValue': null};
+  evaluateScript(script: string, options?: string | null): string {
+    const result: { _wrappedValue: unknown } = {'_wrappedValue': null};
     try {
       if (options) {
         options = JSON.parse(options)._wrappedValue;
       }
       const func = eval(`(${script})`);
+      // Referenced by evaluated scripts through the eval closure — not dead.
       const API_VERSION = {major: 0, minor: 9, patch: 0};
+      void API_VERSION;
       let r = func(this, options);
       if (r === undefined) {
         r = null; // survive JSON round trip
       }
       result._wrappedValue = r;
     } catch (e) {
-      result._wrappedValue = `${e.toString()}\n\n${e.stack}\n\n\tUse the Help > SDKRunner to debug`;
+      const error = e as Error;
+      result._wrappedValue = `${error.toString()}\n\n${error.stack}\n\n\tUse the Help > SDKRunner to debug`;
     }
     return JSON.stringify(result);
   }
@@ -2524,11 +2514,11 @@ class OutlineEditor {
   Section: Commands
   */
 
-  performCommand(commandName, details, completedCallback) {
+  performCommand(commandName: string, details?: unknown, completedCallback?: (handled?: boolean) => void): unknown {
     return Birch.commands.dispatch(this, commandName, details, completedCallback);
   }
 
-  performCommands(commands, completedCallback) {
+  performCommands(commands: { name: string; details?: unknown }[], completedCallback?: (result?: boolean) => void): unknown {
     const next = commands.shift();
     if (next) {
       return this.performCommand(next.name, next.details, () => {
@@ -2539,7 +2529,7 @@ class OutlineEditor {
     }
   }
 
-  validateCommandMenuItem(commandName, menuItem) {
+  validateCommandMenuItem(commandName: string, _menuItem?: unknown): boolean | undefined {
     switch (commandName) {
       case 'outline-editor:undo':
         return this.outline.undoManager.canUndo();
@@ -2548,20 +2538,20 @@ class OutlineEditor {
     }
   }
 
-  insertTab(e) {
+  insertTab(_e?: unknown): void {
     const {
       selection
     } = this;
-    return this.replaceRangeWithString(selection.location, selection.length, '\t');
+    return this.replaceRangeWithString(selection.location!, selection.length, '\t');
   }
 
-  insertBacktab(e) {}
+  insertBacktab(_e?: unknown): void {}
 
-  backspace(e) {
+  backspace(_e?: unknown): void {
     const {
       selection
     } = this;
-    const deleteRange = {location: selection.location, length: selection.length};
+    const deleteRange = {location: selection.location!, length: selection.length};
     if ((deleteRange.length === 0) && (deleteRange.location > 0)) {
       deleteRange.location--;
       deleteRange.length = 1;
@@ -2569,19 +2559,19 @@ class OutlineEditor {
     return this.replaceRangeWithString(deleteRange.location, deleteRange.length, '');
   }
 
-  undo() {
-    return this.outline.undoManager.undo();
+  undo(): void {
+    this.outline.undoManager.undo();
   }
 
-  redo() {
-    return this.outline.undoManager.redo();
+  redo(): void {
+    this.outline.undoManager.redo();
   }
 
   /*
   Section: Delegate
   */
 
-  clickedOnItemLink(item, link) {
+  clickedOnItemLink(item: Item, link: string): boolean {
     if (link === 'button://toggledone') {
       let value;
       if (Birch.preferences.get('BIncludeDateWhenTaggingDone')) {
@@ -2601,63 +2591,62 @@ class OutlineEditor {
   Section: Guides and Gaps (Helpers for Drawing)
   */
 
-  getGuideRangesForVisibleRange(location, length) {
-    const itemSpansInRange = this.itemBuffer.getSpansInRange(location, length, true);
+  getGuideRangesForVisibleRange(location: number, length: number): number[] {
+    const itemSpansInRange = this.itemBuffer.getSpansInRange(location, length, true) as ItemSpan[];
     const {
       hoistedItem
     } = this;
-    const ancestors = new Set();
+    const ancestors = new Set<Item | null>();
     ancestors.add(hoistedItem);
-    const guideRanges = [];
+    const guideRanges: number[] = [];
 
-    for (var eachSpan of Array.from(itemSpansInRange)) {
-      var {
+    for (const eachSpan of itemSpansInRange) {
+      const {
         item
       } = eachSpan;
-      var ancestor = item;
+      let ancestor: Item | null = item;
       while (!ancestors.has(ancestor)) {
-        var ancestorSpan = this.itemBuffer.getItemSpanForItem(ancestor);
-        var lastDisplayedSpan = this.itemBuffer.getItemSpanForItem(this.getLastDisplayedDescendantOrSelf(ancestor));
+        const ancestorSpan = this.itemBuffer.getItemSpanForItem(ancestor);
+        const lastDisplayedSpan = this.itemBuffer.getItemSpanForItem(this.getLastDisplayedDescendantOrSelf(ancestor));
         if (ancestorSpan && (ancestorSpan !== lastDisplayedSpan)) {
           location = ancestorSpan.getLocation();
-          var end = lastDisplayedSpan.getEnd();
+          const end = lastDisplayedSpan!.getEnd();
           guideRanges.push(location);
           guideRanges.push(end - location);
         }
         ancestors.add(ancestor);
-        ancestor = ancestor.parent;
+        ancestor = ancestor!.parent;
       }
     }
     return guideRanges;
   }
 
-  getGapLocationsForVisibleRange(location, length) {
-    const itemSpansInRange = this.itemBuffer.getSpansInRange(location, length, true);
+  getGapLocationsForVisibleRange(location: number, length: number): number[] {
+    const itemSpansInRange = this.itemBuffer.getSpansInRange(location, length, true) as ItemSpan[];
     const {
       selection
     } = this;
     const {
       selectedItems
     } = selection;
-    const selectionStart = selection.start;
-    const selectionEnd = selection.end;
-    const gapLocations = [];
+    const selectionStart = selection.start!;
+    const selectionEnd = selection.end!;
+    const gapLocations: number[] = [];
 
     for (let index = 0; index < itemSpansInRange.length; index++) {
-      var eachSpan = itemSpansInRange[index];
-      var eachItem = eachSpan.item;
-      var nextItemInBuffer = __guard__(itemSpansInRange[index + 1], x => x.item);
+      const eachSpan = itemSpansInRange[index];
+      const eachItem = eachSpan.item;
+      const nextItemInBuffer = itemSpansInRange[index + 1]?.item;
       if (nextItemInBuffer || eachItem.firstChild) {
-        var nextItem;
-        if ((nextItem = eachItem.nextItem) && (nextItem !== nextItemInBuffer)) {
+        const nextItem = eachItem.nextItem;
+        if (nextItem && (nextItem !== nextItemInBuffer)) {
           // Now we know there is a gap. Next question... is that gap ever
           // selectable. And if it is selectable at what indentation level
           // should the gap be drawn?
           if (this.getDisplayedAncestor(nextItem) != null) {
-            var eachGapItem = eachItem.nextItem;
-            var gapItemLocation = eachSpan.getLocation();
-            var gapItemEnd = gapItemLocation + eachItem.bodyString.length;
-            var gapSelected = 0;
+            const gapItemLocation = eachSpan.getLocation();
+            const gapItemEnd = gapItemLocation + eachItem.bodyString.length;
+            let gapSelected = 0;
 
             if ((gapItemEnd >= selectionStart) && (gapItemEnd < selectionEnd)) {
               if (selectedItems.includes(nextItem)) {
@@ -2673,10 +2662,5 @@ class OutlineEditor {
     return gapLocations;
   }
 }
-OutlineEditor.initClass();
 
 export { OutlineEditor };
-
-function __guard__(value, transform) {
-  return (typeof value !== 'undefined' && value !== null) ? transform(value) : undefined;
-}
