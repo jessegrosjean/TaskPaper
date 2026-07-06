@@ -1,4 +1,3 @@
-// @ts-nocheck
 // The exported object becomes the `bircheditor` global in the esbuild IIFE
 // bundle (TS `export =` lowers to `module.exports =`, so the global carries
 // exactly these property names — no __esModule marker, no .default nesting).

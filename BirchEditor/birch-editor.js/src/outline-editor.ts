@@ -36,7 +36,7 @@ interface EditorStyleElement {
 // moveSelectionToItems and moveBranches accept a real Selection, a plain
 // {startItem}/{start} literal, or a head item — resolved by duck-typing at
 // runtime exactly as the CoffeeScript did.
-interface SelectionLike {
+export interface SelectionLike {
   startItem?: Item | null;
   startOffset?: number | null;
   endItem?: Item | null;

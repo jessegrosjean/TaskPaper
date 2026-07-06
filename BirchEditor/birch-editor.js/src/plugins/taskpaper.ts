@@ -3,24 +3,20 @@ import type { Disposable } from 'event-kit';
 import moment from 'moment';
 import Birch from '../birch';
 
-// TODO(types): OutlineEditor — typed for real when outline-editor.ts
-// converts (C4.5).
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type OutlineEditorLike = any;
+import type { OutlineEditor, SelectionLike } from '../outline-editor';
+import type { Selection } from '../selection';
+type OutlineEditorLike = OutlineEditor;
 
 const archiveDone = function(editor: OutlineEditorLike): void {
   const {
     outline
   } = editor;
-  let {
-    selection
-  } = editor;
-  const {
-    startItem
-  } = selection;
-  const {
-    endItem
-  } = selection;
+  // Widened: reassigned below to plain {startItem}/{start} literals, which
+  // moveSelectionToItems resolves by duck-typing.
+  let selection: Selection | SelectionLike = editor.selection;
+  // Destructured before any reassignment, so these come off the real
+  // editor.selection.
+  const { startItem, endItem } = editor.selection;
   let archive = outline.evaluateItemPath("//@text = Archive:")[0];
   const doneItems = Item.getCommonAncestors(outline.evaluateItemPath("//@done except //@text = Archive://@done"));
   const removeExtraTags = Birch.preferences.get('BRemoveExtraTagsWhenArchivingDone');
@@ -94,7 +90,10 @@ const clearTags = function(editor: OutlineEditorLike): void {
 
 const importReminders = (editor: OutlineEditorLike, completedCallback?: (handled: boolean) => void): unknown => editor.nativeEditor.importRemindersWithCallback(completedCallback);
 
-const importReminderCopies = (editor: OutlineEditorLike, completedCallback?: (handled: boolean) => void): unknown => editor.nativeEditor.importReminderCopiesWithCallback(completedCallback);
+// NOTE: importReminderCopiesWithCallback has never existed on the native
+// editor stub (importRemindersWithCallback is the real member) — the Swift
+// host provides it at runtime; typed as a documented indexed call.
+const importReminderCopies = (editor: OutlineEditorLike, completedCallback?: (handled: boolean) => void): unknown => (editor.nativeEditor as unknown as Record<string, (cb?: (handled: boolean) => void) => unknown>)['importReminderCopiesWithCallback'](completedCallback);
 
 const exportToReminders = (editor: OutlineEditorLike, completedCallback?: (handled: boolean) => void): unknown => editor.nativeEditor.exportToRemindersWithCallback(completedCallback);
 

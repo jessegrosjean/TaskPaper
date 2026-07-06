@@ -4,25 +4,21 @@ import { ItemSerializer } from 'birch-outline/src/item-serializer';
 import { loadOutlineFixture } from './load-outline-fixture';
 import { OutlineSidebar } from '../src/outline-sidebar';
 import { OutlineEditor } from '../src/outline-editor';
+import type { ItemBuffer } from '../src/item-buffer';
 import chai from 'chai';
 import * as simple from 'simple-mock';
 const should = chai.should();
 
-// TODO(types): OutlineEditor converts in C4.5 — its accessors and initClass
-// statics aren't visible to tsc yet.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type OutlineEditorLike = any;
-
 describe('OutlineSidebar', function() {
   let outline: Outline, one: Item, two: Item, three: Item, five: Item, six: Item;
-  let editor: OutlineEditorLike, itemBuffer: OutlineEditorLike, sidebar: OutlineSidebar;
+  let editor: OutlineEditor, itemBuffer: ItemBuffer, sidebar: OutlineSidebar;
 
   beforeEach(function() {
     ({outline, one, two, three, five, six} = loadOutlineFixture(ItemSerializer.TaskPaperType));
-    editor = new (OutlineEditor as OutlineEditorLike)(outline);
+    editor = new OutlineEditor(outline);
     sidebar = new OutlineSidebar(editor);
     sidebar.query.options = {}; // disable debounce
-    (OutlineEditor as OutlineEditorLike).addOutlineEditor(editor);
+    OutlineEditor.addOutlineEditor(editor);
     ({
       itemBuffer
     } = editor);
@@ -40,7 +36,7 @@ describe('OutlineSidebar', function() {
     outline.retainCount.should.equal(0);
     outline.isRetained().should.equal(false);
     Outline.outlines.length.should.equal(0);
-    (OutlineEditor as OutlineEditorLike).outlineEditors.length.should.equal(0);
+    OutlineEditor.outlineEditors.length.should.equal(0);
     sidebar.destroyed!.should.equal(true);
     return simple.restore();
   });
@@ -71,6 +67,6 @@ describe('OutlineSidebar', function() {
     sidebar.selectedItem = one.id;
     sidebar.selectedItem!.title.should.equal('one');
     editor.hoistedItem.should.equal(outline.root);
-    return editor.focusedItem.should.equal(one);
+    return editor.focusedItem!.should.equal(one);
   });
 });

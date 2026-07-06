@@ -2,10 +2,8 @@
 
 import { Item } from 'birch-outline/src/item';
 
-// TODO(types): OutlineEditor — typed for real when outline-editor.ts
-// converts; the selection only needs these members.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type SelectionEditor = any;
+import type { OutlineEditor } from './outline-editor';
+type SelectionEditor = OutlineEditor;
 
 export type SelectionItemCallback = (item: Item, location: number, length: number, fullySelected: boolean) => void;
 
@@ -163,7 +161,9 @@ class Selection {
     return selectedItems;
   }
 
-  static isSelectable(editor: SelectionEditor, item: Item | null, previouslySelectedItems: Set<Item>): boolean {
+  // Structural editor param: ItemBuffer passes itself here (it provides the
+  // same isDisplayed/hoistedItem surface as OutlineEditor).
+  static isSelectable(editor: { isDisplayed(item: Item | null | undefined): boolean; hoistedItem: Item }, item: Item | null | undefined, previouslySelectedItems: Set<Item>): boolean {
     if (editor.isDisplayed(item)) {
       return true;
     } else {

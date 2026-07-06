@@ -13,9 +13,8 @@ import { Selection } from '../selection';
 import { ItemSpan } from './item-span';
 import Birch from '../birch';
 
-// TODO(types): OutlineEditor — typed for real in C4.5.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type ItemBufferEditor = any;
+import type { OutlineEditor } from '../outline-editor';
+type ItemBufferEditor = OutlineEditor;
 
 export type ItemExpandedState = 'expanded' | 'filtered' | 'collapsed' | 'leaf';
 
@@ -28,7 +27,9 @@ export interface ItemBufferState {
 
 class ItemBuffer extends LineBuffer {
   outline: Outline;
-  editor: ItemBufferEditor;
+  // Undefined only when specs construct a bare buffer; the editor always
+  // passes itself.
+  editor: ItemBufferEditor | undefined;
   isUpdatingIndex: number;
   isUpdatingOutline: number;
   ignoreItemsAddedToOutline: number;

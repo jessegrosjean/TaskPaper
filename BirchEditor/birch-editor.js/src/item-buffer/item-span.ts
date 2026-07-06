@@ -3,8 +3,8 @@ import type { Item } from 'birch-outline/src/item';
 import type { SpanIndexParent } from 'birch-outline/src/span-buffer/span';
 import { LineSpan } from '../line-buffer/line-span';
 
-// TODO(types): the root of an item span tree is the ItemBuffer, still
-// @ts-nocheck — typed structurally here until it converts (C4.4).
+// The root of an item span tree is the ItemBuffer; kept structural here to
+// avoid importing the containing buffer from its own span class.
 type ItemBufferRoot = SpanIndexParent & {
   isUpdatingIndex?: boolean;
   beginUpdatingOutline(): void;

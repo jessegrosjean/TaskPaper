@@ -10,10 +10,8 @@ import { OutlineSidebarItem } from './outline-sidebar-item';
 import { Emitter, CompositeDisposable, Disposable } from 'event-kit';
 import * as fuzzaldrinPlus from 'fuzzaldrin-plus';
 
-// TODO(types): OutlineEditor converts in C4.5; the sidebar reads/writes its
-// outline, hoistedItem, focusedItem, itemPathFilter, and change events.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type OutlineEditorLike = any;
+import type { OutlineEditor } from './outline-editor';
+type OutlineEditorLike = OutlineEditor;
 
 // Project rows carry the source item's depth as an expando used only while
 // rebuilding the sidebar tree in the query function.
@@ -164,7 +162,7 @@ class OutlineSidebar {
     }
 
     if ((this._selectedItem!.type === 'home') || (this._selectedItem!.type === 'project')) {
-      this.outlineEditor.focusedItem = this.outlineEditor.outline.getItemForID(this._selectedItem!.representedObject);
+      this.outlineEditor.focusedItem = this.outlineEditor.outline.getItemForID(this._selectedItem!.representedObject!);
     } else {
       switch (this._selectedItem!.type) {
         case 'search': case 'tag': case 'tag-value':
@@ -209,11 +207,14 @@ class OutlineSidebar {
       }
     }
 
-    while (hoistedItem && !this.attachedSidebarItemForID(hoistedItem.id)) {
-      hoistedItem = hoistedItem.parent;
+    let each: typeof hoistedItem | null = hoistedItem;
+    while (each && !this.attachedSidebarItemForID(each.id)) {
+      each = each.parent;
     }
 
-    return this.idsToSidebarItemsMap.get(hoistedItem.id);
+    // Faithful to the original: a null walk result throws here, as it always
+    // did when no ancestor sidebar item exists.
+    return this.idsToSidebarItemsMap.get(each!.id);
   }
 
   /*
@@ -282,7 +283,7 @@ class OutlineSidebar {
   doubleAction(): void {
     if (this.selectedItem) {
       if (this.selectedItem.type === 'project') {
-        const item = this.outlineEditor.outline.getItemForID(this.selectedItem.representedObject);
+        const item = this.outlineEditor.outline.getItemForID(this.selectedItem.representedObject!);
         if (this.outlineEditor.focusedItem) {
           this.outlineEditor.hoistedItem = item;
         } else {
@@ -388,7 +389,7 @@ class OutlineSidebar {
   updateSearchItem(id: string, label: string, search: string, embedded: boolean): void {
     const documentOutline = this.outlineEditor.outline;
     const itemID = id.substring(7);
-    let item = documentOutline.getItemForID(itemID) ?? configurationOutlines.searches.getItemForID(itemID);
+    let item = (documentOutline.getItemForID(itemID) ?? configurationOutlines.searches.getItemForID(itemID))!;
     item.outline.groupUndoAndChanges(function() {
       item.bodyContentString = label;
       item.setAttribute('data-search', search);
