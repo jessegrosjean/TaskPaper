@@ -1,63 +1,26 @@
-// @ts-nocheck
-/*
- * decaffeinate suggestions:
- * DS002: Fix invalid constructor
- * DS101: Remove unnecessary use of Array.from
- * DS102: Remove unnecessary code created because of implicit returns
- * DS205: Consider reworking code to avoid use of IIFEs
- * DS206: Consider reworking classes to avoid initClass
- * DS207: Consider shorter variations of null checks
- * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
- */
-import { assert, shallowObjectEqual } from '../util';
+import { shallowObjectEqual } from '../util';
 import { Span } from '../span-buffer/span';
 
-// Still trying to figure this out. Isn't really an issue for TaskPaper format,
-// but becomes an issue when serializaing to HTML. Question... how do you map
-// string name/string value to inline HTML? Automatically embed in a span in
-// that case? Maybe should make that translation immediatly... not sure! :)
-const validateAttributes = attributes => (() => {
-  const result = [];
-  for (var attribute in attributes) {
-    var value = attributes[attribute];
-    assert(typeof attribute === 'string', `Expected ${attribute} to be string`);
-    if (value) {
-      if (_.isObject(value)) {
-        result.push((() => {
-          const result1 = [];
-          for (attribute in value) {
-            value = value[attribute];
-            assert(typeof attribute === 'string', `Expected ${attribute} to be string`);
-            result1.push(assert(typeof value === 'string', `Expected ${value} to be string`));
-          }
-          return result1;
-        })());
-      } else {
-        result.push(assert(typeof value === 'string', `Expected ${value} to be string`));
-      }
-    } else {
-      result.push(undefined);
-    }
-  }
-  return result;
-})();
+// NOTE: the original file defined a validateAttributes helper here, but all
+// its call sites were commented out and it referenced an unimported `_`
+// (a ReferenceError if ever invoked). Removed; the commented call sites in
+// the methods below remain as documentation of the intent.
 
-class RunSpan extends Span {
-  static initClass() {
-  
-    this.attributes = null;
-  }
+export type RunAttributes = Record<string, unknown>;
 
-  constructor(text, attributes) {
+export class RunSpan extends Span {
+  attributes: RunAttributes;
+
+  constructor(text?: string | null, attributes?: RunAttributes | null) {
     //validateAttributes(@attributes)
     if (attributes == null) { attributes = {}; }
     // Moved after super(): ES6 forbids `this` before super, and Span's
     // constructor does not read attributes.
-    super(text);
+    super(text ?? undefined);
     this.attributes = attributes;
   }
 
-  clone() {
+  clone(): this {
     const clone = super.clone();
     clone.attributes = Object.assign({}, this.attributes);
     return clone;
@@ -69,34 +32,29 @@ class RunSpan extends Span {
     get: -> 'run'
   */
 
-  setAttributes(attributes) {
+  setAttributes(attributes?: RunAttributes | null): RunAttributes {
     if (attributes == null) { attributes = {}; }
     return this.attributes = Object.assign({}, attributes);
-  }
     //validateAttributes(@attributes)
+  }
 
-  addAttribute(attribute, value) {
+  addAttribute(attribute: string, value: unknown): unknown {
     return this.attributes[attribute] = value;
-  }
     //validateAttributes(@attributes)
-
-  addAttributes(attributes) {
-    return (() => {
-      const result = [];
-      for (var k in attributes) {
-        var v = attributes[k];
-        result.push(this.attributes[k] = v);
-      }
-      return result;
-    })();
   }
-    //validateAttributes(@attributes)
 
-  removeAttribute(attribute) {
+  addAttributes(attributes: RunAttributes): void {
+    for (const k in attributes) {
+      this.attributes[k] = attributes[k];
+    }
+    //validateAttributes(@attributes)
+  }
+
+  removeAttribute(attribute: string): boolean {
     return delete this.attributes[attribute];
   }
 
-  mergeWithSpan(run) {
+  mergeWithSpan(run: RunSpan): boolean {
     if (shallowObjectEqual(this.attributes, run.attributes)) {
       this.insertString(this.getLength(), run.string);
       return true;
@@ -105,25 +63,10 @@ class RunSpan extends Span {
     }
   }
 
-  toString() {
-    let name;
-    const sortedNames = (() => {
-      const result = [];
-      for (name in this.attributes) {
-        result.push(name);
-      }
-      return result;
-    })();
+  toString(): string {
+    const sortedNames = Object.keys(this.attributes);
     sortedNames.sort();
-    const nameValues = ((() => {
-      const result1 = [];
-      for (name of Array.from(sortedNames)) {         result1.push(`${name}:${JSON.stringify(this.attributes[name])}`);
-      }
-      return result1;
-    })());
+    const nameValues = sortedNames.map(name => `${name}:${JSON.stringify(this.attributes[name])}`);
     return super.toString(nameValues.join('/'));
   }
 }
-RunSpan.initClass();
-
-export { RunSpan };

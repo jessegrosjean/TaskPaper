@@ -1,23 +1,29 @@
-// @ts-nocheck
-/*
- * decaffeinate suggestions:
- * DS101: Remove unnecessary use of Array.from
- * DS102: Remove unnecessary code created because of implicit returns
- * DS205: Consider reworking code to avoid use of IIFEs
- * DS207: Consider shorter variations of null checks
- * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
- */
-import { SpanLeaf } from './span-leaf';
+import { SpanLeaf, SpanInfo } from './span-leaf';
+import type { Span, SpanIndexParent } from './span';
 
-class SpanBranch {
+// A child of a branch node in the span B-tree.
+export type SpanNode = SpanBranch | SpanLeaf;
 
-  constructor(children) {
+interface SpanRemoveRange {
+  spanIndex: number;
+  count: number;
+}
+
+export class SpanBranch implements SpanIndexParent {
+  children: SpanNode[];
+  indexParent: SpanIndexParent | null;
+  spanCount: number;
+  length: number;
+  height: number;
+  isRoot?: boolean;
+
+  constructor(children: SpanNode[]) {
     this.children = children;
     this.indexParent = null;
     let spanCount = 0;
     let length = 0;
     let height = 0;
-    for (var each of Array.from(this.children)) {
+    for (const each of this.children) {
       each.indexParent = this;
       spanCount += each.getSpanCount();
       length += each.getLength();
@@ -28,34 +34,34 @@ class SpanBranch {
     this.height = height;
   }
 
-  clone() {
-    const children = [];
-    for (var each of Array.from(this.children)) {
-      children.push(each.clone());
+  clone(): SpanBranch {
+    const children: SpanNode[] = [];
+    for (const each of this.children) {
+      children.push(each.clone() as SpanNode);
     }
-    return new this.constructor(children);
+    return new (this.constructor as new (children: SpanNode[]) => this)(children);
   }
 
   /*
   Section: Characters
   */
 
-  getLength() {
+  getLength(): number {
     return this.length;
   }
 
-  getString() {
-    const strings = [];
-    for (var each of Array.from(this.children)) {
+  getString(): string {
+    const strings: string[] = [];
+    for (const each of this.children) {
       strings.push(each.getString());
     }
     return strings.join('');
   }
 
-  getLocation(child) {
+  getLocation(child?: SpanNode): number {
     let length = (this.indexParent != null ? this.indexParent.getLocation(this) : undefined) || 0;
     if (child) {
-      for (var each of Array.from(this.children)) {
+      for (const each of this.children) {
         if (each === child) {
           break;
         }
@@ -65,12 +71,12 @@ class SpanBranch {
     return length;
   }
 
-  getSpanInfoAtLocation(location, spanIndex, spanLocation, spanYOffset) {
+  getSpanInfoAtLocation(location: number, spanIndex?: number | null, spanLocation?: number | null, spanYOffset?: number | null): SpanInfo | undefined {
     if (spanIndex == null) { spanIndex = 0; }
     if (spanLocation == null) { spanLocation = 0; }
     if (spanYOffset == null) { spanYOffset = 0; }
-    for (var each of Array.from(this.children)) {
-      var childLength = each.getLength();
+    for (const each of this.children) {
+      const childLength = each.getLength();
       if (location > childLength) {
         location -= childLength;
         spanIndex += each.getSpanCount();
@@ -80,20 +86,21 @@ class SpanBranch {
         return each.getSpanInfoAtLocation(location, spanIndex, spanLocation, spanYOffset);
       }
     }
+    return undefined;
   }
 
   /*
   Section: Y-Offset
   */
 
-  getHeight() {
+  getHeight(): number {
     return this.height;
   }
 
-  getYOffset(child) {
+  getYOffset(child?: SpanNode): number {
     let yOffset = (this.indexParent != null ? this.indexParent.getYOffset(this) : undefined) || 0;
     if (child) {
-      for (var each of Array.from(this.children)) {
+      for (const each of this.children) {
         if (each === child) {
           break;
         }
@@ -103,14 +110,14 @@ class SpanBranch {
     return yOffset;
   }
 
-  getSpanInfoAtYOffset(yOffset, spanIndex, spanLocation, spanYOffset) {
+  getSpanInfoAtYOffset(yOffset: number, spanIndex?: number | null, spanLocation?: number | null, spanYOffset?: number | null): SpanInfo | undefined {
     if (spanIndex == null) { spanIndex = 0; }
     if (spanLocation == null) { spanLocation = 0; }
     if (spanYOffset == null) { spanYOffset = 0; }
     const overshoot = Math.max(0, yOffset - this.height);
     yOffset = Math.min(yOffset, this.height);
-    for (var each of Array.from(this.children)) {
-      var childHeight = each.getHeight();
+    for (const each of this.children) {
+      const childHeight = each.getHeight();
       if (yOffset > childHeight) {
         yOffset -= childHeight;
         spanIndex += each.getSpanCount();
@@ -120,31 +127,33 @@ class SpanBranch {
         return each.getSpanInfoAtYOffset(yOffset + overshoot, spanIndex, spanLocation, spanYOffset);
       }
     }
+    return undefined;
   }
 
   /*
   Section: Spans
   */
 
-  getSpanCount() {
+  getSpanCount(): number {
     return this.spanCount;
   }
 
-  getSpan(index) {
-    for (var each of Array.from(this.children)) {
-      var childSpanCount = each.getSpanCount();
+  getSpan(index: number): Span | undefined {
+    for (const each of this.children) {
+      const childSpanCount = each.getSpanCount();
       if (index >= childSpanCount) {
         index -= childSpanCount;
       } else {
         return each.getSpan(index);
       }
     }
+    return undefined;
   }
 
-  getSpanIndex(child) {
+  getSpanIndex(child?: SpanNode): number {
     let index = (this.indexParent != null ? this.indexParent.getSpanIndex(this) : undefined) || 0;
     if (child) {
-      for (var each of Array.from(this.children)) {
+      for (const each of this.children) {
         if (each === child) {
           break;
         }
@@ -154,20 +163,20 @@ class SpanBranch {
     return index;
   }
 
-  getSpans(start, count) {
+  getSpans(start?: number | null, count?: number | null): Span[] {
     if (start == null) { start = 0; }
     if (count == null) { count = this.getSpanCount() - start; }
 
-    const spans = [];
-    this.iterateSpans(start, count, span => spans.push(span));
+    const spans: Span[] = [];
+    this.iterateSpans(start, count, span => { spans.push(span); });
     return spans;
   }
 
-  iterateSpans(spanIndex, count, operation) {
-    for (var child of Array.from(this.children)) {
-      var childSpanCount = child.getSpanCount();
+  iterateSpans(spanIndex: number, count: number, operation: (span: Span) => boolean | void): false | undefined {
+    for (const child of this.children) {
+      const childSpanCount = child.getSpanCount();
       if (spanIndex < childSpanCount) {
-        var used = Math.min(count, childSpanCount - spanIndex);
+        const used = Math.min(count, childSpanCount - spanIndex);
         if (child.iterateSpans(spanIndex, used, operation) === false) {
           return false;
         }
@@ -179,52 +188,49 @@ class SpanBranch {
         spanIndex -= childSpanCount;
       }
     }
+    return undefined;
   }
 
-  insertSpans(spanIndex, spans) {
+  insertSpans(spanIndex: number, spans: Span[]): void {
     this.spanCount += spans.length;
 
-    for (var each of Array.from(spans)) {
+    for (const each of spans) {
       this.length += each.getLength();
       this.height += each.getHeight();
     }
 
-    return (() => {
-      const result = [];
-      for (let i = 0; i < this.children.length; i++) {
-        var child = this.children[i];
-        var childSpanCount = child.getSpanCount();
-        if (spanIndex <= childSpanCount) {
-          child.insertSpans(spanIndex, spans);
-          if (child instanceof SpanLeaf && (child.children.length > 50)) {
-            while (child.children.length > 50) {
-              var spilled = child.children.splice(child.children.length - 25, 25);
-              var newleaf = new SpanLeaf(spilled);
-              child.length -= newleaf.length;
-              child.height -= newleaf.height;
-              this.children.splice(i + 1, 0, newleaf);
-              newleaf.indexParent = this;
-            }
-            this.maybeSpill();
+    for (let i = 0; i < this.children.length; i++) {
+      const child = this.children[i];
+      const childSpanCount = child.getSpanCount();
+      if (spanIndex <= childSpanCount) {
+        child.insertSpans(spanIndex, spans);
+        if (child instanceof SpanLeaf && (child.children.length > 50)) {
+          while (child.children.length > 50) {
+            const spilled = child.children.splice(child.children.length - 25, 25);
+            const newleaf = new SpanLeaf(spilled);
+            child.length -= newleaf.length;
+            child.height -= newleaf.height;
+            this.children.splice(i + 1, 0, newleaf);
+            newleaf.indexParent = this;
           }
-          break;
+          this.maybeSpill();
         }
-        result.push(spanIndex -= childSpanCount);
+        break;
       }
-      return result;
-    })();
+      spanIndex -= childSpanCount;
+    }
   }
 
-  removeSpans(spanIndex, removeCount) {
-    let child;
+  removeSpans(spanIndex: number, removeCount: number): void {
+    let child: SpanNode | undefined;
     this.spanCount -= removeCount;
     let i = 0;
     while ((child = this.children[i])) {
-      var childSpanCount = child.getSpanCount();
+      const childSpanCount = child.getSpanCount();
       if (spanIndex < childSpanCount) {
-        var childDeleteCount = Math.min(removeCount, childSpanCount - spanIndex);
-        var childOldLength = child.getLength();
-        var childOldHeight = child.getHeight();
+        const childDeleteCount = Math.min(removeCount, childSpanCount - spanIndex);
+        const childOldLength = child.getLength();
+        const childOldHeight = child.getHeight();
         child.removeSpans(spanIndex, childDeleteCount);
         this.length -= (childOldLength - child.getLength());
         this.height -= (childOldHeight - child.getHeight());
@@ -241,84 +247,85 @@ class SpanBranch {
       }
       i++;
     }
-    return this.maybeCollapse(removeCount);
+    this.maybeCollapse(removeCount);
   }
 
-  mergeSpans(spanIndex, count) {
+  mergeSpans(spanIndex: number, count: number): void {
     // Never called? I guess could be called later by attributed string
     // implemention to merge duplicate attribute runs
-    const prev = null;
+    // NOTE: the original CoffeeScript had `spanIndex: removeStart count: 0`
+    // (a missing comma turned removeStart into a call — a TypeError if this
+    // ever ran); written here with the evident intent.
+    const prev: Span | null = null;
     let removeStart = spanIndex;
-    const removeRanges = [];
-    let removeRange = null;
+    const removeRanges: SpanRemoveRange[] = [];
+    let removeRange: SpanRemoveRange | null = null;
     this.iterateSpans(spanIndex, count, function(each) {
-      if (prev != null ? prev.mergeWithSpan(each) : undefined) {
+      if (prev != null ? (prev as Span).mergeWithSpan(each) : undefined) {
         if (!removeRange) {
-          removeRange = {spanIndex: removeStart({count: 0})};
+          removeRange = { spanIndex: removeStart, count: 0 };
           removeRanges.push(removeRange);
         }
-        return removeRange.count++;
+        removeRange.count++;
       } else {
         removeRange = null;
-        return removeStart++;
+        removeStart++;
       }
     });
-    return (() => {
-      const result = [];
-      for (var each of Array.from(removeRanges)) {
-        result.push(this.removeSpans(each.spanIndex, each.count));
-      }
-      return result;
-    })();
+    for (const each of removeRanges) {
+      this.removeSpans(each.spanIndex, each.count);
+    }
   }
 
   /*
   Section: Tree Balance
   */
 
-  maybeSpill() {
+  maybeSpill(): void {
     if (this.children.length <= 10) {
       return;
     }
 
-    let current = this;
+    // current is genuinely rebound while walking down into the copied root.
+    // eslint-disable-next-line @typescript-eslint/no-this-alias
+    let current: SpanBranch = this;
     while (current.children.length > 10) {
-      var spilled = current.children.splice(current.children.length - 5, 5);
-      var sibling = new SpanBranch(spilled);
+      const spilled = current.children.splice(current.children.length - 5, 5);
+      const sibling = new SpanBranch(spilled);
       if (current.indexParent) {
         current.spanCount -= sibling.spanCount;
         current.length -= sibling.length;
         current.height -= sibling.height;
-        var index = current.indexParent.children.indexOf(current);
-        current.indexParent.children.splice(index + 1, 0, sibling);
+        const parent = current.indexParent as SpanBranch;
+        const index = parent.children.indexOf(current);
+        parent.children.splice(index + 1, 0, sibling);
       } else {
-        var copy = new SpanBranch(current.children);
+        const copy = new SpanBranch(current.children);
         copy.indexParent = current;
         current.children = [copy, sibling];
         current = copy;
       }
       sibling.indexParent = current.indexParent;
     }
-    return current.indexParent.maybeSpill();
+    (current.indexParent as SpanBranch).maybeSpill();
   }
 
-  maybeCollapse(removeCount) {
+  maybeCollapse(removeCount: number): void {
     if ((this.spanCount - removeCount) > 25) {
       return;
     }
 
     if ((this.children.length > 1) || !(this.children[0] instanceof SpanLeaf)) {
-      const spans = [];
+      const spans: Span[] = [];
       this.collapse(spans);
       this.children = [new SpanLeaf(spans)];
-      return this.children[0].indexParent = this;
+      this.children[0].indexParent = this;
     }
   }
 
-  collapse(spans) {
-    return Array.from(this.children).map((each) =>
-      each.collapse(spans));
+  collapse(spans: Span[]): void {
+    for (const each of this.children) {
+      each.collapse(spans);
+    }
   }
 }
-
-export { SpanBranch };
