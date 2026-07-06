@@ -1,3 +1,4 @@
+// @ts-nocheck
 const BirchOutline = require('birch-outline');
 const Preferences = require('./preferences');
 const Commands = require('./commands');

@@ -1,3 +1,4 @@
+// @ts-nocheck
 const { Outline, ItemSerializer } = require('birch-outline');
 
 module.exports = {

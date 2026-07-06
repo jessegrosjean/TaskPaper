@@ -1,3 +1,8 @@
+// @ts-nocheck
+// module.exports becomes the `bircheditor` global in the esbuild IIFE
+// bundle (a CommonJS entry's exports object is exposed as the global, same
+// shape webpack produced). Swift reads these exact property names via
+// jsBirchExports.forProperty(...) — keep them stable.
 const { Outline, Item, Mutation, ItemPath, DateTime } = require('birch-outline');
 const configurationOutlines = require('./configuration-outlines');
 const OutlineSidebar = require('./outline-sidebar');

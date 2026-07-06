@@ -1,19 +1,19 @@
 #!/bin/bash
 
-# Keeps the shipped JS bundles in sync with their CoffeeScript sources.
+# Keeps the shipped JS bundles in sync with their TypeScript sources.
 #
 # The committed files BirchOutline/BirchOutline.swift/Dependencies/birchoutline.js and
 # BirchEditor/BirchEditor.swift/Dependencies/bircheditor.js are the canonical build
 # inputs — a fresh clone builds the app from them with no JS toolchain installed.
 # Next to each bundle lives a committed .sha256 manifest recording (a) a hash of the
-# bundle's inputs (src/**, gulp/webpack config, package.json, package-lock.json) and
-# (b) a hash of the bundle itself.
+# bundle's inputs (src/**, tsconfig/esbuild config, package.json, package-lock.json)
+# and (b) a hash of the bundle itself.
 #
 # When manifests match, this script is a no-op (no Node required). When sources have
-# changed, it rebuilds with gulp (Node v11.15.0 — the gulp 3 toolchain does not run on
-# newer Node), refreshes the bundles and manifests, and tells you to commit them
-# together with the source changes. If a rebuild is needed but impossible or fails,
-# the Xcode build fails loudly instead of silently shipping stale bundles.
+# changed, it rebuilds with `npm run dist` (typecheck + specs + esbuild bundle, Node
+# >= 20), refreshes the bundles and manifests, and tells you to commit them together
+# with the source changes. If a rebuild is needed but impossible or fails, the Xcode
+# build fails loudly instead of silently shipping stale bundles.
 
 set -euo pipefail
 
@@ -29,7 +29,7 @@ EDITOR_DEP="$ROOT/BirchEditor/BirchEditor.swift/Dependencies/bircheditor.js"
 OUTLINE_MANIFEST="$OUTLINE_DEP.sha256"
 EDITOR_MANIFEST="$EDITOR_DEP.sha256"
 
-REBUILD_HINT="rebuild with: nvm use v11.15.0 && ./javascript.sh, then commit the updated Dependencies/*.js and *.sha256 files"
+REBUILD_HINT="rebuild with: ./javascript.sh (Node >= 20 on PATH or installed via nvm), then commit the updated Dependencies/*.js and *.sha256 files"
 
 fail() {
     echo "error: $1" >&2
@@ -40,16 +40,17 @@ file_hash() {
     shasum -a 256 "$1" | cut -d' ' -f1
 }
 
+# Files (relative to a package root) that determine that package's bundle bytes,
+# beyond src/**.
+CONFIG_INPUTS="tsconfig.json esbuild.config.mjs esbuild.process-shim.mjs package.json package-lock.json"
+
 # Hash of everything that determines a package's bundle bytes.
 inputs_hash() {
     (
         cd "$1"
         {
             find src -type f ! -name .DS_Store | sort
-            echo gulpfile.coffee
-            echo webpack.config.coffee
-            echo package.json
-            echo package-lock.json
+            printf '%s\n' $CONFIG_INPUTS
         } | xargs shasum -a 256 | shasum -a 256 | cut -d' ' -f1
     )
 }
@@ -66,45 +67,51 @@ write_manifest() {
     printf 'inputs %s\nbundle %s\n' "$inputs" "$(file_hash "$bundle")" > "$manifest"
 }
 
-# True when min/<bundle> exists and no input is newer (e.g. `npm run start` gulp-watch
-# already rebuilt it) — then we can skip gulp and just copy.
+# True when min/<bundle> exists and no input is newer (e.g. `npm run start`
+# esbuild-watch already rebuilt it) — then we can skip the build and just copy.
 min_is_fresh() {
     local pkg="$1" out="$2"
     shift 2
     [ -f "$pkg/min/$out" ] || return 1
-    [ -z "$(cd "$pkg" && find src gulpfile.coffee webpack.config.coffee package.json package-lock.json "$@" -newer "min/$out" -print -quit)" ]
+    [ -z "$(cd "$pkg" && find src $CONFIG_INPUTS "$@" -newer "min/$out" -print -quit)" ]
 }
 
 ensure_toolchain() {
-    local nvm_bin="$HOME/.nvm/versions/node/v11.15.0/bin"
-    if [ -x "$nvm_bin/node" ]; then
-        export PATH="$nvm_bin:$PATH"
+    # Accept any Node >= 20 already on PATH; otherwise probe nvm installs.
+    local major
+    major="$(node -v 2>/dev/null | sed -n 's/^v\([0-9]*\).*/\1/p' || true)"
+    if [ -z "$major" ] || [ "$major" -lt 20 ]; then
+        local nvm_bin
+        nvm_bin="$(ls -d "$HOME"/.nvm/versions/node/v2[0-9]*/bin 2>/dev/null | sort -V | tail -1 || true)"
+        if [ -n "$nvm_bin" ] && [ -x "$nvm_bin/node" ]; then
+            export PATH="$nvm_bin:$PATH"
+        fi
     fi
-    case "$(node -v 2>/dev/null || true)" in
-        v11.*) ;;
-        *) fail "JS sources changed but Node v11.15.0 was not found (the gulp 3 toolchain requires it). Install with: nvm install v11.15.0 — then $REBUILD_HINT" ;;
-    esac
+    major="$(node -v 2>/dev/null | sed -n 's/^v\([0-9]*\).*/\1/p' || true)"
+    if [ -z "$major" ] || [ "$major" -lt 20 ]; then
+        fail "JS sources changed but Node >= 20 was not found. Install with: nvm install 24 — then $REBUILD_HINT"
+    fi
     for pkg in "$OUTLINE_PKG" "$EDITOR_PKG"; do
-        [ -f "$pkg/node_modules/gulp/bin/gulp.js" ] || fail "JS sources changed but $pkg/node_modules is missing. Run: cd $pkg && npm install (with Node v11.15.0), then $REBUILD_HINT"
+        [ -d "$pkg/node_modules/esbuild" ] || fail "JS sources changed but $pkg/node_modules is missing. Run: cd $pkg && npm install, then $REBUILD_HINT"
     done
 }
 
 STAMP="$(mktemp)"
 trap 'rm -f "$STAMP"' EXIT
 
-gulp_prepublish() {
+npm_dist() {
     echo "Rebuilding JS bundle in $1 ..."
     ensure_toolchain
-    (cd "$1" && ./node_modules/gulp/bin/gulp.js prepublish) || fail "gulp prepublish failed in $1 — fix the JS build, then $REBUILD_HINT"
+    (cd "$1" && npm run dist) || fail "npm run dist failed in $1 — fix the JS build/tests, then $REBUILD_HINT"
 }
 
-# gulp 3 swallows CoffeeScript compile errors and doesn't await webpack, so verify the
-# output actually got (re)written rather than trusting gulp's exit status.
+# Belt and braces: verify the output actually got (re)written rather than trusting
+# exit status alone.
 verify_min() {
     local f="$1"
-    [ -f "$f" ] || fail "$f was not produced by gulp prepublish — fix the JS build, then $REBUILD_HINT"
+    [ -f "$f" ] || fail "$f was not produced by npm run dist — fix the JS build, then $REBUILD_HINT"
     [ "$(stat -f %z "$f")" -gt 100000 ] || fail "$f is suspiciously small — the JS build likely failed; fix it, then $REBUILD_HINT"
-    [ "$f" -nt "$STAMP" ] || fail "$f was not regenerated by gulp prepublish (a CoffeeScript error may have been swallowed) — fix the JS build, then $REBUILD_HINT"
+    [ "$f" -nt "$STAMP" ] || fail "$f was not regenerated by npm run dist — fix the JS build, then $REBUILD_HINT"
 }
 
 update_bundle() {
@@ -127,20 +134,18 @@ fi
 
 if [ "$outline_ok" -ne 0 ]; then
     if ! min_is_fresh "$OUTLINE_PKG" birchoutline.js; then
-        gulp_prepublish "$OUTLINE_PKG"
+        npm_dist "$OUTLINE_PKG"
         verify_min "$OUTLINE_PKG/min/birchoutline.js"
     fi
     update_bundle "$OUTLINE_PKG/min/birchoutline.js" "$OUTLINE_DEP" "$OUTLINE_MANIFEST" "$OUTLINE_INPUTS"
 fi
 
 if [ "$editor_ok" -ne 0 ]; then
-    # The editor's webpack resolves birch-outline through its gitignored lib/ output,
-    # which must exist and be current before the editor bundle can build.
-    if [ ! -f "$OUTLINE_PKG/lib/index.js" ] || ! min_is_fresh "$OUTLINE_PKG" birchoutline.js; then
-        gulp_prepublish "$OUTLINE_PKG"
-    fi
+    # The editor's esbuild resolves birch-outline straight from its src/, so no
+    # outline prebuild is needed — but a stale editor bundle must still pick up
+    # outline src changes (they're bundled in).
     if ! min_is_fresh "$EDITOR_PKG" bircheditor.js "$OUTLINE_PKG/src"; then
-        gulp_prepublish "$EDITOR_PKG"
+        npm_dist "$EDITOR_PKG"
         verify_min "$EDITOR_PKG/min/bircheditor.js"
     fi
     update_bundle "$EDITOR_PKG/min/bircheditor.js" "$EDITOR_DEP" "$EDITOR_MANIFEST" "$EDITOR_INPUTS"
