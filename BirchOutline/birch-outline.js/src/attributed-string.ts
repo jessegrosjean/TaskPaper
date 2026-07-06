@@ -334,5 +334,20 @@ AttributedString.LineSeparatorCharacter = '\u2028';
 
 module.exports = AttributedString;
 
-require('./attributed-string-from-bml');
-require('./attributed-string-to-bml');
+// BML conversion members live in sibling modules (which require this one —
+// a cycle). They export plain functions and never touch AttributedString at
+// module evaluation time; the delegation here runs after this module's
+// export is complete, so the cycle stays safe under both CJS and ESM.
+const fromBML = require('./attributed-string-from-bml');
+const toBML = require('./attributed-string-to-bml');
+
+AttributedString.prototype.toInlineBMLString = function() {
+  return toBML.toInlineBMLString(this);
+};
+AttributedString.prototype.toInlineBMLInContainer = function(container) {
+  return toBML.toInlineBMLInContainer(this, container);
+};
+AttributedString.fromInlineBMLString = fromBML.fromInlineBMLString;
+AttributedString.fromInlineBML = fromBML.fromInlineBML;
+AttributedString.validateInlineBML = fromBML.validateInlineBML;
+AttributedString.inlineBMLToText = fromBML.inlineBMLToText;

@@ -6,6 +6,10 @@
  * DS205: Consider reworking code to avoid use of IIFEs
  * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
  */
+// Named-function module: AttributedString installs these as its
+// fromInlineBML* statics (see the delegation block at the bottom of
+// attributed-string.ts). This file must not touch AttributedString at module
+// evaluation time — it participates in a require cycle with it.
 const AttributedString = require('./attributed-string');
 const bmlTags = require('./attributed-string-bml-tags');
 const ItemSerializer = require('./item-serializer');
@@ -20,13 +24,13 @@ const htmlparser = {
 const { assert } = require('./util');
 const dom = require('./dom');
 
-AttributedString.fromInlineBMLString = function(inlineBMLString) {
+function fromInlineBMLString(inlineBMLString) {
   let result = null;
   const handler = new htmlparser.DomHandler((error, dom) => {
     if (error) {
       return console.log(error);
     } else {
-      return result = this.fromInlineBML(dom);
+      return result = fromInlineBML(dom);
     }
   });
   const parser = new htmlparser.Parser(handler, {
@@ -37,9 +41,9 @@ AttributedString.fromInlineBMLString = function(inlineBMLString) {
   parser.write(inlineBMLString);
   parser.done();
   return result;
-};
+}
 
-AttributedString.fromInlineBML = function(domArray) {
+function fromInlineBML(domArray) {
   if (domArray.length === 0) {
     new AttributedString();
   }
@@ -52,9 +56,9 @@ AttributedString.fromInlineBML = function(domArray) {
     }
     return attributedString;
   }
-};
+}
 
-AttributedString.validateInlineBML = function(inlineBMLContainer) {
+function validateInlineBML(inlineBMLContainer) {
   const end = dom.nodeNextBranch(inlineBMLContainer);
   let each = dom.nextNode(inlineBMLContainer);
   return (() => {
@@ -68,7 +72,7 @@ AttributedString.validateInlineBML = function(inlineBMLContainer) {
     }
     return result;
   })();
-};
+}
 
 var addDOMNodeToAttributedString = function(node, attributedString) {
   const {
@@ -103,7 +107,7 @@ var addDOMNodeToAttributedString = function(node, attributedString) {
   }
 };
 
-AttributedString.inlineBMLToText = function(inlineBMLContainer) {
+function inlineBMLToText(inlineBMLContainer) {
   if (inlineBMLContainer) {
     const end = dom.nodeNextBranch(inlineBMLContainer);
     let each = dom.nextNode(inlineBMLContainer);
@@ -131,6 +135,11 @@ AttributedString.inlineBMLToText = function(inlineBMLContainer) {
   } else {
     return '';
   }
-};
+}
 
-module.exports = AttributedString;
+module.exports = {
+  fromInlineBMLString,
+  fromInlineBML,
+  validateInlineBML,
+  inlineBMLToText
+};

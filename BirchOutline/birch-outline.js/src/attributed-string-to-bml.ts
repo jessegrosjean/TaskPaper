@@ -5,33 +5,37 @@
  * DS102: Remove unnecessary code created because of implicit returns
  * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
  */
+// Named-function module: AttributedString installs these as its
+// toInlineBML* members (see the delegation block at the bottom of
+// attributed-string.ts). This file must not touch AttributedString at module
+// evaluation time — it participates in a require cycle with it.
 const AttributedString = require('./attributed-string');
 const bmlTags = require('./attributed-string-bml-tags');
 const ElementType = require('domelementtype');
 const _ = require('underscore-plus');
 const dom = require('./dom');
 
-AttributedString.prototype.toInlineBMLString = function() {
+function toInlineBMLString(attributedString) {
   const p = dom.createElement('p');
-  this.toInlineBMLInContainer(p);
+  toInlineBMLInContainer(attributedString, p);
   return dom.getInnerHTML(p, {
     decodeEntities: true,
     lowerCaseTags: true,
     xmlMode: true
   }
   );
-};
+}
 
-AttributedString.prototype.toInlineBMLInContainer = function(container) {
-  const nodeRanges = calculateInitialNodeRanges(this);
+function toInlineBMLInContainer(attributedString, container) {
+  const nodeRanges = calculateInitialNodeRanges(attributedString);
   const nodeRangeStack = [{
     start: 0,
-    end: this.getLength(),
+    end: attributedString.getLength(),
     node: container
   }
   ];
   return buildFragmentFromNodeRanges(nodeRanges, nodeRangeStack);
-};
+}
 
 var calculateInitialNodeRanges = function(attributedString) {
   // For each attribute run create element nodes for each attribute and text node
@@ -191,4 +195,7 @@ var buildFragmentFromNodeRanges = function(nodeRanges, nodeRangeStack) {
   return nodeRangeStack[0].node;
 };
 
-module.exports = AttributedString;
+module.exports = {
+  toInlineBMLString,
+  toInlineBMLInContainer
+};
