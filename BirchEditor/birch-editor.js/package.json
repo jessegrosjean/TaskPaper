@@ -48,7 +48,7 @@
     "typecheck": "tsc --noEmit",
     "test": "mocha",
     "bundle": "node esbuild.config.mjs",
-    "dist": "npm run typecheck && npm test && npm run bundle",
+    "dist": "npm run typecheck && npm run lint && npm test && npm run bundle",
     "start": "node esbuild.config.mjs --watch",
     "lint": "eslint ."
   },

@@ -42,7 +42,7 @@
     "typecheck": "tsc --noEmit",
     "test": "mocha",
     "bundle": "node esbuild.config.mjs",
-    "dist": "npm run typecheck && npm test && npm run bundle",
+    "dist": "npm run typecheck && npm run lint && npm test && npm run bundle",
     "start": "node esbuild.config.mjs --watch",
     "peg": "peggy --cache --allowed-start-rules DateTimeExpression,Time,Duration --format commonjs -o src/date-time-parser.js src/date-time-parser.pegjs && peggy --cache --allowed-start-rules ItemPathExpression,StringValue --format commonjs -o src/item-path-parser.js src/item-path-parser.pegjs",
     "lint": "eslint ."

@@ -11,6 +11,7 @@ export default tseslint.config(
       'src/item-path-parser.js',
       'esbuild.config.mjs',
       'esbuild.process-shim.mjs',
+      '.mocharc.cjs',
     ],
   },
   js.configs.recommended,
