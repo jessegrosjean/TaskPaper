@@ -37,7 +37,7 @@ module.exports = (type) ->
   outline.changeCount = 0
   outline.undoManager.removeAllActions()
 
-  {} =
+  {
       outline: outline
       root: outline.root
       one: outline.getItemForID('1')
@@ -46,3 +46,4 @@ module.exports = (type) ->
       four: outline.getItemForID('4')
       five: outline.getItemForID('5')
       six: outline.getItemForID('6')
+  }

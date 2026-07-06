@@ -571,9 +571,10 @@ class ItemBuffer extends LineBuffer
 
     itemSpan = @getItemSpanForItem(item)
     if itemSpan
-      {} =
+      {
         location: itemSpan.getLocation()
         length: itemSpan.getLength() - 1 # trim trailing \n
+      }
     else
       null
 
@@ -586,9 +587,10 @@ class ItemBuffer extends LineBuffer
       endItemSpan = @getItemSpanForItem(@getLastDisplayedDescendantOrSelf(item))
       start = startItemSpan.getLocation()
       end = endItemSpan.getLocation() + endItemSpan.getLength()
-      {} =
+      {
         location: start
         length: end - start
+      }
     else
       null
 
@@ -608,12 +610,14 @@ class ItemBuffer extends LineBuffer
         while each and @getDisplayedSelfOrAncestor(each)
           item = each
           each = each.nextItem
-        return {} =
+        return {
           item: item
           offset: item.bodyString.length + 1
-    {} =
+        }
+    {
       item: spanInfo?.span.item
       offset: spanInfo?.location
+    }
 
   getLocationForItemOffset: (item, offset) ->
     visibleItem = item

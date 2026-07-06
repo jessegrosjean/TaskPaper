@@ -3,7 +3,6 @@
   "version": "0.1.0",
   "description": "Edit buffer for birch-outline models",
   "main": "lib/index",
-  "atomTestRunner": "./spec/atomTestRunner",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/jessegrosjean/birch-editor.git"

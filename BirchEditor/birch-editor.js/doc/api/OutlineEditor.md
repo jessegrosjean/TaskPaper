@@ -9,9 +9,7 @@
     });
   </script>
   <h1>OutlineEditor</h1>
-  <p>Maps an <a class='reference' href='Outline.html'>
-  <code>Outline</code>
-</a> into an editable text buffer.</p>
+  <p>Maps an {Outline} into an editable text buffer.</p>
 <p>The outline editor maintains the hoisted item, folded items, filter path,
 and selected items. It uses this state to determine which items are
 displayed and selected in the text buffer. </p>
@@ -50,9 +48,7 @@ displayed and selected in the text buffer. </p>
 </a> of all <a class='reference' href='OutlineEditor.html'>
   <code>OutlineEditor</code>
 </a>s associated with the given
-<a class='reference' href='Outline.html'>
-  <code>Outline</code>
-</a>.</p>
+{Outline}.</p>
   <table class='parameter table table-condensed'>
   <col style='width:25%'>
   <col style='width:75%'>
@@ -65,9 +61,7 @@ displayed and selected in the text buffer. </p>
   <tbody>
     <tr>
   <th><code>outline</code></th>
-  <td>Edited <a class='reference' href='Outline.html'>
-  <code>Outline</code>
-</a>.</td>
+  <td>Edited {Outline}.</td>
 </tr>
   </tbody>
 </table>
@@ -79,9 +73,7 @@ displayed and selected in the text buffer. </p>
   <code class='signature'>::outline</code>
 </dt>
 <dd class='property-def m-t-md m-b-md'>
-  <p><a class='reference' href='Outline.html'>
-  <code>Outline</code>
-</a> that is edited. </p>
+  <p>{Outline} that is edited. </p>
 </dd>
 </dl>
 <h2>State</h2>
@@ -139,9 +131,7 @@ children. </p>
   <tbody>
     <tr>
   <th><code>item</code></th>
-  <td><a class='reference' href='Item.html'>
-  <code>Item</code>
-</a> to check.</td>
+  <td>{Item} to check.</td>
 </tr>
   </tbody>
 </table>
@@ -164,9 +154,7 @@ others hidden.</p>
   <tbody>
     <tr>
   <th><code>item</code></th>
-  <td><a class='reference' href='Item.html'>
-  <code>Item</code>
-</a> to check.</td>
+  <td>{Item} to check.</td>
 </tr>
   </tbody>
 </table>
@@ -188,9 +176,7 @@ others hidden.</p>
   <tbody>
     <tr>
   <th><code>item</code></th>
-  <td><a class='reference' href='Item.html'>
-  <code>Item</code>
-</a> to check.</td>
+  <td>{Item} to check.</td>
 </tr>
   </tbody>
 </table>
@@ -212,9 +198,7 @@ others hidden.</p>
   <tbody>
     <tr>
   <th><code>items</code></th>
-  <td><a class='reference' href='Item.html'>
-  <code>Item</code>
-</a> or <a class='reference' href='https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array'>
+  <td>{Item} or <a class='reference' href='https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array'>
   <code>Array</code>
 </a> of items to expand.</td>
 </tr>
@@ -238,9 +222,7 @@ others hidden.</p>
   <tbody>
     <tr>
   <th><code>items</code></th>
-  <td><a class='reference' href='Item.html'>
-  <code>Item</code>
-</a> or <a class='reference' href='https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array'>
+  <td>{Item} or <a class='reference' href='https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array'>
   <code>Array</code>
 </a> of items to collapse.</td>
 </tr>
@@ -256,33 +238,25 @@ others hidden.</p>
 <dd class='property-def m-t-md m-b-md'>
   <p><a class='reference' href='https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array'>
   <code>Array</code>
-</a> of visible <a class='reference' href='Item.html'>
-  <code>Item</code>
-</a>s in editor (readonly). </p>
+</a> of visible {Item}s in editor (readonly). </p>
 </dd>
 <dt class='property-def' id='instance-firstDisplayedItem'>
   <code class='signature'>::firstDisplayedItem</code>
 </dt>
 <dd class='property-def m-t-md m-b-md'>
-  <p>First displayed <a class='reference' href='Item.html'>
-  <code>Item</code>
-</a> in editor (readonly). </p>
+  <p>First displayed {Item} in editor (readonly). </p>
 </dd>
 <dt class='property-def' id='instance-lastDisplayedItem'>
   <code class='signature'>::lastDisplayedItem</code>
 </dt>
 <dd class='property-def m-t-md m-b-md'>
-  <p>Last displayed <a class='reference' href='Item.html'>
-  <code>Item</code>
-</a> in editor (readonly). </p>
+  <p>Last displayed {Item} in editor (readonly). </p>
 </dd>
   <dt class='method-def' id='instance-isDisplayed'>
   <code class='signature'>::isDisplayed(item)</code>
 </dt>
 <dd class='method-def m-t-md m-b-md'>
-  <p>Determine if an <a class='reference' href='Item.html'>
-  <code>Item</code>
-</a> is displayed in the editor’s text buffer. A
+  <p>Determine if an {Item} is displayed in the editor’s text buffer. A
 displayed item isn’t neccessarily visible because it might be scrolled off
 screen. Displayed means that its body text is present and editable in the
 buffer.</p>
@@ -298,9 +272,7 @@ buffer.</p>
   <tbody>
     <tr>
   <th><code>item</code></th>
-  <td><a class='reference' href='Item.html'>
-  <code>Item</code>
-</a> to test.</td>
+  <td>{Item} to test.</td>
 </tr>
   </tbody>
 </table>
@@ -322,9 +294,7 @@ buffer.</p>
   <code class='signature'>::forceDisplayed(item, showAncestors<sup>?</sup>)</code>
 </dt>
 <dd class='method-def m-t-md m-b-md'>
-  <p>Force the given <a class='reference' href='Item.html'>
-  <code>Item</code>
-</a> to display in the editor’s text buffer,
+  <p>Force the given {Item} to display in the editor’s text buffer,
 expanding ancestors, removing filters, and unhoisting items as needed.</p>
   <table class='parameter table table-condensed'>
   <col style='width:25%'>
@@ -338,9 +308,7 @@ expanding ancestors, removing filters, and unhoisting items as needed.</p>
   <tbody>
     <tr>
   <th><code>item</code></th>
-  <td><a class='reference' href='Item.html'>
-  <code>Item</code>
-</a> to make displayed.</td>
+  <td>{Item} to make displayed.</td>
 </tr>
 <tr>
   <th><code>showAncestors<sup>?</sup></code></th>
@@ -355,9 +323,7 @@ expanding ancestors, removing filters, and unhoisting items as needed.</p>
   <code class='signature'>::forceHidden(item, hideDescendants<sup>?</sup>)</code>
 </dt>
 <dd class='method-def m-t-md m-b-md'>
-  <p>Remove the given <a class='reference' href='Item.html'>
-  <code>Item</code>
-</a>(s) from display in the editor’s text
+  <p>Remove the given {Item}(s) from display in the editor’s text
 buffer, leaving all other items in place.</p>
   <table class='parameter table table-condensed'>
   <col style='width:25%'>
@@ -371,9 +337,7 @@ buffer, leaving all other items in place.</p>
   <tbody>
     <tr>
   <th><code>item</code></th>
-  <td><a class='reference' href='Item.html'>
-  <code>Item</code>
-</a>(s) to hide.</td>
+  <td>{Item}(s) to hide.</td>
 </tr>
 <tr>
   <th><code>hideDescendants<sup>?</sup></code></th>
@@ -400,9 +364,7 @@ buffer, leaving all other items in place.</p>
   <tbody>
     <tr>
   <th><code>item</code></th>
-  <td><a class='reference' href='Item.html'>
-  <code>Item</code>
-</a></td>
+  <td>{Item}</td>
 </tr>
   </tbody>
 </table>
@@ -413,9 +375,7 @@ buffer, leaving all other items in place.</p>
     </tr>
   </thead>
   <tbody>
-    <tr><td>Returns next displayed <a class='reference' href='Item.html'>
-  <code>Item</code>
-</a> relative to given item.
+    <tr><td>Returns next displayed {Item} relative to given item.
 </td></tr>
   </tbody>
 </table>
@@ -436,9 +396,7 @@ buffer, leaving all other items in place.</p>
   <tbody>
     <tr>
   <th><code>item</code></th>
-  <td><a class='reference' href='Item.html'>
-  <code>Item</code>
-</a></td>
+  <td>{Item}</td>
 </tr>
   </tbody>
 </table>
@@ -449,9 +407,7 @@ buffer, leaving all other items in place.</p>
     </tr>
   </thead>
   <tbody>
-    <tr><td>Returns previous displayed <a class='reference' href='Item.html'>
-  <code>Item</code>
-</a> relative to given item.
+    <tr><td>Returns previous displayed {Item} relative to given item.
 </td></tr>
   </tbody>
 </table>
@@ -471,9 +427,7 @@ buffer, leaving all other items in place.</p>
   <code class='signature'>::getItemOffsetForLocation(location)</code>
 </dt>
 <dd class='method-def m-t-md m-b-md'>
-  <p>Translate from a text buffer location to an <a class='reference' href='Item.html'>
-  <code>Item</code>
-</a> offset.</p>
+  <p>Translate from a text buffer location to an {Item} offset.</p>
   <table class='parameter table table-condensed'>
   <col style='width:25%'>
   <col style='width:75%'>
@@ -524,9 +478,7 @@ location.</p>
   <tbody>
     <tr>
   <th><code>item</code></th>
-  <td><a class='reference' href='Item.html'>
-  <code>Item</code>
-</a> to lookup.</td>
+  <td>{Item} to lookup.</td>
 </tr>
 <tr>
   <th><code>offset</code></th>
@@ -647,9 +599,7 @@ location.</p>
   <th><code>items</code></th>
   <td><a class='reference' href='https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array'>
   <code>Array</code>
-</a> of <a class='reference' href='Item.html'>
-  <code>Item</code>
-</a>s to insert.</td>
+</a> of {Item}s to insert.</td>
 </tr>
   </tbody>
 </table>
@@ -699,9 +649,7 @@ location.</p>
   <code class='signature'>::moveSelectionToItems(headItem, headOffset<sup>?</sup>, anchorItem<sup>?</sup>, anchorOffset<sup>?</sup>)</code>
 </dt>
 <dd class='method-def m-t-md m-b-md'>
-  <p>Set selection by <a class='reference' href='Item.html'>
-  <code>Item</code>
-</a>.</p>
+  <p>Set selection by {Item}.</p>
   <table class='parameter table table-condensed'>
   <col style='width:25%'>
   <col style='width:75%'>
@@ -714,9 +662,7 @@ location.</p>
   <tbody>
     <tr>
   <th><code>headItem</code></th>
-  <td>Selection head <a class='reference' href='Item.html'>
-  <code>Item</code>
-</a></td>
+  <td>Selection head {Item}</td>
 </tr>
 <tr>
   <th><code>headOffset<sup>?</sup></code></th>
@@ -724,9 +670,7 @@ location.</p>
 </tr>
 <tr>
   <th><code>anchorItem<sup>?</sup></code></th>
-  <td>Selection anchor <a class='reference' href='Item.html'>
-  <code>Item</code>
-</a></td>
+  <td>Selection anchor {Item}</td>
 </tr>
 <tr>
   <th><code>anchorOffset<sup>?</sup></code></th>
@@ -918,9 +862,7 @@ location.</p>
 </tr>
 <tr>
   <th><code>options</code></th>
-  <td>Serialization options as defined in <a class='reference' href='ItemSerializer.html'>
-  <code>ItemSerializer</code>
-</a>.</td>
+  <td>Serialization options as defined in {ItemSerializer}.</td>
 </tr>
   </tbody>
 </table>

@@ -20,9 +20,7 @@ editor selection changes. Use <a class='reference' href='OutlineEditor.html#inst
   <code>OutlineEditor::moveSelectionToRange</code>
 </a> to change the editor’s selection.</p>
 <p>The selection character offsets are always valid, but in some cases the
-selection endpoint <a class='reference' href='Item.html'>
-  <code>Item</code>
-</a>s maybe be null. For instance if the
+selection endpoint {Item}s maybe be null. For instance if the
 <a class='reference' href='OutlineEditor.html'>
   <code>OutlineEditor</code>
 </a> has hoisted an item that has no children then the character
@@ -97,9 +95,7 @@ at item end boundary. </p>
   <code class='signature'>::startItem</code>
 </dt>
 <dd class='property-def m-t-md m-b-md'>
-  <p>Read-only selection start <a class='reference' href='Item.html'>
-  <code>Item</code>
-</a> (or null) in outline order. </p>
+  <p>Read-only selection start {Item} (or null) in outline order. </p>
 </dd>
 <dt class='property-def' id='instance-startOffset'>
   <code class='signature'>::startOffset</code>
@@ -113,9 +109,7 @@ at item end boundary. </p>
   <code class='signature'>::endItem</code>
 </dt>
 <dd class='property-def m-t-md m-b-md'>
-  <p>Read-only selection endpoint <a class='reference' href='Item.html'>
-  <code>Item</code>
-</a> (or null) in outline order. </p>
+  <p>Read-only selection endpoint {Item} (or null) in outline order. </p>
 </dd>
 <dt class='property-def' id='instance-endOffset'>
   <code class='signature'>::endOffset</code>
@@ -131,9 +125,7 @@ at item end boundary. </p>
 <dd class='property-def m-t-md m-b-md'>
   <p>Read-only <a class='reference' href='https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array'>
   <code>Array</code>
-</a> of <a class='reference' href='Item.html'>
-  <code>Item</code>
-</a>s intersecting the selection. Does not
+</a> of {Item}s intersecting the selection. Does not
 include <a class='reference' href='#instance-endItem'>
   <code>::endItem</code>
 </a> if <a class='reference' href='#instance-endItem'>
@@ -152,9 +144,7 @@ folded and hidden ones, between the start and end items. </p>
 <dd class='property-def m-t-md m-b-md'>
   <p>Read-only <a class='reference' href='https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array'>
   <code>Array</code>
-</a> of displayed <a class='reference' href='Item.html'>
-  <code>Item</code>
-</a>s intersecting the selection.
+</a> of displayed {Item}s intersecting the selection.
 Does not include <a class='reference' href='#instance-endItem'>
   <code>::endItem</code>
 </a> if <a class='reference' href='#instance-endItem'>
@@ -173,9 +163,7 @@ but that are hidden in the editor. </p>
 <dd class='property-def m-t-md m-b-md'>
   <p>Read-only <a class='reference' href='https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array'>
   <code>Array</code>
-</a> of displayed <a class='reference' href='Item.html'>
-  <code>Item</code>
-</a>s intersecting the selection.
+</a> of displayed {Item}s intersecting the selection.
 Does not include <a class='reference' href='#instance-endItem'>
   <code>::endItem</code>
 </a> if <a class='reference' href='#instance-endItem'>

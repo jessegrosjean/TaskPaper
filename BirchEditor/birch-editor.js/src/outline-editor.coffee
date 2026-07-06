@@ -1706,12 +1706,13 @@ class OutlineEditor
           collapsedItems.push(each)
         each = each.nextItem
 
-      {} =
+      {
         hoistedItem: @hoistedItem
         focusedItem: @focusedItem
         itemPathFilter: @itemPathFilter
         collapsedItems: collapsedItems
         displayedItems: @displayedItems
+      }
 
     set: (state) ->
       @maintainScrollPoint =>
