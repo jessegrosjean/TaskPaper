@@ -1,21 +1,20 @@
-// @ts-nocheck
-/*
- * decaffeinate suggestions:
- * DS101: Remove unnecessary use of Array.from
- * DS102: Remove unnecessary code created because of implicit returns
- * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
- */
-// Named-function module: AttributedString installs these as its
-// toInlineBML* members (see the delegation block at the bottom of
-// attributed-string.ts). This file must not touch AttributedString at module
-// evaluation time — it participates in a require cycle with it.
+// Named-function module: AttributedString delegates its toInlineBML*
+// members here. This file must not touch AttributedString at module
+// evaluation time — it participates in an import cycle with it.
 import { AttributedString } from './attributed-string';
 import { bmlTags } from './attributed-string-bml-tags';
 import ElementType from 'domelementtype';
 import _ from 'underscore-plus';
 import * as dom from './dom';
+import type { DomNode } from './dom';
 
-function toInlineBMLString(attributedString) {
+interface NodeRange {
+  start: number;
+  end: number;
+  node: DomNode;
+}
+
+export function toInlineBMLString(attributedString: AttributedString): string {
   const p = dom.createElement('p');
   toInlineBMLInContainer(attributedString, p);
   return dom.getInnerHTML(p, {
@@ -26,7 +25,7 @@ function toInlineBMLString(attributedString) {
   );
 }
 
-function toInlineBMLInContainer(attributedString, container) {
+export function toInlineBMLInContainer(attributedString: AttributedString, container: DomNode): DomNode {
   const nodeRanges = calculateInitialNodeRanges(attributedString);
   const nodeRangeStack = [{
     start: 0,
@@ -37,40 +36,40 @@ function toInlineBMLInContainer(attributedString, container) {
   return buildFragmentFromNodeRanges(nodeRanges, nodeRangeStack);
 }
 
-var calculateInitialNodeRanges = function(attributedString) {
+const calculateInitialNodeRanges = function(attributedString: AttributedString): NodeRange[] {
   // For each attribute run create element nodes for each attribute and text node
   // for the text content. Store node along with range over which is should be
   // applied. Return sorted node ranages.
-  let nodeRanges = [];
+  let nodeRanges: NodeRange[] = [];
 
   if (attributedString.runBuffer) {
-    const tagsToRanges = {};
+    const tagsToRanges: Record<string, NodeRange | undefined> = {};
     let runLocation = 0;
     let runBuffer = 0;
 
-    for (var run of Array.from(attributedString.getRuns())) {
-      for (var attributeName in run.attributes) {
-        var attributeValue = run.attributes[attributeName];
-        var nodeRange = tagsToRanges[attributeName];
+    for (const run of attributedString.getRuns()) {
+      for (const attributeName in run.attributes) {
+        const attributeValue = run.attributes[attributeName];
+        let nodeRange = tagsToRanges[attributeName];
         if (!nodeRange || (nodeRange.end <= runLocation)) {
 
           // Create element for each attribute name in run. If is known bmlTag
           // create element directly. Otherwise create span and add the
           // attribute name/value an attribute on the span.
-          var element;
+          let element: DomNode;
           if (bmlTags[attributeName]) {
             element = dom.createElement(attributeName);
             if (typeof attributeValue === 'string') {
-              element.attribs['value'] = attributeValue;
+              element.attribs!['value'] = attributeValue;
             } else if (_.isObject(attributeValue)) {
-              for (var attrName in attributeValue) {
-                var attrValue = attributeValue[attrName];
-                element.attribs[attrName] = attrValue.toString();
+              const attributeRecord = attributeValue as Record<string, { toString(): string }>;
+              for (const attrName in attributeRecord) {
+                element.attribs![attrName] = attributeRecord[attrName].toString();
               }
             }
           } else {
             element = dom.createElement('span');
-            element.attribs[attributeName] = attributeValue.toString();
+            element.attribs![attributeName] = String(attributeValue);
           }
 
           nodeRange = {
@@ -84,7 +83,7 @@ var calculateInitialNodeRanges = function(attributedString) {
         }
       }
 
-      var text = run.getString();
+      const text = run.getString();
       if ((text !== AttributedString.ObjectReplacementCharacter) && (text !== AttributedString.LineSeparatorCharacter)) {
         nodeRanges.push({
           start: runLocation,
@@ -110,13 +109,13 @@ var calculateInitialNodeRanges = function(attributedString) {
   return nodeRanges;
 };
 
-var seekTagRangeEnd = function(tagName, seekTagAttributes, runBuffer, runLocation, attributedString) {
+const seekTagRangeEnd = function(tagName: string, seekTagAttributes: unknown, runBuffer: number, runLocation: number, attributedString: AttributedString): number {
   const attributeRuns = attributedString.getRuns();
   const end = attributeRuns.length;
-  while (true) {
-    var run = attributeRuns[runBuffer++];
-    var runTagAttributes = run.attributes[tagName];
-    var equalAttributes = (runTagAttributes === seekTagAttributes) || _.isEqual(runTagAttributes, seekTagAttributes);
+  for (;;) {
+    const run = attributeRuns[runBuffer++];
+    const runTagAttributes = run.attributes[tagName];
+    const equalAttributes = (runTagAttributes === seekTagAttributes) || _.isEqual(runTagAttributes, seekTagAttributes);
     if (!equalAttributes) {
       return runLocation;
     } else if (runBuffer === end) {
@@ -126,7 +125,7 @@ var seekTagRangeEnd = function(tagName, seekTagAttributes, runBuffer, runLocatio
   }
 };
 
-var compareNodeRanges = function(a, b) {
+const compareNodeRanges = function(a: NodeRange, b: NodeRange): number {
   if (a.start < b.start) {
     return -1;
   } else if (a.start > b.start) {
@@ -142,8 +141,8 @@ var compareNodeRanges = function(a, b) {
       } else if (bNodeType === ElementType.Text) {
         return -1;
       } else {
-        const aTagName = a.node.name;
-        const bTagName = b.node.name;
+        const aTagName = a.node.name!;
+        const bTagName = b.node.name!;
         if (aTagName < bTagName) {
           return -1;
         } else if (aTagName > bTagName) {
@@ -158,13 +157,13 @@ var compareNodeRanges = function(a, b) {
   }
 };
 
-var buildFragmentFromNodeRanges = function(nodeRanges, nodeRangeStack) {
+const buildFragmentFromNodeRanges = function(nodeRanges: NodeRange[], nodeRangeStack: NodeRange[]): DomNode {
   let i = 0;
   while (i < nodeRanges.length) {
-    var range = nodeRanges[i++];
-    var parentRange = nodeRangeStack.pop();
+    const range = nodeRanges[i++];
+    let parentRange = nodeRangeStack.pop()!;
     while (nodeRangeStack.length && (parentRange.end <= range.start)) {
-      parentRange = nodeRangeStack.pop();
+      parentRange = nodeRangeStack.pop()!;
     }
 
     if (range.end > parentRange.end) {
@@ -172,15 +171,15 @@ var buildFragmentFromNodeRanges = function(nodeRanges, nodeRangeStack) {
       // extends past. Must split this node range into two. Process
       // start part of split here, and insert end part in correct
       // postion (after current parent) to be processed later.
-      var splitStart = range;
-      var splitEnd = {
+      const splitStart = range;
+      const splitEnd = {
         end: splitStart.end,
         start: parentRange.end,
         node: dom.cloneNode(splitStart.node)
       };
       splitStart.end = parentRange.end;
       // Insert splitEnd after current parent in correct location.
-      var j = nodeRanges.indexOf(parentRange);
+      let j = nodeRanges.indexOf(parentRange);
       while (compareNodeRanges(nodeRanges[j], splitEnd) < 0) {
         j++;
       }
@@ -195,7 +194,3 @@ var buildFragmentFromNodeRanges = function(nodeRanges, nodeRangeStack) {
   return nodeRangeStack[0].node;
 };
 
-export {
-  toInlineBMLString,
-  toInlineBMLInContainer
-};

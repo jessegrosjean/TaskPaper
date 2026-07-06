@@ -1,15 +1,6 @@
-// @ts-nocheck
-/*
- * decaffeinate suggestions:
- * DS101: Remove unnecessary use of Array.from
- * DS102: Remove unnecessary code created because of implicit returns
- * DS205: Consider reworking code to avoid use of IIFEs
- * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
- */
-// Named-function module: AttributedString installs these as its
-// fromInlineBML* statics (see the delegation block at the bottom of
-// attributed-string.ts). This file must not touch AttributedString at module
-// evaluation time — it participates in a require cycle with it.
+// Named-function module: AttributedString delegates its fromInlineBML*
+// statics here. This file must not touch AttributedString at module
+// evaluation time — it participates in an import cycle with it.
 import { AttributedString } from './attributed-string';
 import { bmlTags } from './attributed-string-bml-tags';
 import { ItemSerializer } from './item-serializer';
@@ -22,9 +13,10 @@ import DomHandler from 'domhandler';
 const htmlparser = { Parser, DomHandler };
 import { assert } from './util';
 import * as dom from './dom';
+import type { DomNode } from './dom';
 
-function fromInlineBMLString(inlineBMLString) {
-  let result = null;
+export function fromInlineBMLString(inlineBMLString: string): AttributedString | null {
+  let result: AttributedString | null = null;
   const handler = new htmlparser.DomHandler((error, dom) => {
     if (error) {
       return console.log(error);
@@ -42,7 +34,7 @@ function fromInlineBMLString(inlineBMLString) {
   return result;
 }
 
-function fromInlineBML(domArray) {
+export function fromInlineBML(domArray: DomNode[]): AttributedString {
   if (domArray.length === 0) {
     new AttributedString();
   }
@@ -50,49 +42,45 @@ function fromInlineBML(domArray) {
     return new AttributedString(domArray[0].data);
   } else {
     const attributedString = new AttributedString();
-    for (var each of Array.from(domArray)) {
+    for (const each of domArray) {
       addDOMNodeToAttributedString(each, attributedString);
     }
     return attributedString;
   }
 }
 
-function validateInlineBML(inlineBMLContainer) {
+export function validateInlineBML(inlineBMLContainer: DomNode): void {
   const end = dom.nodeNextBranch(inlineBMLContainer);
   let each = dom.nextNode(inlineBMLContainer);
-  return (() => {
-    const result = [];
-    while (each !== end) {
-      var tagName;
-      if (tagName = each.name) {
-        assert(bmlTags[tagName], `Unexpected tagName '${tagName}' in 'P'`);
-      }
-      result.push(each = dom.nextNode(each));
+  while (each !== end) {
+    const tagName = each!.name;
+    if (tagName) {
+      assert(bmlTags[tagName], `Unexpected tagName '${tagName}' in 'P'`);
     }
-    return result;
-  })();
+    each = dom.nextNode(each!);
+  }
 }
 
-var addDOMNodeToAttributedString = function(node, attributedString) {
+const addDOMNodeToAttributedString = function(node: DomNode, attributedString: AttributedString): void {
   const {
     type
   } = node;
 
   if (type === ElementType.Text) {
-    return attributedString.appendText(new AttributedString(ItemSerializer.replaceParagraphBreaks(node.data, '')));
+    return attributedString.appendText(new AttributedString(ItemSerializer.replaceParagraphBreaks(node.data!, '')));
   } else if (type === ElementType.Tag) {
     const tagStart = attributedString.getLength();
-    let each = dom.firstChild(node);
+    let each: DomNode | null | undefined = dom.firstChild(node);
 
     if (each) {
       while (each) {
         addDOMNodeToAttributedString(each, attributedString);
         each = each.next;
       }
-      if (bmlTags[node.name]) {
-        return attributedString.addAttributeInRange(node.name, node.attribs, tagStart, attributedString.getLength() - tagStart);
+      if (bmlTags[node.name!]) {
+        return attributedString.addAttributeInRange(node.name!, node.attribs, tagStart, attributedString.getLength() - tagStart);
       }
-    } else if (bmlTags[node.name]) {
+    } else if (bmlTags[node.name!]) {
       if (node.name === 'br') {
         const lineBreak = new AttributedString(AttributedString.LineSeparatorCharacter);
         lineBreak.addAttributeInRange('br', node.attribs, 0, 1);
@@ -106,21 +94,19 @@ var addDOMNodeToAttributedString = function(node, attributedString) {
   }
 };
 
-function inlineBMLToText(inlineBMLContainer) {
+export function inlineBMLToText(inlineBMLContainer: DomNode | null | undefined): string {
   if (inlineBMLContainer) {
     const end = dom.nodeNextBranch(inlineBMLContainer);
     let each = dom.nextNode(inlineBMLContainer);
-    const text = [];
+    const text: (string | undefined)[] = [];
 
     while (each !== end) {
-      var {
-        type
-      } = each;
+      const { type } = each!;
 
       if (type === ElementType.Text) {
-        text.push(each.data);
-      } else if ((type === ElementType.Tag) && !dom.firstChild(each)) {
-        var tagName = each.name;
+        text.push(each!.data);
+      } else if ((type === ElementType.Tag) && !dom.firstChild(each!)) {
+        const tagName = each!.name;
 
         if (tagName === 'br') {
           text.push(AttributedString.LineSeparatorCharacter);
@@ -128,7 +114,7 @@ function inlineBMLToText(inlineBMLContainer) {
           text.push(AttributedString.ObjectReplacementCharacter);
         }
       }
-      each = dom.nextNode(each);
+      each = dom.nextNode(each!);
     }
     return text.join('');
   } else {
@@ -136,9 +122,3 @@ function inlineBMLToText(inlineBMLContainer) {
   }
 }
 
-export {
-  fromInlineBMLString,
-  fromInlineBML,
-  validateInlineBML,
-  inlineBMLToText
-};

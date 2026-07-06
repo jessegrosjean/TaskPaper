@@ -1,15 +1,14 @@
-// @ts-nocheck
-/*
- * decaffeinate suggestions:
- * DS101: Remove unnecessary use of Array.from
- * DS102: Remove unnecessary code created because of implicit returns
- * DS206: Consider reworking classes to avoid initClass
- * DS207: Consider shorter variations of null checks
- * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
- */
 import { RunBuffer } from './run-buffer';
-import { Emitter } from 'event-kit';
-import _ from 'underscore-plus';
+import type { RunSpan, RunAttributes } from './run-buffer/run-span';
+import type { Range } from './types';
+import type { DomNode } from './dom';
+
+// BML conversion lives in sibling modules (which import this one — a cycle).
+// They export plain functions and never touch AttributedString at module
+// evaluation time; the methods below delegate at call time, so the cycle is
+// safe under ESM live bindings.
+import * as fromBML from './attributed-string-from-bml';
+import * as toBML from './attributed-string-to-bml';
 
 // Public: A container holding both characters and associated attributes.
 //
@@ -26,20 +25,13 @@ import _ from 'underscore-plus';
 //   index += effectiveRange.length;
 // }
 //```
-class AttributedString {
-  static initClass() {
-  
-    /*
-    Section: Characters
-    */
-  
-    // Public: Read-only string
-    this.prototype.string = null;
-  
-    this.prototype.length = null;
-    Object.defineProperty(this.prototype, 'length',
-      {get() { return this.string.length; }});
-  }
+export class AttributedString {
+  static ObjectReplacementCharacter = '\ufffc';
+  static LineSeparatorCharacter = '\u2028';
+
+  // Public: Read-only string
+  string: string;
+  runBuffer?: RunBuffer;
 
   /*
   Section: Creating
@@ -48,19 +40,23 @@ class AttributedString {
   // Public: Create a new AttributedString with the given text.
   //
   // - `text` Text content for the AttributedString.
-  constructor(text) {
+  constructor(text?: string | AttributedString | null) {
     if (text == null) { text = ''; }
     if (text instanceof AttributedString) {
       this.string = text.getString();
-      this.runBuffer = text.runBuffer != null ? text.runBuffer.clone() : undefined;
+      this.runBuffer = text.runBuffer != null ? (text.runBuffer.clone() as RunBuffer) : undefined;
     } else {
       this.string = text;
     }
   }
 
+  get length(): number {
+    return this.string.length;
+  }
+
   // Public: Return a clone of this AttributedString. The attributes are
   // shallow copied.
-  clone(location, length) {
+  clone(location?: number | null, length?: number | null): AttributedString {
     if (location == null) { location = 0; }
     if (length == null) { length = -1; }
     if (length === -1) {
@@ -72,35 +68,35 @@ class AttributedString {
       const clone = new AttributedString(this.string.substr(location, length));
       if (this.runBuffer) {
         const slice = this.runBuffer.sliceSpansToRange(location, length);
-        const insertRuns = [];
-        this.runBuffer.iterateRuns(slice.spanIndex, slice.count, run => insertRuns.push(run.clone()));
+        const insertRuns: RunSpan[] = [];
+        this.runBuffer.iterateRuns(slice.spanIndex, slice.count, run => { insertRuns.push(run.clone()); });
         clone._getRunIndex().replaceSpansFromLocation(0, insertRuns);
       }
       return clone;
     }
   }
 
-  getString() {
+  getString(): string {
     return this.string.toString();
   }
 
-  getLength() {
+  getLength(): number {
     return this.string.length;
   }
 
-  substring(start, end) {
-    return this.string.substring(start, end);
+  substring(start?: number, end?: number): string {
+    return this.string.substring(start!, end);
   }
 
-  substr(start, length) {
+  substr(start: number, length?: number): string {
     return this.string.substr(start, length);
   }
 
-  charAt(position) {
+  charAt(position: number): string {
     return this.string.charAt(position);
   }
 
-  charCodeAt(position) {
+  charCodeAt(position: number): number {
     return this.string.charCodeAt(position);
   }
 
@@ -108,29 +104,29 @@ class AttributedString {
   //
   // - `location` Range start character index.
   // - `length` Range length.
-  deleteRange(location, length) {
+  deleteRange(location: number, length: number): void {
     if (!length) {
       return;
     }
-    return this.replaceRange(location, length, '');
+    this.replaceRange(location, length, '');
   }
 
   // Public: Insert text into the string.
   //
   // - `location` Location to insert at.
   // - `text` text to insert.
-  insertText(location, text) {
+  insertText(location: number, text: string | AttributedString): void {
     if (!text.length) {
       return;
     }
-    return this.replaceRange(location, 0, text);
+    this.replaceRange(location, 0, text);
   }
 
   // Public: Append text to the end of the string.
   //
   // - `text` text to insert.
-  appendText(text) {
-    return this.insertText(this.string.length, text);
+  appendText(text: string | AttributedString): void {
+    this.insertText(this.string.length, text);
   }
 
   // Public: Replace existing text range with new text.
@@ -138,8 +134,9 @@ class AttributedString {
   // - `location` Replace range start character index.
   // - `length` Replace range length.
   // - `text` text to insert.
-  replaceRange(location, length, text) {
-    let insertString, textRunBuffer;
+  replaceRange(location: number, length: number, text: string | AttributedString): void {
+    let insertString: string;
+    let textRunBuffer: RunBuffer | undefined;
     if (length === -1) {
       length = this.getLength() - location;
     }
@@ -164,9 +161,9 @@ class AttributedString {
       if (this.runBuffer) {
         this.setAttributesInRange({}, location, text.length);
       }
-      const insertRuns = [];
-      textRunBuffer.iterateRuns(0, textRunBuffer.getRunCount(), run => insertRuns.push(run.clone()));
-      return this._getRunIndex().replaceSpansFromLocation(location, insertRuns);
+      const insertRuns: RunSpan[] = [];
+      textRunBuffer.iterateRuns(0, textRunBuffer.getRunCount(), run => { insertRuns.push(run.clone()); });
+      this._getRunIndex().replaceSpansFromLocation(location, insertRuns);
     }
   }
 
@@ -174,16 +171,16 @@ class AttributedString {
   Section: Attributes
   */
 
-  _getRunIndex() {
-    let runBuffer;
-    if (!(runBuffer = this.runBuffer)) {
-      this.runBuffer = (runBuffer = new RunBuffer);
+  _getRunIndex(): RunBuffer {
+    let runBuffer = this.runBuffer;
+    if (!runBuffer) {
+      this.runBuffer = (runBuffer = new RunBuffer());
       this.runBuffer.insertString(0, this.string.toString());
     }
     return runBuffer;
   }
 
-  getRuns() {
+  getRuns(): RunSpan[] {
     if (this.runBuffer) {
       return this.runBuffer.getRuns();
     } else {
@@ -191,8 +188,8 @@ class AttributedString {
     }
   }
 
-  getFirstOccuranceOfAttribute(attribute, effectiveRange, longestEffectiveRange) {
-    for (var eachRun of Array.from(this.getRuns())) {
+  getFirstOccuranceOfAttribute(attribute: string, effectiveRange?: Partial<Range> | null, longestEffectiveRange?: Partial<Range> | null): unknown {
+    for (const eachRun of this.getRuns()) {
       if (eachRun.attributes[attribute] != null) {
         return this.getAttributeAtIndex(attribute, eachRun.getLocation(), effectiveRange, longestEffectiveRange);
       }
@@ -209,7 +206,7 @@ class AttributedString {
   //    properties are set to effective range of the attributes.
   // - `longestEffectiveRange` (optional) {Object} whose `location` and `length`
   //    properties are set to longest effective range of the attributes.
-  getAttributesAtIndex(index, effectiveRange, longestEffectiveRange) {
+  getAttributesAtIndex(index: number, effectiveRange?: Partial<Range> | null, longestEffectiveRange?: Partial<Range> | null): RunAttributes {
     if (index >= this.length) {
       throw new Error(`Invalide character index: ${index}`);
     }
@@ -238,7 +235,7 @@ class AttributedString {
   //    properties are set to effective range of the attribute.
   // - `longestEffectiveRange` (optional) {Object} whose `location` and `length`
   //    properties are set to longest effective range of the attribute.
-  getAttributeAtIndex(attribute, index, effectiveRange, longestEffectiveRange) {
+  getAttributeAtIndex(attribute: string, index: number, effectiveRange?: Partial<Range> | null, longestEffectiveRange?: Partial<Range> | null): unknown {
     if (index >= this.length) {
       throw new Error(`Invalide character index: ${index}`);
     }
@@ -263,8 +260,8 @@ class AttributedString {
   // - `attributes` {Object} with keys and values for each attribute
   // - `index` Start character index.
   // - `length` Range length.
-  setAttributesInRange(attributes, index, length) {
-    return this._getRunIndex().setAttributesInRange(attributes, index, length);
+  setAttributesInRange(attributes: RunAttributes, index: number, length: number): void {
+    this._getRunIndex().setAttributesInRange(attributes, index, length);
   }
 
   // Public: Adds an attribute to the characters in the given range.
@@ -273,8 +270,8 @@ class AttributedString {
   // - `value` The attribute value.
   // - `index` Start character index.
   // - `length` Range length.
-  addAttributeInRange(attribute, value, index, length) {
-    return this._getRunIndex().addAttributeInRange(attribute, value, index, length);
+  addAttributeInRange(attribute: string, value: unknown, index: number, length: number): void {
+    this._getRunIndex().addAttributeInRange(attribute, value, index, length);
   }
 
   // Public: Adds attributes to the characters in the given range.
@@ -282,8 +279,8 @@ class AttributedString {
   // - `attributes` {Object} with keys and values for each attribute
   // - `index` Start index.
   // - `length` Range length.
-  addAttributesInRange(attributes, index, length) {
-    return this._getRunIndex().addAttributesInRange(attributes, index, length);
+  addAttributesInRange(attributes: RunAttributes, index: number, length: number): void {
+    this._getRunIndex().addAttributesInRange(attributes, index, length);
   }
 
   // Public: Removes the attribute from the given range.
@@ -291,9 +288,9 @@ class AttributedString {
   // - `attribute` The {String} attribute name
   // - `index` Start character index.
   // - `length` Range length.
-  removeAttributeInRange(attribute, index, length) {
+  removeAttributeInRange(attribute: string, index: number, length: number): void {
     if (this.runBuffer) {
-      return this.runBuffer.removeAttributeInRange(attribute, index, length);
+      this.runBuffer.removeAttributeInRange(attribute, index, length);
     }
   }
 
@@ -306,10 +303,38 @@ class AttributedString {
   //
   // - `location` (optional) Range start character index. Defaults to 0.
   // - `length` (optional) Range length. Defaults to end of string.
-  attributedSubstringFromRange(location, length) {
+  attributedSubstringFromRange(location?: number | null, length?: number | null): AttributedString {
     if (location == null) { location = 0; }
     if (length == null) { length = -1; }
     return this.clone(location, length);
+  }
+
+  /*
+  Section: Inline BML (delegates to the sibling conversion modules)
+  */
+
+  toInlineBMLString(): string {
+    return toBML.toInlineBMLString(this);
+  }
+
+  toInlineBMLInContainer(container: DomNode): DomNode {
+    return toBML.toInlineBMLInContainer(this, container);
+  }
+
+  static fromInlineBMLString(inlineBMLString: string): AttributedString | null {
+    return fromBML.fromInlineBMLString(inlineBMLString);
+  }
+
+  static fromInlineBML(domArray: DomNode[]): AttributedString {
+    return fromBML.fromInlineBML(domArray);
+  }
+
+  static validateInlineBML(inlineBMLContainer: DomNode): void {
+    fromBML.validateInlineBML(inlineBMLContainer);
+  }
+
+  static inlineBMLToText(inlineBMLContainer: DomNode | null | undefined): string {
+    return fromBML.inlineBMLToText(inlineBMLContainer);
   }
 
   /*
@@ -317,7 +342,7 @@ class AttributedString {
   */
 
   // Public: Returns debug string for this item.
-  toString() {
+  toString(): string {
     if (this.runBuffer) {
       return this.runBuffer.toString();
     } else if (this.string) {
@@ -327,27 +352,3 @@ class AttributedString {
     }
   }
 }
-AttributedString.initClass();
-
-AttributedString.ObjectReplacementCharacter = '\ufffc';
-AttributedString.LineSeparatorCharacter = '\u2028';
-
-export { AttributedString };
-
-// BML conversion members live in sibling modules (which require this one —
-// a cycle). They export plain functions and never touch AttributedString at
-// module evaluation time; the delegation here runs after this module's
-// export is complete, so the cycle stays safe under both CJS and ESM.
-import * as fromBML from './attributed-string-from-bml';
-import * as toBML from './attributed-string-to-bml';
-
-AttributedString.prototype.toInlineBMLString = function() {
-  return toBML.toInlineBMLString(this);
-};
-AttributedString.prototype.toInlineBMLInContainer = function(container) {
-  return toBML.toInlineBMLInContainer(this, container);
-};
-AttributedString.fromInlineBMLString = fromBML.fromInlineBMLString;
-AttributedString.fromInlineBML = fromBML.fromInlineBML;
-AttributedString.validateInlineBML = fromBML.validateInlineBML;
-AttributedString.inlineBMLToText = fromBML.inlineBMLToText;
