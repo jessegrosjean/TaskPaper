@@ -1,31 +1,40 @@
-loadOutlineFixture = require './load-outline-fixture'
-ItemPathQuery = require '../src/item-path-query'
-Outline = require '../src/outline'
-should = require('chai').should()
+/*
+ * decaffeinate suggestions:
+ * DS101: Remove unnecessary use of Array.from
+ * DS102: Remove unnecessary code created because of implicit returns
+ * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
+ */
+const loadOutlineFixture = require('./load-outline-fixture');
+const ItemPathQuery = require('../src/item-path-query');
+const Outline = require('../src/outline');
+const should = require('chai').should();
 
-describe 'ItemPathQuery', ->
-  [outline, root, one, two, three, four, five, six, query] = []
+describe('ItemPathQuery', function() {
+  let [outline, root, one, two, three, four, five, six, query] = Array.from([]);
 
-  beforeEach ->
-    {outline, root, one, two, three, four, five, six} = loadOutlineFixture()
-    query = new ItemPathQuery(outline)
+  beforeEach(function() {
+    ({outline, root, one, two, three, four, five, six} = loadOutlineFixture());
+    return query = new ItemPathQuery(outline);
+  });
 
-  afterEach ->
-    outline.destroy()
+  afterEach(() => outline.destroy());
 
-  it 'should not start query when path is set', ->
-    query.itemPath = '//three'
-    query.started.should.equal(false)
-    query.results.should.eql([])
+  it('should not start query when path is set', function() {
+    query.itemPath = '//three';
+    query.started.should.equal(false);
+    return query.results.should.eql([]);
+  });
 
-  it 'should not start query when path is set', ->
-    query.itemPath = '//three'
-    query.start()
-    query.started.should.equal(true)
-    query.results.should.eql([three])
+  it('should not start query when path is set', function() {
+    query.itemPath = '//three';
+    query.start();
+    query.started.should.equal(true);
+    return query.results.should.eql([three]);
+  });
 
-  it 'should allow custom query function', ->
-    query.queryFunction = ->
-      [one, six]
-    query.start()
-    query.results.should.eql([one, six])
+  return it('should allow custom query function', function() {
+    query.queryFunction = () => [one, six];
+    query.start();
+    return query.results.should.eql([one, six]);
+  });
+});

@@ -1,719 +1,981 @@
-ItemPathParser = require './item-path-parser'
-DateTime = require './date-time'
-util = require './util'
-_ = require 'underscore-plus'
-shallowArrayEqual = util.shallowArrayEqual
+/*
+ * decaffeinate suggestions:
+ * DS101: Remove unnecessary use of Array.from
+ * DS102: Remove unnecessary code created because of implicit returns
+ * DS103: Rewrite code to no longer use __guard__, or convert again using --optional-chaining
+ * DS205: Consider reworking code to avoid use of IIFEs
+ * DS207: Consider shorter variations of null checks
+ * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
+ */
+let ItemPath;
+const ItemPathParser = require('./item-path-parser');
+const DateTime = require('./date-time');
+const util = require('./util');
+const _ = require('underscore-plus');
+const {
+  shallowArrayEqual
+} = util;
 
 module.exports=
-class ItemPath
+(ItemPath = class ItemPath {
 
-  @parse: (path, startRule, types) ->
-    startRule ?= 'ItemPathExpression'
-    types ?= {}
-    exception = null
-    keywords = []
+  static parse(path, startRule, types) {
+    let parsedPath;
+    if (startRule == null) { startRule = 'ItemPathExpression'; }
+    if (types == null) { types = {}; }
+    let exception = null;
+    let keywords = [];
 
-    try
-      parsedPath = ItemPathParser.parse path,
-        startRule: startRule
-        types: types
-    catch e
-      exception = e
-
-    if parsedPath
-      keywords = parsedPath.keywords
-
-    {
-      parsedPath: parsedPath
-      keywords: keywords
-      error: exception
+    try {
+      parsedPath = ItemPathParser.parse(path, {
+        startRule,
+        types
+      }
+      );
+    } catch (e) {
+      exception = e;
     }
 
-  @evaluate: (itemPath, contextItem, options) ->
-    options ?= {}
-    if typeof itemPath is 'string'
-      itemPath = new ItemPath itemPath, options
-    itemPath.options = options
-    results = itemPath.evaluate contextItem
-    itemPath.options = options
-    results
+    if (parsedPath) {
+      ({
+        keywords
+      } = parsedPath);
+    }
 
-  constructor: (@pathExpressionString, @options) ->
-    @options ?= {}
-    @itemToRowMap = new Map
-    parsed = @constructor.parse(@pathExpressionString, undefined, @options.types)
-    @pathExpressionAST = parsed.parsedPath
-    @pathExpressionKeywords = parsed.keywords
-    @pathExpressionError = parsed.error
+    return {
+      parsedPath,
+      keywords,
+      error: exception
+    };
+  }
 
-  ###
+  static evaluate(itemPath, contextItem, options) {
+    if (options == null) { options = {}; }
+    if (typeof itemPath === 'string') {
+      itemPath = new ItemPath(itemPath, options);
+    }
+    itemPath.options = options;
+    const results = itemPath.evaluate(contextItem);
+    itemPath.options = options;
+    return results;
+  }
+
+  constructor(pathExpressionString, options) {
+    this.pathExpressionString = pathExpressionString;
+    this.options = options;
+    if (this.options == null) { this.options = {}; }
+    this.itemToRowMap = new Map;
+    const parsed = this.constructor.parse(this.pathExpressionString, undefined, this.options.types);
+    this.pathExpressionAST = parsed.parsedPath;
+    this.pathExpressionKeywords = parsed.keywords;
+    this.pathExpressionError = parsed.error;
+  }
+
+  /*
   Section: Evaluation
-  ###
+  */
 
-  evaluate: (item) ->
-    @now = new Date
-    @itemToRowMap.clear()
-    if @pathExpressionAST
-      result = @evaluatePathExpression @pathExpressionAST, item
-    else
-      result = []
-    @itemToRowMap.clear()
-    result
+  evaluate(item) {
+    let result;
+    this.now = new Date;
+    this.itemToRowMap.clear();
+    if (this.pathExpressionAST) {
+      result = this.evaluatePathExpression(this.pathExpressionAST, item);
+    } else {
+      result = [];
+    }
+    this.itemToRowMap.clear();
+    return result;
+  }
 
-  evaluatePathExpression: (pathExpressionAST, item) ->
-    union = pathExpressionAST.union
-    intersect = pathExpressionAST.intersect
-    except = pathExpressionAST.except
-    results
+  evaluatePathExpression(pathExpressionAST, item) {
+    let results;
+    const {
+      union
+    } = pathExpressionAST;
+    const {
+      intersect
+    } = pathExpressionAST;
+    const {
+      except
+    } = pathExpressionAST;
+    results;
 
-    if union
-      results = @evaluateUnion union, item
-    else if intersect
-      results = @evaluateIntersect intersect, item
-    else if except
-      results = @evaluateExcept except, item
-    else
-      results = @evaluatePath pathExpressionAST, item
+    if (union) {
+      results = this.evaluateUnion(union, item);
+    } else if (intersect) {
+      results = this.evaluateIntersect(intersect, item);
+    } else if (except) {
+      results = this.evaluateExcept(except, item);
+    } else {
+      results = this.evaluatePath(pathExpressionAST, item);
+    }
 
-    @sliceResultsFrom pathExpressionAST.slice, results, 0
+    this.sliceResultsFrom(pathExpressionAST.slice, results, 0);
 
-    results
+    return results;
+  }
 
-  rowForItem: (item) ->
-    if @itemToRowMap.size is 0
-      root = item.outline.root
-      @itemToRowMap.set(root.id, -1)
-      each = root.firstChild
-      row = 0
-      while each
-        @itemToRowMap.set(each.id, row)
-        each = each.nextItem
-        row++
-    @itemToRowMap.get(item.id)
+  rowForItem(item) {
+    if (this.itemToRowMap.size === 0) {
+      const {
+        root
+      } = item.outline;
+      this.itemToRowMap.set(root.id, -1);
+      let each = root.firstChild;
+      let row = 0;
+      while (each) {
+        this.itemToRowMap.set(each.id, row);
+        each = each.nextItem;
+        row++;
+      }
+    }
+    return this.itemToRowMap.get(item.id);
+  }
 
-  unionOutlineOrderedResults: (results1, results2, outline) ->
-    results = []
-    i = 0
-    j = 0
+  unionOutlineOrderedResults(results1, results2, outline) {
+    const results = [];
+    let i = 0;
+    let j = 0;
 
-    while true
-      r1 = results1[i]
-      r2 = results2[j]
-      unless r1
-        if r2
-          for each in results2.slice(j)
-            results.push(each)
-        return results
-      else unless r2
-        if r1
-          for each in results1.slice(i)
-            results.push(each)
-        return results
-      else if r1 is r2
-        results.push(r2)
-        i++
-        j++
-      else
-        if @rowForItem(r1) < @rowForItem(r2)
-          results.push(r1)
-          i++
-        else
-          results.push(r2)
-          j++
+    while (true) {
+      var each;
+      var r1 = results1[i];
+      var r2 = results2[j];
+      if (!r1) {
+        if (r2) {
+          for (each of Array.from(results2.slice(j))) {
+            results.push(each);
+          }
+        }
+        return results;
+      } else if (!r2) {
+        if (r1) {
+          for (each of Array.from(results1.slice(i))) {
+            results.push(each);
+          }
+        }
+        return results;
+      } else if (r1 === r2) {
+        results.push(r2);
+        i++;
+        j++;
+      } else {
+        if (this.rowForItem(r1) < this.rowForItem(r2)) {
+          results.push(r1);
+          i++;
+        } else {
+          results.push(r2);
+          j++;
+        }
+      }
+    }
+  }
 
-  evaluateUnion: (pathsAST, item) ->
-    results1 = @evaluatePathExpression pathsAST[0], item
-    results2 = @evaluatePathExpression pathsAST[1], item
-    @unionOutlineOrderedResults results1, results2, item.outline
+  evaluateUnion(pathsAST, item) {
+    const results1 = this.evaluatePathExpression(pathsAST[0], item);
+    const results2 = this.evaluatePathExpression(pathsAST[1], item);
+    return this.unionOutlineOrderedResults(results1, results2, item.outline);
+  }
 
-  evaluateIntersect: (pathsAST, item) ->
-    results1 = @evaluatePathExpression pathsAST[0], item
-    results2 = @evaluatePathExpression pathsAST[1], item
-    results = []
-    i = 0
-    j = 0
+  evaluateIntersect(pathsAST, item) {
+    const results1 = this.evaluatePathExpression(pathsAST[0], item);
+    const results2 = this.evaluatePathExpression(pathsAST[1], item);
+    const results = [];
+    let i = 0;
+    let j = 0;
 
-    while true
-      r1 = results1[i]
-      r2 = results2[j]
+    while (true) {
+      var r1 = results1[i];
+      var r2 = results2[j];
 
-      unless r1
-        return results
-      else unless r2
-        return results
-      else if r1 is r2
-        results.push(r2)
-        i++
-        j++
-      else
-        if @rowForItem(r1) < @rowForItem(r2)
-          i++
-        else
-          j++
+      if (!r1) {
+        return results;
+      } else if (!r2) {
+        return results;
+      } else if (r1 === r2) {
+        results.push(r2);
+        i++;
+        j++;
+      } else {
+        if (this.rowForItem(r1) < this.rowForItem(r2)) {
+          i++;
+        } else {
+          j++;
+        }
+      }
+    }
+  }
 
-  evaluateExcept: (pathsAST, item) ->
-    results1 = @evaluatePathExpression pathsAST[0], item
-    results2 = @evaluatePathExpression pathsAST[1], item
-    results = []
-    i = 0
-    j = 0
+  evaluateExcept(pathsAST, item) {
+    const results1 = this.evaluatePathExpression(pathsAST[0], item);
+    const results2 = this.evaluatePathExpression(pathsAST[1], item);
+    const results = [];
+    let i = 0;
+    let j = 0;
 
-    while true
-      r1 = results1[i]
-      r2 = results2[j]
+    while (true) {
+      var r1Index;
+      var r1 = results1[i];
+      var r2 = results2[j];
 
-      if r1 and r2
-        r1Row = @rowForItem(r1)
-        while r2 and (r1Row > @rowForItem(r2))
-          j++
-          r2 = results2[j]
+      if (r1 && r2) {
+        var r1Row = this.rowForItem(r1);
+        while (r2 && (r1Row > this.rowForItem(r2))) {
+          j++;
+          r2 = results2[j];
+        }
+      }
 
-      unless r1
-        return results
-      else unless r2
-        for each in results1.slice(i)
-          results.push(each)
-        return results
-      else if r1 is r2
-        r1Index = -1
-        r2Index = -1
-        i++
-        j++
-      else
-        results.push(r1)
-        r1Index = -1
-        i++
+      if (!r1) {
+        return results;
+      } else if (!r2) {
+        for (var each of Array.from(results1.slice(i))) {
+          results.push(each);
+        }
+        return results;
+      } else if (r1 === r2) {
+        r1Index = -1;
+        var r2Index = -1;
+        i++;
+        j++;
+      } else {
+        results.push(r1);
+        r1Index = -1;
+        i++;
+      }
+    }
+  }
 
-  evaluatePath: (pathAST, item) ->
-    outline = item.outline
-    contexts = []
-    results
+  evaluatePath(pathAST, item) {
+    let results;
+    const {
+      outline
+    } = item;
+    let contexts = [];
+    results;
 
-    if pathAST.absolute
-      item = @options.root or item.localRoot
+    if (pathAST.absolute) {
+      item = this.options.root || item.localRoot;
+    }
 
-    contexts.push item
+    contexts.push(item);
 
-    for step in pathAST.steps
-      results = []
-      for context in contexts
-        if results.length
-          # If evaluating from multiple contexts and we have some results
-          # already merge the new set of context results in with the existing.
-          contextResults = []
-          @evaluateStep step, context, contextResults
-          results = @unionOutlineOrderedResults results, contextResults, outline
-        else
-          @evaluateStep step, context, results
-      contexts = results
-    results
+    for (var step of Array.from(pathAST.steps)) {
+      results = [];
+      for (var context of Array.from(contexts)) {
+        if (results.length) {
+          // If evaluating from multiple contexts and we have some results
+          // already merge the new set of context results in with the existing.
+          var contextResults = [];
+          this.evaluateStep(step, context, contextResults);
+          results = this.unionOutlineOrderedResults(results, contextResults, outline);
+        } else {
+          this.evaluateStep(step, context, results);
+        }
+      }
+      contexts = results;
+    }
+    return results;
+  }
 
-  evaluateStep: (step, item, results) ->
-    predicate = step.predicate
-    from = results.length
-    type = step.type
+  evaluateStep(step, item, results) {
+    const {
+      predicate
+    } = step;
+    const from = results.length;
+    const {
+      type
+    } = step;
 
-    switch step.axis
-      when 'ancestor-or-self'
-        each = item
-        while each
-          if @evaluatePredicate type, predicate, each
-            results.splice from, 0, each
-          each = each.parent
+    switch (step.axis) {
+      case 'ancestor-or-self':
+        var each = item;
+        while (each) {
+          if (this.evaluatePredicate(type, predicate, each)) {
+            results.splice(from, 0, each);
+          }
+          each = each.parent;
+        }
+        break;
 
-      when 'ancestor'
-        each = item.parent
-        while each
-          if @evaluatePredicate type, predicate, each
-            results.splice from, 0, each
-          each = each.parent
+      case 'ancestor':
+        each = item.parent;
+        while (each) {
+          if (this.evaluatePredicate(type, predicate, each)) {
+            results.splice(from, 0, each);
+          }
+          each = each.parent;
+        }
+        break;
 
-      when 'child'
-        each = item.firstChild
-        while each
-          if @evaluatePredicate type, predicate, each
-            results.push each
-          each = each.nextSibling
+      case 'child':
+        each = item.firstChild;
+        while (each) {
+          if (this.evaluatePredicate(type, predicate, each)) {
+            results.push(each);
+          }
+          each = each.nextSibling;
+        }
+        break;
 
-      when 'descendant-or-self'
-        end = item.nextBranch
-        each = item
-        while each and each isnt end
-          if @evaluatePredicate type, predicate, each
-            results.push each
-          each = each.nextItem
+      case 'descendant-or-self':
+        var end = item.nextBranch;
+        each = item;
+        while (each && (each !== end)) {
+          if (this.evaluatePredicate(type, predicate, each)) {
+            results.push(each);
+          }
+          each = each.nextItem;
+        }
+        break;
 
-      when 'descendant'
-        end = item.nextBranch
-        each = item.firstChild
-        while each and each isnt end
-          if @evaluatePredicate type, predicate, each
-            results.push each
-          each = each.nextItem
+      case 'descendant':
+        end = item.nextBranch;
+        each = item.firstChild;
+        while (each && (each !== end)) {
+          if (this.evaluatePredicate(type, predicate, each)) {
+            results.push(each);
+          }
+          each = each.nextItem;
+        }
+        break;
 
-      when 'following-sibling'
-        each = item.nextSibling
-        while each
-          if @evaluatePredicate type, predicate, each
-            results.push each
-          each = each.nextSibling
+      case 'following-sibling':
+        each = item.nextSibling;
+        while (each) {
+          if (this.evaluatePredicate(type, predicate, each)) {
+            results.push(each);
+          }
+          each = each.nextSibling;
+        }
+        break;
 
-      when 'following'
-        each = item.nextItem
-        while each
-          if @evaluatePredicate type, predicate, each
-            results.push each
-          each = each.nextItem
+      case 'following':
+        each = item.nextItem;
+        while (each) {
+          if (this.evaluatePredicate(type, predicate, each)) {
+            results.push(each);
+          }
+          each = each.nextItem;
+        }
+        break;
 
-      when 'parent'
-        each = item.parent
-        if each and @evaluatePredicate type, predicate, each
-          results.push each
+      case 'parent':
+        each = item.parent;
+        if (each && this.evaluatePredicate(type, predicate, each)) {
+          results.push(each);
+        }
+        break;
 
-      when 'preceding-sibling'
-        each = item.previousSibling
-        while each
-          if @evaluatePredicate type, predicate, each
-            results.splice from, 0, each
-          each = each.previousSibling
+      case 'preceding-sibling':
+        each = item.previousSibling;
+        while (each) {
+          if (this.evaluatePredicate(type, predicate, each)) {
+            results.splice(from, 0, each);
+          }
+          each = each.previousSibling;
+        }
+        break;
 
-      when 'preceding'
-        each = item.previousItem
-        while each
-          if @evaluatePredicate type, predicate, each
-            results.splice from, 0, each
-          each = each.previousItem
+      case 'preceding':
+        each = item.previousItem;
+        while (each) {
+          if (this.evaluatePredicate(type, predicate, each)) {
+            results.splice(from, 0, each);
+          }
+          each = each.previousItem;
+        }
+        break;
 
-      when 'self'
-        if @evaluatePredicate type, predicate, item
-          results.push item
+      case 'self':
+        if (this.evaluatePredicate(type, predicate, item)) {
+          results.push(item);
+        }
+        break;
+    }
 
-    @sliceResultsFrom step.slice, results, from
+    return this.sliceResultsFrom(step.slice, results, from);
+  }
 
-  evaluatePredicate: (type, predicate, item) ->
-    if type isnt '*' and type isnt item.getAttribute 'data-type'
-      false
-    else if predicate is '*'
-      true
-    else if andP = predicate.and
-      @evaluatePredicate('*', andP[0], item) and @evaluatePredicate('*', andP[1], item)
-    else if orP = predicate.or
-      @evaluatePredicate('*', orP[0], item) or @evaluatePredicate('*', orP[1], item)
-    else if notP = predicate.not
-      not @evaluatePredicate '*', notP, item
-    else
-      @evaluateComparisonPredicate(predicate, item)
+  evaluatePredicate(type, predicate, item) {
+    let andP, notP, orP;
+    if ((type !== '*') && (type !== item.getAttribute('data-type'))) {
+      return false;
+    } else if (predicate === '*') {
+      return true;
+    } else if ((andP = predicate.and)) {
+      return this.evaluatePredicate('*', andP[0], item) && this.evaluatePredicate('*', andP[1], item);
+    } else if ((orP = predicate.or)) {
+      return this.evaluatePredicate('*', orP[0], item) || this.evaluatePredicate('*', orP[1], item);
+    } else if ((notP = predicate.not)) {
+      return !this.evaluatePredicate('*', notP, item);
+    } else {
+      return this.evaluateComparisonPredicate(predicate, item);
+    }
+  }
 
-  evaluateComparisonPredicate: (predicate, item) ->
-    leftValue = @evaluateValue(predicate, 'leftValue', item)
-    if not predicate.rightValue?
-      leftValue?
-    else
-      relation = predicate.relation
-      rightValue = @evaluateValue(predicate, 'rightValue', item)
-      @evaluateRelation(leftValue, relation, rightValue, predicate)
+  evaluateComparisonPredicate(predicate, item) {
+    const leftValue = this.evaluateValue(predicate, 'leftValue', item);
+    if ((predicate.rightValue == null)) {
+      return (leftValue != null);
+    } else {
+      const {
+        relation
+      } = predicate;
+      const rightValue = this.evaluateValue(predicate, 'rightValue', item);
+      return this.evaluateRelation(leftValue, relation, rightValue, predicate);
+    }
+  }
 
-  evaluateValue: (predicate, name, item) ->
-    value = predicate[name]
+  evaluateValue(predicate, name, item) {
+    let cacheName;
+    const value = predicate[name];
 
-    unless value?
-      return
+    if (value == null) {
+      return;
+    }
 
-    if name is 'leftValue'
-      cacheName = 'leftValueCache'
-    else
-      cacheName = 'rightValueCache'
+    if (name === 'leftValue') {
+      cacheName = 'leftValueCache';
+    } else {
+      cacheName = 'rightValueCache';
+    }
 
-    evaluatedValue = predicate[cacheName]
-    unless evaluatedValue
-      if Array.isArray(value)
-        evaluatedValue = @evaluateFunction(value, item)
-        cacheName = null
-      else
-        evaluatedValue = value
-      if evaluatedValue
-        evaluatedValue = @convertValueForModifier(evaluatedValue, predicate.modifier)
-      if cacheName
-        predicate[cacheName] = evaluatedValue
-    evaluatedValue
+    let evaluatedValue = predicate[cacheName];
+    if (!evaluatedValue) {
+      if (Array.isArray(value)) {
+        evaluatedValue = this.evaluateFunction(value, item);
+        cacheName = null;
+      } else {
+        evaluatedValue = value;
+      }
+      if (evaluatedValue) {
+        evaluatedValue = this.convertValueForModifier(evaluatedValue, predicate.modifier);
+      }
+      if (cacheName) {
+        predicate[cacheName] = evaluatedValue;
+      }
+    }
+    return evaluatedValue;
+  }
 
-  evaluateFunction: (valueFunction, item) ->
-    functionName = valueFunction[0]
-    switch functionName
-      when 'getAttribute'
-        @evaluteGetAttributeFunction(valueFunction, item)
-      when 'count'
-        @evaluateCountFunction(valueFunction[1], item)
+  evaluateFunction(valueFunction, item) {
+    const functionName = valueFunction[0];
+    switch (functionName) {
+      case 'getAttribute':
+        return this.evaluteGetAttributeFunction(valueFunction, item);
+      case 'count':
+        return this.evaluateCountFunction(valueFunction[1], item);
+    }
+  }
 
-  evaluteGetAttributeFunction: (attributePath, item) ->
-    attributeName = attributePath[1]
-    attributeName = @options.attributeShortcuts?[attributeName] or attributeName
-    switch attributeName
-      when 'id'
-        item.id
-      when 'text'
-        item.bodyString
-      else
-        if value = item.getAttribute(attributeName)
-          value
-        else
-          item.getAttribute 'data-' + attributeName
+  evaluteGetAttributeFunction(attributePath, item) {
+    let value;
+    let attributeName = attributePath[1];
+    attributeName = (this.options.attributeShortcuts != null ? this.options.attributeShortcuts[attributeName] : undefined) || attributeName;
+    switch (attributeName) {
+      case 'id':
+        return item.id;
+      case 'text':
+        return item.bodyString;
+      default:
+        if ((value = item.getAttribute(attributeName))) {
+          return value;
+        } else {
+          return item.getAttribute('data-' + attributeName);
+        }
+    }
+  }
 
-  evaluateCountFunction: (pathExpressionAST, item) ->
-    '' + @evaluatePathExpression(pathExpressionAST, item).length
+  evaluateCountFunction(pathExpressionAST, item) {
+    return '' + this.evaluatePathExpression(pathExpressionAST, item).length;
+  }
 
-  convertValueForModifier: (value, modifier) ->
-    Item = require './item'
+  convertValueForModifier(value, modifier) {
+    const Item = require('./item');
 
-    if modifier.element is 'i'
-      if modifier.list
-        (each.toLowerCase() for each in Item.attributeValueStringToObject(value, String, true))
-      else
-        value.toLowerCase()
-    else if modifier.element is 'n'
-      Item.attributeValueStringToObject(value, Number, modifier.list)
-    else if modifier.element is 'd'
-      if modifier.list
-        (each?.getTime?() for each in Item.attributeValueStringToObject(value, Date, true))
-      else
-        Item.attributeValueStringToObject(value, Date)?.getTime?()
-    else if modifier.element is 'b'
-      Item.attributeValueStringToObject(value, Boolean, modifier.list)
-    else if modifier.element is 's'
-      Item.attributeValueStringToObject(value, String, modifier.list)
-    else
-      throw new Error('Unexpected Modifier: ' + modifier)
+    if (modifier.element === 'i') {
+      if (modifier.list) {
+        return (() => {
+          const result = [];
+          for (var each of Array.from(Item.attributeValueStringToObject(value, String, true))) {             result.push(each.toLowerCase());
+          }
+          return result;
+        })();
+      } else {
+        return value.toLowerCase();
+      }
+    } else if (modifier.element === 'n') {
+      return Item.attributeValueStringToObject(value, Number, modifier.list);
+    } else if (modifier.element === 'd') {
+      if (modifier.list) {
+        return (() => {
+          const result1 = [];
+          for (var each of Array.from(Item.attributeValueStringToObject(value, Date, true))) {             result1.push(__guardMethod__(each, 'getTime', o => o.getTime()));
+          }
+          return result1;
+        })();
+      } else {
+        return __guardMethod__(Item.attributeValueStringToObject(value, Date), 'getTime', o1 => o1.getTime());
+      }
+    } else if (modifier.element === 'b') {
+      return Item.attributeValueStringToObject(value, Boolean, modifier.list);
+    } else if (modifier.element === 's') {
+      return Item.attributeValueStringToObject(value, String, modifier.list);
+    } else {
+      throw new Error('Unexpected Modifier: ' + modifier);
+    }
+  }
 
-  evaluateRelation: (left, relation, right, predicate) ->
-    switch relation
-      when '='
-        if Array.isArray(left)
-          shallowArrayEqual(left, right)
-        else
-          left is right
-      when '!='
-        if Array.isArray(left)
-          !shallowArrayEqual(left, right)
-        else
-          left isnt right
-      when '<'
-        if Array.isArray(left)
-          if left.length is 0 or right.length is 0
-            return false
-          for eachRight in right
-            pass = false
-            for eachLeft in left
-              if eachLeft < eachRight
-                pass = true
-                break
-            unless pass
-              return false
-          true
-        else if left?
-          left < right
-        else
-          false
-      when '>'
-        if Array.isArray(left)
-          if left.length is 0 or right.length is 0
-            return false
-          for eachRight in right
-            pass = false
-            for eachLeft in left
-              if eachLeft > eachRight
-                pass = true
-                break
-            unless pass
-              return false
-          true
-        else if left?
-          left > right
-        else
-          false
-      when '<='
-        if Array.isArray(left)
-          if left.length is 0 or right.length is 0
-            return false
-          for eachRight in right
-            pass = false
-            for eachLeft in left
-              if eachLeft <= eachRight
-                pass = true
-                break
-            unless pass
-              return false
-          true
-        else if left?
-          left <= right
-        else
-          false
-      when '>='
-        if Array.isArray(left)
-          if left.length is 0 or right.length is 0
-            return false
-          for eachRight in right
-            pass = false
-            for eachLeft in left
-              if eachLeft >= eachRight
-                pass = true
-                break
-            unless pass
-              return false
-          true
-        else if left?
-          left >= right
-        else
-          false
-      when 'beginswith'
-        if Array.isArray(left)
-          if left.length is 0 or right.length is 0
-            return false
-          for each, index in right
-            if left[index] isnt right[index]
-              return false
-          true
-        else if left?.startsWith
-          left.startsWith(right)
-        else
-          false
-      when 'contains'
-        if Array.isArray(left)
-          if left.length is 0 or right.length is 0
-            return false
-          for each in right
-            if left.indexOf(each) is -1
-              return false
-          true
-        else if left?.indexOf
-          left.indexOf(right) isnt -1
-        else
-          false
-      when 'endswith'
-        if Array.isArray(left)
-          if left.length is 0 or right.length is 0
-            return false
-          leftEnd = left.length - 1
-          rightEnd = right.length - 1
-          while rightEnd >= 0
-            if left[leftEnd] isnt right[rightEnd]
-              return false
-            rightEnd -= 1
-            leftEnd -= 1
-          true
-        else if left?.endsWith
-          left.endsWith(right)
-        else
-          false
-      when 'matches'
-        joinedValueRegexCache = predicate.joinedValueRegexCache
-        if joinedValueRegexCache is undefined
-          try
-            joinedValueRegexCache = []
-            if Array.isArray(right)
-              for each in right
-                joinedValueRegexCache.push(new RegExp(each.toString()))
-            else
-              joinedValueRegexCache.push(new RegExp(right.toString()))
-          catch error
-            joinedValueRegexCache = null
-          predicate.joinedValueRegexCache = joinedValueRegexCache
+  evaluateRelation(left, relation, right, predicate) {
+    let each, eachLeft, eachRight, pass;
+    switch (relation) {
+      case '=':
+        if (Array.isArray(left)) {
+          return shallowArrayEqual(left, right);
+        } else {
+          return left === right;
+        }
+      case '!=':
+        if (Array.isArray(left)) {
+          return !shallowArrayEqual(left, right);
+        } else {
+          return left !== right;
+        }
+      case '<':
+        if (Array.isArray(left)) {
+          if ((left.length === 0) || (right.length === 0)) {
+            return false;
+          }
+          for (eachRight of Array.from(right)) {
+            pass = false;
+            for (eachLeft of Array.from(left)) {
+              if (eachLeft < eachRight) {
+                pass = true;
+                break;
+              }
+            }
+            if (!pass) {
+              return false;
+            }
+          }
+          return true;
+        } else if (left != null) {
+          return left < right;
+        } else {
+          return false;
+        }
+      case '>':
+        if (Array.isArray(left)) {
+          if ((left.length === 0) || (right.length === 0)) {
+            return false;
+          }
+          for (eachRight of Array.from(right)) {
+            pass = false;
+            for (eachLeft of Array.from(left)) {
+              if (eachLeft > eachRight) {
+                pass = true;
+                break;
+              }
+            }
+            if (!pass) {
+              return false;
+            }
+          }
+          return true;
+        } else if (left != null) {
+          return left > right;
+        } else {
+          return false;
+        }
+      case '<=':
+        if (Array.isArray(left)) {
+          if ((left.length === 0) || (right.length === 0)) {
+            return false;
+          }
+          for (eachRight of Array.from(right)) {
+            pass = false;
+            for (eachLeft of Array.from(left)) {
+              if (eachLeft <= eachRight) {
+                pass = true;
+                break;
+              }
+            }
+            if (!pass) {
+              return false;
+            }
+          }
+          return true;
+        } else if (left != null) {
+          return left <= right;
+        } else {
+          return false;
+        }
+      case '>=':
+        if (Array.isArray(left)) {
+          if ((left.length === 0) || (right.length === 0)) {
+            return false;
+          }
+          for (eachRight of Array.from(right)) {
+            pass = false;
+            for (eachLeft of Array.from(left)) {
+              if (eachLeft >= eachRight) {
+                pass = true;
+                break;
+              }
+            }
+            if (!pass) {
+              return false;
+            }
+          }
+          return true;
+        } else if (left != null) {
+          return left >= right;
+        } else {
+          return false;
+        }
+      case 'beginswith':
+        if (Array.isArray(left)) {
+          if ((left.length === 0) || (right.length === 0)) {
+            return false;
+          }
+          for (let index = 0; index < right.length; index++) {
+            each = right[index];
+            if (left[index] !== right[index]) {
+              return false;
+            }
+          }
+          return true;
+        } else if ((left != null ? left.startsWith : undefined)) {
+          return left.startsWith(right);
+        } else {
+          return false;
+        }
+      case 'contains':
+        if (Array.isArray(left)) {
+          if ((left.length === 0) || (right.length === 0)) {
+            return false;
+          }
+          for (each of Array.from(right)) {
+            if (left.indexOf(each) === -1) {
+              return false;
+            }
+          }
+          return true;
+        } else if ((left != null ? left.indexOf : undefined)) {
+          return left.indexOf(right) !== -1;
+        } else {
+          return false;
+        }
+      case 'endswith':
+        if (Array.isArray(left)) {
+          if ((left.length === 0) || (right.length === 0)) {
+            return false;
+          }
+          let leftEnd = left.length - 1;
+          let rightEnd = right.length - 1;
+          while (rightEnd >= 0) {
+            if (left[leftEnd] !== right[rightEnd]) {
+              return false;
+            }
+            rightEnd -= 1;
+            leftEnd -= 1;
+          }
+          return true;
+        } else if ((left != null ? left.endsWith : undefined)) {
+          return left.endsWith(right);
+        } else {
+          return false;
+        }
+      case 'matches':
+        var {
+          joinedValueRegexCache
+        } = predicate;
+        if (joinedValueRegexCache === undefined) {
+          try {
+            joinedValueRegexCache = [];
+            if (Array.isArray(right)) {
+              for (each of Array.from(right)) {
+                joinedValueRegexCache.push(new RegExp(each.toString()));
+              }
+            } else {
+              joinedValueRegexCache.push(new RegExp(right.toString()));
+            }
+          } catch (error) {
+            joinedValueRegexCache = null;
+          }
+          predicate.joinedValueRegexCache = joinedValueRegexCache;
+        }
 
-        if joinedValueRegexCache?.length > 0
-          if Array.isArray(left)
-            if left.length is 0 or joinedValueRegexCache.length is 0
-              return false
-            for eachRightRegex in joinedValueRegexCache
-              pass = false
-              for eachLeft in left
-                if eachLeft.toString().match(eachRightRegex)
-                  pass = true
-                  break
-              unless pass
-                return false
-            true
-          else if left?
-            left.toString().match(joinedValueRegexCache[0])
-          else
-            false
-        else
-          false
+        if ((joinedValueRegexCache != null ? joinedValueRegexCache.length : undefined) > 0) {
+          if (Array.isArray(left)) {
+            if ((left.length === 0) || (joinedValueRegexCache.length === 0)) {
+              return false;
+            }
+            for (var eachRightRegex of Array.from(joinedValueRegexCache)) {
+              pass = false;
+              for (eachLeft of Array.from(left)) {
+                if (eachLeft.toString().match(eachRightRegex)) {
+                  pass = true;
+                  break;
+                }
+              }
+              if (!pass) {
+                return false;
+              }
+            }
+            return true;
+          } else if (left != null) {
+            return left.toString().match(joinedValueRegexCache[0]);
+          } else {
+            return false;
+          }
+        } else {
+          return false;
+        }
+    }
+  }
 
-  sliceResultsFrom: (slice, results, from) ->
-    if slice
-      length = results.length - from
-      start = slice.start
-      end = slice.end
+  sliceResultsFrom(slice, results, from) {
+    if (slice) {
+      const length = results.length - from;
+      let {
+        start
+      } = slice;
+      let {
+        end
+      } = slice;
 
-      if length is 0
-        return
+      if (length === 0) {
+        return;
+      }
 
-      if end > length
-        end = length
+      if (end > length) {
+        end = length;
+      }
 
-      if start isnt 0 or end isnt length
-        sliced
-        if start < 0
-          start += length
-          if start < 0
-            start = 0
-        if start > length - 1
-          start = length - 1
-        if end is null
-          sliced = results[from + start]
-        else
-          if end < 0 then end += length
-          if end < start then end = start
-          sliced = results.slice(from).slice(start, end)
-        Array.prototype.splice.apply(results, [from, results.length - from].concat(sliced))
+      if ((start !== 0) || (end !== length)) {
+        let sliced;
+        sliced;
+        if (start < 0) {
+          start += length;
+          if (start < 0) {
+            start = 0;
+          }
+        }
+        if (start > (length - 1)) {
+          start = length - 1;
+        }
+        if (end === null) {
+          sliced = results[from + start];
+        } else {
+          if (end < 0) { end += length; }
+          if (end < start) { end = start; }
+          sliced = results.slice(from).slice(start, end);
+        }
+        Array.prototype.splice.apply(results, [from, results.length - from].concat(sliced));
+      }
+    }
 
-    return
+  }
 
-  ###
+  /*
   Section: Path to Item
-  ###
+  */
 
-  @lastSegmentToItem: (item) ->
-    targetBodyString = item.bodyString.replace(/^\s+|\s+$/g, '')
-    nextCandidateSegmentLength = Math.min(4, targetBodyString.length)
+  static lastSegmentToItem(item) {
+    let candidateSegment;
+    const targetBodyString = item.bodyString.replace(/^\s+|\s+$/g, '');
+    let nextCandidateSegmentLength = Math.min(4, targetBodyString.length);
 
-    while nextCandidateSegmentLength <= targetBodyString.length
-      candidateSegment = targetBodyString.substr(0, nextCandidateSegmentLength).replace(/^\s+|\s+$/g, '')
-      candidateSegmentLower = candidateSegment.toLowerCase()
-      each = item.parent.firstChild
-      while each
-        if each isnt item and each.bodyString.toLowerCase().indexOf(candidateSegmentLower) isnt -1
-          nextCandidateSegmentLength++
-          candidateSegment = null
-          break
-        each = each.nextSibling
-      if candidateSegment
-        break
+    while (nextCandidateSegmentLength <= targetBodyString.length) {
+      candidateSegment = targetBodyString.substr(0, nextCandidateSegmentLength).replace(/^\s+|\s+$/g, '');
+      var candidateSegmentLower = candidateSegment.toLowerCase();
+      var each = item.parent.firstChild;
+      while (each) {
+        if ((each !== item) && (each.bodyString.toLowerCase().indexOf(candidateSegmentLower) !== -1)) {
+          nextCandidateSegmentLength++;
+          candidateSegment = null;
+          break;
+        }
+        each = each.nextSibling;
+      }
+      if (candidateSegment) {
+        break;
+      }
+    }
 
-    if candidateSegment
-      candidateSegment = candidateSegment.replace(/\"/g, '\\"') # escape quotes
-      try
-        ItemPathParser.parse(candidateSegment, startRule: 'StringValue')
-      catch e
-        candidateSegment = "\"#{candidateSegment}\""
-      candidateSegment
-    else
-      "@id = #{item.id}"
+    if (candidateSegment) {
+      candidateSegment = candidateSegment.replace(/\"/g, '\\"'); // escape quotes
+      try {
+        ItemPathParser.parse(candidateSegment, {startRule: 'StringValue'});
+      } catch (e) {
+        candidateSegment = `\"${candidateSegment}\"`;
+      }
+      return candidateSegment;
+    } else {
+      return `@id = ${item.id}`;
+    }
+  }
 
-  @pathToItem: (item, hoistedItem) ->
-    hoistedItem ?= item.localRoot
-    segments = []
-    while item isnt hoistedItem
-      segments.push @lastSegmentToItem(item)
-      item = item.parent
-    '/' + segments.reverse().join('/')
+  static pathToItem(item, hoistedItem) {
+    if (hoistedItem == null) { hoistedItem = item.localRoot; }
+    const segments = [];
+    while (item !== hoistedItem) {
+      segments.push(this.lastSegmentToItem(item));
+      item = item.parent;
+    }
+    return '/' + segments.reverse().join('/');
+  }
 
-  ###
+  /*
   Section: AST To String
-  ###
+  */
 
-  predicateToString: (predicate, group) ->
-    if predicate is '*'
-      return '*'
-    else
-      openGroup = if group then '(' else ''
-      closeGroup = if group then ')' else ''
+  predicateToString(predicate, group) {
+    if (predicate === '*') {
+      return '*';
+    } else {
+      let andAST, notAST, orAST;
+      const openGroup = group ? '(' : '';
+      const closeGroup = group ? ')' : '';
 
-      if andAST = predicate.and
-        openGroup + @predicateToString(andAST[0], true) + ' and ' + @predicateToString(andAST[1], true) + closeGroup
-      else if orAST = predicate.or
-        openGroup + @predicateToString(orAST[0], true) + ' or ' + @predicateToString(orAST[1], true) + closeGroup
-      else if notAST = predicate.not
-        'not ' + @predicateToString notAST, true
-      else
-        result = []
+      if (andAST = predicate.and) {
+        return openGroup + this.predicateToString(andAST[0], true) + ' and ' + this.predicateToString(andAST[1], true) + closeGroup;
+      } else if (orAST = predicate.or) {
+        return openGroup + this.predicateToString(orAST[0], true) + ' or ' + this.predicateToString(orAST[1], true) + closeGroup;
+      } else if (notAST = predicate.not) {
+        return 'not ' + this.predicateToString(notAST, true);
+      } else {
+        let modifier, relation, rightValue;
+        const result = [];
 
-        leftValue = predicate.leftValue
-        if leftValue and not (leftValue[0] is 'getAttribute' and leftValue[1] is 'text') # default
-          leftValue = @valueToString(predicate.leftValue)
-          if leftValue
-            result.push(leftValue)
+        let {
+          leftValue
+        } = predicate;
+        if (leftValue && !((leftValue[0] === 'getAttribute') && (leftValue[1] === 'text'))) { // default
+          leftValue = this.valueToString(predicate.leftValue);
+          if (leftValue) {
+            result.push(leftValue);
+          }
+        }
 
-        if relation = predicate.relation
-          if relation isnt 'contains' #default
-            result.push relation
+        if (relation = predicate.relation) {
+          if (relation !== 'contains') { //default
+            result.push(relation);
+          }
+        }
 
-        if modifier = predicate.modifier
-          modifierText = ''
+        if (modifier = predicate.modifier) {
+          let modifierText = '';
 
-          if modifier.element isnt 'i'
-            modifierText += modifier.element
+          if (modifier.element !== 'i') {
+            modifierText += modifier.element;
+          }
 
-          if modifier.list isnt false
-            modifierText += 'l'
+          if (modifier.list !== false) {
+            modifierText += 'l';
+          }
 
-          if modifierText.length > 0
-            result.push('[' + modifierText + ']')
+          if (modifierText.length > 0) {
+            result.push('[' + modifierText + ']');
+          }
+        }
 
-        if rightValue = @valueToString(predicate.rightValue)
-          result.push rightValue
+        if (rightValue = this.valueToString(predicate.rightValue)) {
+          result.push(rightValue);
+        }
 
-        result.join ' '
+        return result.join(' ');
+      }
+    }
+  }
 
-  valueToString: (value) ->
-    return unless value
+  valueToString(value) {
+    if (!value) { return; }
 
-    if Array.isArray(value)
-      functionName = value[0]
-      if functionName is 'getAttribute'
-        '@' + value.slice(1).join(':')
-      else if functionName is 'count'
-        'count(' + @pathExpressionToString(value[1]) + ')'
-    else
-      try
-        ItemPathParser.parse value,
-          startRule: 'StringValue'
-      catch error
-        value = '"' + value + '"'
-      value
+    if (Array.isArray(value)) {
+      const functionName = value[0];
+      if (functionName === 'getAttribute') {
+        return '@' + value.slice(1).join(':');
+      } else if (functionName === 'count') {
+        return 'count(' + this.pathExpressionToString(value[1]) + ')';
+      }
+    } else {
+      try {
+        ItemPathParser.parse(value,
+          {startRule: 'StringValue'});
+      } catch (error) {
+        value = '"' + value + '"';
+      }
+      return value;
+    }
+  }
 
-  stepToString: (step, first) ->
-    predicate = @predicateToString step.predicate
-    switch step.axis
-      when 'child'
-        predicate
-      when 'descendant'
-        if first
-          predicate # default
-        else
-          '/' + predicate
-      when 'descendant-or-self'
-        '//' + predicate
-      when 'parent'
-        '..' + predicate
-      else
-        step.axis + '::' + predicate
+  stepToString(step, first) {
+    const predicate = this.predicateToString(step.predicate);
+    switch (step.axis) {
+      case 'child':
+        return predicate;
+      case 'descendant':
+        if (first) {
+          return predicate; // default
+        } else {
+          return '/' + predicate;
+        }
+      case 'descendant-or-self':
+        return '//' + predicate;
+      case 'parent':
+        return '..' + predicate;
+      default:
+        return step.axis + '::' + predicate;
+    }
+  }
 
-  pathToString: (pathAST) ->
-    stepStrings = []
-    firstStep = null
-    first = true
-    for step in pathAST.steps
-      unless firstStep
-        firstStep = step
-        stepStrings.push @stepToString step, true
-      else
-        stepStrings.push @stepToString step
-    if pathAST.absolute and not (firstStep.axis is 'descendant')
-      '/' + stepStrings.join('/')
-    else
-      stepStrings.join('/')
+  pathToString(pathAST) {
+    const stepStrings = [];
+    let firstStep = null;
+    const first = true;
+    for (var step of Array.from(pathAST.steps)) {
+      if (!firstStep) {
+        firstStep = step;
+        stepStrings.push(this.stepToString(step, true));
+      } else {
+        stepStrings.push(this.stepToString(step));
+      }
+    }
+    if (pathAST.absolute && !(firstStep.axis === 'descendant')) {
+      return '/' + stepStrings.join('/');
+    } else {
+      return stepStrings.join('/');
+    }
+  }
 
-  pathExpressionToString: (itemPath, group) ->
-    openGroup = if group then '(' else ''
-    closeGroup = if group then ')' else ''
-    if union = itemPath.union
-      openGroup + @pathExpressionToString(union[0], true) + ' union ' + @pathExpressionToString(union[1], true) + closeGroup
-    else if intersect = itemPath.intersect
-      openGroup + @pathExpressionToString(intersect[0], true) + ' intersect ' + @pathExpressionToString(intersect[1], true) + closeGroup
-    else if except = itemPath.except
-      openGroup + @pathExpressionToString(except[0], true) + ' except ' + @pathExpressionToString(except[1], true) + closeGroup
-    else
-      @pathToString itemPath
+  pathExpressionToString(itemPath, group) {
+    let except, intersect, union;
+    const openGroup = group ? '(' : '';
+    const closeGroup = group ? ')' : '';
+    if ((union = itemPath.union)) {
+      return openGroup + this.pathExpressionToString(union[0], true) + ' union ' + this.pathExpressionToString(union[1], true) + closeGroup;
+    } else if ((intersect = itemPath.intersect)) {
+      return openGroup + this.pathExpressionToString(intersect[0], true) + ' intersect ' + this.pathExpressionToString(intersect[1], true) + closeGroup;
+    } else if ((except = itemPath.except)) {
+      return openGroup + this.pathExpressionToString(except[0], true) + ' except ' + this.pathExpressionToString(except[1], true) + closeGroup;
+    } else {
+      return this.pathToString(itemPath);
+    }
+  }
 
-  toString: ->
-    return @pathExpressionToString @pathExpressionAST
+  toString() {
+    return this.pathExpressionToString(this.pathExpressionAST);
+  }
+});
+
+function __guardMethod__(obj, methodName, transform) {
+  if (typeof obj !== 'undefined' && obj !== null && typeof obj[methodName] === 'function') {
+    return transform(obj, methodName);
+  } else {
+    return undefined;
+  }
+}

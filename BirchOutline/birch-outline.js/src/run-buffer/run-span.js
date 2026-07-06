@@ -1,67 +1,128 @@
-{ assert, shallowObjectEqual } = require '../util'
-Span = require '../span-buffer/span'
+/*
+ * decaffeinate suggestions:
+ * DS002: Fix invalid constructor
+ * DS101: Remove unnecessary use of Array.from
+ * DS102: Remove unnecessary code created because of implicit returns
+ * DS205: Consider reworking code to avoid use of IIFEs
+ * DS206: Consider reworking classes to avoid initClass
+ * DS207: Consider shorter variations of null checks
+ * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
+ */
+const { assert, shallowObjectEqual } = require('../util');
+const Span = require('../span-buffer/span');
 
-# Still trying to figure this out. Isn't really an issue for TaskPaper format,
-# but becomes an issue when serializaing to HTML. Question... how do you map
-# string name/string value to inline HTML? Automatically embed in a span in
-# that case? Maybe should make that translation immediatly... not sure! :)
-validateAttributes = (attributes) ->
-  for attribute, value of attributes
-    assert(typeof attribute is 'string', "Expected #{attribute} to be string")
-    if value
-      if _.isObject(value)
-        for attribute, value of value
-          assert(typeof attribute is 'string', "Expected #{attribute} to be string")
-          assert(typeof value is 'string', "Expected #{value} to be string")
-      else
-        assert(typeof value is 'string', "Expected #{value} to be string")
+// Still trying to figure this out. Isn't really an issue for TaskPaper format,
+// but becomes an issue when serializaing to HTML. Question... how do you map
+// string name/string value to inline HTML? Automatically embed in a span in
+// that case? Maybe should make that translation immediatly... not sure! :)
+const validateAttributes = attributes => (() => {
+  const result = [];
+  for (var attribute in attributes) {
+    var value = attributes[attribute];
+    assert(typeof attribute === 'string', `Expected ${attribute} to be string`);
+    if (value) {
+      if (_.isObject(value)) {
+        result.push((() => {
+          const result1 = [];
+          for (attribute in value) {
+            value = value[attribute];
+            assert(typeof attribute === 'string', `Expected ${attribute} to be string`);
+            result1.push(assert(typeof value === 'string', `Expected ${value} to be string`));
+          }
+          return result1;
+        })());
+      } else {
+        result.push(assert(typeof value === 'string', `Expected ${value} to be string`));
+      }
+    } else {
+      result.push(undefined);
+    }
+  }
+  return result;
+})();
 
-class RunSpan extends Span
+class RunSpan extends Span {
+  static initClass() {
+  
+    this.attributes = null;
+  }
 
-  @attributes: null
+  constructor(text, attributes) {
+    //validateAttributes(@attributes)
+    if (attributes == null) { attributes = {}; }
+    // Moved after super(): ES6 forbids `this` before super, and Span's
+    // constructor does not read attributes.
+    super(text);
+    this.attributes = attributes;
+  }
 
-  constructor: (text, @attributes={}) ->
-    #validateAttributes(@attributes)
-    super(text)
+  clone() {
+    const clone = super.clone();
+    clone.attributes = Object.assign({}, this.attributes);
+    return clone;
+  }
 
-  clone: ->
-    clone = super()
-    clone.attributes = Object.assign({}, @attributes)
-    clone
-
-  ###
+  /*
   tagName: null
   Object.defineProperty @::, 'tagName',
     get: -> 'run'
-  ###
+  */
 
-  setAttributes: (attributes={}) ->
-    @attributes = Object.assign({}, attributes)
-    #validateAttributes(@attributes)
+  setAttributes(attributes) {
+    if (attributes == null) { attributes = {}; }
+    return this.attributes = Object.assign({}, attributes);
+  }
+    //validateAttributes(@attributes)
 
-  addAttribute: (attribute, value) ->
-    @attributes[attribute] = value
-    #validateAttributes(@attributes)
+  addAttribute(attribute, value) {
+    return this.attributes[attribute] = value;
+  }
+    //validateAttributes(@attributes)
 
-  addAttributes: (attributes) ->
-    for k,v of attributes
-      @attributes[k] = v
-    #validateAttributes(@attributes)
+  addAttributes(attributes) {
+    return (() => {
+      const result = [];
+      for (var k in attributes) {
+        var v = attributes[k];
+        result.push(this.attributes[k] = v);
+      }
+      return result;
+    })();
+  }
+    //validateAttributes(@attributes)
 
-  removeAttribute: (attribute) ->
-    delete @attributes[attribute]
+  removeAttribute(attribute) {
+    return delete this.attributes[attribute];
+  }
 
-  mergeWithSpan: (run) ->
-    if shallowObjectEqual(@attributes, run.attributes)
-      @insertString(@getLength(), run.string)
-      true
-    else
-      false
+  mergeWithSpan(run) {
+    if (shallowObjectEqual(this.attributes, run.attributes)) {
+      this.insertString(this.getLength(), run.string);
+      return true;
+    } else {
+      return false;
+    }
+  }
 
-  toString: ->
-    sortedNames = for name of @attributes then name
-    sortedNames.sort()
-    nameValues = ("#{name}:#{JSON.stringify(@attributes[name])}" for name in sortedNames)
-    super(nameValues.join('/'))
+  toString() {
+    let name;
+    const sortedNames = (() => {
+      const result = [];
+      for (name in this.attributes) {
+        result.push(name);
+      }
+      return result;
+    })();
+    sortedNames.sort();
+    const nameValues = ((() => {
+      const result1 = [];
+      for (name of Array.from(sortedNames)) {         result1.push(`${name}:${JSON.stringify(this.attributes[name])}`);
+      }
+      return result1;
+    })());
+    return super.toString(nameValues.join('/'));
+  }
+}
+RunSpan.initClass();
 
-module.exports = RunSpan
+module.exports = RunSpan;

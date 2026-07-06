@@ -1,210 +1,262 @@
-ElementType = require 'domelementtype'
-htmlparser = require 'htmlparser2'
-domutils = require 'domutils'
-_ = require 'underscore-plus'
+/*
+ * decaffeinate suggestions:
+ * DS101: Remove unnecessary use of Array.from
+ * DS102: Remove unnecessary code created because of implicit returns
+ * DS207: Consider shorter variations of null checks
+ * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
+ */
+const ElementType = require('domelementtype');
+const htmlparser = require('htmlparser2');
+const domutils = require('domutils');
+const _ = require('underscore-plus');
 
-###
+/*
 Create
-###
+*/
 
-parseDOM = (string, options) ->
-  unless options
-    options =
-      decodeEntities: true
-      lowerCaseTags: true
+const parseDOM = function(string, options) {
+  if (!options) {
+    options = {
+      decodeEntities: true,
+      lowerCaseTags: true,
       xmlMode: true
+    };
+  }
 
-  out = null
-  handler = new htmlparser.DomHandler (error, parsedDOM) ->
-    if (error)
-      throw error
-    else
-      out = parsedDOM
+  let out = null;
+  const handler = new htmlparser.DomHandler(function(error, parsedDOM) {
+    if (error) {
+      throw error;
+    } else {
+      return out = parsedDOM;
+    }
+  });
 
-  parser = new htmlparser.Parser(handler, options)
-  parser.write(string)
-  parser.done()
-  out
+  const parser = new htmlparser.Parser(handler, options);
+  parser.write(string);
+  parser.done();
+  return out;
+};
 
-createElement = (tagName, attribs={}) ->
-  {
-    type: ElementType.Tag
-    name: tagName.toLowerCase()
-    attribs: attribs
+const createElement = function(tagName, attribs) {
+  if (attribs == null) { attribs = {}; }
+  return {
+    type: ElementType.Tag,
+    name: tagName.toLowerCase(),
+    attribs,
     children: []
+  };
+};
+
+const createTextNode = text => ({
+  type: ElementType.Text,
+  data: text
+});
+
+var cloneNode = function(node) {
+  const clone = Object.assign({}, node);
+  if (clone.children) {
+    clone.children = [];
+    for (var each of Array.from(node.children)) {
+      domutils.appendChild(clone, cloneNode(each));
+    }
   }
+  return clone;
+};
 
-createTextNode = (text) ->
-  {
-    type: ElementType.Text
-    data: text
-  }
-
-cloneNode = (node) ->
-  clone = Object.assign({}, node)
-  if clone.children
-    clone.children = []
-    for each in node.children
-      domutils.appendChild(clone, cloneNode(each))
-  clone
-
-###
+/*
 Manipulate
-###
+*/
 
-appendChild = (parent, child) ->
-  domutils.appendChild(parent, child)
+const appendChild = (parent, child) => domutils.appendChild(parent, child);
 
-insertChildBefore = (parent, child, sibling) ->
-  domutils.appendChild(parent, child)
+const insertChildBefore = (parent, child, sibling) => domutils.appendChild(parent, child);
 
-removeElement = (element) ->
-  domutils.removeElement(element)
+const removeElement = element => domutils.removeElement(element);
 
-firstChild = (parent) ->
-  parent.children?[0]
+const firstChild = parent => parent.children != null ? parent.children[0] : undefined;
 
-lastChild = (parent) ->
-  if children = parent.children
-    return children[children.length - 1]
-  null
+const lastChild = function(parent) {
+  let children;
+  if (children = parent.children) {
+    return children[children.length - 1];
+  }
+  return null;
+};
 
-parents = (node) ->
-  nodes = [node]
-  while node = node.parent
-    nodes.unshift(node)
-  nodes
+const parents = function(node) {
+  const nodes = [node];
+  while ((node = node.parent)) {
+    nodes.unshift(node);
+  }
+  return nodes;
+};
 
-nextSibling = (node) ->
-  node.next
+const nextSibling = node => node.next;
 
-previousSibling = (node) ->
-  node.prev
+const previousSibling = node => node.prev;
 
-shortestPath = (node1, node2) ->
-  if node1 is node2
-    [node1]
-  else
-    parents1 = parents(node1)
-    parents2 = parents(node2)
-    commonDepth = 0
-    while parents1[commonDepth] is parents2[commonDepth]
-      commonDepth++
-    parents1.splice(0, commonDepth - 1)
-    parents2.splice(0, commonDepth)
-    parents1.concat(parents2)
+const shortestPath = function(node1, node2) {
+  if (node1 === node2) {
+    return [node1];
+  } else {
+    const parents1 = parents(node1);
+    const parents2 = parents(node2);
+    let commonDepth = 0;
+    while (parents1[commonDepth] === parents2[commonDepth]) {
+      commonDepth++;
+    }
+    parents1.splice(0, commonDepth - 1);
+    parents2.splice(0, commonDepth);
+    return parents1.concat(parents2);
+  }
+};
 
-commonAncestor = (node1, node2) ->
-  if node1 is node2
-    [node1]
-  else
-    parents1 = parents(node1)
-    parents2 = parents(node2)
-    while parents1[depth] is parents2[depth]
-      depth++
-    parents1[depth - 1]
+const commonAncestor = function(node1, node2) {
+  if (node1 === node2) {
+    return [node1];
+  } else {
+    const parents1 = parents(node1);
+    const parents2 = parents(node2);
+    while (parents1[depth] === parents2[depth]) {
+      depth++;
+    }
+    return parents1[depth - 1];
+  }
+};
 
-previousNode = (node) ->
-  if prev = previousSibling(node)
-    lastDescendantNodeOrSelf(prev)
-  else
-    node.parent or null
+const previousNode = function(node) {
+  let prev;
+  if ((prev = previousSibling(node))) {
+    return lastDescendantNodeOrSelf(prev);
+  } else {
+    return node.parent || null;
+  }
+};
 
-nextNode = (node) ->
-  if first = firstChild(node)
-    first
-  else
-    next = nextSibling(node)
-    if next
-      next
-    else
-      parent = node.parent
-      while parent
-        next = nextSibling(parent)
-        if next
-          return next
-        parent = parent.parent
-      null
+const nextNode = function(node) {
+  let first;
+  if (first = firstChild(node)) {
+    return first;
+  } else {
+    let next = nextSibling(node);
+    if (next) {
+      return next;
+    } else {
+      let {
+        parent
+      } = node;
+      while (parent) {
+        next = nextSibling(parent);
+        if (next) {
+          return next;
+        }
+        ({
+          parent
+        } = parent);
+      }
+      return null;
+    }
+  }
+};
 
-nodeNextBranch = (node) ->
-  if next = nextSibling(node)
-    next
-  else
-    p = node.parent
-    while p
-      if next = nextSibling(p)
-        return next
-      p = p.parent
-    null
+const nodeNextBranch = function(node) {
+  let next;
+  if (next = nextSibling(node)) {
+    return next;
+  } else {
+    let p = node.parent;
+    while (p) {
+      if (next = nextSibling(p)) {
+        return next;
+      }
+      p = p.parent;
+    }
+    return null;
+  }
+};
 
-lastDescendantNodeOrSelf = (node) ->
-  last = lastChild(node)
-  each = node
-  while last
-    each = last
-    last = lastChild(each)
-  each
+var lastDescendantNodeOrSelf = function(node) {
+  let last = lastChild(node);
+  let each = node;
+  while (last) {
+    each = last;
+    last = lastChild(each);
+  }
+  return each;
+};
 
-getElementById = (id, element, recurse) ->
-  domutils.getElementById(id, element)
+const getElementById = (id, element, recurse) => domutils.getElementById(id, element);
 
-getElementsByTagName = (name, element, recurse, limit) ->
-  domutils.getElementsByTagName(name, element, recurse, limit)
+const getElementsByTagName = (name, element, recurse, limit) => domutils.getElementsByTagName(name, element, recurse, limit);
 
-normalizeDOM = (element, skip={}) ->
-  if skip[element.name]
-    return
-  if element.children?.length > 0
-    for each in element.children.slice()
-      if each.type is ElementType.Text
+var normalizeDOM = function(element, skip) {
+  if (skip == null) { skip = {}; }
+  if (skip[element.name]) {
+    return;
+  }
+  if ((element.children != null ? element.children.length : undefined) > 0) {
+    return Array.from(element.children.slice()).map((each) =>
+      each.type === ElementType.Text ?
         removeElement(each)
-      else
-        normalizeDOM(each, skip)
+      :
+        normalizeDOM(each, skip));
+  }
+};
 
-prettyDOM = (element, skip={}, trimEmpty={}, indent='\n') ->
-  if skip[element.name]
-    return
-  if element.children.length > 0
-    childIndent = indent + '  '
-    for each in element.children.slice()
-      domutils.prepend(each, createTextNode(childIndent))
-      prettyDOM(each, skip, trimEmpty, childIndent)
-    domutils.append(lastChild(element), createTextNode(indent))
+var prettyDOM = function(element, skip, trimEmpty, indent) {
+  if (skip == null) { skip = {}; }
+  if (trimEmpty == null) { trimEmpty = {}; }
+  if (indent == null) { indent = '\n'; }
+  if (skip[element.name]) {
+    return;
+  }
+  if (element.children.length > 0) {
+    const childIndent = indent + '  ';
+    for (var each of Array.from(element.children.slice())) {
+      domutils.prepend(each, createTextNode(childIndent));
+      prettyDOM(each, skip, trimEmpty, childIndent);
+    }
+    return domutils.append(lastChild(element), createTextNode(indent));
+  }
+};
 
-getInnerHTML = (node, options) ->
-  domutils.getInnerHTML(node, options)
+const getInnerHTML = (node, options) => domutils.getInnerHTML(node, options);
 
-getOuterHTML = (node, options) ->
-  domutils.getOuterHTML(node, options)
+const getOuterHTML = (node, options) => domutils.getOuterHTML(node, options);
 
-stopEventPropagation = (commandListeners) ->
-  newCommandListeners = {}
-  for commandName, commandListener of commandListeners
-    do (commandListener) ->
-      newCommandListeners[commandName] = (event) ->
-        event.stopPropagation()
-        commandListener.call(this, event)
-  newCommandListeners
+const stopEventPropagation = function(commandListeners) {
+  const newCommandListeners = {};
+  for (var commandName in commandListeners) {
+    var commandListener = commandListeners[commandName];
+    ((commandListener => newCommandListeners[commandName] = function(event) {
+      event.stopPropagation();
+      return commandListener.call(this, event);
+    }))(commandListener);
+  }
+  return newCommandListeners;
+};
 
-module.exports =
-  parseDOM: parseDOM
-  createElement: createElement
-  createTextNode: createTextNode
-  cloneNode: cloneNode
-  appendChild: appendChild
-  firstChild: firstChild
-  lastChild: lastChild
-  parents: parents
-  shortestPath: shortestPath
-  commonAncestor: commonAncestor
-  previousNode: previousNode
-  nextNode: nextNode
-  nodeNextBranch: nodeNextBranch
-  lastDescendantNodeOrSelf: lastDescendantNodeOrSelf
-  getElementById: getElementById
-  getElementsByTagName: getElementsByTagName
-  normalizeDOM: normalizeDOM
-  prettyDOM: prettyDOM
-  getInnerHTML: getInnerHTML
-  getOuterHTML: getOuterHTML
-  stopEventPropagation: stopEventPropagation
+module.exports = {
+  parseDOM,
+  createElement,
+  createTextNode,
+  cloneNode,
+  appendChild,
+  firstChild,
+  lastChild,
+  parents,
+  shortestPath,
+  commonAncestor,
+  previousNode,
+  nextNode,
+  nodeNextBranch,
+  lastDescendantNodeOrSelf,
+  getElementById,
+  getElementsByTagName,
+  normalizeDOM,
+  prettyDOM,
+  getInnerHTML,
+  getOuterHTML,
+  stopEventPropagation
+};

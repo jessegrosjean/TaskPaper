@@ -1,64 +1,86 @@
-_ = require 'underscore-plus'
-Item = require '../item'
+/*
+ * decaffeinate suggestions:
+ * DS101: Remove unnecessary use of Array.from
+ * DS102: Remove unnecessary code created because of implicit returns
+ * DS207: Consider shorter variations of null checks
+ * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
+ */
+const _ = require('underscore-plus');
+const Item = require('../item');
 
-###
+/*
 Serialization
-###
+*/
 
-beginSerialization = (items, options, context) ->
-  coverItems = Item.getCommonAncestors(items)
-  expandedItemIDsSet = new Set()
-  serializedItems = []
+const beginSerialization = function(items, options, context) {
+  let each, expandedItemIDs;
+  const coverItems = Item.getCommonAncestors(items);
+  const expandedItemIDsSet = new Set();
+  const serializedItems = [];
 
-  if expandedItemIDs = options?.expandedItemIDs
-    for each in expandedItemIDs
-      expandedItemIDsSet.add(each)
+  if (expandedItemIDs = options != null ? options.expandedItemIDs : undefined) {
+    for (each of Array.from(expandedItemIDs)) {
+      expandedItemIDsSet.add(each);
+    }
+  }
 
-  outline = null
-  for each in items
-    outline ?= each.outline
-    serializedItems.push
-      id: each.id
+  let outline = null;
+  for (each of Array.from(items)) {
+    if (outline == null) { ({
+      outline
+    } = each); }
+    serializedItems.push({
+      id: each.id,
       expanded: expandedItemIDsSet.has(each.id)
-  context.json = JSON.stringify
-    outlineID: outline.id
+    });
+  }
+  return context.json = JSON.stringify({
+    outlineID: outline.id,
     items: serializedItems
+  });
+};
 
-beginSerializeItem = (item, options, context) ->
+const beginSerializeItem = function(item, options, context) {};
 
-serializeItemBody = (item, bodyAttributedString, options, context) ->
+const serializeItemBody = function(item, bodyAttributedString, options, context) {};
 
-endSerializeItem = (item, options, context) ->
+const endSerializeItem = function(item, options, context) {};
 
-endSerialization = (options, context) ->
-  context.json
+const endSerialization = (options, context) => context.json;
 
-###
+/*
 Deserialization
-###
+*/
 
-deserializeItems = (json, outline, options) ->
-  Outline = require('../outline')
-  json = JSON.parse(json)
-  items = []
-  expandedItemIDs = []
+const deserializeItems = function(json, outline, options) {
+  const Outline = require('../outline');
+  json = JSON.parse(json);
+  const items = [];
+  const expandedItemIDs = [];
   items.loadOptions =
-    expanded: expandedItemIDs
-  sourceOutline = Outline.getOutlineForID(json.outlineID)
+    {expanded: expandedItemIDs};
+  const sourceOutline = Outline.getOutlineForID(json.outlineID);
 
-  if sourceOutline
-    for each in json.items
-      if item = sourceOutline.getItemForID(each.id)
-        items.push(item)
-        if each.expanded
-          expandedItemIDs.push(each.id)
+  if (sourceOutline) {
+    for (var each of Array.from(json.items)) {
+      var item;
+      if (item = sourceOutline.getItemForID(each.id)) {
+        items.push(item);
+        if (each.expanded) {
+          expandedItemIDs.push(each.id);
+        }
+      }
+    }
+  }
 
-  Item.getCommonAncestors(items)
+  return Item.getCommonAncestors(items);
+};
 
-module.exports =
-  beginSerialization: beginSerialization
-  beginSerializeItem: beginSerializeItem
-  serializeItemBody: serializeItemBody
-  endSerializeItem: endSerializeItem
-  endSerialization: endSerialization
-  deserializeItems: deserializeItems
+module.exports = {
+  beginSerialization,
+  beginSerializeItem,
+  serializeItemBody,
+  endSerializeItem,
+  endSerialization,
+  deserializeItems
+};

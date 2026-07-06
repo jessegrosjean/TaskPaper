@@ -1,49 +1,78 @@
-module.exports =
+/*
+ * decaffeinate suggestions:
+ * DS101: Remove unnecessary use of Array.from
+ * DS102: Remove unnecessary code created because of implicit returns
+ * DS207: Consider shorter variations of null checks
+ * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
+ */
+module.exports = {
 
-  assert: (condition, message='Failed Assert') ->
-    unless condition
-      throw new Error(message)
+  assert(condition, message) {
+    if (message == null) { message = 'Failed Assert'; }
+    if (!condition) {
+      throw new Error(message);
+    }
+  },
 
-  repeat: (pattern, count) ->
-    if count <= 0
-      ''
-    else
-      result = ''
-      while count > 1
-        if count & 1
-          result += pattern
-        count >>= 1
-        pattern += pattern
-      result + pattern
+  repeat(pattern, count) {
+    if (count <= 0) {
+      return '';
+    } else {
+      let result = '';
+      while (count > 1) {
+        if (count & 1) {
+          result += pattern;
+        }
+        count >>= 1;
+        pattern += pattern;
+      }
+      return result + pattern;
+    }
+  },
 
-  shallowArrayEqual: (a, b) ->
-    if not a and not b
-      return true
-    if not a and b or a and not b
-      return false
+  shallowArrayEqual(a, b) {
+    if (!a && !b) {
+      return true;
+    }
+    if ((!a && b) || (a && !b)) {
+      return false;
+    }
 
-    if a.length isnt b.length
-      return false
+    if (a.length !== b.length) {
+      return false;
+    }
 
-    for value, index in a
-      if b[index] isnt value
-        return false
+    for (let index = 0; index < a.length; index++) {
+      var value = a[index];
+      if (b[index] !== value) {
+        return false;
+      }
+    }
 
-    return true
+    return true;
+  },
 
-  shallowObjectEqual: (a, b) ->
-    if not a and not b
-      return true
-    if not a and b or a and not b
-      return false
+  shallowObjectEqual(a, b) {
+    let key;
+    if (!a && !b) {
+      return true;
+    }
+    if ((!a && b) || (a && !b)) {
+      return false;
+    }
 
-    numKeysA = 0
-    numKeysB = 0
+    let numKeysA = 0;
+    let numKeysB = 0;
 
-    for key in Object.keys(b)
-      numKeysB++
-      if not a[key] isnt b[key]
-        return false
-    for key in a
-      numKeysA++
-    return numKeysA is numKeysB
+    for (key of Array.from(Object.keys(b))) {
+      numKeysB++;
+      if (!a[key] !== b[key]) {
+        return false;
+      }
+    }
+    for (key of Array.from(a)) {
+      numKeysA++;
+    }
+    return numKeysA === numKeysB;
+  }
+};

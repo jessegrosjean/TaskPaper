@@ -1,131 +1,159 @@
-{ shallowObjectEqual } = require '../util'
-SpanBuffer = require '../span-buffer'
-RunSpan = require './run-span'
+/*
+ * decaffeinate suggestions:
+ * DS102: Remove unnecessary code created because of implicit returns
+ * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
+ */
+const { shallowObjectEqual } = require('../util');
+const SpanBuffer = require('../span-buffer');
+const RunSpan = require('./run-span');
 
-class RunBuffer extends SpanBuffer
+class RunBuffer extends SpanBuffer {
 
-  constructor: (children) ->
-    super(children)
+  constructor(children) {
+    super(children);
+  }
 
-  getRunCount: ->
-    @spanCount
+  getRunCount() {
+    return this.spanCount;
+  }
 
-  getRun: (index) ->
-    @getSpan(index)
+  getRun(index) {
+    return this.getSpan(index);
+  }
 
-  getRunIndex: (child) ->
-    @getSpanIndex(child)
+  getRunIndex(child) {
+    return this.getSpanIndex(child);
+  }
 
-  getRuns: (start, count) ->
-    @getSpans(start, count)
+  getRuns(start, count) {
+    return this.getSpans(start, count);
+  }
 
-  iterateRuns: (start, count, operation) ->
-    @iterateSpans(start, count, operation)
+  iterateRuns(start, count, operation) {
+    return this.iterateSpans(start, count, operation);
+  }
 
-  insertRuns: (start, lines) ->
-    @insertSpans(start, lines)
+  insertRuns(start, lines) {
+    return this.insertSpans(start, lines);
+  }
 
-  removeRuns: (start, removeCount) ->
-    @removeSpans(start, removeCount)
+  removeRuns(start, removeCount) {
+    return this.removeSpans(start, removeCount);
+  }
 
-  sliceRunsToRange: (location, length) ->
-    @sliceSpansToRange(location, length)
+  sliceRunsToRange(location, length) {
+    return this.sliceSpansToRange(location, length);
+  }
 
-  createRun: (text) ->
-    @createSpan(text)
+  createRun(text) {
+    return this.createSpan(text);
+  }
 
-  createSpan: (text) ->
-    new RunSpan(text)
+  createSpan(text) {
+    return new RunSpan(text);
+  }
 
-  ###
+  /*
   Reading attributes
-  ###
+  */
 
-  getAttributesAtIndex: (characterIndex, effectiveRange, longestEffectiveRange) ->
-    start = @getSpanInfoAtCharacterIndex(characterIndex)
-    result = start.span.attributes
+  getAttributesAtIndex(characterIndex, effectiveRange, longestEffectiveRange) {
+    const start = this.getSpanInfoAtCharacterIndex(characterIndex);
+    const result = start.span.attributes;
 
-    if effectiveRange
-      effectiveRange.location = start.spanLocation
-      effectiveRange.length = start.span.getLength()
+    if (effectiveRange) {
+      effectiveRange.location = start.spanLocation;
+      effectiveRange.length = start.span.getLength();
+    }
 
-    if longestEffectiveRange
-      @_longestEffectiveRange start.spanIndex, start.span, longestEffectiveRange, (run) ->
-        shallowObjectEqual(run.attributes, result)
+    if (longestEffectiveRange) {
+      this._longestEffectiveRange(start.spanIndex, start.span, longestEffectiveRange, run => shallowObjectEqual(run.attributes, result));
+    }
 
-    result
+    return result;
+  }
 
-  getAttributeAtIndex: (attribute, characterIndex, effectiveRange, longestEffectiveRange) ->
-    start = @getSpanInfoAtCharacterIndex(characterIndex)
-    result = start.span.attributes[attribute]
+  getAttributeAtIndex(attribute, characterIndex, effectiveRange, longestEffectiveRange) {
+    const start = this.getSpanInfoAtCharacterIndex(characterIndex);
+    const result = start.span.attributes[attribute];
 
-    if effectiveRange
-      effectiveRange.location = start.spanLocation
-      effectiveRange.length = start.span.getLength()
+    if (effectiveRange) {
+      effectiveRange.location = start.spanLocation;
+      effectiveRange.length = start.span.getLength();
+    }
 
-    if longestEffectiveRange
-      @_longestEffectiveRange start.spanIndex, start.span, longestEffectiveRange, (run) ->
-        run.attributes[attribute] is result
+    if (longestEffectiveRange) {
+      this._longestEffectiveRange(start.spanIndex, start.span, longestEffectiveRange, run => run.attributes[attribute] === result);
+    }
 
-    result
+    return result;
+  }
 
-  _longestEffectiveRange: (runIndex, attributeRun, range, shouldExtendRunToInclude) ->
-    nextIndex = runIndex - 1
-    currentRun = attributeRun
+  _longestEffectiveRange(runIndex, attributeRun, range, shouldExtendRunToInclude) {
+    let nextRun;
+    let nextIndex = runIndex - 1;
+    let currentRun = attributeRun;
 
-    # scan backwards
-    while nextIndex >= 0
-      nextRun = @getRun(nextIndex)
-      if shouldExtendRunToInclude(nextRun)
-        currentRun = nextRun
-        nextIndex--
-      else
-        break
+    // scan backwards
+    while (nextIndex >= 0) {
+      nextRun = this.getRun(nextIndex);
+      if (shouldExtendRunToInclude(nextRun)) {
+        currentRun = nextRun;
+        nextIndex--;
+      } else {
+        break;
+      }
+    }
 
-    range.location = currentRun.getLocation()
-    nextIndex = runIndex + 1
-    currentRun = attributeRun
+    range.location = currentRun.getLocation();
+    nextIndex = runIndex + 1;
+    currentRun = attributeRun;
 
-    # scan forwards
-    while nextIndex < @getRunCount()
-      nextRun = @getRun(nextIndex)
-      if shouldExtendRunToInclude(nextRun)
-        currentRun = nextRun
-        nextIndex++
-      else
-        break
+    // scan forwards
+    while (nextIndex < this.getRunCount()) {
+      nextRun = this.getRun(nextIndex);
+      if (shouldExtendRunToInclude(nextRun)) {
+        currentRun = nextRun;
+        nextIndex++;
+      } else {
+        break;
+      }
+    }
 
-    range.length = (currentRun.getLocation() + currentRun.getLength()) - range.location
-    range
+    range.length = (currentRun.getLocation() + currentRun.getLength()) - range.location;
+    return range;
+  }
 
-  ###
+  /*
   Changing attributes
-  ###
+  */
 
-  sliceAndIterateRunsByRange: (location, length, operation) ->
-    slice = @sliceRunsToRange(location, length)
-    @iterateSpans(slice.spanIndex, slice.count, operation)
+  sliceAndIterateRunsByRange(location, length, operation) {
+    const slice = this.sliceRunsToRange(location, length);
+    return this.iterateSpans(slice.spanIndex, slice.count, operation);
+  }
 
-  setAttributesInRange: (attributes, location, length) ->
-    @sliceAndIterateRunsByRange location, length, (run) ->
-      run.setAttributes(attributes)
+  setAttributesInRange(attributes, location, length) {
+    return this.sliceAndIterateRunsByRange(location, length, run => run.setAttributes(attributes));
+  }
 
-  addAttributeInRange: (attribute, value, location, length) ->
-    @sliceAndIterateRunsByRange location, length, (run) ->
-      run.addAttribute(attribute, value)
+  addAttributeInRange(attribute, value, location, length) {
+    return this.sliceAndIterateRunsByRange(location, length, run => run.addAttribute(attribute, value));
+  }
 
-  addAttributesInRange: (attributes, location, length) ->
-    @sliceAndIterateRunsByRange location, length, (run) ->
-      run.addAttributes(attributes)
+  addAttributesInRange(attributes, location, length) {
+    return this.sliceAndIterateRunsByRange(location, length, run => run.addAttributes(attributes));
+  }
 
-  removeAttributeInRange: (attribute, location, length) ->
-    @sliceAndIterateRunsByRange location, length, (run) ->
-      run.removeAttribute(attribute)
+  removeAttributeInRange(attribute, location, length) {
+    return this.sliceAndIterateRunsByRange(location, length, run => run.removeAttribute(attribute));
+  }
 
-  ###
+  /*
   Changing characters and attributes
-  ###
+  */
 
-  insertRunBuffer: (runIndex, index) ->
+  insertRunBuffer(runIndex, index) {}
+}
 
-module.exports = RunBuffer
+module.exports = RunBuffer;

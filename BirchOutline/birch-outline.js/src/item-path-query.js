@@ -1,127 +1,178 @@
-{Emitter, CompositeDisposable} = require 'event-kit'
-util = require './util'
-_ = require 'underscore-plus'
+/*
+ * decaffeinate suggestions:
+ * DS102: Remove unnecessary code created because of implicit returns
+ * DS206: Consider reworking classes to avoid initClass
+ * DS207: Consider shorter variations of null checks
+ * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
+ */
+let ItemPathQuery;
+const {Emitter, CompositeDisposable} = require('event-kit');
+const util = require('./util');
+const _ = require('underscore-plus');
 
-# Private: A live query.
+// Private: A live query.
 module.exports =
-class ItemPathQuery
+(ItemPathQuery = (function() {
+  ItemPathQuery = class ItemPathQuery {
+    static initClass() {
+  
+      this.prototype.outline = null;
+      this.prototype.outlineSubscription = null;
+      this.prototype.outlineDestroyedSubscription = null;
+      this.prototype.debouncedRun = null;
+  
+      /*
+      Section: Configuring Queries
+      */
+  
+      // Public: Read-write item path context item.
+      this.prototype.contextItem = null;
+      Object.defineProperty(this.prototype, 'contextItem', {
+        get() {
+          return this._contextItem;
+        },
+        set(_contextItem) {
+          this._contextItem = _contextItem;
+          return this.scheduleRun();
+        }
+      }
+      );
+  
+      // Public: Read-write Item path.
+      this.prototype.itemPath = null;
+      Object.defineProperty(this.prototype, 'itemPath', {
+        get() {
+          return this._itemPath;
+        },
+        set(_itemPath) {
+          this._itemPath = _itemPath;
+          return this.scheduleRun();
+        }
+      }
+      );
+  
+      // Public: Read-write item path options.
+      this.prototype.options = null;
+      Object.defineProperty(this.prototype, 'options', {
+        get() {
+          return this._options;
+        },
+        set(_options) {
+          this._options = _options;
+          if ((this._options != null ? this._options.debounce : undefined)) {
+            this.debouncedRun = _.debounce(this.run.bind(this), this._options.debounce);
+          } else {
+            this.debouncedRun = this.run.bind(this);
+          }
+          return this.scheduleRun();
+        }
+      }
+      );
+  
+      this.prototype.queryFunction = null;
+      Object.defineProperty(this.prototype, 'queryFunction', {
+        get() {
+          return this._queryFunction;
+        },
+        set(_queryFunction) {
+          this._queryFunction = _queryFunction;
+          return this.scheduleRun();
+        }
+      }
+      );
+  
+      /*
+      Section: Running Queries
+      */
+  
+      // Public: Read-only is query started.
+      this.prototype.started = false;
+  
+      /*
+      Section: Getting Query Results
+      */
+  
+      // Public: Read-only {Array} of matching {Item}s.
+      this.prototype.results = [];
+    }
 
-  outline: null
-  outlineSubscription: null
-  outlineDestroyedSubscription: null
-  debouncedRun: null
+    constructor(outline, itemPath) {
+      this.outline = outline;
+      this.itemPath = itemPath;
+      this.emitter = new Emitter();
+      this.debouncedRun = this.run.bind(this);
+      this.outlineDestroyedSubscription = this.outline.onDidDestroy(() => this.destroy());
+      this.queryFunction = (outline, contextItem, itemPath, options) => outline.evaluateItemPath(itemPath, contextItem, options);
+    }
 
-  constructor: (@outline, @itemPath) ->
-    @emitter = new Emitter()
-    @debouncedRun = @run.bind(@)
-    @outlineDestroyedSubscription = @outline.onDidDestroy => @destroy()
-    @queryFunction = (outline, contextItem, itemPath, options) ->
-      outline.evaluateItemPath(itemPath, contextItem, options)
+    destroy() {
+      if (!this.destroyed) {
+        this.stop();
+        this.outlineDestroyedSubscription.dispose();
+        this.emitter.emit('did-destroy');
+        this.outline = null;
+        return this.destroyed = true;
+      }
+    }
 
-  destroy: ->
-    unless @destroyed
-      @stop()
-      @outlineDestroyedSubscription.dispose()
-      @emitter.emit 'did-destroy'
-      @outline = null
-      @destroyed = true
+    /*
+    Section: Events
+    */
 
-  ###
-  Section: Events
-  ###
+    // Public: Invoke the given callback when the value of {::results} changes.
+    //
+    // - `callback` {Function} to be called when the path changes.
+    //   - `results` {Array} of matches.
+    //
+    // Returns a {Disposable} on which `.dispose()` can be called to unsubscribe.
+    onDidChange(callback) {
+      return this.emitter.on('did-change', callback);
+    }
 
-  # Public: Invoke the given callback when the value of {::results} changes.
-  #
-  # - `callback` {Function} to be called when the path changes.
-  #   - `results` {Array} of matches.
-  #
-  # Returns a {Disposable} on which `.dispose()` can be called to unsubscribe.
-  onDidChange: (callback) ->
-    @emitter.on 'did-change', callback
+    // Public: Invoke the given callback when the query is destroyed.
+    //
+    // - `callback` {Function} to be called when the query is destroyed.
+    //
+    // Returns a {Disposable} on which `.dispose()` can be called to unsubscribe.
+    onDidDestroy(callback) {
+      return this.emitter.on('did-destroy', callback);
+    }
 
-  # Public: Invoke the given callback when the query is destroyed.
-  #
-  # - `callback` {Function} to be called when the query is destroyed.
-  #
-  # Returns a {Disposable} on which `.dispose()` can be called to unsubscribe.
-  onDidDestroy: (callback) ->
-    @emitter.on 'did-destroy', callback
+    // Public: Start the query.
+    start() {
+      if (this.started) { return; }
+      this.started = true;
+      this.outlineSubscription = this.outline.onDidEndChanges(changes => {
+        if (changes.length > 0) {
+          return this.scheduleRun();
+        }
+      });
+      return this.run();
+    }
 
-  ###
-  Section: Configuring Queries
-  ###
+    // Public: Stop the query.
+    stop() {
+      if (!this.started) { return; }
+      this.started = false;
+      return this.outlineSubscription.dispose();
+    }
 
-  # Public: Read-write item path context item.
-  contextItem: null
-  Object.defineProperty @::, 'contextItem',
-    get: ->
-      @_contextItem
-    set: (@_contextItem) ->
-      @scheduleRun()
+    scheduleRun() {
+      if (this.started) {
+        return this.debouncedRun();
+      }
+    }
 
-  # Public: Read-write Item path.
-  itemPath: null
-  Object.defineProperty @::, 'itemPath',
-    get: ->
-      @_itemPath
-    set: (@_itemPath) ->
-      @scheduleRun()
-
-  # Public: Read-write item path options.
-  options: null
-  Object.defineProperty @::, 'options',
-    get: ->
-      @_options
-    set: (@_options) ->
-      if @_options?.debounce
-        @debouncedRun = _.debounce(@run.bind(@), @_options.debounce)
-      else
-        @debouncedRun = @run.bind(@)
-      @scheduleRun()
-
-  queryFunction: null
-  Object.defineProperty @::, 'queryFunction',
-    get: ->
-      @_queryFunction
-    set: (@_queryFunction) ->
-      @scheduleRun()
-
-  ###
-  Section: Running Queries
-  ###
-
-  # Public: Read-only is query started.
-  started: false
-
-  # Public: Start the query.
-  start: ->
-    return if @started
-    @started = true
-    @outlineSubscription = @outline.onDidEndChanges (changes) =>
-      if changes.length > 0
-        @scheduleRun()
-    @run()
-
-  # Public: Stop the query.
-  stop: ->
-    return unless @started
-    @started = false
-    @outlineSubscription.dispose()
-
-  scheduleRun: ->
-    if @started
-      @debouncedRun()
-
-  run: ->
-    if @started
-      nextResults = @queryFunction(@outline, @contextItem, @itemPath, @options)
-      unless util.shallowArrayEqual(@results, nextResults)
-        @results = nextResults
-        @emitter.emit 'did-change', @results
-
-  ###
-  Section: Getting Query Results
-  ###
-
-  # Public: Read-only {Array} of matching {Item}s.
-  results: []
+    run() {
+      if (this.started) {
+        const nextResults = this.queryFunction(this.outline, this.contextItem, this.itemPath, this.options);
+        if (!util.shallowArrayEqual(this.results, nextResults)) {
+          this.results = nextResults;
+          return this.emitter.emit('did-change', this.results);
+        }
+      }
+    }
+  };
+  ItemPathQuery.initClass();
+  return ItemPathQuery;
+})());

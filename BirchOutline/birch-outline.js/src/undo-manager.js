@@ -1,155 +1,198 @@
-{Emitter} = require 'event-kit'
-{ assert } = require './util'
+/*
+ * decaffeinate suggestions:
+ * DS102: Remove unnecessary code created because of implicit returns
+ * DS103: Rewrite code to no longer use __guard__, or convert again using --optional-chaining
+ * DS207: Consider shorter variations of null checks
+ * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
+ */
+let UndoManager;
+const {Emitter} = require('event-kit');
+const { assert } = require('./util');
 
 module.exports =
-class UndoManager
+(UndoManager = class UndoManager {
 
-  constructor: ->
-    @groupingLevel = 0
-    @disabledLevel = 0
-    @isRedoing = false
-    @isUndoing = false
-    @undoStack = []
-    @redoStack = []
-    @currentGroup = null
-    @emitter = new Emitter()
-    @removeAllActions()
+  constructor() {
+    this.groupingLevel = 0;
+    this.disabledLevel = 0;
+    this.isRedoing = false;
+    this.isUndoing = false;
+    this.undoStack = [];
+    this.redoStack = [];
+    this.currentGroup = null;
+    this.emitter = new Emitter();
+    this.removeAllActions();
+  }
 
-  ###
+  /*
   Section: Event Subscription
-  ###
+  */
 
-  onWillUndo: (callback) ->
-    @emitter.on 'will-undo', callback
+  onWillUndo(callback) {
+    return this.emitter.on('will-undo', callback);
+  }
 
-  onDidUndo: (callback) ->
-    @emitter.on 'did-undo', callback
+  onDidUndo(callback) {
+    return this.emitter.on('did-undo', callback);
+  }
 
-  onWillRedo: (callback) ->
-    @emitter.on 'will-redo', callback
+  onWillRedo(callback) {
+    return this.emitter.on('will-redo', callback);
+  }
 
-  onDidRedo: (callback) ->
-    @emitter.on 'did-redo', callback
+  onDidRedo(callback) {
+    return this.emitter.on('did-redo', callback);
+  }
 
-  onDidOpenUndoGroup: (callback) ->
-    @emitter.on 'did-open-undo-group', callback
+  onDidOpenUndoGroup(callback) {
+    return this.emitter.on('did-open-undo-group', callback);
+  }
 
-  onDidCloseUndoGroup: (callback) ->
-    @emitter.on 'did-close-undo-group', callback
+  onDidCloseUndoGroup(callback) {
+    return this.emitter.on('did-close-undo-group', callback);
+  }
 
-  ###
+  /*
   Section: Undo Grouping
-  ###
+  */
 
-  beginUndoGrouping: (metadata) ->
-    @groupingLevel++
-    if @groupingLevel is 1
-      @currentGroup = []
-      @currentGroup.metadata = metadata or {}
-      @emitter.emit 'did-open-undo-group', @currentGroup
+  beginUndoGrouping(metadata) {
+    this.groupingLevel++;
+    if (this.groupingLevel === 1) {
+      this.currentGroup = [];
+      this.currentGroup.metadata = metadata || {};
+      return this.emitter.emit('did-open-undo-group', this.currentGroup);
+    }
+  }
 
-  endUndoGrouping: ->
-    if @groupingLevel > 0
-      @groupingLevel--
-      if @groupingLevel is 0
-        if @currentGroup.length > 0
+  endUndoGrouping() {
+    if (this.groupingLevel > 0) {
+      this.groupingLevel--;
+      if (this.groupingLevel === 0) {
+        if (this.currentGroup.length > 0) {
 
-          if @isUndoing
-            @redoStack.push(@currentGroup)
-          else if @isRedoing
-            @undoStack.push(@currentGroup)
-          else
-            @undoStack.push(@currentGroup)
-            @redoStack = []
+          if (this.isUndoing) {
+            this.redoStack.push(this.currentGroup);
+          } else if (this.isRedoing) {
+            this.undoStack.push(this.currentGroup);
+          } else {
+            this.undoStack.push(this.currentGroup);
+            this.redoStack = [];
+          }
+        }
 
-        @emitter.emit 'did-close-undo-group', @currentGroup
-        @currentGroup = null
+        this.emitter.emit('did-close-undo-group', this.currentGroup);
+        return this.currentGroup = null;
+      }
+    }
+  }
 
-  ###
+  /*
   Section: Undo Registration
-  ###
+  */
 
-  isUndoRegistrationEnabled: -> @disabledLevel is 0
+  isUndoRegistrationEnabled() { return this.disabledLevel === 0; }
 
-  disableUndoRegistration: -> @disabledLevel++
+  disableUndoRegistration() { return this.disabledLevel++; }
 
-  enableUndoRegistration: -> @disabledLevel--
+  enableUndoRegistration() { return this.disabledLevel--; }
 
-  registerUndoOperation: (operation) ->
-    return unless @isUndoRegistrationEnabled()
+  registerUndoOperation(operation) {
+    if (!this.isUndoRegistrationEnabled()) { return; }
 
-    @beginUndoGrouping()
-    @currentGroup.unshift(operation)
-    @endUndoGrouping()
+    this.beginUndoGrouping();
+    this.currentGroup.unshift(operation);
+    return this.endUndoGrouping();
+  }
 
-  setActionName: (actionName) ->
-    @setUndoGroupMetadata 'actionName', actionName.toLocaleString()
+  setActionName(actionName) {
+    return this.setUndoGroupMetadata('actionName', actionName.toLocaleString());
+  }
 
-  setUndoGroupMetadata: (key, value) ->
-    undoStack = @undoStack
-    lastOrCurrentGoup = @currentGroup or undoStack[undoStack.length - 1]
-    lastOrCurrentGoup?.metadata[key] = value
+  setUndoGroupMetadata(key, value) {
+    const {
+      undoStack
+    } = this;
+    const lastOrCurrentGoup = this.currentGroup || undoStack[undoStack.length - 1];
+    return (lastOrCurrentGoup != null ? lastOrCurrentGoup.metadata[key] = value : undefined);
+  }
 
-  ###
+  /*
   Section: Undo / Redo
-  ###
+  */
 
-  canUndo: ->
-    not @isUndoing and not @isRedoing and @undoStack.length > 0
+  canUndo() {
+    return !this.isUndoing && !this.isRedoing && (this.undoStack.length > 0);
+  }
 
-  canRedo: ->
-    not @isUndoing and not @isRedoing and @redoStack.length > 0
+  canRedo() {
+    return !this.isUndoing && !this.isRedoing && (this.redoStack.length > 0);
+  }
 
-  undo: (context) ->
-    assert(@groupingLevel is 0, 'Unclosed grouping')
-    assert(@disabledLevel is 0, 'Unclosed disable')
+  undo(context) {
+    assert(this.groupingLevel === 0, 'Unclosed grouping');
+    assert(this.disabledLevel === 0, 'Unclosed disable');
 
-    return unless @canUndo()
+    if (!this.canUndo()) { return; }
 
-    @endUndoGrouping()
+    this.endUndoGrouping();
 
-    @emitter.emit 'will-undo'
-    @isUndoing = true
-    @beginUndoGrouping(@getUndoGroupMetadata())
+    this.emitter.emit('will-undo');
+    this.isUndoing = true;
+    this.beginUndoGrouping(this.getUndoGroupMetadata());
 
-    @undoStack.pop().forEach (each) ->
-      if each.performUndoOperation
-        each.performUndoOperation(context)
-      else
-        each(context)
+    this.undoStack.pop().forEach(function(each) {
+      if (each.performUndoOperation) {
+        return each.performUndoOperation(context);
+      } else {
+        return each(context);
+      }
+    });
 
-    @endUndoGrouping()
-    @isUndoing = false
-    @emitter.emit 'did-undo', @getRedoGroupMetadata()
+    this.endUndoGrouping();
+    this.isUndoing = false;
+    return this.emitter.emit('did-undo', this.getRedoGroupMetadata());
+  }
 
-  redo: (context) ->
-    assert(@groupingLevel is 0, 'Unclosed grouping')
-    assert(@disabledLevel is 0, 'Unclosed disable')
+  redo(context) {
+    assert(this.groupingLevel === 0, 'Unclosed grouping');
+    assert(this.disabledLevel === 0, 'Unclosed disable');
 
-    return unless @canRedo()
+    if (!this.canRedo()) { return; }
 
-    @emitter.emit 'will-redo'
-    @isRedoing = true
-    @beginUndoGrouping(@getRedoGroupMetadata())
+    this.emitter.emit('will-redo');
+    this.isRedoing = true;
+    this.beginUndoGrouping(this.getRedoGroupMetadata());
 
-    @redoStack.pop().forEach (each) ->
-      if each.performUndoOperation
-        each.performUndoOperation(context)
-      else
-        each(context)
+    this.redoStack.pop().forEach(function(each) {
+      if (each.performUndoOperation) {
+        return each.performUndoOperation(context);
+      } else {
+        return each(context);
+      }
+    });
 
-    @endUndoGrouping()
-    @isRedoing = false
-    @emitter.emit 'did-redo', @getUndoGroupMetadata()
+    this.endUndoGrouping();
+    this.isRedoing = false;
+    return this.emitter.emit('did-redo', this.getUndoGroupMetadata());
+  }
 
-  getUndoGroupMetadata: ->
-    @undoStack[@undoStack.length - 1]?.metadata
+  getUndoGroupMetadata() {
+    return __guard__(this.undoStack[this.undoStack.length - 1], x => x.metadata);
+  }
 
-  getRedoGroupMetadata: ->
-    @redoStack[@redoStack.length - 1]?.metadata
+  getRedoGroupMetadata() {
+    return __guard__(this.redoStack[this.redoStack.length - 1], x => x.metadata);
+  }
 
-  removeAllActions: ->
-    assert(@groupingLevel is 0, 'Unclosed grouping')
-    assert(@disabledLevel is 0, 'Unclosed disable')
-    @undoStack = []
-    @redoStack = []
+  removeAllActions() {
+    assert(this.groupingLevel === 0, 'Unclosed grouping');
+    assert(this.disabledLevel === 0, 'Unclosed disable');
+    this.undoStack = [];
+    return this.redoStack = [];
+  }
+});
+
+function __guard__(value, transform) {
+  return (typeof value !== 'undefined' && value !== null) ? transform(value) : undefined;
+}
