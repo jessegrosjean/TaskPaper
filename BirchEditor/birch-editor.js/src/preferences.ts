@@ -1,53 +1,50 @@
-// @ts-nocheck
-/*
- * decaffeinate suggestions:
- * DS102: Remove unnecessary code created because of implicit returns
- * DS206: Consider reworking classes to avoid initClass
- * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
- */
-let Preferences;
-import { Emitter, CompositeDisposable } from 'event-kit';
+import { Emitter, Disposable } from 'event-kit';
 
-(Preferences = (function() {
-  Preferences = class Preferences {
-    static initClass() {
-  
-      this.nativePreferences = null;
-    }
+// Swift's PreferencesWindowController installs NSUserDefaults here on the
+// shared instance (setValue forProperty "nativePreferences"); until then the
+// in-memory map backs get/set. (The original CoffeeScript also declared a
+// static nativePreferences = null, but instance lookups never consulted it —
+// dropped.)
+interface NativePreferences {
+  getPreference(key: string): unknown;
+  storePreference(key: string, value: unknown): void;
+}
 
-    constructor() {
-      this.emitter = new Emitter;
-      this.map = new Map();
-    }
+class Preferences {
+  nativePreferences?: NativePreferences;
+  emitter: Emitter;
+  map: Map<string, unknown>;
 
-    onDidChange(callback) {
-      return this.emitter.on("did-change", callback);
-    }
+  constructor() {
+    this.emitter = new Emitter();
+    this.map = new Map();
+  }
 
-    onDidChangeKey(key, callback) {
-      return this.emitter.on(`did-change-${key}`, callback);
-    }
+  onDidChange(callback: () => void): Disposable {
+    return this.emitter.on("did-change", callback);
+  }
 
-    get(key) {
-      if (this.nativePreferences) {
-        return this.nativePreferences.getPreference(key);
-      } else {
-        return this.map.get(key);
-      }
-    }
+  onDidChangeKey(key: string, callback: () => void): Disposable {
+    return this.emitter.on(`did-change-${key}`, callback);
+  }
 
-    set(key, value) {
-      if (this.nativePreferences) {
-        this.nativePreferences.storePreference(key, value);
-      } else {
-        this.map.set(key, value);
-      }
-      this.emitter.emit(`did-change-${key}`);
-      return this.emitter.emit("did-change");
+  get(key: string): unknown {
+    if (this.nativePreferences) {
+      return this.nativePreferences.getPreference(key);
+    } else {
+      return this.map.get(key);
     }
-  };
-  Preferences.initClass();
-  return Preferences;
-})());
+  }
+
+  set(key: string, value: unknown): void {
+    if (this.nativePreferences) {
+      this.nativePreferences.storePreference(key, value);
+    } else {
+      this.map.set(key, value);
+    }
+    this.emitter.emit(`did-change-${key}`);
+    this.emitter.emit("did-change");
+  }
+}
 
 export { Preferences };

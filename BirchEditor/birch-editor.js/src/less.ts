@@ -1,7 +1,3 @@
-// @ts-nocheck
-
-// Lots of extra ()'s in file because otherwise donna.generateMetadata fails on this file
-
 // Doesnt work to require less directly... get browser stuff and won't run in
 // JavaScriptCore. But requring these things manually seems to work well. I've
 // commented out all the requires that I can while still keeping it working.
@@ -12,7 +8,7 @@ import createImportManager = require('less/lib/less/import-manager');
 import createRender = require('less/lib/less/render');
 import createParse = require('less/lib/less/parse');
 
-const fileManagers = [];
+const fileManagers: unknown[] = [];
 const SourceMapBuilder = null;
 
 // (The original passed the not-yet-assigned `environment` local as the first

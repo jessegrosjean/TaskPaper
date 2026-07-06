@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { Outline } from 'birch-outline/src/outline';
 import { ItemSerializer } from 'birch-outline/src/item-serializer';
 

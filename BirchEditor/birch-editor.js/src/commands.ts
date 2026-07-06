@@ -1,32 +1,26 @@
-// @ts-nocheck
-/*
- * decaffeinate suggestions:
- * DS102: Remove unnecessary code created because of implicit returns
- * DS207: Consider shorter variations of null checks
- * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
- */
-let Commands;
 import { CompositeDisposable, Disposable } from 'event-kit';
-import * as util from 'birch-outline/src/util';
+import { assert } from 'birch-outline/src/util';
 import _ from 'underscore-plus';
-const {
-  assert
-} = util;
 
-(Commands = class Commands {
+// Command callbacks are invoked with the dispatch target as `this`. Handlers
+// that declare a second parameter receive the completion callback directly;
+// one-parameter handlers are treated as synchronous (see dispatch).
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type CommandCallback = (this: any, detail?: unknown, completedCallback?: (handled: boolean) => void) => unknown;
+
+class Commands {
+  commands: Map<string, CommandCallback>;
 
   constructor() {
     this.commands = new Map();
   }
 
-  add(target, commandName, callback, override) {
-    let commands;
+  add(target: unknown, commandName: string | Record<string, CommandCallback>, callback?: CommandCallback, override?: boolean): Disposable {
     if (typeof commandName === 'object') {
-      commands = commandName;
-      const disposable = new CompositeDisposable;
-      for (commandName in commands) {
-        callback = commands[commandName];
-        disposable.add(this.add(target, commandName, callback));
+      const commands = commandName;
+      const disposable = new CompositeDisposable();
+      for (const eachName in commands) {
+        disposable.add(this.add(target, eachName, commands[eachName]));
       }
       return disposable;
     }
@@ -37,31 +31,30 @@ const {
       assert(!this.commands.get(commandName));
     }
 
-    this.commands.set(commandName, callback);
+    this.commands.set(commandName, callback!);
     return new Disposable(() => {
-      return this.commands.delete(commandName);
+      this.commands.delete(commandName);
     });
   }
 
-  override(target, commandName, callback) {
+  override(target: unknown, commandName: string | Record<string, CommandCallback>, callback?: CommandCallback): Disposable {
     if (typeof commandName === 'object') {
       const commands = commandName;
-      const disposable = new CompositeDisposable;
-      for (commandName in commands) {
-        callback = commands[commandName];
-        disposable.add(this.add(target, commandName, callback, true));
+      const disposable = new CompositeDisposable();
+      for (const eachName in commands) {
+        disposable.add(this.add(target, eachName, commands[eachName], true));
       }
       return disposable;
     }
     return this.add(target, commandName, callback, true);
   }
 
-  hasCommand(target, commandName) {
+  hasCommand(target: unknown, commandName: string): boolean {
     return (this.commands.get(commandName) != null);
   }
 
-  findCommands(target) {
-    const results = [];
+  findCommands(_target: unknown): { command: string; displayName: string }[] {
+    const results: { command: string; displayName: string }[] = [];
     this.commands.forEach((callback, commandName) => results.push({
       command: commandName,
       displayName: _.humanizeEventName(commandName)
@@ -70,9 +63,9 @@ const {
     return results;
   }
 
-  dispatch(target, commandName, detail, completedCallback) {
-    let callback;
-    if (callback = this.commands.get(commandName)) {
+  dispatch(target: unknown, commandName: string, detail?: unknown, completedCallback?: (handled: boolean) => void): unknown {
+    const callback = this.commands.get(commandName);
+    if (callback) {
       if (callback.length > 1) {
         return callback.call(target, detail, completedCallback);
       } else {
@@ -83,6 +76,6 @@ const {
       return (typeof completedCallback === 'function' ? completedCallback(false) : undefined);
     }
   }
-});
+}
 
 export { Commands };
