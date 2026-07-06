@@ -1,26 +1,18 @@
-// @ts-nocheck
-/*
- * decaffeinate suggestions:
- * DS102: Remove unnecessary code created because of implicit returns
- * DS207: Consider shorter variations of null checks
- * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
- */
-let DateTime;
 import * as DateTimeParser from './date-time-parser';
 import moment from 'moment';
 
 // Public: Date and time parsing and conversion.
-(DateTime = class DateTime {
+export class DateTime {
 
   // Public: Parse the given string and return associated {Date}.
   //
   // - `string` The date/time {String}.
   //
   // Returns {Date} or null.
-  static parse(string) {
+  static parse(string: string): Date | null {
     try {
-      return DateTimeParser.parse(string, {moment}).toDate();
-    } catch (e) {
+      return DateTimeParser.parse(string, { moment }).toDate();
+    } catch {
       const m = moment(string, moment.ISO_8601, true);
       if (m.isValid()) {
         return m.toDate();
@@ -35,13 +27,15 @@ import moment from 'moment';
   // - `dateOrString` The date/time {String} or {Date} to format.
   //
   // Returns {String}.
-  static format(dateOrString, showMillisecondsIfNeeded, showSecondsIfNeeded) {
-    let m;
+  static format(dateOrString: string | Date, showMillisecondsIfNeeded?: boolean | null, showSecondsIfNeeded?: boolean | null): string {
+    let m: moment.Moment;
     if (showMillisecondsIfNeeded == null) { showMillisecondsIfNeeded = true; }
     if (showSecondsIfNeeded == null) { showSecondsIfNeeded = true; }
     try {
-      m = DateTimeParser.parse(dateOrString, {moment});
-    } catch (e) {
+      // The grammar only handles strings; a Date input throws here and falls
+      // through to the moment() constructor below (preserved behavior).
+      m = DateTimeParser.parse(dateOrString as string, { moment });
+    } catch {
       m = moment(dateOrString, moment.ISO_8601, true);
       if (!m.isValid()) {
         return 'invalid date';
@@ -58,6 +52,4 @@ import moment from 'moment';
       return m.format('YYYY-MM-DD');
     }
   }
-});
-
-export { DateTime };
+}

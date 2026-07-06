@@ -1,77 +1,74 @@
-// @ts-nocheck
-/*
- * decaffeinate suggestions:
- * DS101: Remove unnecessary use of Array.from
- * DS102: Remove unnecessary code created because of implicit returns
- * DS207: Consider shorter variations of null checks
- * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
- */
-
-export function assert(condition, message) {
-    if (message == null) { message = 'Failed Assert'; }
-    if (!condition) {
-      throw new Error(message);
-    }
+export function assert(condition: unknown, message?: string): asserts condition {
+  if (message == null) { message = 'Failed Assert'; }
+  if (!condition) {
+    throw new Error(message);
+  }
 }
 
-export function repeat(pattern, count) {
-    if (count <= 0) {
-      return '';
-    } else {
-      let result = '';
-      while (count > 1) {
-        if (count & 1) {
-          result += pattern;
-        }
-        count >>= 1;
-        pattern += pattern;
+export function repeat(pattern: string, count: number): string {
+  if (count <= 0) {
+    return '';
+  } else {
+    let result = '';
+    while (count > 1) {
+      if (count & 1) {
+        result += pattern;
       }
-      return result + pattern;
+      count >>= 1;
+      pattern += pattern;
     }
+    return result + pattern;
+  }
 }
 
-export function shallowArrayEqual(a, b) {
-    if (!a && !b) {
-      return true;
-    }
-    if ((!a && b) || (a && !b)) {
-      return false;
-    }
-
-    if (a.length !== b.length) {
-      return false;
-    }
-
-    for (let index = 0; index < a.length; index++) {
-      var value = a[index];
-      if (b[index] !== value) {
-        return false;
-      }
-    }
-
+export function shallowArrayEqual(a: readonly unknown[] | null | undefined, b: readonly unknown[] | null | undefined): boolean {
+  if (!a && !b) {
     return true;
-}
+  }
+  if ((!a && b) || (a && !b)) {
+    return false;
+  }
+  a = a as readonly unknown[];
+  b = b as readonly unknown[];
 
-export function shallowObjectEqual(a, b) {
-    let key;
-    if (!a && !b) {
-      return true;
-    }
-    if ((!a && b) || (a && !b)) {
+  if (a.length !== b.length) {
+    return false;
+  }
+
+  for (let index = 0; index < a.length; index++) {
+    const value = a[index];
+    if (b[index] !== value) {
       return false;
     }
+  }
 
-    let numKeysA = 0;
-    let numKeysB = 0;
+  return true;
+}
 
-    for (key of Array.from(Object.keys(b))) {
-      numKeysB++;
-      if (!a[key] !== b[key]) {
-        return false;
-      }
+// NOTE: preserved as-is from the original CoffeeScript, quirks included
+// (`!a[key] !== b[key]` and iterating `a` itself rather than its keys) —
+// callers depend only on its existing behavior.
+export function shallowObjectEqual(a: Record<string, unknown> | null | undefined, b: Record<string, unknown> | null | undefined): boolean {
+  if (!a && !b) {
+    return true;
+  }
+  if ((!a && b) || (a && !b)) {
+    return false;
+  }
+  a = a as Record<string, unknown>;
+  b = b as Record<string, unknown>;
+
+  let numKeysA = 0;
+  let numKeysB = 0;
+
+  for (const key of Object.keys(b)) {
+    numKeysB++;
+    if (!a[key] !== b[key]) {
+      return false;
     }
-    for (key of Array.from(a)) {
-      numKeysA++;
-    }
-    return numKeysA === numKeysB;
+  }
+  for (const _key of Array.from(a as unknown as Iterable<unknown>)) {
+    numKeysA++;
+  }
+  return numKeysA === numKeysB;
 }

@@ -1,25 +1,31 @@
-// @ts-nocheck
-/*
- * decaffeinate suggestions:
- * DS102: Remove unnecessary code created because of implicit returns
- * DS207: Consider shorter variations of null checks
- * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
- */
-import _ from 'underscore-plus';
+// Structural view of the parent side of the span tree (SpanLeaf/SpanBranch/
+// SpanBuffer) — declared here so the base span doesn't import upper layers.
+export interface SpanIndexParent {
+  length: number;
+  height: number;
+  indexParent: SpanIndexParent | null;
+  isRoot?: boolean;
+  getLocation(child: unknown): number;
+  getYOffset(child: unknown): number;
+  getSpanIndex(child: unknown): number;
+}
 
-class Span {
+export class Span {
+  string: string;
+  indexParent: SpanIndexParent | null;
+  height?: number;
 
-  constructor(string) {
+  constructor(string?: string | null) {
     if (string == null) { string = ''; }
     this.string = string;
     this.indexParent = null;
   }
 
-  clone() {
-    return new this.constructor(this.string);
+  clone(): this {
+    return new (this.constructor as new (string?: string) => this)(this.string);
   }
 
-  split(location) {
+  split(location: number): this | null {
     if ((location === 0) || (location === this.getLength())) {
       return null;
     }
@@ -30,7 +36,7 @@ class Span {
     return clone;
   }
 
-  mergeWithSpan(span) {
+  mergeWithSpan(_span: Span): boolean {
     return false;
   }
 
@@ -38,40 +44,43 @@ class Span {
   Section: Characters
   */
 
-  getLocation() {
-    return this.indexParent.getLocation(this) || 0;
+  getLocation(): number {
+    return this.indexParent!.getLocation(this) || 0;
   }
 
-  getLength() {
+  getLength(): number {
     return this.string.length;
   }
 
-  getEnd() {
+  getEnd(): number {
     return this.getLocation() + this.getLength();
   }
 
-  getString() {
+  getString(): string {
     return this.string;
   }
 
-  setString(string) {
+  setString(string?: string | null): this {
     if (string == null) { string = ''; }
-    return replaceRange(0, this.getLength(), string);
+    // Original CoffeeScript called a bare `replaceRange` here (a
+    // ReferenceError if ever invoked — no caller exists); this is the
+    // evident intent.
+    return this.replaceRange(0, this.getLength(), string);
   }
 
-  deleteRange(location, length) {
+  deleteRange(location: number, length: number): this {
     return this.replaceRange(location, length, '');
   }
 
-  insertString(location, string) {
+  insertString(location: number, string: string): this {
     return this.replaceRange(location, 0, string);
   }
 
-  appendString(string) {
+  appendString(string: string): this {
     return this.insertString(this.getLength(), string);
   }
 
-  replaceRange(location, length, string) {
+  replaceRange(location: number, length: number, string: string): this {
     const delta = string.length - length;
 
     if ((location === 0) && (length === this.string.length)) {
@@ -94,15 +103,15 @@ class Span {
   Section: Y-Offset
   */
 
-  getYOffset() {
-    return this.indexParent.getYOffset(this) || 0;
+  getYOffset(): number {
+    return this.indexParent!.getYOffset(this) || 0;
   }
 
-  getHeight() {
+  getHeight(): number {
     return this.height != null ? this.height : 10;
   }
 
-  setHeight(height) {
+  setHeight(height?: number | null): this {
     if (height == null) { height = 0; }
     const delta = height - this.getHeight();
     this.height = height;
@@ -120,7 +129,7 @@ class Span {
   Section: Spans
   */
 
-  getRoot() {
+  getRoot(): SpanIndexParent | null {
     let each = this.indexParent;
     while (each) {
       if (each.isRoot) {
@@ -131,11 +140,11 @@ class Span {
     return null;
   }
 
-  getSpanIndex() {
-    return this.indexParent.getSpanIndex(this);
+  getSpanIndex(): number {
+    return this.indexParent!.getSpanIndex(this);
   }
 
-  getSpanCount() {
+  getSpanCount(): number {
     return 1;
   }
 
@@ -143,7 +152,7 @@ class Span {
   Section: Debug
   */
 
-  toString(extra) {
+  toString(extra?: string): string {
     if (extra) {
       return `(${this.getString()}/${extra})`;
     } else {
@@ -151,5 +160,3 @@ class Span {
     }
   }
 }
-
-export { Span };

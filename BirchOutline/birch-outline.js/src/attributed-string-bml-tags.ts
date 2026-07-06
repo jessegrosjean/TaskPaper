@@ -1,5 +1,5 @@
-// @ts-nocheck
-export const bmlTags = {
+/** Inline BML tag names accepted inside item bodies. */
+export const bmlTags: Record<string, true | undefined> = {
   // Inline text semantics
   'a': true,
   'abbr': true,
