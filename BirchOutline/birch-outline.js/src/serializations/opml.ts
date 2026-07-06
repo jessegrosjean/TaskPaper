@@ -1,38 +1,30 @@
-// @ts-nocheck
-/*
- * decaffeinate suggestions:
- * DS101: Remove unnecessary use of Array.from
- * DS102: Remove unnecessary code created because of implicit returns
- * DS205: Consider reworking code to avoid use of IIFEs
- * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
- */
-// Import only the pieces used (Parser, DomHandler): htmlparser2's package
-// index lazily requires its Node-streams API, which would drag Node builtins
-// into the JSC bundle.
-import Parser from 'htmlparser2/lib/Parser.js';
-import DomHandler from 'domhandler';
-const htmlparser = { Parser, DomHandler };
 import { assert } from '../util';
-import _ from 'underscore-plus';
 import { Item } from '../item';
 import * as dom from '../dom';
+import type { DomNode } from '../dom';
+import type { AttributedString } from '../attributed-string';
+import type { SerializationOptions, SerializationContext } from '../types';
+
+// TODO(types): outline — Outline, typed in the outline-cluster commit.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type DeserializationOutline = any;
 
 /*
 Serialization
 */
 
-const beginSerialization = function(items, options, context) {
+const beginSerialization = function(items: Item[], options: SerializationOptions, context: SerializationContext): void {
   context.opml = dom.createElement('opml', {version: '2.0'});
   context.elementStack = [];
 
-  context.topElement = function() {
+  context.topElement = function(this: SerializationContext): DomNode {
     return this.elementStack[this.elementStack.length - 1];
   };
-  context.popElement = function() {
+  context.popElement = function(this: SerializationContext): DomNode | undefined {
     return this.elementStack.pop();
   };
-  context.pushElement = function(element) {
-    return this.elementStack.push(element);
+  context.pushElement = function(this: SerializationContext, element: DomNode): void {
+    this.elementStack.push(element);
   };
 
   const headElement = dom.createElement('head');
@@ -40,32 +32,34 @@ const beginSerialization = function(items, options, context) {
 
   dom.appendChild(context.opml, headElement);
   dom.appendChild(context.opml, bodyElement);
-  return context.pushElement(bodyElement);
+  context.pushElement(bodyElement);
 };
 
-const beginSerializeItem = function(item, options, context) {
+const beginSerializeItem = function(item: Item, options: SerializationOptions, context: SerializationContext): void {
   const parentElement = context.topElement();
   const outlineElement = dom.createElement('outline', {id: item.id});
-  for (var eachName of Array.from(item.attributeNames)) {
+  for (const eachName of item.attributeNames) {
     if ((eachName !== 'id') && (eachName !== 'text')) {
-      var eachValue = item.getAttribute(eachName);
+      const eachValue = item.getAttribute(eachName);
       if ((eachName !== 'indent') || (eachValue !== '1')) {
-        outlineElement.attribs[eachName] = eachValue;
+        outlineElement.attribs![eachName] = eachValue!;
       }
     }
   }
   dom.appendChild(parentElement, outlineElement);
-  return context.pushElement(outlineElement);
+  context.pushElement(outlineElement);
 };
 
-const serializeItemBody = function(item, bodyAttributedString, options, context) {
+const serializeItemBody = function(item: Item, bodyAttributedString: AttributedString, options: SerializationOptions, context: SerializationContext): void {
   const outlineElement = context.topElement();
-  return outlineElement.attribs['text'] = bodyAttributedString.toInlineBMLString();
+  outlineElement.attribs['text'] = bodyAttributedString.toInlineBMLString();
 };
 
-const endSerializeItem = (item, options, context) => context.popElement();
+const endSerializeItem = function(_item: Item | undefined, _options: SerializationOptions, context: SerializationContext): void {
+  context.popElement();
+};
 
-const endSerialization = function(options, context) {
+const endSerialization = function(_options: SerializationOptions, context: SerializationContext): string {
   dom.prettyDOM(context.opml, {p: true});
   return dom.getOuterHTML(context.opml, {
     decodeEntities: true,
@@ -79,19 +73,18 @@ const endSerialization = function(options, context) {
 Deserialization
 */
 
-const deserializeItems = function(opmlString, outline, options) {
+const deserializeItems = function(opmlString: string, outline: DeserializationOutline, _options: SerializationOptions): Item[] {
   const parsedDOM = dom.parseDOM(opmlString);
-  const opmlElement = dom.getElementsByTagName('opml', parsedDOM, false)[0];
+  const opmlElement = dom.getElementsByTagName('opml', parsedDOM!, false)[0];
   if (!opmlElement) {
     throw new Error('Could not find <opml> element.');
   }
-  const headElement = dom.getElementsByTagName('head', opmlElement.children, false)[0];
-  const bodyElement = dom.getElementsByTagName('body', opmlElement.children, false)[0];
+  const bodyElement = dom.getElementsByTagName('body', opmlElement.children!, false)[0];
 
   if (bodyElement) {
     dom.normalizeDOM(bodyElement);
-    const flatItems = [];
-    let eachOutline = dom.firstChild(bodyElement);
+    const flatItems: Item[] = [];
+    let eachOutline: DomNode | null | undefined = dom.firstChild(bodyElement);
     while (eachOutline) {
       createItem(outline, eachOutline, 0, flatItems);
       eachOutline = eachOutline.next;
@@ -103,14 +96,14 @@ const deserializeItems = function(opmlString, outline, options) {
   }
 };
 
-var createItem = function(outline, outlineElement, depth, flatItems, remapIDCallback) {
-  assert(outlineElement.name === 'outline', `Expected OUTLINE element but got ${outlineElement.tagName}`);
-  const item = outline.createItem('', outlineElement.attribs['id']);
-  item.bodyHTMLString = outlineElement.attribs['text'] || '';
+const createItem = function(outline: DeserializationOutline, outlineElement: DomNode, depth: number, flatItems: Item[], remapIDCallback?: unknown): void {
+  assert(outlineElement.name === 'outline', `Expected OUTLINE element but got ${outlineElement.name}`);
+  const item = outline.createItem('', outlineElement.attribs!['id']);
+  item.bodyHTMLString = outlineElement.attribs!['text'] || '';
 
-  for (var each of Array.from(Object.keys(outlineElement.attribs))) {
+  for (const each of Object.keys(outlineElement.attribs!)) {
     if (each !== 'id') {
-      item.setAttribute(each, outlineElement.attribs[each]);
+      item.setAttribute(each, outlineElement.attribs![each]);
     }
   }
 
@@ -120,15 +113,11 @@ var createItem = function(outline, outlineElement, depth, flatItems, remapIDCall
 
   flatItems.push(item);
 
-  let eachOutline = dom.firstChild(outlineElement);
-  return (() => {
-    const result = [];
-    while (eachOutline) {
-      createItem(outline, eachOutline, depth, flatItems, remapIDCallback);
-      result.push(eachOutline = eachOutline.next);
-    }
-    return result;
-  })();
+  let eachOutline: DomNode | null | undefined = dom.firstChild(outlineElement);
+  while (eachOutline) {
+    createItem(outline, eachOutline, depth, flatItems, remapIDCallback);
+    eachOutline = eachOutline.next;
+  }
 };
 
 export {

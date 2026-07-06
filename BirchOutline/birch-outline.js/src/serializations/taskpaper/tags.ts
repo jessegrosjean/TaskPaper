@@ -1,12 +1,10 @@
-// @ts-nocheck
-/*
- * decaffeinate suggestions:
- * DS102: Remove unnecessary code created because of implicit returns
- * DS207: Consider shorter variations of null checks
- * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
- */
 import { Item } from '../../item';
+import type { Range } from '../../types';
 
+// These patterns are long-lived and delicate — kept byte-identical through
+// the TypeScript conversion (including redundant escapes and combining
+// characters in character classes).
+/* eslint-disable no-useless-escape, no-misleading-character-class */
 // Tag word
 const tagWordStartCharsRegex = /[A-Z_a-z\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u02FF\u0370-\u037D\u037F-\u1FFF\u200C-\u200D\u2070-\u218F\u2C00-\u2FEF\u3001-\uD7FF\uF900-\uFDCF\uFDF0-\uFFFD]/;
 const tagWordCharsRegex =  /[\-.0-9\u00B7\u0300-\u036F\u203F-\u2040]/;
@@ -22,71 +20,33 @@ const tagRegex = new RegExp(tagRegexString, 'g');
 
 // Trailing Tags
 const trailingTagsRegex = new RegExp(`(${tagRegexString})+\\s*$`, 'g');
+/* eslint-enable no-useless-escape, no-misleading-character-class */
 
-const reservedTags = {
+const reservedTags: Record<string, boolean> = {
   'data-id': true,
   'data-text': true,
   'data-type': true
 };
 
-const tagRange = function(text, tag) {
-  let result = undefined;
-  tag = 'data-' + tag;
-  parseTags(text, function(eachTag, eachValue, eachMatch) {
-    if (tag === eachTag) {
-      return result = {
-        location: eachMatch.index,
-        length: eachMatch[0].length
-      };
-    }
-  });
-  return result;
-};
+export interface ParsedTags {
+  tags: Record<string, string>;
+  trailingMatch: RegExpMatchArray | null | undefined;
+}
 
-const encodeTag = function(tag, value) {
-  if (value) {
-    value = Item.objectToAttributeValueString(value);
-    value = value.replace(/\)/g, '\\)');
-    value = value.replace(/\(/g, '\\(');
-    return `@${tag}(${value})`;
-  } else {
-    return `@${tag}`;
-  }
-};
+export type ParseTagsCallback = (tag: string, value: string, match: RegExpExecArray) => void;
 
-const addTag = function(item, tag, value) {
-  let tagString = encodeTag(tag, value);
-  let range = tagRange(item.bodyString, tag);
-  if (!range) {
-    range = {
-      location: item.bodyString.length,
-      length: 0
-    };
-  }
-  if ((range.location > 0) && !/\s+$/.test(item.bodyString)) {
-    tagString = ' ' + tagString;
-  }
-  return item.replaceBodyRange(range.location, range.length, tagString);
-};
+const encodesAttributeName = (attributeName: string): boolean => !reservedTags[attributeName] && (attributeName.indexOf('data-') === 0);
 
-const removeTag = function(item, tag) {
-  let range;
-  if (range = tagRange(item.bodyString, tag)) {
-    return item.replaceBodyRange(range.location, range.length, '');
-  }
-};
-
-var parseTags = function(text, callback) {
+const parseTags = function(text: string, callback?: ParseTagsCallback): ParsedTags {
   let trailingMatch;
-  const tags = {};
+  const tags: Record<string, string> = {};
   if (text.indexOf('@') !== -1) {
     let match;
     let foundTag = false;
     while ((match = tagRegex.exec(text))) {
       foundTag = true;
-      var leadingSpace = match[1];
-      var tag = 'data-' + match[2];
-      var value = match[3] != null ? match[3] : '';
+      const tag = 'data-' + match[2];
+      let value = match[3] != null ? match[3] : '';
       if ((tags[tag] == null) && encodesAttributeName(tag)) {
         value = value.replace(/\\\)/g, ')');
         value = value.replace(/\\\(/g, '(');
@@ -107,20 +67,65 @@ var parseTags = function(text, callback) {
   };
 };
 
-const syncTagAttributeToItemBody = function(item, attributeName, value) {
-  let tagName;
-  if (tagName = encodeNameForAttributeName(attributeName)) {
+const tagRange = function(text: string, tag: string): Range | undefined {
+  let result: Range | undefined = undefined;
+  tag = 'data-' + tag;
+  parseTags(text, function(eachTag, _eachValue, eachMatch) {
+    if (tag === eachTag) {
+      result = {
+        location: eachMatch.index,
+        length: eachMatch[0].length
+      };
+    }
+  });
+  return result;
+};
+
+const encodeTag = function(tag: string, value?: unknown): string {
+  if (value) {
+    let valueString = Item.objectToAttributeValueString(value);
+    valueString = valueString.replace(/\)/g, '\\)');
+    valueString = valueString.replace(/\(/g, '\\(');
+    return `@${tag}(${valueString})`;
+  } else {
+    return `@${tag}`;
+  }
+};
+
+const addTag = function(item: Item, tag: string, value?: unknown): void {
+  let tagString = encodeTag(tag, value);
+  let range = tagRange(item.bodyString, tag);
+  if (!range) {
+    range = {
+      location: item.bodyString.length,
+      length: 0
+    };
+  }
+  if ((range.location > 0) && !/\s+$/.test(item.bodyString)) {
+    tagString = ' ' + tagString;
+  }
+  item.replaceBodyRange(range.location, range.length, tagString);
+};
+
+const removeTag = function(item: Item, tag: string): void {
+  const range = tagRange(item.bodyString, tag);
+  if (range) {
+    item.replaceBodyRange(range.location, range.length, '');
+  }
+};
+
+const syncTagAttributeToItemBody = function(item: Item, attributeName: string, value: unknown): void {
+  const tagName = encodeNameForAttributeName(attributeName);
+  if (tagName) {
     if (value != null) {
-      return addTag(item, tagName, value);
+      addTag(item, tagName, value);
     } else {
-      return removeTag(item, tagName);
+      removeTag(item, tagName);
     }
   }
 };
 
-var encodesAttributeName = attributeName => !reservedTags[attributeName] && (attributeName.indexOf('data-') === 0);
-
-var encodeNameForAttributeName = function(attributeName) {
+const encodeNameForAttributeName = function(attributeName: string): string | null {
   if (encodesAttributeName(attributeName)) {
     return attributeName.substr(5);
   } else {
@@ -135,5 +140,10 @@ export {
   tagRegex,
   tagRange,
   encodeTag,
+  // NOTE: addTag was not exported by the original CoffeeScript even though
+  // taskpaper/index.ts calls tagsHelper.addTag — that call sat in a branch
+  // that never runs for TaskPaper outlines, so the undefined export never
+  // surfaced. Exported now so the reference is at least well-formed.
+  addTag,
   parseTags
 };

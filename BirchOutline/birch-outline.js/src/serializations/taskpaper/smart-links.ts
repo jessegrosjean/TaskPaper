@@ -1,18 +1,17 @@
-// @ts-nocheck
-/*
- * decaffeinate suggestions:
- * DS102: Remove unnecessary code created because of implicit returns
- * DS205: Consider reworking code to avoid use of IIFEs
- * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
- */
+import type { Item } from '../../item';
+
+// These patterns are long-lived and delicate — kept byte-identical through
+// the TypeScript conversion (including redundant escapes).
+/* eslint-disable no-useless-escape */
 const emailRegex = /\b[A-Z0-9\._%+\-]+@[A-Z0-9\.\-]+\.[A-Z]{2,8}\b/gi;
 const pathRegex = /(?:^|\s)(\~?\.?\/(?:\\\s|[^\0 ])+)/gi;
 // Original source gruber I think. Modifications that I remember:
 // 1. Added "." to start character set for text after : so that can support path:./myfile
 // 1. Added "~" to start character set for text after : so that can support path:~/myfile
 const webRegex = /\b(?:([a-z][\w\-]+:(?:\/{1,3}|[a-z0-9%.])|www\d{0,3}[.])(?:[^\s()<>]+|\([^\s()<>]+\))+(?:\([^\s()<>]+\)|[^`!()\[\]{};:'".,<>?«»“”‘’\s]))/gi;
+/* eslint-enable no-useless-escape */
 
-const highlightLinks = function(item) {
+const highlightLinks = function(item: Item): void {
   let linkIndex, linkText, match;
   const {
     bodyString
@@ -41,19 +40,15 @@ const highlightLinks = function(item) {
   }
 
   // URLS
-  return (() => {
-    const result = [];
-    while ((match = webRegex.exec(bodyString))) {
-      linkIndex = match.index;
-      linkText = bodyString.substring(linkIndex, linkIndex + match[0].length);
-      var linkTarget = linkText;
-      if (linkText.indexOf('www') === 0) {
-        linkTarget = 'http://' + linkText;
-      }
-      result.push(item.addBodyHighlightAttributesInRange({link: linkTarget}, linkIndex, linkText.length));
+  while ((match = webRegex.exec(bodyString))) {
+    linkIndex = match.index;
+    linkText = bodyString.substring(linkIndex, linkIndex + match[0].length);
+    let linkTarget = linkText;
+    if (linkText.indexOf('www') === 0) {
+      linkTarget = 'http://' + linkText;
     }
-    return result;
-  })();
+    item.addBodyHighlightAttributesInRange({link: linkTarget}, linkIndex, linkText.length);
+  }
 };
 
 export {

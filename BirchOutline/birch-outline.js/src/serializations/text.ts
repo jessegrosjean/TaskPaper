@@ -1,49 +1,51 @@
-// @ts-nocheck
-/*
- * decaffeinate suggestions:
- * DS101: Remove unnecessary use of Array.from
- * DS102: Remove unnecessary code created because of implicit returns
- * DS207: Consider shorter variations of null checks
- * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
- */
 import { repeat } from '../util';
 import { Item } from '../item';
+import type { AttributedString } from '../attributed-string';
+import type { SerializationOptions, SerializationContext } from '../types';
 
 // This is a lossy serialization, both item attributes and attribute runs in
 // the body string are lost.
+
+// TODO(types): outline params — Outline, typed in the outline-cluster commit.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type DeserializationOutline = any;
 
 /*
 Serialization
 */
 
-const beginSerialization = (items, options, context) => context.lines = [];
+const beginSerialization = function(items: Item[], options: SerializationOptions, context: SerializationContext): void {
+  context.lines = [];
+};
 
-const beginSerializeItem = function(item, options, context) {};
+const beginSerializeItem = function(_item: Item, _options: SerializationOptions, _context: SerializationContext): void {};
 
-const serializeItemBody = (item, bodyAttributedString, options, context) => context.lines.push(repeat('\t', item.depth - options.baseDepth) + bodyAttributedString.string);
+const serializeItemBody = function(item: Item, bodyAttributedString: AttributedString, options: SerializationOptions, context: SerializationContext): void {
+  context.lines.push(repeat('\t', item.depth - options.baseDepth!) + bodyAttributedString.string);
+};
 
-const endSerializeItem = function(item, options, context) {};
+const endSerializeItem = function(_item: Item | undefined, _options: SerializationOptions, _context: SerializationContext): void {};
 
-const emptyEncodeLastItem = (options, context) => context.lines.push('');
+const emptyEncodeLastItem = function(_options: SerializationOptions, context: SerializationContext): void {
+  context.lines.push('');
+};
 
-const endSerialization = (options, context) => context.lines.join('\n');
+const endSerialization = (_options: SerializationOptions, context: SerializationContext): string => context.lines.join('\n');
 
 /*
 Deserialization
 */
 
-const deserializeItemBody = function(item) {};
-
-const deserializeItem = function(text, outline) {
+const deserializeItem = function(text: string, outline: DeserializationOutline): Item {
   const item = outline.createItem();
-  const indent = text.match(/^\t*/)[0].length + 1;
+  const indent = text.match(/^\t*/)![0].length + 1;
   const body = text.substring(indent - 1);
   item.indent = indent;
   item.bodyString = body;
   return item;
 };
 
-const _parseLinesAndNormalizeIndentation = function(text) {
+const _parseLinesAndNormalizeIndentation = function(text: string): string[] {
   let lines = text.split('\n');
 
   // Hack... don't strip off spaces in case of single line. Otherwise when you
@@ -52,16 +54,13 @@ const _parseLinesAndNormalizeIndentation = function(text) {
     // Find min length leading space sequence.
     // Replace with tags.
     // Remove any left over spaces.
-    let length;
     let spacesPerTab = Number.MAX_VALUE;
-    for (var each of Array.from(lines)) {
-      ({
-        length
-      } = each);
-      var count = 0;
-      var i = 0;
+    for (const each of lines) {
+      const { length } = each;
+      let count = 0;
+      let i = 0;
       while (i < length) {
-        var char = each[i];
+        const char = each[i];
         if (char === ' ') {
           count++;
         } else if (char === '\t') {
@@ -98,23 +97,22 @@ const _parseLinesAndNormalizeIndentation = function(text) {
   return lines;
 };
 
-const deserializeItems = function(text, outline, options, deserializeItemCallback) {
-  let eachEmpty;
+const deserializeItems = function(text: string, outline: DeserializationOutline, options?: SerializationOptions, deserializeItemCallback?: (line: string, outline: DeserializationOutline) => Item): Item[] {
   if (options == null) { options = {}; }
   if (deserializeItemCallback == null) { deserializeItemCallback = deserializeItem; }
   const lines = _parseLinesAndNormalizeIndentation(text);
-  const flatItems = [];
-  let emptyLines = [];
-  for (var eachLine of Array.from(lines)) {
-    var eachItem = deserializeItemCallback(eachLine, outline);
+  const flatItems: Item[] = [];
+  let emptyLines: Item[] = [];
+  for (const eachLine of lines) {
+    const eachItem = deserializeItemCallback(eachLine, outline);
     flatItems.push(eachItem);
 
     if (/^\s*$/.test(eachLine)) {
       emptyLines.push(eachItem);
     } else {
       if (emptyLines.length) {
-        var eachItemIndent = eachItem.indent;
-        for (eachEmpty of Array.from(emptyLines)) {
+        const eachItemIndent = eachItem.indent;
+        for (const eachEmpty of emptyLines) {
           if (eachEmpty.indent < eachItemIndent) {
             eachEmpty.indent = eachItemIndent;
           }
@@ -125,7 +123,7 @@ const deserializeItems = function(text, outline, options, deserializeItemCallbac
   }
 
   if (emptyLines.length) {
-    for (eachEmpty of Array.from(emptyLines)) {
+    for (const eachEmpty of emptyLines) {
       eachEmpty.indent = 1;
     }
   }
