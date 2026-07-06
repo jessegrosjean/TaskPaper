@@ -49,22 +49,9 @@ var bircheditor = (() => {
     }
   });
 
-  // ../../BirchOutline/birch-outline.js/src/birch.ts
-  var Birch2;
-  var init_birch = __esm({
-    "../../BirchOutline/birch-outline.js/src/birch.ts"() {
-      "use strict";
-      init_esbuild_process_shim();
-      Birch2 = {
-        RootID: "Birch",
-        Version: [0, 2, 1]
-      };
-    }
-  });
-
   // ../../BirchOutline/birch-outline.js/node_modules/event-kit/dist/disposable.js
   var require_disposable = __commonJS({
-    "../../BirchOutline/birch-outline.js/node_modules/event-kit/dist/disposable.js"(exports2, module2) {
+    "../../BirchOutline/birch-outline.js/node_modules/event-kit/dist/disposable.js"(exports, module) {
       "use strict";
       init_esbuild_process_shim();
       function _classCallCheck(instance, Constructor) {
@@ -86,8 +73,8 @@ var bircheditor = (() => {
         if (staticProps) _defineProperties(Constructor, staticProps);
         return Constructor;
       }
-      module2.exports = /* @__PURE__ */ (function() {
-        _createClass(Disposable6, null, [{
+      module.exports = /* @__PURE__ */ (function() {
+        _createClass(Disposable7, null, [{
           key: "isDisposable",
           // Public: Ensure that `object` correctly implements the `Disposable`
           // contract.
@@ -106,12 +93,12 @@ var bircheditor = (() => {
           // * `disposalAction` A {Function} to call when {::dispose} is called for the
           //   first time.
         }]);
-        function Disposable6(disposalAction) {
-          _classCallCheck(this, Disposable6);
+        function Disposable7(disposalAction) {
+          _classCallCheck(this, Disposable7);
           this.disposed = false;
           this.disposalAction = disposalAction;
         }
-        _createClass(Disposable6, [{
+        _createClass(Disposable7, [{
           key: "dispose",
           value: function dispose() {
             if (!this.disposed) {
@@ -123,14 +110,14 @@ var bircheditor = (() => {
             }
           }
         }]);
-        return Disposable6;
+        return Disposable7;
       })();
     }
   });
 
   // ../../BirchOutline/birch-outline.js/node_modules/event-kit/dist/composite-disposable.js
   var require_composite_disposable = __commonJS({
-    "../../BirchOutline/birch-outline.js/node_modules/event-kit/dist/composite-disposable.js"(exports2, module2) {
+    "../../BirchOutline/birch-outline.js/node_modules/event-kit/dist/composite-disposable.js"(exports, module) {
       "use strict";
       init_esbuild_process_shim();
       function _classCallCheck(instance, Constructor) {
@@ -152,10 +139,10 @@ var bircheditor = (() => {
         if (staticProps) _defineProperties(Constructor, staticProps);
         return Constructor;
       }
-      var Disposable6;
-      module2.exports = /* @__PURE__ */ (function() {
-        function CompositeDisposable4() {
-          _classCallCheck(this, CompositeDisposable4);
+      var Disposable7;
+      module.exports = /* @__PURE__ */ (function() {
+        function CompositeDisposable8() {
+          _classCallCheck(this, CompositeDisposable8);
           this.disposed = false;
           this.disposables = /* @__PURE__ */ new Set();
           var _iteratorNormalCompletion = true;
@@ -181,7 +168,7 @@ var bircheditor = (() => {
             }
           }
         }
-        _createClass(CompositeDisposable4, [{
+        _createClass(CompositeDisposable8, [{
           key: "dispose",
           value: function dispose() {
             if (!this.disposed) {
@@ -257,13 +244,13 @@ var bircheditor = (() => {
             }
           }
         }]);
-        return CompositeDisposable4;
+        return CompositeDisposable8;
       })();
       function assertDisposable(disposable) {
-        if (Disposable6 == null) {
-          Disposable6 = require_disposable();
+        if (Disposable7 == null) {
+          Disposable7 = require_disposable();
         }
-        if (!Disposable6.isDisposable(disposable)) {
+        if (!Disposable7.isDisposable(disposable)) {
           throw new TypeError("Arguments to CompositeDisposable.add must have a .dispose() method");
         }
       }
@@ -272,7 +259,7 @@ var bircheditor = (() => {
 
   // ../../BirchOutline/birch-outline.js/node_modules/event-kit/dist/emitter.js
   var require_emitter = __commonJS({
-    "../../BirchOutline/birch-outline.js/node_modules/event-kit/dist/emitter.js"(exports2, module2) {
+    "../../BirchOutline/birch-outline.js/node_modules/event-kit/dist/emitter.js"(exports, module) {
       "use strict";
       init_esbuild_process_shim();
       function _classCallCheck(instance, Constructor) {
@@ -294,10 +281,10 @@ var bircheditor = (() => {
         if (staticProps) _defineProperties(Constructor, staticProps);
         return Constructor;
       }
-      var Disposable6 = require_disposable();
-      var CompositeDisposable3 = require_composite_disposable();
-      var Emitter6 = /* @__PURE__ */ (function() {
-        _createClass(Emitter7, null, [{
+      var Disposable7 = require_disposable();
+      var CompositeDisposable7 = require_composite_disposable();
+      var Emitter8 = /* @__PURE__ */ (function() {
+        _createClass(Emitter9, null, [{
           key: "onEventHandlerException",
           value: function onEventHandlerException(exceptionHandler) {
             var _this = this;
@@ -305,7 +292,7 @@ var bircheditor = (() => {
               this.dispatch = this.exceptionHandlingDispatch;
             }
             this.exceptionHandlers.push(exceptionHandler);
-            return new Disposable6(function() {
+            return new Disposable7(function() {
               _this.exceptionHandlers.splice(_this.exceptionHandlers.indexOf(exceptionHandler), 1);
               if (_this.exceptionHandlers.length === 0) {
                 return _this.dispatch = _this.simpleDispatch;
@@ -337,18 +324,18 @@ var bircheditor = (() => {
           // this.emitter = new Emitter()
           // ```
         }]);
-        function Emitter7() {
-          _classCallCheck(this, Emitter7);
+        function Emitter9() {
+          _classCallCheck(this, Emitter9);
           this.disposed = false;
           this.clear();
         }
-        _createClass(Emitter7, [{
+        _createClass(Emitter9, [{
           key: "clear",
           value: function clear() {
             if (this.subscriptions != null) {
               this.subscriptions.dispose();
             }
-            this.subscriptions = new CompositeDisposable3();
+            this.subscriptions = new CompositeDisposable7();
             this.handlersByEventName = {};
           }
           // Public: Unsubscribe all handlers.
@@ -394,7 +381,7 @@ var bircheditor = (() => {
             } else {
               this.handlersByEventName[eventName] = [handler];
             }
-            var cleanup = new Disposable6(function() {
+            var cleanup = new Disposable7(function() {
               _this2.subscriptions.remove(cleanup);
               return _this2.off(eventName, handler);
             });
@@ -519,34 +506,34 @@ var bircheditor = (() => {
             return result4;
           }
         }]);
-        return Emitter7;
+        return Emitter9;
       })();
-      Emitter6.dispatch = Emitter6.simpleDispatch;
-      Emitter6.exceptionHandlers = [];
-      module2.exports = Emitter6;
+      Emitter8.dispatch = Emitter8.simpleDispatch;
+      Emitter8.exceptionHandlers = [];
+      module.exports = Emitter8;
     }
   });
 
   // ../../BirchOutline/birch-outline.js/node_modules/event-kit/dist/event-kit.js
   var require_event_kit = __commonJS({
-    "../../BirchOutline/birch-outline.js/node_modules/event-kit/dist/event-kit.js"(exports2) {
+    "../../BirchOutline/birch-outline.js/node_modules/event-kit/dist/event-kit.js"(exports) {
       "use strict";
       init_esbuild_process_shim();
-      exports2.Emitter = require_emitter();
-      exports2.Disposable = require_disposable();
-      exports2.CompositeDisposable = require_composite_disposable();
+      exports.Emitter = require_emitter();
+      exports.Disposable = require_disposable();
+      exports.CompositeDisposable = require_composite_disposable();
     }
   });
 
   // ../../BirchOutline/birch-outline.js/src/util.ts
   var util_exports = {};
   __export(util_exports, {
-    assert: () => assert2,
+    assert: () => assert,
     repeat: () => repeat,
     shallowArrayEqual: () => shallowArrayEqual,
     shallowObjectEqual: () => shallowObjectEqual
   });
-  function assert2(condition, message) {
+  function assert(condition, message) {
     if (message == null) {
       message = "Failed Assert";
     }
@@ -1312,7 +1299,7 @@ var bircheditor = (() => {
             this.emitter?.emit("did-begin-changes");
           }
           if (changeEvent) {
-            assert2(!this.scheduledChangeEvent, "Can not have two scheduled change events");
+            assert(!this.scheduledChangeEvent, "Can not have two scheduled change events");
             this.emitter.emit("will-change", changeEvent);
             this.scheduledChangeEvent = changeEvent;
             this.scheduledChangeEventFire = this.changing;
@@ -1461,7 +1448,7 @@ var bircheditor = (() => {
           return start;
         }
         sliceSpansToRange(location, length) {
-          assert2(length > 0);
+          assert(length > 0);
           const start = this.sliceSpanAtLocation(location);
           if (start.location === start.span.getLength()) {
             start.spanIndex++;
@@ -1829,9 +1816,9 @@ var bircheditor = (() => {
 
   // ../../BirchOutline/birch-outline.js/node_modules/domelementtype/index.js
   var require_domelementtype = __commonJS({
-    "../../BirchOutline/birch-outline.js/node_modules/domelementtype/index.js"(exports2, module2) {
+    "../../BirchOutline/birch-outline.js/node_modules/domelementtype/index.js"(exports, module) {
       init_esbuild_process_shim();
-      module2.exports = {
+      module.exports = {
         Text: "text",
         //Text
         Directive: "directive",
@@ -1856,17 +1843,17 @@ var bircheditor = (() => {
 
   // ../../BirchOutline/birch-outline.js/node_modules/entities/maps/decode.json
   var require_decode = __commonJS({
-    "../../BirchOutline/birch-outline.js/node_modules/entities/maps/decode.json"(exports2, module2) {
-      module2.exports = { "0": 65533, "128": 8364, "130": 8218, "131": 402, "132": 8222, "133": 8230, "134": 8224, "135": 8225, "136": 710, "137": 8240, "138": 352, "139": 8249, "140": 338, "142": 381, "145": 8216, "146": 8217, "147": 8220, "148": 8221, "149": 8226, "150": 8211, "151": 8212, "152": 732, "153": 8482, "154": 353, "155": 8250, "156": 339, "158": 382, "159": 376 };
+    "../../BirchOutline/birch-outline.js/node_modules/entities/maps/decode.json"(exports, module) {
+      module.exports = { "0": 65533, "128": 8364, "130": 8218, "131": 402, "132": 8222, "133": 8230, "134": 8224, "135": 8225, "136": 710, "137": 8240, "138": 352, "139": 8249, "140": 338, "142": 381, "145": 8216, "146": 8217, "147": 8220, "148": 8221, "149": 8226, "150": 8211, "151": 8212, "152": 732, "153": 8482, "154": 353, "155": 8250, "156": 339, "158": 382, "159": 376 };
     }
   });
 
   // ../../BirchOutline/birch-outline.js/node_modules/entities/lib/decode_codepoint.js
   var require_decode_codepoint = __commonJS({
-    "../../BirchOutline/birch-outline.js/node_modules/entities/lib/decode_codepoint.js"(exports2, module2) {
+    "../../BirchOutline/birch-outline.js/node_modules/entities/lib/decode_codepoint.js"(exports, module) {
       init_esbuild_process_shim();
       var decodeMap = require_decode();
-      module2.exports = decodeCodePoint;
+      module.exports = decodeCodePoint;
       function decodeCodePoint(codePoint) {
         if (codePoint >= 55296 && codePoint <= 57343 || codePoint > 1114111) {
           return "\uFFFD";
@@ -1888,30 +1875,30 @@ var bircheditor = (() => {
 
   // ../../BirchOutline/birch-outline.js/node_modules/entities/maps/entities.json
   var require_entities = __commonJS({
-    "../../BirchOutline/birch-outline.js/node_modules/entities/maps/entities.json"(exports2, module2) {
-      module2.exports = { Aacute: "\xC1", aacute: "\xE1", Abreve: "\u0102", abreve: "\u0103", ac: "\u223E", acd: "\u223F", acE: "\u223E\u0333", Acirc: "\xC2", acirc: "\xE2", acute: "\xB4", Acy: "\u0410", acy: "\u0430", AElig: "\xC6", aelig: "\xE6", af: "\u2061", Afr: "\u{1D504}", afr: "\u{1D51E}", Agrave: "\xC0", agrave: "\xE0", alefsym: "\u2135", aleph: "\u2135", Alpha: "\u0391", alpha: "\u03B1", Amacr: "\u0100", amacr: "\u0101", amalg: "\u2A3F", amp: "&", AMP: "&", andand: "\u2A55", And: "\u2A53", and: "\u2227", andd: "\u2A5C", andslope: "\u2A58", andv: "\u2A5A", ang: "\u2220", ange: "\u29A4", angle: "\u2220", angmsdaa: "\u29A8", angmsdab: "\u29A9", angmsdac: "\u29AA", angmsdad: "\u29AB", angmsdae: "\u29AC", angmsdaf: "\u29AD", angmsdag: "\u29AE", angmsdah: "\u29AF", angmsd: "\u2221", angrt: "\u221F", angrtvb: "\u22BE", angrtvbd: "\u299D", angsph: "\u2222", angst: "\xC5", angzarr: "\u237C", Aogon: "\u0104", aogon: "\u0105", Aopf: "\u{1D538}", aopf: "\u{1D552}", apacir: "\u2A6F", ap: "\u2248", apE: "\u2A70", ape: "\u224A", apid: "\u224B", apos: "'", ApplyFunction: "\u2061", approx: "\u2248", approxeq: "\u224A", Aring: "\xC5", aring: "\xE5", Ascr: "\u{1D49C}", ascr: "\u{1D4B6}", Assign: "\u2254", ast: "*", asymp: "\u2248", asympeq: "\u224D", Atilde: "\xC3", atilde: "\xE3", Auml: "\xC4", auml: "\xE4", awconint: "\u2233", awint: "\u2A11", backcong: "\u224C", backepsilon: "\u03F6", backprime: "\u2035", backsim: "\u223D", backsimeq: "\u22CD", Backslash: "\u2216", Barv: "\u2AE7", barvee: "\u22BD", barwed: "\u2305", Barwed: "\u2306", barwedge: "\u2305", bbrk: "\u23B5", bbrktbrk: "\u23B6", bcong: "\u224C", Bcy: "\u0411", bcy: "\u0431", bdquo: "\u201E", becaus: "\u2235", because: "\u2235", Because: "\u2235", bemptyv: "\u29B0", bepsi: "\u03F6", bernou: "\u212C", Bernoullis: "\u212C", Beta: "\u0392", beta: "\u03B2", beth: "\u2136", between: "\u226C", Bfr: "\u{1D505}", bfr: "\u{1D51F}", bigcap: "\u22C2", bigcirc: "\u25EF", bigcup: "\u22C3", bigodot: "\u2A00", bigoplus: "\u2A01", bigotimes: "\u2A02", bigsqcup: "\u2A06", bigstar: "\u2605", bigtriangledown: "\u25BD", bigtriangleup: "\u25B3", biguplus: "\u2A04", bigvee: "\u22C1", bigwedge: "\u22C0", bkarow: "\u290D", blacklozenge: "\u29EB", blacksquare: "\u25AA", blacktriangle: "\u25B4", blacktriangledown: "\u25BE", blacktriangleleft: "\u25C2", blacktriangleright: "\u25B8", blank: "\u2423", blk12: "\u2592", blk14: "\u2591", blk34: "\u2593", block: "\u2588", bne: "=\u20E5", bnequiv: "\u2261\u20E5", bNot: "\u2AED", bnot: "\u2310", Bopf: "\u{1D539}", bopf: "\u{1D553}", bot: "\u22A5", bottom: "\u22A5", bowtie: "\u22C8", boxbox: "\u29C9", boxdl: "\u2510", boxdL: "\u2555", boxDl: "\u2556", boxDL: "\u2557", boxdr: "\u250C", boxdR: "\u2552", boxDr: "\u2553", boxDR: "\u2554", boxh: "\u2500", boxH: "\u2550", boxhd: "\u252C", boxHd: "\u2564", boxhD: "\u2565", boxHD: "\u2566", boxhu: "\u2534", boxHu: "\u2567", boxhU: "\u2568", boxHU: "\u2569", boxminus: "\u229F", boxplus: "\u229E", boxtimes: "\u22A0", boxul: "\u2518", boxuL: "\u255B", boxUl: "\u255C", boxUL: "\u255D", boxur: "\u2514", boxuR: "\u2558", boxUr: "\u2559", boxUR: "\u255A", boxv: "\u2502", boxV: "\u2551", boxvh: "\u253C", boxvH: "\u256A", boxVh: "\u256B", boxVH: "\u256C", boxvl: "\u2524", boxvL: "\u2561", boxVl: "\u2562", boxVL: "\u2563", boxvr: "\u251C", boxvR: "\u255E", boxVr: "\u255F", boxVR: "\u2560", bprime: "\u2035", breve: "\u02D8", Breve: "\u02D8", brvbar: "\xA6", bscr: "\u{1D4B7}", Bscr: "\u212C", bsemi: "\u204F", bsim: "\u223D", bsime: "\u22CD", bsolb: "\u29C5", bsol: "\\", bsolhsub: "\u27C8", bull: "\u2022", bullet: "\u2022", bump: "\u224E", bumpE: "\u2AAE", bumpe: "\u224F", Bumpeq: "\u224E", bumpeq: "\u224F", Cacute: "\u0106", cacute: "\u0107", capand: "\u2A44", capbrcup: "\u2A49", capcap: "\u2A4B", cap: "\u2229", Cap: "\u22D2", capcup: "\u2A47", capdot: "\u2A40", CapitalDifferentialD: "\u2145", caps: "\u2229\uFE00", caret: "\u2041", caron: "\u02C7", Cayleys: "\u212D", ccaps: "\u2A4D", Ccaron: "\u010C", ccaron: "\u010D", Ccedil: "\xC7", ccedil: "\xE7", Ccirc: "\u0108", ccirc: "\u0109", Cconint: "\u2230", ccups: "\u2A4C", ccupssm: "\u2A50", Cdot: "\u010A", cdot: "\u010B", cedil: "\xB8", Cedilla: "\xB8", cemptyv: "\u29B2", cent: "\xA2", centerdot: "\xB7", CenterDot: "\xB7", cfr: "\u{1D520}", Cfr: "\u212D", CHcy: "\u0427", chcy: "\u0447", check: "\u2713", checkmark: "\u2713", Chi: "\u03A7", chi: "\u03C7", circ: "\u02C6", circeq: "\u2257", circlearrowleft: "\u21BA", circlearrowright: "\u21BB", circledast: "\u229B", circledcirc: "\u229A", circleddash: "\u229D", CircleDot: "\u2299", circledR: "\xAE", circledS: "\u24C8", CircleMinus: "\u2296", CirclePlus: "\u2295", CircleTimes: "\u2297", cir: "\u25CB", cirE: "\u29C3", cire: "\u2257", cirfnint: "\u2A10", cirmid: "\u2AEF", cirscir: "\u29C2", ClockwiseContourIntegral: "\u2232", CloseCurlyDoubleQuote: "\u201D", CloseCurlyQuote: "\u2019", clubs: "\u2663", clubsuit: "\u2663", colon: ":", Colon: "\u2237", Colone: "\u2A74", colone: "\u2254", coloneq: "\u2254", comma: ",", commat: "@", comp: "\u2201", compfn: "\u2218", complement: "\u2201", complexes: "\u2102", cong: "\u2245", congdot: "\u2A6D", Congruent: "\u2261", conint: "\u222E", Conint: "\u222F", ContourIntegral: "\u222E", copf: "\u{1D554}", Copf: "\u2102", coprod: "\u2210", Coproduct: "\u2210", copy: "\xA9", COPY: "\xA9", copysr: "\u2117", CounterClockwiseContourIntegral: "\u2233", crarr: "\u21B5", cross: "\u2717", Cross: "\u2A2F", Cscr: "\u{1D49E}", cscr: "\u{1D4B8}", csub: "\u2ACF", csube: "\u2AD1", csup: "\u2AD0", csupe: "\u2AD2", ctdot: "\u22EF", cudarrl: "\u2938", cudarrr: "\u2935", cuepr: "\u22DE", cuesc: "\u22DF", cularr: "\u21B6", cularrp: "\u293D", cupbrcap: "\u2A48", cupcap: "\u2A46", CupCap: "\u224D", cup: "\u222A", Cup: "\u22D3", cupcup: "\u2A4A", cupdot: "\u228D", cupor: "\u2A45", cups: "\u222A\uFE00", curarr: "\u21B7", curarrm: "\u293C", curlyeqprec: "\u22DE", curlyeqsucc: "\u22DF", curlyvee: "\u22CE", curlywedge: "\u22CF", curren: "\xA4", curvearrowleft: "\u21B6", curvearrowright: "\u21B7", cuvee: "\u22CE", cuwed: "\u22CF", cwconint: "\u2232", cwint: "\u2231", cylcty: "\u232D", dagger: "\u2020", Dagger: "\u2021", daleth: "\u2138", darr: "\u2193", Darr: "\u21A1", dArr: "\u21D3", dash: "\u2010", Dashv: "\u2AE4", dashv: "\u22A3", dbkarow: "\u290F", dblac: "\u02DD", Dcaron: "\u010E", dcaron: "\u010F", Dcy: "\u0414", dcy: "\u0434", ddagger: "\u2021", ddarr: "\u21CA", DD: "\u2145", dd: "\u2146", DDotrahd: "\u2911", ddotseq: "\u2A77", deg: "\xB0", Del: "\u2207", Delta: "\u0394", delta: "\u03B4", demptyv: "\u29B1", dfisht: "\u297F", Dfr: "\u{1D507}", dfr: "\u{1D521}", dHar: "\u2965", dharl: "\u21C3", dharr: "\u21C2", DiacriticalAcute: "\xB4", DiacriticalDot: "\u02D9", DiacriticalDoubleAcute: "\u02DD", DiacriticalGrave: "`", DiacriticalTilde: "\u02DC", diam: "\u22C4", diamond: "\u22C4", Diamond: "\u22C4", diamondsuit: "\u2666", diams: "\u2666", die: "\xA8", DifferentialD: "\u2146", digamma: "\u03DD", disin: "\u22F2", div: "\xF7", divide: "\xF7", divideontimes: "\u22C7", divonx: "\u22C7", DJcy: "\u0402", djcy: "\u0452", dlcorn: "\u231E", dlcrop: "\u230D", dollar: "$", Dopf: "\u{1D53B}", dopf: "\u{1D555}", Dot: "\xA8", dot: "\u02D9", DotDot: "\u20DC", doteq: "\u2250", doteqdot: "\u2251", DotEqual: "\u2250", dotminus: "\u2238", dotplus: "\u2214", dotsquare: "\u22A1", doublebarwedge: "\u2306", DoubleContourIntegral: "\u222F", DoubleDot: "\xA8", DoubleDownArrow: "\u21D3", DoubleLeftArrow: "\u21D0", DoubleLeftRightArrow: "\u21D4", DoubleLeftTee: "\u2AE4", DoubleLongLeftArrow: "\u27F8", DoubleLongLeftRightArrow: "\u27FA", DoubleLongRightArrow: "\u27F9", DoubleRightArrow: "\u21D2", DoubleRightTee: "\u22A8", DoubleUpArrow: "\u21D1", DoubleUpDownArrow: "\u21D5", DoubleVerticalBar: "\u2225", DownArrowBar: "\u2913", downarrow: "\u2193", DownArrow: "\u2193", Downarrow: "\u21D3", DownArrowUpArrow: "\u21F5", DownBreve: "\u0311", downdownarrows: "\u21CA", downharpoonleft: "\u21C3", downharpoonright: "\u21C2", DownLeftRightVector: "\u2950", DownLeftTeeVector: "\u295E", DownLeftVectorBar: "\u2956", DownLeftVector: "\u21BD", DownRightTeeVector: "\u295F", DownRightVectorBar: "\u2957", DownRightVector: "\u21C1", DownTeeArrow: "\u21A7", DownTee: "\u22A4", drbkarow: "\u2910", drcorn: "\u231F", drcrop: "\u230C", Dscr: "\u{1D49F}", dscr: "\u{1D4B9}", DScy: "\u0405", dscy: "\u0455", dsol: "\u29F6", Dstrok: "\u0110", dstrok: "\u0111", dtdot: "\u22F1", dtri: "\u25BF", dtrif: "\u25BE", duarr: "\u21F5", duhar: "\u296F", dwangle: "\u29A6", DZcy: "\u040F", dzcy: "\u045F", dzigrarr: "\u27FF", Eacute: "\xC9", eacute: "\xE9", easter: "\u2A6E", Ecaron: "\u011A", ecaron: "\u011B", Ecirc: "\xCA", ecirc: "\xEA", ecir: "\u2256", ecolon: "\u2255", Ecy: "\u042D", ecy: "\u044D", eDDot: "\u2A77", Edot: "\u0116", edot: "\u0117", eDot: "\u2251", ee: "\u2147", efDot: "\u2252", Efr: "\u{1D508}", efr: "\u{1D522}", eg: "\u2A9A", Egrave: "\xC8", egrave: "\xE8", egs: "\u2A96", egsdot: "\u2A98", el: "\u2A99", Element: "\u2208", elinters: "\u23E7", ell: "\u2113", els: "\u2A95", elsdot: "\u2A97", Emacr: "\u0112", emacr: "\u0113", empty: "\u2205", emptyset: "\u2205", EmptySmallSquare: "\u25FB", emptyv: "\u2205", EmptyVerySmallSquare: "\u25AB", emsp13: "\u2004", emsp14: "\u2005", emsp: "\u2003", ENG: "\u014A", eng: "\u014B", ensp: "\u2002", Eogon: "\u0118", eogon: "\u0119", Eopf: "\u{1D53C}", eopf: "\u{1D556}", epar: "\u22D5", eparsl: "\u29E3", eplus: "\u2A71", epsi: "\u03B5", Epsilon: "\u0395", epsilon: "\u03B5", epsiv: "\u03F5", eqcirc: "\u2256", eqcolon: "\u2255", eqsim: "\u2242", eqslantgtr: "\u2A96", eqslantless: "\u2A95", Equal: "\u2A75", equals: "=", EqualTilde: "\u2242", equest: "\u225F", Equilibrium: "\u21CC", equiv: "\u2261", equivDD: "\u2A78", eqvparsl: "\u29E5", erarr: "\u2971", erDot: "\u2253", escr: "\u212F", Escr: "\u2130", esdot: "\u2250", Esim: "\u2A73", esim: "\u2242", Eta: "\u0397", eta: "\u03B7", ETH: "\xD0", eth: "\xF0", Euml: "\xCB", euml: "\xEB", euro: "\u20AC", excl: "!", exist: "\u2203", Exists: "\u2203", expectation: "\u2130", exponentiale: "\u2147", ExponentialE: "\u2147", fallingdotseq: "\u2252", Fcy: "\u0424", fcy: "\u0444", female: "\u2640", ffilig: "\uFB03", fflig: "\uFB00", ffllig: "\uFB04", Ffr: "\u{1D509}", ffr: "\u{1D523}", filig: "\uFB01", FilledSmallSquare: "\u25FC", FilledVerySmallSquare: "\u25AA", fjlig: "fj", flat: "\u266D", fllig: "\uFB02", fltns: "\u25B1", fnof: "\u0192", Fopf: "\u{1D53D}", fopf: "\u{1D557}", forall: "\u2200", ForAll: "\u2200", fork: "\u22D4", forkv: "\u2AD9", Fouriertrf: "\u2131", fpartint: "\u2A0D", frac12: "\xBD", frac13: "\u2153", frac14: "\xBC", frac15: "\u2155", frac16: "\u2159", frac18: "\u215B", frac23: "\u2154", frac25: "\u2156", frac34: "\xBE", frac35: "\u2157", frac38: "\u215C", frac45: "\u2158", frac56: "\u215A", frac58: "\u215D", frac78: "\u215E", frasl: "\u2044", frown: "\u2322", fscr: "\u{1D4BB}", Fscr: "\u2131", gacute: "\u01F5", Gamma: "\u0393", gamma: "\u03B3", Gammad: "\u03DC", gammad: "\u03DD", gap: "\u2A86", Gbreve: "\u011E", gbreve: "\u011F", Gcedil: "\u0122", Gcirc: "\u011C", gcirc: "\u011D", Gcy: "\u0413", gcy: "\u0433", Gdot: "\u0120", gdot: "\u0121", ge: "\u2265", gE: "\u2267", gEl: "\u2A8C", gel: "\u22DB", geq: "\u2265", geqq: "\u2267", geqslant: "\u2A7E", gescc: "\u2AA9", ges: "\u2A7E", gesdot: "\u2A80", gesdoto: "\u2A82", gesdotol: "\u2A84", gesl: "\u22DB\uFE00", gesles: "\u2A94", Gfr: "\u{1D50A}", gfr: "\u{1D524}", gg: "\u226B", Gg: "\u22D9", ggg: "\u22D9", gimel: "\u2137", GJcy: "\u0403", gjcy: "\u0453", gla: "\u2AA5", gl: "\u2277", glE: "\u2A92", glj: "\u2AA4", gnap: "\u2A8A", gnapprox: "\u2A8A", gne: "\u2A88", gnE: "\u2269", gneq: "\u2A88", gneqq: "\u2269", gnsim: "\u22E7", Gopf: "\u{1D53E}", gopf: "\u{1D558}", grave: "`", GreaterEqual: "\u2265", GreaterEqualLess: "\u22DB", GreaterFullEqual: "\u2267", GreaterGreater: "\u2AA2", GreaterLess: "\u2277", GreaterSlantEqual: "\u2A7E", GreaterTilde: "\u2273", Gscr: "\u{1D4A2}", gscr: "\u210A", gsim: "\u2273", gsime: "\u2A8E", gsiml: "\u2A90", gtcc: "\u2AA7", gtcir: "\u2A7A", gt: ">", GT: ">", Gt: "\u226B", gtdot: "\u22D7", gtlPar: "\u2995", gtquest: "\u2A7C", gtrapprox: "\u2A86", gtrarr: "\u2978", gtrdot: "\u22D7", gtreqless: "\u22DB", gtreqqless: "\u2A8C", gtrless: "\u2277", gtrsim: "\u2273", gvertneqq: "\u2269\uFE00", gvnE: "\u2269\uFE00", Hacek: "\u02C7", hairsp: "\u200A", half: "\xBD", hamilt: "\u210B", HARDcy: "\u042A", hardcy: "\u044A", harrcir: "\u2948", harr: "\u2194", hArr: "\u21D4", harrw: "\u21AD", Hat: "^", hbar: "\u210F", Hcirc: "\u0124", hcirc: "\u0125", hearts: "\u2665", heartsuit: "\u2665", hellip: "\u2026", hercon: "\u22B9", hfr: "\u{1D525}", Hfr: "\u210C", HilbertSpace: "\u210B", hksearow: "\u2925", hkswarow: "\u2926", hoarr: "\u21FF", homtht: "\u223B", hookleftarrow: "\u21A9", hookrightarrow: "\u21AA", hopf: "\u{1D559}", Hopf: "\u210D", horbar: "\u2015", HorizontalLine: "\u2500", hscr: "\u{1D4BD}", Hscr: "\u210B", hslash: "\u210F", Hstrok: "\u0126", hstrok: "\u0127", HumpDownHump: "\u224E", HumpEqual: "\u224F", hybull: "\u2043", hyphen: "\u2010", Iacute: "\xCD", iacute: "\xED", ic: "\u2063", Icirc: "\xCE", icirc: "\xEE", Icy: "\u0418", icy: "\u0438", Idot: "\u0130", IEcy: "\u0415", iecy: "\u0435", iexcl: "\xA1", iff: "\u21D4", ifr: "\u{1D526}", Ifr: "\u2111", Igrave: "\xCC", igrave: "\xEC", ii: "\u2148", iiiint: "\u2A0C", iiint: "\u222D", iinfin: "\u29DC", iiota: "\u2129", IJlig: "\u0132", ijlig: "\u0133", Imacr: "\u012A", imacr: "\u012B", image: "\u2111", ImaginaryI: "\u2148", imagline: "\u2110", imagpart: "\u2111", imath: "\u0131", Im: "\u2111", imof: "\u22B7", imped: "\u01B5", Implies: "\u21D2", incare: "\u2105", in: "\u2208", infin: "\u221E", infintie: "\u29DD", inodot: "\u0131", intcal: "\u22BA", int: "\u222B", Int: "\u222C", integers: "\u2124", Integral: "\u222B", intercal: "\u22BA", Intersection: "\u22C2", intlarhk: "\u2A17", intprod: "\u2A3C", InvisibleComma: "\u2063", InvisibleTimes: "\u2062", IOcy: "\u0401", iocy: "\u0451", Iogon: "\u012E", iogon: "\u012F", Iopf: "\u{1D540}", iopf: "\u{1D55A}", Iota: "\u0399", iota: "\u03B9", iprod: "\u2A3C", iquest: "\xBF", iscr: "\u{1D4BE}", Iscr: "\u2110", isin: "\u2208", isindot: "\u22F5", isinE: "\u22F9", isins: "\u22F4", isinsv: "\u22F3", isinv: "\u2208", it: "\u2062", Itilde: "\u0128", itilde: "\u0129", Iukcy: "\u0406", iukcy: "\u0456", Iuml: "\xCF", iuml: "\xEF", Jcirc: "\u0134", jcirc: "\u0135", Jcy: "\u0419", jcy: "\u0439", Jfr: "\u{1D50D}", jfr: "\u{1D527}", jmath: "\u0237", Jopf: "\u{1D541}", jopf: "\u{1D55B}", Jscr: "\u{1D4A5}", jscr: "\u{1D4BF}", Jsercy: "\u0408", jsercy: "\u0458", Jukcy: "\u0404", jukcy: "\u0454", Kappa: "\u039A", kappa: "\u03BA", kappav: "\u03F0", Kcedil: "\u0136", kcedil: "\u0137", Kcy: "\u041A", kcy: "\u043A", Kfr: "\u{1D50E}", kfr: "\u{1D528}", kgreen: "\u0138", KHcy: "\u0425", khcy: "\u0445", KJcy: "\u040C", kjcy: "\u045C", Kopf: "\u{1D542}", kopf: "\u{1D55C}", Kscr: "\u{1D4A6}", kscr: "\u{1D4C0}", lAarr: "\u21DA", Lacute: "\u0139", lacute: "\u013A", laemptyv: "\u29B4", lagran: "\u2112", Lambda: "\u039B", lambda: "\u03BB", lang: "\u27E8", Lang: "\u27EA", langd: "\u2991", langle: "\u27E8", lap: "\u2A85", Laplacetrf: "\u2112", laquo: "\xAB", larrb: "\u21E4", larrbfs: "\u291F", larr: "\u2190", Larr: "\u219E", lArr: "\u21D0", larrfs: "\u291D", larrhk: "\u21A9", larrlp: "\u21AB", larrpl: "\u2939", larrsim: "\u2973", larrtl: "\u21A2", latail: "\u2919", lAtail: "\u291B", lat: "\u2AAB", late: "\u2AAD", lates: "\u2AAD\uFE00", lbarr: "\u290C", lBarr: "\u290E", lbbrk: "\u2772", lbrace: "{", lbrack: "[", lbrke: "\u298B", lbrksld: "\u298F", lbrkslu: "\u298D", Lcaron: "\u013D", lcaron: "\u013E", Lcedil: "\u013B", lcedil: "\u013C", lceil: "\u2308", lcub: "{", Lcy: "\u041B", lcy: "\u043B", ldca: "\u2936", ldquo: "\u201C", ldquor: "\u201E", ldrdhar: "\u2967", ldrushar: "\u294B", ldsh: "\u21B2", le: "\u2264", lE: "\u2266", LeftAngleBracket: "\u27E8", LeftArrowBar: "\u21E4", leftarrow: "\u2190", LeftArrow: "\u2190", Leftarrow: "\u21D0", LeftArrowRightArrow: "\u21C6", leftarrowtail: "\u21A2", LeftCeiling: "\u2308", LeftDoubleBracket: "\u27E6", LeftDownTeeVector: "\u2961", LeftDownVectorBar: "\u2959", LeftDownVector: "\u21C3", LeftFloor: "\u230A", leftharpoondown: "\u21BD", leftharpoonup: "\u21BC", leftleftarrows: "\u21C7", leftrightarrow: "\u2194", LeftRightArrow: "\u2194", Leftrightarrow: "\u21D4", leftrightarrows: "\u21C6", leftrightharpoons: "\u21CB", leftrightsquigarrow: "\u21AD", LeftRightVector: "\u294E", LeftTeeArrow: "\u21A4", LeftTee: "\u22A3", LeftTeeVector: "\u295A", leftthreetimes: "\u22CB", LeftTriangleBar: "\u29CF", LeftTriangle: "\u22B2", LeftTriangleEqual: "\u22B4", LeftUpDownVector: "\u2951", LeftUpTeeVector: "\u2960", LeftUpVectorBar: "\u2958", LeftUpVector: "\u21BF", LeftVectorBar: "\u2952", LeftVector: "\u21BC", lEg: "\u2A8B", leg: "\u22DA", leq: "\u2264", leqq: "\u2266", leqslant: "\u2A7D", lescc: "\u2AA8", les: "\u2A7D", lesdot: "\u2A7F", lesdoto: "\u2A81", lesdotor: "\u2A83", lesg: "\u22DA\uFE00", lesges: "\u2A93", lessapprox: "\u2A85", lessdot: "\u22D6", lesseqgtr: "\u22DA", lesseqqgtr: "\u2A8B", LessEqualGreater: "\u22DA", LessFullEqual: "\u2266", LessGreater: "\u2276", lessgtr: "\u2276", LessLess: "\u2AA1", lesssim: "\u2272", LessSlantEqual: "\u2A7D", LessTilde: "\u2272", lfisht: "\u297C", lfloor: "\u230A", Lfr: "\u{1D50F}", lfr: "\u{1D529}", lg: "\u2276", lgE: "\u2A91", lHar: "\u2962", lhard: "\u21BD", lharu: "\u21BC", lharul: "\u296A", lhblk: "\u2584", LJcy: "\u0409", ljcy: "\u0459", llarr: "\u21C7", ll: "\u226A", Ll: "\u22D8", llcorner: "\u231E", Lleftarrow: "\u21DA", llhard: "\u296B", lltri: "\u25FA", Lmidot: "\u013F", lmidot: "\u0140", lmoustache: "\u23B0", lmoust: "\u23B0", lnap: "\u2A89", lnapprox: "\u2A89", lne: "\u2A87", lnE: "\u2268", lneq: "\u2A87", lneqq: "\u2268", lnsim: "\u22E6", loang: "\u27EC", loarr: "\u21FD", lobrk: "\u27E6", longleftarrow: "\u27F5", LongLeftArrow: "\u27F5", Longleftarrow: "\u27F8", longleftrightarrow: "\u27F7", LongLeftRightArrow: "\u27F7", Longleftrightarrow: "\u27FA", longmapsto: "\u27FC", longrightarrow: "\u27F6", LongRightArrow: "\u27F6", Longrightarrow: "\u27F9", looparrowleft: "\u21AB", looparrowright: "\u21AC", lopar: "\u2985", Lopf: "\u{1D543}", lopf: "\u{1D55D}", loplus: "\u2A2D", lotimes: "\u2A34", lowast: "\u2217", lowbar: "_", LowerLeftArrow: "\u2199", LowerRightArrow: "\u2198", loz: "\u25CA", lozenge: "\u25CA", lozf: "\u29EB", lpar: "(", lparlt: "\u2993", lrarr: "\u21C6", lrcorner: "\u231F", lrhar: "\u21CB", lrhard: "\u296D", lrm: "\u200E", lrtri: "\u22BF", lsaquo: "\u2039", lscr: "\u{1D4C1}", Lscr: "\u2112", lsh: "\u21B0", Lsh: "\u21B0", lsim: "\u2272", lsime: "\u2A8D", lsimg: "\u2A8F", lsqb: "[", lsquo: "\u2018", lsquor: "\u201A", Lstrok: "\u0141", lstrok: "\u0142", ltcc: "\u2AA6", ltcir: "\u2A79", lt: "<", LT: "<", Lt: "\u226A", ltdot: "\u22D6", lthree: "\u22CB", ltimes: "\u22C9", ltlarr: "\u2976", ltquest: "\u2A7B", ltri: "\u25C3", ltrie: "\u22B4", ltrif: "\u25C2", ltrPar: "\u2996", lurdshar: "\u294A", luruhar: "\u2966", lvertneqq: "\u2268\uFE00", lvnE: "\u2268\uFE00", macr: "\xAF", male: "\u2642", malt: "\u2720", maltese: "\u2720", Map: "\u2905", map: "\u21A6", mapsto: "\u21A6", mapstodown: "\u21A7", mapstoleft: "\u21A4", mapstoup: "\u21A5", marker: "\u25AE", mcomma: "\u2A29", Mcy: "\u041C", mcy: "\u043C", mdash: "\u2014", mDDot: "\u223A", measuredangle: "\u2221", MediumSpace: "\u205F", Mellintrf: "\u2133", Mfr: "\u{1D510}", mfr: "\u{1D52A}", mho: "\u2127", micro: "\xB5", midast: "*", midcir: "\u2AF0", mid: "\u2223", middot: "\xB7", minusb: "\u229F", minus: "\u2212", minusd: "\u2238", minusdu: "\u2A2A", MinusPlus: "\u2213", mlcp: "\u2ADB", mldr: "\u2026", mnplus: "\u2213", models: "\u22A7", Mopf: "\u{1D544}", mopf: "\u{1D55E}", mp: "\u2213", mscr: "\u{1D4C2}", Mscr: "\u2133", mstpos: "\u223E", Mu: "\u039C", mu: "\u03BC", multimap: "\u22B8", mumap: "\u22B8", nabla: "\u2207", Nacute: "\u0143", nacute: "\u0144", nang: "\u2220\u20D2", nap: "\u2249", napE: "\u2A70\u0338", napid: "\u224B\u0338", napos: "\u0149", napprox: "\u2249", natural: "\u266E", naturals: "\u2115", natur: "\u266E", nbsp: "\xA0", nbump: "\u224E\u0338", nbumpe: "\u224F\u0338", ncap: "\u2A43", Ncaron: "\u0147", ncaron: "\u0148", Ncedil: "\u0145", ncedil: "\u0146", ncong: "\u2247", ncongdot: "\u2A6D\u0338", ncup: "\u2A42", Ncy: "\u041D", ncy: "\u043D", ndash: "\u2013", nearhk: "\u2924", nearr: "\u2197", neArr: "\u21D7", nearrow: "\u2197", ne: "\u2260", nedot: "\u2250\u0338", NegativeMediumSpace: "\u200B", NegativeThickSpace: "\u200B", NegativeThinSpace: "\u200B", NegativeVeryThinSpace: "\u200B", nequiv: "\u2262", nesear: "\u2928", nesim: "\u2242\u0338", NestedGreaterGreater: "\u226B", NestedLessLess: "\u226A", NewLine: "\n", nexist: "\u2204", nexists: "\u2204", Nfr: "\u{1D511}", nfr: "\u{1D52B}", ngE: "\u2267\u0338", nge: "\u2271", ngeq: "\u2271", ngeqq: "\u2267\u0338", ngeqslant: "\u2A7E\u0338", nges: "\u2A7E\u0338", nGg: "\u22D9\u0338", ngsim: "\u2275", nGt: "\u226B\u20D2", ngt: "\u226F", ngtr: "\u226F", nGtv: "\u226B\u0338", nharr: "\u21AE", nhArr: "\u21CE", nhpar: "\u2AF2", ni: "\u220B", nis: "\u22FC", nisd: "\u22FA", niv: "\u220B", NJcy: "\u040A", njcy: "\u045A", nlarr: "\u219A", nlArr: "\u21CD", nldr: "\u2025", nlE: "\u2266\u0338", nle: "\u2270", nleftarrow: "\u219A", nLeftarrow: "\u21CD", nleftrightarrow: "\u21AE", nLeftrightarrow: "\u21CE", nleq: "\u2270", nleqq: "\u2266\u0338", nleqslant: "\u2A7D\u0338", nles: "\u2A7D\u0338", nless: "\u226E", nLl: "\u22D8\u0338", nlsim: "\u2274", nLt: "\u226A\u20D2", nlt: "\u226E", nltri: "\u22EA", nltrie: "\u22EC", nLtv: "\u226A\u0338", nmid: "\u2224", NoBreak: "\u2060", NonBreakingSpace: "\xA0", nopf: "\u{1D55F}", Nopf: "\u2115", Not: "\u2AEC", not: "\xAC", NotCongruent: "\u2262", NotCupCap: "\u226D", NotDoubleVerticalBar: "\u2226", NotElement: "\u2209", NotEqual: "\u2260", NotEqualTilde: "\u2242\u0338", NotExists: "\u2204", NotGreater: "\u226F", NotGreaterEqual: "\u2271", NotGreaterFullEqual: "\u2267\u0338", NotGreaterGreater: "\u226B\u0338", NotGreaterLess: "\u2279", NotGreaterSlantEqual: "\u2A7E\u0338", NotGreaterTilde: "\u2275", NotHumpDownHump: "\u224E\u0338", NotHumpEqual: "\u224F\u0338", notin: "\u2209", notindot: "\u22F5\u0338", notinE: "\u22F9\u0338", notinva: "\u2209", notinvb: "\u22F7", notinvc: "\u22F6", NotLeftTriangleBar: "\u29CF\u0338", NotLeftTriangle: "\u22EA", NotLeftTriangleEqual: "\u22EC", NotLess: "\u226E", NotLessEqual: "\u2270", NotLessGreater: "\u2278", NotLessLess: "\u226A\u0338", NotLessSlantEqual: "\u2A7D\u0338", NotLessTilde: "\u2274", NotNestedGreaterGreater: "\u2AA2\u0338", NotNestedLessLess: "\u2AA1\u0338", notni: "\u220C", notniva: "\u220C", notnivb: "\u22FE", notnivc: "\u22FD", NotPrecedes: "\u2280", NotPrecedesEqual: "\u2AAF\u0338", NotPrecedesSlantEqual: "\u22E0", NotReverseElement: "\u220C", NotRightTriangleBar: "\u29D0\u0338", NotRightTriangle: "\u22EB", NotRightTriangleEqual: "\u22ED", NotSquareSubset: "\u228F\u0338", NotSquareSubsetEqual: "\u22E2", NotSquareSuperset: "\u2290\u0338", NotSquareSupersetEqual: "\u22E3", NotSubset: "\u2282\u20D2", NotSubsetEqual: "\u2288", NotSucceeds: "\u2281", NotSucceedsEqual: "\u2AB0\u0338", NotSucceedsSlantEqual: "\u22E1", NotSucceedsTilde: "\u227F\u0338", NotSuperset: "\u2283\u20D2", NotSupersetEqual: "\u2289", NotTilde: "\u2241", NotTildeEqual: "\u2244", NotTildeFullEqual: "\u2247", NotTildeTilde: "\u2249", NotVerticalBar: "\u2224", nparallel: "\u2226", npar: "\u2226", nparsl: "\u2AFD\u20E5", npart: "\u2202\u0338", npolint: "\u2A14", npr: "\u2280", nprcue: "\u22E0", nprec: "\u2280", npreceq: "\u2AAF\u0338", npre: "\u2AAF\u0338", nrarrc: "\u2933\u0338", nrarr: "\u219B", nrArr: "\u21CF", nrarrw: "\u219D\u0338", nrightarrow: "\u219B", nRightarrow: "\u21CF", nrtri: "\u22EB", nrtrie: "\u22ED", nsc: "\u2281", nsccue: "\u22E1", nsce: "\u2AB0\u0338", Nscr: "\u{1D4A9}", nscr: "\u{1D4C3}", nshortmid: "\u2224", nshortparallel: "\u2226", nsim: "\u2241", nsime: "\u2244", nsimeq: "\u2244", nsmid: "\u2224", nspar: "\u2226", nsqsube: "\u22E2", nsqsupe: "\u22E3", nsub: "\u2284", nsubE: "\u2AC5\u0338", nsube: "\u2288", nsubset: "\u2282\u20D2", nsubseteq: "\u2288", nsubseteqq: "\u2AC5\u0338", nsucc: "\u2281", nsucceq: "\u2AB0\u0338", nsup: "\u2285", nsupE: "\u2AC6\u0338", nsupe: "\u2289", nsupset: "\u2283\u20D2", nsupseteq: "\u2289", nsupseteqq: "\u2AC6\u0338", ntgl: "\u2279", Ntilde: "\xD1", ntilde: "\xF1", ntlg: "\u2278", ntriangleleft: "\u22EA", ntrianglelefteq: "\u22EC", ntriangleright: "\u22EB", ntrianglerighteq: "\u22ED", Nu: "\u039D", nu: "\u03BD", num: "#", numero: "\u2116", numsp: "\u2007", nvap: "\u224D\u20D2", nvdash: "\u22AC", nvDash: "\u22AD", nVdash: "\u22AE", nVDash: "\u22AF", nvge: "\u2265\u20D2", nvgt: ">\u20D2", nvHarr: "\u2904", nvinfin: "\u29DE", nvlArr: "\u2902", nvle: "\u2264\u20D2", nvlt: "<\u20D2", nvltrie: "\u22B4\u20D2", nvrArr: "\u2903", nvrtrie: "\u22B5\u20D2", nvsim: "\u223C\u20D2", nwarhk: "\u2923", nwarr: "\u2196", nwArr: "\u21D6", nwarrow: "\u2196", nwnear: "\u2927", Oacute: "\xD3", oacute: "\xF3", oast: "\u229B", Ocirc: "\xD4", ocirc: "\xF4", ocir: "\u229A", Ocy: "\u041E", ocy: "\u043E", odash: "\u229D", Odblac: "\u0150", odblac: "\u0151", odiv: "\u2A38", odot: "\u2299", odsold: "\u29BC", OElig: "\u0152", oelig: "\u0153", ofcir: "\u29BF", Ofr: "\u{1D512}", ofr: "\u{1D52C}", ogon: "\u02DB", Ograve: "\xD2", ograve: "\xF2", ogt: "\u29C1", ohbar: "\u29B5", ohm: "\u03A9", oint: "\u222E", olarr: "\u21BA", olcir: "\u29BE", olcross: "\u29BB", oline: "\u203E", olt: "\u29C0", Omacr: "\u014C", omacr: "\u014D", Omega: "\u03A9", omega: "\u03C9", Omicron: "\u039F", omicron: "\u03BF", omid: "\u29B6", ominus: "\u2296", Oopf: "\u{1D546}", oopf: "\u{1D560}", opar: "\u29B7", OpenCurlyDoubleQuote: "\u201C", OpenCurlyQuote: "\u2018", operp: "\u29B9", oplus: "\u2295", orarr: "\u21BB", Or: "\u2A54", or: "\u2228", ord: "\u2A5D", order: "\u2134", orderof: "\u2134", ordf: "\xAA", ordm: "\xBA", origof: "\u22B6", oror: "\u2A56", orslope: "\u2A57", orv: "\u2A5B", oS: "\u24C8", Oscr: "\u{1D4AA}", oscr: "\u2134", Oslash: "\xD8", oslash: "\xF8", osol: "\u2298", Otilde: "\xD5", otilde: "\xF5", otimesas: "\u2A36", Otimes: "\u2A37", otimes: "\u2297", Ouml: "\xD6", ouml: "\xF6", ovbar: "\u233D", OverBar: "\u203E", OverBrace: "\u23DE", OverBracket: "\u23B4", OverParenthesis: "\u23DC", para: "\xB6", parallel: "\u2225", par: "\u2225", parsim: "\u2AF3", parsl: "\u2AFD", part: "\u2202", PartialD: "\u2202", Pcy: "\u041F", pcy: "\u043F", percnt: "%", period: ".", permil: "\u2030", perp: "\u22A5", pertenk: "\u2031", Pfr: "\u{1D513}", pfr: "\u{1D52D}", Phi: "\u03A6", phi: "\u03C6", phiv: "\u03D5", phmmat: "\u2133", phone: "\u260E", Pi: "\u03A0", pi: "\u03C0", pitchfork: "\u22D4", piv: "\u03D6", planck: "\u210F", planckh: "\u210E", plankv: "\u210F", plusacir: "\u2A23", plusb: "\u229E", pluscir: "\u2A22", plus: "+", plusdo: "\u2214", plusdu: "\u2A25", pluse: "\u2A72", PlusMinus: "\xB1", plusmn: "\xB1", plussim: "\u2A26", plustwo: "\u2A27", pm: "\xB1", Poincareplane: "\u210C", pointint: "\u2A15", popf: "\u{1D561}", Popf: "\u2119", pound: "\xA3", prap: "\u2AB7", Pr: "\u2ABB", pr: "\u227A", prcue: "\u227C", precapprox: "\u2AB7", prec: "\u227A", preccurlyeq: "\u227C", Precedes: "\u227A", PrecedesEqual: "\u2AAF", PrecedesSlantEqual: "\u227C", PrecedesTilde: "\u227E", preceq: "\u2AAF", precnapprox: "\u2AB9", precneqq: "\u2AB5", precnsim: "\u22E8", pre: "\u2AAF", prE: "\u2AB3", precsim: "\u227E", prime: "\u2032", Prime: "\u2033", primes: "\u2119", prnap: "\u2AB9", prnE: "\u2AB5", prnsim: "\u22E8", prod: "\u220F", Product: "\u220F", profalar: "\u232E", profline: "\u2312", profsurf: "\u2313", prop: "\u221D", Proportional: "\u221D", Proportion: "\u2237", propto: "\u221D", prsim: "\u227E", prurel: "\u22B0", Pscr: "\u{1D4AB}", pscr: "\u{1D4C5}", Psi: "\u03A8", psi: "\u03C8", puncsp: "\u2008", Qfr: "\u{1D514}", qfr: "\u{1D52E}", qint: "\u2A0C", qopf: "\u{1D562}", Qopf: "\u211A", qprime: "\u2057", Qscr: "\u{1D4AC}", qscr: "\u{1D4C6}", quaternions: "\u210D", quatint: "\u2A16", quest: "?", questeq: "\u225F", quot: '"', QUOT: '"', rAarr: "\u21DB", race: "\u223D\u0331", Racute: "\u0154", racute: "\u0155", radic: "\u221A", raemptyv: "\u29B3", rang: "\u27E9", Rang: "\u27EB", rangd: "\u2992", range: "\u29A5", rangle: "\u27E9", raquo: "\xBB", rarrap: "\u2975", rarrb: "\u21E5", rarrbfs: "\u2920", rarrc: "\u2933", rarr: "\u2192", Rarr: "\u21A0", rArr: "\u21D2", rarrfs: "\u291E", rarrhk: "\u21AA", rarrlp: "\u21AC", rarrpl: "\u2945", rarrsim: "\u2974", Rarrtl: "\u2916", rarrtl: "\u21A3", rarrw: "\u219D", ratail: "\u291A", rAtail: "\u291C", ratio: "\u2236", rationals: "\u211A", rbarr: "\u290D", rBarr: "\u290F", RBarr: "\u2910", rbbrk: "\u2773", rbrace: "}", rbrack: "]", rbrke: "\u298C", rbrksld: "\u298E", rbrkslu: "\u2990", Rcaron: "\u0158", rcaron: "\u0159", Rcedil: "\u0156", rcedil: "\u0157", rceil: "\u2309", rcub: "}", Rcy: "\u0420", rcy: "\u0440", rdca: "\u2937", rdldhar: "\u2969", rdquo: "\u201D", rdquor: "\u201D", rdsh: "\u21B3", real: "\u211C", realine: "\u211B", realpart: "\u211C", reals: "\u211D", Re: "\u211C", rect: "\u25AD", reg: "\xAE", REG: "\xAE", ReverseElement: "\u220B", ReverseEquilibrium: "\u21CB", ReverseUpEquilibrium: "\u296F", rfisht: "\u297D", rfloor: "\u230B", rfr: "\u{1D52F}", Rfr: "\u211C", rHar: "\u2964", rhard: "\u21C1", rharu: "\u21C0", rharul: "\u296C", Rho: "\u03A1", rho: "\u03C1", rhov: "\u03F1", RightAngleBracket: "\u27E9", RightArrowBar: "\u21E5", rightarrow: "\u2192", RightArrow: "\u2192", Rightarrow: "\u21D2", RightArrowLeftArrow: "\u21C4", rightarrowtail: "\u21A3", RightCeiling: "\u2309", RightDoubleBracket: "\u27E7", RightDownTeeVector: "\u295D", RightDownVectorBar: "\u2955", RightDownVector: "\u21C2", RightFloor: "\u230B", rightharpoondown: "\u21C1", rightharpoonup: "\u21C0", rightleftarrows: "\u21C4", rightleftharpoons: "\u21CC", rightrightarrows: "\u21C9", rightsquigarrow: "\u219D", RightTeeArrow: "\u21A6", RightTee: "\u22A2", RightTeeVector: "\u295B", rightthreetimes: "\u22CC", RightTriangleBar: "\u29D0", RightTriangle: "\u22B3", RightTriangleEqual: "\u22B5", RightUpDownVector: "\u294F", RightUpTeeVector: "\u295C", RightUpVectorBar: "\u2954", RightUpVector: "\u21BE", RightVectorBar: "\u2953", RightVector: "\u21C0", ring: "\u02DA", risingdotseq: "\u2253", rlarr: "\u21C4", rlhar: "\u21CC", rlm: "\u200F", rmoustache: "\u23B1", rmoust: "\u23B1", rnmid: "\u2AEE", roang: "\u27ED", roarr: "\u21FE", robrk: "\u27E7", ropar: "\u2986", ropf: "\u{1D563}", Ropf: "\u211D", roplus: "\u2A2E", rotimes: "\u2A35", RoundImplies: "\u2970", rpar: ")", rpargt: "\u2994", rppolint: "\u2A12", rrarr: "\u21C9", Rrightarrow: "\u21DB", rsaquo: "\u203A", rscr: "\u{1D4C7}", Rscr: "\u211B", rsh: "\u21B1", Rsh: "\u21B1", rsqb: "]", rsquo: "\u2019", rsquor: "\u2019", rthree: "\u22CC", rtimes: "\u22CA", rtri: "\u25B9", rtrie: "\u22B5", rtrif: "\u25B8", rtriltri: "\u29CE", RuleDelayed: "\u29F4", ruluhar: "\u2968", rx: "\u211E", Sacute: "\u015A", sacute: "\u015B", sbquo: "\u201A", scap: "\u2AB8", Scaron: "\u0160", scaron: "\u0161", Sc: "\u2ABC", sc: "\u227B", sccue: "\u227D", sce: "\u2AB0", scE: "\u2AB4", Scedil: "\u015E", scedil: "\u015F", Scirc: "\u015C", scirc: "\u015D", scnap: "\u2ABA", scnE: "\u2AB6", scnsim: "\u22E9", scpolint: "\u2A13", scsim: "\u227F", Scy: "\u0421", scy: "\u0441", sdotb: "\u22A1", sdot: "\u22C5", sdote: "\u2A66", searhk: "\u2925", searr: "\u2198", seArr: "\u21D8", searrow: "\u2198", sect: "\xA7", semi: ";", seswar: "\u2929", setminus: "\u2216", setmn: "\u2216", sext: "\u2736", Sfr: "\u{1D516}", sfr: "\u{1D530}", sfrown: "\u2322", sharp: "\u266F", SHCHcy: "\u0429", shchcy: "\u0449", SHcy: "\u0428", shcy: "\u0448", ShortDownArrow: "\u2193", ShortLeftArrow: "\u2190", shortmid: "\u2223", shortparallel: "\u2225", ShortRightArrow: "\u2192", ShortUpArrow: "\u2191", shy: "\xAD", Sigma: "\u03A3", sigma: "\u03C3", sigmaf: "\u03C2", sigmav: "\u03C2", sim: "\u223C", simdot: "\u2A6A", sime: "\u2243", simeq: "\u2243", simg: "\u2A9E", simgE: "\u2AA0", siml: "\u2A9D", simlE: "\u2A9F", simne: "\u2246", simplus: "\u2A24", simrarr: "\u2972", slarr: "\u2190", SmallCircle: "\u2218", smallsetminus: "\u2216", smashp: "\u2A33", smeparsl: "\u29E4", smid: "\u2223", smile: "\u2323", smt: "\u2AAA", smte: "\u2AAC", smtes: "\u2AAC\uFE00", SOFTcy: "\u042C", softcy: "\u044C", solbar: "\u233F", solb: "\u29C4", sol: "/", Sopf: "\u{1D54A}", sopf: "\u{1D564}", spades: "\u2660", spadesuit: "\u2660", spar: "\u2225", sqcap: "\u2293", sqcaps: "\u2293\uFE00", sqcup: "\u2294", sqcups: "\u2294\uFE00", Sqrt: "\u221A", sqsub: "\u228F", sqsube: "\u2291", sqsubset: "\u228F", sqsubseteq: "\u2291", sqsup: "\u2290", sqsupe: "\u2292", sqsupset: "\u2290", sqsupseteq: "\u2292", square: "\u25A1", Square: "\u25A1", SquareIntersection: "\u2293", SquareSubset: "\u228F", SquareSubsetEqual: "\u2291", SquareSuperset: "\u2290", SquareSupersetEqual: "\u2292", SquareUnion: "\u2294", squarf: "\u25AA", squ: "\u25A1", squf: "\u25AA", srarr: "\u2192", Sscr: "\u{1D4AE}", sscr: "\u{1D4C8}", ssetmn: "\u2216", ssmile: "\u2323", sstarf: "\u22C6", Star: "\u22C6", star: "\u2606", starf: "\u2605", straightepsilon: "\u03F5", straightphi: "\u03D5", strns: "\xAF", sub: "\u2282", Sub: "\u22D0", subdot: "\u2ABD", subE: "\u2AC5", sube: "\u2286", subedot: "\u2AC3", submult: "\u2AC1", subnE: "\u2ACB", subne: "\u228A", subplus: "\u2ABF", subrarr: "\u2979", subset: "\u2282", Subset: "\u22D0", subseteq: "\u2286", subseteqq: "\u2AC5", SubsetEqual: "\u2286", subsetneq: "\u228A", subsetneqq: "\u2ACB", subsim: "\u2AC7", subsub: "\u2AD5", subsup: "\u2AD3", succapprox: "\u2AB8", succ: "\u227B", succcurlyeq: "\u227D", Succeeds: "\u227B", SucceedsEqual: "\u2AB0", SucceedsSlantEqual: "\u227D", SucceedsTilde: "\u227F", succeq: "\u2AB0", succnapprox: "\u2ABA", succneqq: "\u2AB6", succnsim: "\u22E9", succsim: "\u227F", SuchThat: "\u220B", sum: "\u2211", Sum: "\u2211", sung: "\u266A", sup1: "\xB9", sup2: "\xB2", sup3: "\xB3", sup: "\u2283", Sup: "\u22D1", supdot: "\u2ABE", supdsub: "\u2AD8", supE: "\u2AC6", supe: "\u2287", supedot: "\u2AC4", Superset: "\u2283", SupersetEqual: "\u2287", suphsol: "\u27C9", suphsub: "\u2AD7", suplarr: "\u297B", supmult: "\u2AC2", supnE: "\u2ACC", supne: "\u228B", supplus: "\u2AC0", supset: "\u2283", Supset: "\u22D1", supseteq: "\u2287", supseteqq: "\u2AC6", supsetneq: "\u228B", supsetneqq: "\u2ACC", supsim: "\u2AC8", supsub: "\u2AD4", supsup: "\u2AD6", swarhk: "\u2926", swarr: "\u2199", swArr: "\u21D9", swarrow: "\u2199", swnwar: "\u292A", szlig: "\xDF", Tab: "	", target: "\u2316", Tau: "\u03A4", tau: "\u03C4", tbrk: "\u23B4", Tcaron: "\u0164", tcaron: "\u0165", Tcedil: "\u0162", tcedil: "\u0163", Tcy: "\u0422", tcy: "\u0442", tdot: "\u20DB", telrec: "\u2315", Tfr: "\u{1D517}", tfr: "\u{1D531}", there4: "\u2234", therefore: "\u2234", Therefore: "\u2234", Theta: "\u0398", theta: "\u03B8", thetasym: "\u03D1", thetav: "\u03D1", thickapprox: "\u2248", thicksim: "\u223C", ThickSpace: "\u205F\u200A", ThinSpace: "\u2009", thinsp: "\u2009", thkap: "\u2248", thksim: "\u223C", THORN: "\xDE", thorn: "\xFE", tilde: "\u02DC", Tilde: "\u223C", TildeEqual: "\u2243", TildeFullEqual: "\u2245", TildeTilde: "\u2248", timesbar: "\u2A31", timesb: "\u22A0", times: "\xD7", timesd: "\u2A30", tint: "\u222D", toea: "\u2928", topbot: "\u2336", topcir: "\u2AF1", top: "\u22A4", Topf: "\u{1D54B}", topf: "\u{1D565}", topfork: "\u2ADA", tosa: "\u2929", tprime: "\u2034", trade: "\u2122", TRADE: "\u2122", triangle: "\u25B5", triangledown: "\u25BF", triangleleft: "\u25C3", trianglelefteq: "\u22B4", triangleq: "\u225C", triangleright: "\u25B9", trianglerighteq: "\u22B5", tridot: "\u25EC", trie: "\u225C", triminus: "\u2A3A", TripleDot: "\u20DB", triplus: "\u2A39", trisb: "\u29CD", tritime: "\u2A3B", trpezium: "\u23E2", Tscr: "\u{1D4AF}", tscr: "\u{1D4C9}", TScy: "\u0426", tscy: "\u0446", TSHcy: "\u040B", tshcy: "\u045B", Tstrok: "\u0166", tstrok: "\u0167", twixt: "\u226C", twoheadleftarrow: "\u219E", twoheadrightarrow: "\u21A0", Uacute: "\xDA", uacute: "\xFA", uarr: "\u2191", Uarr: "\u219F", uArr: "\u21D1", Uarrocir: "\u2949", Ubrcy: "\u040E", ubrcy: "\u045E", Ubreve: "\u016C", ubreve: "\u016D", Ucirc: "\xDB", ucirc: "\xFB", Ucy: "\u0423", ucy: "\u0443", udarr: "\u21C5", Udblac: "\u0170", udblac: "\u0171", udhar: "\u296E", ufisht: "\u297E", Ufr: "\u{1D518}", ufr: "\u{1D532}", Ugrave: "\xD9", ugrave: "\xF9", uHar: "\u2963", uharl: "\u21BF", uharr: "\u21BE", uhblk: "\u2580", ulcorn: "\u231C", ulcorner: "\u231C", ulcrop: "\u230F", ultri: "\u25F8", Umacr: "\u016A", umacr: "\u016B", uml: "\xA8", UnderBar: "_", UnderBrace: "\u23DF", UnderBracket: "\u23B5", UnderParenthesis: "\u23DD", Union: "\u22C3", UnionPlus: "\u228E", Uogon: "\u0172", uogon: "\u0173", Uopf: "\u{1D54C}", uopf: "\u{1D566}", UpArrowBar: "\u2912", uparrow: "\u2191", UpArrow: "\u2191", Uparrow: "\u21D1", UpArrowDownArrow: "\u21C5", updownarrow: "\u2195", UpDownArrow: "\u2195", Updownarrow: "\u21D5", UpEquilibrium: "\u296E", upharpoonleft: "\u21BF", upharpoonright: "\u21BE", uplus: "\u228E", UpperLeftArrow: "\u2196", UpperRightArrow: "\u2197", upsi: "\u03C5", Upsi: "\u03D2", upsih: "\u03D2", Upsilon: "\u03A5", upsilon: "\u03C5", UpTeeArrow: "\u21A5", UpTee: "\u22A5", upuparrows: "\u21C8", urcorn: "\u231D", urcorner: "\u231D", urcrop: "\u230E", Uring: "\u016E", uring: "\u016F", urtri: "\u25F9", Uscr: "\u{1D4B0}", uscr: "\u{1D4CA}", utdot: "\u22F0", Utilde: "\u0168", utilde: "\u0169", utri: "\u25B5", utrif: "\u25B4", uuarr: "\u21C8", Uuml: "\xDC", uuml: "\xFC", uwangle: "\u29A7", vangrt: "\u299C", varepsilon: "\u03F5", varkappa: "\u03F0", varnothing: "\u2205", varphi: "\u03D5", varpi: "\u03D6", varpropto: "\u221D", varr: "\u2195", vArr: "\u21D5", varrho: "\u03F1", varsigma: "\u03C2", varsubsetneq: "\u228A\uFE00", varsubsetneqq: "\u2ACB\uFE00", varsupsetneq: "\u228B\uFE00", varsupsetneqq: "\u2ACC\uFE00", vartheta: "\u03D1", vartriangleleft: "\u22B2", vartriangleright: "\u22B3", vBar: "\u2AE8", Vbar: "\u2AEB", vBarv: "\u2AE9", Vcy: "\u0412", vcy: "\u0432", vdash: "\u22A2", vDash: "\u22A8", Vdash: "\u22A9", VDash: "\u22AB", Vdashl: "\u2AE6", veebar: "\u22BB", vee: "\u2228", Vee: "\u22C1", veeeq: "\u225A", vellip: "\u22EE", verbar: "|", Verbar: "\u2016", vert: "|", Vert: "\u2016", VerticalBar: "\u2223", VerticalLine: "|", VerticalSeparator: "\u2758", VerticalTilde: "\u2240", VeryThinSpace: "\u200A", Vfr: "\u{1D519}", vfr: "\u{1D533}", vltri: "\u22B2", vnsub: "\u2282\u20D2", vnsup: "\u2283\u20D2", Vopf: "\u{1D54D}", vopf: "\u{1D567}", vprop: "\u221D", vrtri: "\u22B3", Vscr: "\u{1D4B1}", vscr: "\u{1D4CB}", vsubnE: "\u2ACB\uFE00", vsubne: "\u228A\uFE00", vsupnE: "\u2ACC\uFE00", vsupne: "\u228B\uFE00", Vvdash: "\u22AA", vzigzag: "\u299A", Wcirc: "\u0174", wcirc: "\u0175", wedbar: "\u2A5F", wedge: "\u2227", Wedge: "\u22C0", wedgeq: "\u2259", weierp: "\u2118", Wfr: "\u{1D51A}", wfr: "\u{1D534}", Wopf: "\u{1D54E}", wopf: "\u{1D568}", wp: "\u2118", wr: "\u2240", wreath: "\u2240", Wscr: "\u{1D4B2}", wscr: "\u{1D4CC}", xcap: "\u22C2", xcirc: "\u25EF", xcup: "\u22C3", xdtri: "\u25BD", Xfr: "\u{1D51B}", xfr: "\u{1D535}", xharr: "\u27F7", xhArr: "\u27FA", Xi: "\u039E", xi: "\u03BE", xlarr: "\u27F5", xlArr: "\u27F8", xmap: "\u27FC", xnis: "\u22FB", xodot: "\u2A00", Xopf: "\u{1D54F}", xopf: "\u{1D569}", xoplus: "\u2A01", xotime: "\u2A02", xrarr: "\u27F6", xrArr: "\u27F9", Xscr: "\u{1D4B3}", xscr: "\u{1D4CD}", xsqcup: "\u2A06", xuplus: "\u2A04", xutri: "\u25B3", xvee: "\u22C1", xwedge: "\u22C0", Yacute: "\xDD", yacute: "\xFD", YAcy: "\u042F", yacy: "\u044F", Ycirc: "\u0176", ycirc: "\u0177", Ycy: "\u042B", ycy: "\u044B", yen: "\xA5", Yfr: "\u{1D51C}", yfr: "\u{1D536}", YIcy: "\u0407", yicy: "\u0457", Yopf: "\u{1D550}", yopf: "\u{1D56A}", Yscr: "\u{1D4B4}", yscr: "\u{1D4CE}", YUcy: "\u042E", yucy: "\u044E", yuml: "\xFF", Yuml: "\u0178", Zacute: "\u0179", zacute: "\u017A", Zcaron: "\u017D", zcaron: "\u017E", Zcy: "\u0417", zcy: "\u0437", Zdot: "\u017B", zdot: "\u017C", zeetrf: "\u2128", ZeroWidthSpace: "\u200B", Zeta: "\u0396", zeta: "\u03B6", zfr: "\u{1D537}", Zfr: "\u2128", ZHcy: "\u0416", zhcy: "\u0436", zigrarr: "\u21DD", zopf: "\u{1D56B}", Zopf: "\u2124", Zscr: "\u{1D4B5}", zscr: "\u{1D4CF}", zwj: "\u200D", zwnj: "\u200C" };
+    "../../BirchOutline/birch-outline.js/node_modules/entities/maps/entities.json"(exports, module) {
+      module.exports = { Aacute: "\xC1", aacute: "\xE1", Abreve: "\u0102", abreve: "\u0103", ac: "\u223E", acd: "\u223F", acE: "\u223E\u0333", Acirc: "\xC2", acirc: "\xE2", acute: "\xB4", Acy: "\u0410", acy: "\u0430", AElig: "\xC6", aelig: "\xE6", af: "\u2061", Afr: "\u{1D504}", afr: "\u{1D51E}", Agrave: "\xC0", agrave: "\xE0", alefsym: "\u2135", aleph: "\u2135", Alpha: "\u0391", alpha: "\u03B1", Amacr: "\u0100", amacr: "\u0101", amalg: "\u2A3F", amp: "&", AMP: "&", andand: "\u2A55", And: "\u2A53", and: "\u2227", andd: "\u2A5C", andslope: "\u2A58", andv: "\u2A5A", ang: "\u2220", ange: "\u29A4", angle: "\u2220", angmsdaa: "\u29A8", angmsdab: "\u29A9", angmsdac: "\u29AA", angmsdad: "\u29AB", angmsdae: "\u29AC", angmsdaf: "\u29AD", angmsdag: "\u29AE", angmsdah: "\u29AF", angmsd: "\u2221", angrt: "\u221F", angrtvb: "\u22BE", angrtvbd: "\u299D", angsph: "\u2222", angst: "\xC5", angzarr: "\u237C", Aogon: "\u0104", aogon: "\u0105", Aopf: "\u{1D538}", aopf: "\u{1D552}", apacir: "\u2A6F", ap: "\u2248", apE: "\u2A70", ape: "\u224A", apid: "\u224B", apos: "'", ApplyFunction: "\u2061", approx: "\u2248", approxeq: "\u224A", Aring: "\xC5", aring: "\xE5", Ascr: "\u{1D49C}", ascr: "\u{1D4B6}", Assign: "\u2254", ast: "*", asymp: "\u2248", asympeq: "\u224D", Atilde: "\xC3", atilde: "\xE3", Auml: "\xC4", auml: "\xE4", awconint: "\u2233", awint: "\u2A11", backcong: "\u224C", backepsilon: "\u03F6", backprime: "\u2035", backsim: "\u223D", backsimeq: "\u22CD", Backslash: "\u2216", Barv: "\u2AE7", barvee: "\u22BD", barwed: "\u2305", Barwed: "\u2306", barwedge: "\u2305", bbrk: "\u23B5", bbrktbrk: "\u23B6", bcong: "\u224C", Bcy: "\u0411", bcy: "\u0431", bdquo: "\u201E", becaus: "\u2235", because: "\u2235", Because: "\u2235", bemptyv: "\u29B0", bepsi: "\u03F6", bernou: "\u212C", Bernoullis: "\u212C", Beta: "\u0392", beta: "\u03B2", beth: "\u2136", between: "\u226C", Bfr: "\u{1D505}", bfr: "\u{1D51F}", bigcap: "\u22C2", bigcirc: "\u25EF", bigcup: "\u22C3", bigodot: "\u2A00", bigoplus: "\u2A01", bigotimes: "\u2A02", bigsqcup: "\u2A06", bigstar: "\u2605", bigtriangledown: "\u25BD", bigtriangleup: "\u25B3", biguplus: "\u2A04", bigvee: "\u22C1", bigwedge: "\u22C0", bkarow: "\u290D", blacklozenge: "\u29EB", blacksquare: "\u25AA", blacktriangle: "\u25B4", blacktriangledown: "\u25BE", blacktriangleleft: "\u25C2", blacktriangleright: "\u25B8", blank: "\u2423", blk12: "\u2592", blk14: "\u2591", blk34: "\u2593", block: "\u2588", bne: "=\u20E5", bnequiv: "\u2261\u20E5", bNot: "\u2AED", bnot: "\u2310", Bopf: "\u{1D539}", bopf: "\u{1D553}", bot: "\u22A5", bottom: "\u22A5", bowtie: "\u22C8", boxbox: "\u29C9", boxdl: "\u2510", boxdL: "\u2555", boxDl: "\u2556", boxDL: "\u2557", boxdr: "\u250C", boxdR: "\u2552", boxDr: "\u2553", boxDR: "\u2554", boxh: "\u2500", boxH: "\u2550", boxhd: "\u252C", boxHd: "\u2564", boxhD: "\u2565", boxHD: "\u2566", boxhu: "\u2534", boxHu: "\u2567", boxhU: "\u2568", boxHU: "\u2569", boxminus: "\u229F", boxplus: "\u229E", boxtimes: "\u22A0", boxul: "\u2518", boxuL: "\u255B", boxUl: "\u255C", boxUL: "\u255D", boxur: "\u2514", boxuR: "\u2558", boxUr: "\u2559", boxUR: "\u255A", boxv: "\u2502", boxV: "\u2551", boxvh: "\u253C", boxvH: "\u256A", boxVh: "\u256B", boxVH: "\u256C", boxvl: "\u2524", boxvL: "\u2561", boxVl: "\u2562", boxVL: "\u2563", boxvr: "\u251C", boxvR: "\u255E", boxVr: "\u255F", boxVR: "\u2560", bprime: "\u2035", breve: "\u02D8", Breve: "\u02D8", brvbar: "\xA6", bscr: "\u{1D4B7}", Bscr: "\u212C", bsemi: "\u204F", bsim: "\u223D", bsime: "\u22CD", bsolb: "\u29C5", bsol: "\\", bsolhsub: "\u27C8", bull: "\u2022", bullet: "\u2022", bump: "\u224E", bumpE: "\u2AAE", bumpe: "\u224F", Bumpeq: "\u224E", bumpeq: "\u224F", Cacute: "\u0106", cacute: "\u0107", capand: "\u2A44", capbrcup: "\u2A49", capcap: "\u2A4B", cap: "\u2229", Cap: "\u22D2", capcup: "\u2A47", capdot: "\u2A40", CapitalDifferentialD: "\u2145", caps: "\u2229\uFE00", caret: "\u2041", caron: "\u02C7", Cayleys: "\u212D", ccaps: "\u2A4D", Ccaron: "\u010C", ccaron: "\u010D", Ccedil: "\xC7", ccedil: "\xE7", Ccirc: "\u0108", ccirc: "\u0109", Cconint: "\u2230", ccups: "\u2A4C", ccupssm: "\u2A50", Cdot: "\u010A", cdot: "\u010B", cedil: "\xB8", Cedilla: "\xB8", cemptyv: "\u29B2", cent: "\xA2", centerdot: "\xB7", CenterDot: "\xB7", cfr: "\u{1D520}", Cfr: "\u212D", CHcy: "\u0427", chcy: "\u0447", check: "\u2713", checkmark: "\u2713", Chi: "\u03A7", chi: "\u03C7", circ: "\u02C6", circeq: "\u2257", circlearrowleft: "\u21BA", circlearrowright: "\u21BB", circledast: "\u229B", circledcirc: "\u229A", circleddash: "\u229D", CircleDot: "\u2299", circledR: "\xAE", circledS: "\u24C8", CircleMinus: "\u2296", CirclePlus: "\u2295", CircleTimes: "\u2297", cir: "\u25CB", cirE: "\u29C3", cire: "\u2257", cirfnint: "\u2A10", cirmid: "\u2AEF", cirscir: "\u29C2", ClockwiseContourIntegral: "\u2232", CloseCurlyDoubleQuote: "\u201D", CloseCurlyQuote: "\u2019", clubs: "\u2663", clubsuit: "\u2663", colon: ":", Colon: "\u2237", Colone: "\u2A74", colone: "\u2254", coloneq: "\u2254", comma: ",", commat: "@", comp: "\u2201", compfn: "\u2218", complement: "\u2201", complexes: "\u2102", cong: "\u2245", congdot: "\u2A6D", Congruent: "\u2261", conint: "\u222E", Conint: "\u222F", ContourIntegral: "\u222E", copf: "\u{1D554}", Copf: "\u2102", coprod: "\u2210", Coproduct: "\u2210", copy: "\xA9", COPY: "\xA9", copysr: "\u2117", CounterClockwiseContourIntegral: "\u2233", crarr: "\u21B5", cross: "\u2717", Cross: "\u2A2F", Cscr: "\u{1D49E}", cscr: "\u{1D4B8}", csub: "\u2ACF", csube: "\u2AD1", csup: "\u2AD0", csupe: "\u2AD2", ctdot: "\u22EF", cudarrl: "\u2938", cudarrr: "\u2935", cuepr: "\u22DE", cuesc: "\u22DF", cularr: "\u21B6", cularrp: "\u293D", cupbrcap: "\u2A48", cupcap: "\u2A46", CupCap: "\u224D", cup: "\u222A", Cup: "\u22D3", cupcup: "\u2A4A", cupdot: "\u228D", cupor: "\u2A45", cups: "\u222A\uFE00", curarr: "\u21B7", curarrm: "\u293C", curlyeqprec: "\u22DE", curlyeqsucc: "\u22DF", curlyvee: "\u22CE", curlywedge: "\u22CF", curren: "\xA4", curvearrowleft: "\u21B6", curvearrowright: "\u21B7", cuvee: "\u22CE", cuwed: "\u22CF", cwconint: "\u2232", cwint: "\u2231", cylcty: "\u232D", dagger: "\u2020", Dagger: "\u2021", daleth: "\u2138", darr: "\u2193", Darr: "\u21A1", dArr: "\u21D3", dash: "\u2010", Dashv: "\u2AE4", dashv: "\u22A3", dbkarow: "\u290F", dblac: "\u02DD", Dcaron: "\u010E", dcaron: "\u010F", Dcy: "\u0414", dcy: "\u0434", ddagger: "\u2021", ddarr: "\u21CA", DD: "\u2145", dd: "\u2146", DDotrahd: "\u2911", ddotseq: "\u2A77", deg: "\xB0", Del: "\u2207", Delta: "\u0394", delta: "\u03B4", demptyv: "\u29B1", dfisht: "\u297F", Dfr: "\u{1D507}", dfr: "\u{1D521}", dHar: "\u2965", dharl: "\u21C3", dharr: "\u21C2", DiacriticalAcute: "\xB4", DiacriticalDot: "\u02D9", DiacriticalDoubleAcute: "\u02DD", DiacriticalGrave: "`", DiacriticalTilde: "\u02DC", diam: "\u22C4", diamond: "\u22C4", Diamond: "\u22C4", diamondsuit: "\u2666", diams: "\u2666", die: "\xA8", DifferentialD: "\u2146", digamma: "\u03DD", disin: "\u22F2", div: "\xF7", divide: "\xF7", divideontimes: "\u22C7", divonx: "\u22C7", DJcy: "\u0402", djcy: "\u0452", dlcorn: "\u231E", dlcrop: "\u230D", dollar: "$", Dopf: "\u{1D53B}", dopf: "\u{1D555}", Dot: "\xA8", dot: "\u02D9", DotDot: "\u20DC", doteq: "\u2250", doteqdot: "\u2251", DotEqual: "\u2250", dotminus: "\u2238", dotplus: "\u2214", dotsquare: "\u22A1", doublebarwedge: "\u2306", DoubleContourIntegral: "\u222F", DoubleDot: "\xA8", DoubleDownArrow: "\u21D3", DoubleLeftArrow: "\u21D0", DoubleLeftRightArrow: "\u21D4", DoubleLeftTee: "\u2AE4", DoubleLongLeftArrow: "\u27F8", DoubleLongLeftRightArrow: "\u27FA", DoubleLongRightArrow: "\u27F9", DoubleRightArrow: "\u21D2", DoubleRightTee: "\u22A8", DoubleUpArrow: "\u21D1", DoubleUpDownArrow: "\u21D5", DoubleVerticalBar: "\u2225", DownArrowBar: "\u2913", downarrow: "\u2193", DownArrow: "\u2193", Downarrow: "\u21D3", DownArrowUpArrow: "\u21F5", DownBreve: "\u0311", downdownarrows: "\u21CA", downharpoonleft: "\u21C3", downharpoonright: "\u21C2", DownLeftRightVector: "\u2950", DownLeftTeeVector: "\u295E", DownLeftVectorBar: "\u2956", DownLeftVector: "\u21BD", DownRightTeeVector: "\u295F", DownRightVectorBar: "\u2957", DownRightVector: "\u21C1", DownTeeArrow: "\u21A7", DownTee: "\u22A4", drbkarow: "\u2910", drcorn: "\u231F", drcrop: "\u230C", Dscr: "\u{1D49F}", dscr: "\u{1D4B9}", DScy: "\u0405", dscy: "\u0455", dsol: "\u29F6", Dstrok: "\u0110", dstrok: "\u0111", dtdot: "\u22F1", dtri: "\u25BF", dtrif: "\u25BE", duarr: "\u21F5", duhar: "\u296F", dwangle: "\u29A6", DZcy: "\u040F", dzcy: "\u045F", dzigrarr: "\u27FF", Eacute: "\xC9", eacute: "\xE9", easter: "\u2A6E", Ecaron: "\u011A", ecaron: "\u011B", Ecirc: "\xCA", ecirc: "\xEA", ecir: "\u2256", ecolon: "\u2255", Ecy: "\u042D", ecy: "\u044D", eDDot: "\u2A77", Edot: "\u0116", edot: "\u0117", eDot: "\u2251", ee: "\u2147", efDot: "\u2252", Efr: "\u{1D508}", efr: "\u{1D522}", eg: "\u2A9A", Egrave: "\xC8", egrave: "\xE8", egs: "\u2A96", egsdot: "\u2A98", el: "\u2A99", Element: "\u2208", elinters: "\u23E7", ell: "\u2113", els: "\u2A95", elsdot: "\u2A97", Emacr: "\u0112", emacr: "\u0113", empty: "\u2205", emptyset: "\u2205", EmptySmallSquare: "\u25FB", emptyv: "\u2205", EmptyVerySmallSquare: "\u25AB", emsp13: "\u2004", emsp14: "\u2005", emsp: "\u2003", ENG: "\u014A", eng: "\u014B", ensp: "\u2002", Eogon: "\u0118", eogon: "\u0119", Eopf: "\u{1D53C}", eopf: "\u{1D556}", epar: "\u22D5", eparsl: "\u29E3", eplus: "\u2A71", epsi: "\u03B5", Epsilon: "\u0395", epsilon: "\u03B5", epsiv: "\u03F5", eqcirc: "\u2256", eqcolon: "\u2255", eqsim: "\u2242", eqslantgtr: "\u2A96", eqslantless: "\u2A95", Equal: "\u2A75", equals: "=", EqualTilde: "\u2242", equest: "\u225F", Equilibrium: "\u21CC", equiv: "\u2261", equivDD: "\u2A78", eqvparsl: "\u29E5", erarr: "\u2971", erDot: "\u2253", escr: "\u212F", Escr: "\u2130", esdot: "\u2250", Esim: "\u2A73", esim: "\u2242", Eta: "\u0397", eta: "\u03B7", ETH: "\xD0", eth: "\xF0", Euml: "\xCB", euml: "\xEB", euro: "\u20AC", excl: "!", exist: "\u2203", Exists: "\u2203", expectation: "\u2130", exponentiale: "\u2147", ExponentialE: "\u2147", fallingdotseq: "\u2252", Fcy: "\u0424", fcy: "\u0444", female: "\u2640", ffilig: "\uFB03", fflig: "\uFB00", ffllig: "\uFB04", Ffr: "\u{1D509}", ffr: "\u{1D523}", filig: "\uFB01", FilledSmallSquare: "\u25FC", FilledVerySmallSquare: "\u25AA", fjlig: "fj", flat: "\u266D", fllig: "\uFB02", fltns: "\u25B1", fnof: "\u0192", Fopf: "\u{1D53D}", fopf: "\u{1D557}", forall: "\u2200", ForAll: "\u2200", fork: "\u22D4", forkv: "\u2AD9", Fouriertrf: "\u2131", fpartint: "\u2A0D", frac12: "\xBD", frac13: "\u2153", frac14: "\xBC", frac15: "\u2155", frac16: "\u2159", frac18: "\u215B", frac23: "\u2154", frac25: "\u2156", frac34: "\xBE", frac35: "\u2157", frac38: "\u215C", frac45: "\u2158", frac56: "\u215A", frac58: "\u215D", frac78: "\u215E", frasl: "\u2044", frown: "\u2322", fscr: "\u{1D4BB}", Fscr: "\u2131", gacute: "\u01F5", Gamma: "\u0393", gamma: "\u03B3", Gammad: "\u03DC", gammad: "\u03DD", gap: "\u2A86", Gbreve: "\u011E", gbreve: "\u011F", Gcedil: "\u0122", Gcirc: "\u011C", gcirc: "\u011D", Gcy: "\u0413", gcy: "\u0433", Gdot: "\u0120", gdot: "\u0121", ge: "\u2265", gE: "\u2267", gEl: "\u2A8C", gel: "\u22DB", geq: "\u2265", geqq: "\u2267", geqslant: "\u2A7E", gescc: "\u2AA9", ges: "\u2A7E", gesdot: "\u2A80", gesdoto: "\u2A82", gesdotol: "\u2A84", gesl: "\u22DB\uFE00", gesles: "\u2A94", Gfr: "\u{1D50A}", gfr: "\u{1D524}", gg: "\u226B", Gg: "\u22D9", ggg: "\u22D9", gimel: "\u2137", GJcy: "\u0403", gjcy: "\u0453", gla: "\u2AA5", gl: "\u2277", glE: "\u2A92", glj: "\u2AA4", gnap: "\u2A8A", gnapprox: "\u2A8A", gne: "\u2A88", gnE: "\u2269", gneq: "\u2A88", gneqq: "\u2269", gnsim: "\u22E7", Gopf: "\u{1D53E}", gopf: "\u{1D558}", grave: "`", GreaterEqual: "\u2265", GreaterEqualLess: "\u22DB", GreaterFullEqual: "\u2267", GreaterGreater: "\u2AA2", GreaterLess: "\u2277", GreaterSlantEqual: "\u2A7E", GreaterTilde: "\u2273", Gscr: "\u{1D4A2}", gscr: "\u210A", gsim: "\u2273", gsime: "\u2A8E", gsiml: "\u2A90", gtcc: "\u2AA7", gtcir: "\u2A7A", gt: ">", GT: ">", Gt: "\u226B", gtdot: "\u22D7", gtlPar: "\u2995", gtquest: "\u2A7C", gtrapprox: "\u2A86", gtrarr: "\u2978", gtrdot: "\u22D7", gtreqless: "\u22DB", gtreqqless: "\u2A8C", gtrless: "\u2277", gtrsim: "\u2273", gvertneqq: "\u2269\uFE00", gvnE: "\u2269\uFE00", Hacek: "\u02C7", hairsp: "\u200A", half: "\xBD", hamilt: "\u210B", HARDcy: "\u042A", hardcy: "\u044A", harrcir: "\u2948", harr: "\u2194", hArr: "\u21D4", harrw: "\u21AD", Hat: "^", hbar: "\u210F", Hcirc: "\u0124", hcirc: "\u0125", hearts: "\u2665", heartsuit: "\u2665", hellip: "\u2026", hercon: "\u22B9", hfr: "\u{1D525}", Hfr: "\u210C", HilbertSpace: "\u210B", hksearow: "\u2925", hkswarow: "\u2926", hoarr: "\u21FF", homtht: "\u223B", hookleftarrow: "\u21A9", hookrightarrow: "\u21AA", hopf: "\u{1D559}", Hopf: "\u210D", horbar: "\u2015", HorizontalLine: "\u2500", hscr: "\u{1D4BD}", Hscr: "\u210B", hslash: "\u210F", Hstrok: "\u0126", hstrok: "\u0127", HumpDownHump: "\u224E", HumpEqual: "\u224F", hybull: "\u2043", hyphen: "\u2010", Iacute: "\xCD", iacute: "\xED", ic: "\u2063", Icirc: "\xCE", icirc: "\xEE", Icy: "\u0418", icy: "\u0438", Idot: "\u0130", IEcy: "\u0415", iecy: "\u0435", iexcl: "\xA1", iff: "\u21D4", ifr: "\u{1D526}", Ifr: "\u2111", Igrave: "\xCC", igrave: "\xEC", ii: "\u2148", iiiint: "\u2A0C", iiint: "\u222D", iinfin: "\u29DC", iiota: "\u2129", IJlig: "\u0132", ijlig: "\u0133", Imacr: "\u012A", imacr: "\u012B", image: "\u2111", ImaginaryI: "\u2148", imagline: "\u2110", imagpart: "\u2111", imath: "\u0131", Im: "\u2111", imof: "\u22B7", imped: "\u01B5", Implies: "\u21D2", incare: "\u2105", in: "\u2208", infin: "\u221E", infintie: "\u29DD", inodot: "\u0131", intcal: "\u22BA", int: "\u222B", Int: "\u222C", integers: "\u2124", Integral: "\u222B", intercal: "\u22BA", Intersection: "\u22C2", intlarhk: "\u2A17", intprod: "\u2A3C", InvisibleComma: "\u2063", InvisibleTimes: "\u2062", IOcy: "\u0401", iocy: "\u0451", Iogon: "\u012E", iogon: "\u012F", Iopf: "\u{1D540}", iopf: "\u{1D55A}", Iota: "\u0399", iota: "\u03B9", iprod: "\u2A3C", iquest: "\xBF", iscr: "\u{1D4BE}", Iscr: "\u2110", isin: "\u2208", isindot: "\u22F5", isinE: "\u22F9", isins: "\u22F4", isinsv: "\u22F3", isinv: "\u2208", it: "\u2062", Itilde: "\u0128", itilde: "\u0129", Iukcy: "\u0406", iukcy: "\u0456", Iuml: "\xCF", iuml: "\xEF", Jcirc: "\u0134", jcirc: "\u0135", Jcy: "\u0419", jcy: "\u0439", Jfr: "\u{1D50D}", jfr: "\u{1D527}", jmath: "\u0237", Jopf: "\u{1D541}", jopf: "\u{1D55B}", Jscr: "\u{1D4A5}", jscr: "\u{1D4BF}", Jsercy: "\u0408", jsercy: "\u0458", Jukcy: "\u0404", jukcy: "\u0454", Kappa: "\u039A", kappa: "\u03BA", kappav: "\u03F0", Kcedil: "\u0136", kcedil: "\u0137", Kcy: "\u041A", kcy: "\u043A", Kfr: "\u{1D50E}", kfr: "\u{1D528}", kgreen: "\u0138", KHcy: "\u0425", khcy: "\u0445", KJcy: "\u040C", kjcy: "\u045C", Kopf: "\u{1D542}", kopf: "\u{1D55C}", Kscr: "\u{1D4A6}", kscr: "\u{1D4C0}", lAarr: "\u21DA", Lacute: "\u0139", lacute: "\u013A", laemptyv: "\u29B4", lagran: "\u2112", Lambda: "\u039B", lambda: "\u03BB", lang: "\u27E8", Lang: "\u27EA", langd: "\u2991", langle: "\u27E8", lap: "\u2A85", Laplacetrf: "\u2112", laquo: "\xAB", larrb: "\u21E4", larrbfs: "\u291F", larr: "\u2190", Larr: "\u219E", lArr: "\u21D0", larrfs: "\u291D", larrhk: "\u21A9", larrlp: "\u21AB", larrpl: "\u2939", larrsim: "\u2973", larrtl: "\u21A2", latail: "\u2919", lAtail: "\u291B", lat: "\u2AAB", late: "\u2AAD", lates: "\u2AAD\uFE00", lbarr: "\u290C", lBarr: "\u290E", lbbrk: "\u2772", lbrace: "{", lbrack: "[", lbrke: "\u298B", lbrksld: "\u298F", lbrkslu: "\u298D", Lcaron: "\u013D", lcaron: "\u013E", Lcedil: "\u013B", lcedil: "\u013C", lceil: "\u2308", lcub: "{", Lcy: "\u041B", lcy: "\u043B", ldca: "\u2936", ldquo: "\u201C", ldquor: "\u201E", ldrdhar: "\u2967", ldrushar: "\u294B", ldsh: "\u21B2", le: "\u2264", lE: "\u2266", LeftAngleBracket: "\u27E8", LeftArrowBar: "\u21E4", leftarrow: "\u2190", LeftArrow: "\u2190", Leftarrow: "\u21D0", LeftArrowRightArrow: "\u21C6", leftarrowtail: "\u21A2", LeftCeiling: "\u2308", LeftDoubleBracket: "\u27E6", LeftDownTeeVector: "\u2961", LeftDownVectorBar: "\u2959", LeftDownVector: "\u21C3", LeftFloor: "\u230A", leftharpoondown: "\u21BD", leftharpoonup: "\u21BC", leftleftarrows: "\u21C7", leftrightarrow: "\u2194", LeftRightArrow: "\u2194", Leftrightarrow: "\u21D4", leftrightarrows: "\u21C6", leftrightharpoons: "\u21CB", leftrightsquigarrow: "\u21AD", LeftRightVector: "\u294E", LeftTeeArrow: "\u21A4", LeftTee: "\u22A3", LeftTeeVector: "\u295A", leftthreetimes: "\u22CB", LeftTriangleBar: "\u29CF", LeftTriangle: "\u22B2", LeftTriangleEqual: "\u22B4", LeftUpDownVector: "\u2951", LeftUpTeeVector: "\u2960", LeftUpVectorBar: "\u2958", LeftUpVector: "\u21BF", LeftVectorBar: "\u2952", LeftVector: "\u21BC", lEg: "\u2A8B", leg: "\u22DA", leq: "\u2264", leqq: "\u2266", leqslant: "\u2A7D", lescc: "\u2AA8", les: "\u2A7D", lesdot: "\u2A7F", lesdoto: "\u2A81", lesdotor: "\u2A83", lesg: "\u22DA\uFE00", lesges: "\u2A93", lessapprox: "\u2A85", lessdot: "\u22D6", lesseqgtr: "\u22DA", lesseqqgtr: "\u2A8B", LessEqualGreater: "\u22DA", LessFullEqual: "\u2266", LessGreater: "\u2276", lessgtr: "\u2276", LessLess: "\u2AA1", lesssim: "\u2272", LessSlantEqual: "\u2A7D", LessTilde: "\u2272", lfisht: "\u297C", lfloor: "\u230A", Lfr: "\u{1D50F}", lfr: "\u{1D529}", lg: "\u2276", lgE: "\u2A91", lHar: "\u2962", lhard: "\u21BD", lharu: "\u21BC", lharul: "\u296A", lhblk: "\u2584", LJcy: "\u0409", ljcy: "\u0459", llarr: "\u21C7", ll: "\u226A", Ll: "\u22D8", llcorner: "\u231E", Lleftarrow: "\u21DA", llhard: "\u296B", lltri: "\u25FA", Lmidot: "\u013F", lmidot: "\u0140", lmoustache: "\u23B0", lmoust: "\u23B0", lnap: "\u2A89", lnapprox: "\u2A89", lne: "\u2A87", lnE: "\u2268", lneq: "\u2A87", lneqq: "\u2268", lnsim: "\u22E6", loang: "\u27EC", loarr: "\u21FD", lobrk: "\u27E6", longleftarrow: "\u27F5", LongLeftArrow: "\u27F5", Longleftarrow: "\u27F8", longleftrightarrow: "\u27F7", LongLeftRightArrow: "\u27F7", Longleftrightarrow: "\u27FA", longmapsto: "\u27FC", longrightarrow: "\u27F6", LongRightArrow: "\u27F6", Longrightarrow: "\u27F9", looparrowleft: "\u21AB", looparrowright: "\u21AC", lopar: "\u2985", Lopf: "\u{1D543}", lopf: "\u{1D55D}", loplus: "\u2A2D", lotimes: "\u2A34", lowast: "\u2217", lowbar: "_", LowerLeftArrow: "\u2199", LowerRightArrow: "\u2198", loz: "\u25CA", lozenge: "\u25CA", lozf: "\u29EB", lpar: "(", lparlt: "\u2993", lrarr: "\u21C6", lrcorner: "\u231F", lrhar: "\u21CB", lrhard: "\u296D", lrm: "\u200E", lrtri: "\u22BF", lsaquo: "\u2039", lscr: "\u{1D4C1}", Lscr: "\u2112", lsh: "\u21B0", Lsh: "\u21B0", lsim: "\u2272", lsime: "\u2A8D", lsimg: "\u2A8F", lsqb: "[", lsquo: "\u2018", lsquor: "\u201A", Lstrok: "\u0141", lstrok: "\u0142", ltcc: "\u2AA6", ltcir: "\u2A79", lt: "<", LT: "<", Lt: "\u226A", ltdot: "\u22D6", lthree: "\u22CB", ltimes: "\u22C9", ltlarr: "\u2976", ltquest: "\u2A7B", ltri: "\u25C3", ltrie: "\u22B4", ltrif: "\u25C2", ltrPar: "\u2996", lurdshar: "\u294A", luruhar: "\u2966", lvertneqq: "\u2268\uFE00", lvnE: "\u2268\uFE00", macr: "\xAF", male: "\u2642", malt: "\u2720", maltese: "\u2720", Map: "\u2905", map: "\u21A6", mapsto: "\u21A6", mapstodown: "\u21A7", mapstoleft: "\u21A4", mapstoup: "\u21A5", marker: "\u25AE", mcomma: "\u2A29", Mcy: "\u041C", mcy: "\u043C", mdash: "\u2014", mDDot: "\u223A", measuredangle: "\u2221", MediumSpace: "\u205F", Mellintrf: "\u2133", Mfr: "\u{1D510}", mfr: "\u{1D52A}", mho: "\u2127", micro: "\xB5", midast: "*", midcir: "\u2AF0", mid: "\u2223", middot: "\xB7", minusb: "\u229F", minus: "\u2212", minusd: "\u2238", minusdu: "\u2A2A", MinusPlus: "\u2213", mlcp: "\u2ADB", mldr: "\u2026", mnplus: "\u2213", models: "\u22A7", Mopf: "\u{1D544}", mopf: "\u{1D55E}", mp: "\u2213", mscr: "\u{1D4C2}", Mscr: "\u2133", mstpos: "\u223E", Mu: "\u039C", mu: "\u03BC", multimap: "\u22B8", mumap: "\u22B8", nabla: "\u2207", Nacute: "\u0143", nacute: "\u0144", nang: "\u2220\u20D2", nap: "\u2249", napE: "\u2A70\u0338", napid: "\u224B\u0338", napos: "\u0149", napprox: "\u2249", natural: "\u266E", naturals: "\u2115", natur: "\u266E", nbsp: "\xA0", nbump: "\u224E\u0338", nbumpe: "\u224F\u0338", ncap: "\u2A43", Ncaron: "\u0147", ncaron: "\u0148", Ncedil: "\u0145", ncedil: "\u0146", ncong: "\u2247", ncongdot: "\u2A6D\u0338", ncup: "\u2A42", Ncy: "\u041D", ncy: "\u043D", ndash: "\u2013", nearhk: "\u2924", nearr: "\u2197", neArr: "\u21D7", nearrow: "\u2197", ne: "\u2260", nedot: "\u2250\u0338", NegativeMediumSpace: "\u200B", NegativeThickSpace: "\u200B", NegativeThinSpace: "\u200B", NegativeVeryThinSpace: "\u200B", nequiv: "\u2262", nesear: "\u2928", nesim: "\u2242\u0338", NestedGreaterGreater: "\u226B", NestedLessLess: "\u226A", NewLine: "\n", nexist: "\u2204", nexists: "\u2204", Nfr: "\u{1D511}", nfr: "\u{1D52B}", ngE: "\u2267\u0338", nge: "\u2271", ngeq: "\u2271", ngeqq: "\u2267\u0338", ngeqslant: "\u2A7E\u0338", nges: "\u2A7E\u0338", nGg: "\u22D9\u0338", ngsim: "\u2275", nGt: "\u226B\u20D2", ngt: "\u226F", ngtr: "\u226F", nGtv: "\u226B\u0338", nharr: "\u21AE", nhArr: "\u21CE", nhpar: "\u2AF2", ni: "\u220B", nis: "\u22FC", nisd: "\u22FA", niv: "\u220B", NJcy: "\u040A", njcy: "\u045A", nlarr: "\u219A", nlArr: "\u21CD", nldr: "\u2025", nlE: "\u2266\u0338", nle: "\u2270", nleftarrow: "\u219A", nLeftarrow: "\u21CD", nleftrightarrow: "\u21AE", nLeftrightarrow: "\u21CE", nleq: "\u2270", nleqq: "\u2266\u0338", nleqslant: "\u2A7D\u0338", nles: "\u2A7D\u0338", nless: "\u226E", nLl: "\u22D8\u0338", nlsim: "\u2274", nLt: "\u226A\u20D2", nlt: "\u226E", nltri: "\u22EA", nltrie: "\u22EC", nLtv: "\u226A\u0338", nmid: "\u2224", NoBreak: "\u2060", NonBreakingSpace: "\xA0", nopf: "\u{1D55F}", Nopf: "\u2115", Not: "\u2AEC", not: "\xAC", NotCongruent: "\u2262", NotCupCap: "\u226D", NotDoubleVerticalBar: "\u2226", NotElement: "\u2209", NotEqual: "\u2260", NotEqualTilde: "\u2242\u0338", NotExists: "\u2204", NotGreater: "\u226F", NotGreaterEqual: "\u2271", NotGreaterFullEqual: "\u2267\u0338", NotGreaterGreater: "\u226B\u0338", NotGreaterLess: "\u2279", NotGreaterSlantEqual: "\u2A7E\u0338", NotGreaterTilde: "\u2275", NotHumpDownHump: "\u224E\u0338", NotHumpEqual: "\u224F\u0338", notin: "\u2209", notindot: "\u22F5\u0338", notinE: "\u22F9\u0338", notinva: "\u2209", notinvb: "\u22F7", notinvc: "\u22F6", NotLeftTriangleBar: "\u29CF\u0338", NotLeftTriangle: "\u22EA", NotLeftTriangleEqual: "\u22EC", NotLess: "\u226E", NotLessEqual: "\u2270", NotLessGreater: "\u2278", NotLessLess: "\u226A\u0338", NotLessSlantEqual: "\u2A7D\u0338", NotLessTilde: "\u2274", NotNestedGreaterGreater: "\u2AA2\u0338", NotNestedLessLess: "\u2AA1\u0338", notni: "\u220C", notniva: "\u220C", notnivb: "\u22FE", notnivc: "\u22FD", NotPrecedes: "\u2280", NotPrecedesEqual: "\u2AAF\u0338", NotPrecedesSlantEqual: "\u22E0", NotReverseElement: "\u220C", NotRightTriangleBar: "\u29D0\u0338", NotRightTriangle: "\u22EB", NotRightTriangleEqual: "\u22ED", NotSquareSubset: "\u228F\u0338", NotSquareSubsetEqual: "\u22E2", NotSquareSuperset: "\u2290\u0338", NotSquareSupersetEqual: "\u22E3", NotSubset: "\u2282\u20D2", NotSubsetEqual: "\u2288", NotSucceeds: "\u2281", NotSucceedsEqual: "\u2AB0\u0338", NotSucceedsSlantEqual: "\u22E1", NotSucceedsTilde: "\u227F\u0338", NotSuperset: "\u2283\u20D2", NotSupersetEqual: "\u2289", NotTilde: "\u2241", NotTildeEqual: "\u2244", NotTildeFullEqual: "\u2247", NotTildeTilde: "\u2249", NotVerticalBar: "\u2224", nparallel: "\u2226", npar: "\u2226", nparsl: "\u2AFD\u20E5", npart: "\u2202\u0338", npolint: "\u2A14", npr: "\u2280", nprcue: "\u22E0", nprec: "\u2280", npreceq: "\u2AAF\u0338", npre: "\u2AAF\u0338", nrarrc: "\u2933\u0338", nrarr: "\u219B", nrArr: "\u21CF", nrarrw: "\u219D\u0338", nrightarrow: "\u219B", nRightarrow: "\u21CF", nrtri: "\u22EB", nrtrie: "\u22ED", nsc: "\u2281", nsccue: "\u22E1", nsce: "\u2AB0\u0338", Nscr: "\u{1D4A9}", nscr: "\u{1D4C3}", nshortmid: "\u2224", nshortparallel: "\u2226", nsim: "\u2241", nsime: "\u2244", nsimeq: "\u2244", nsmid: "\u2224", nspar: "\u2226", nsqsube: "\u22E2", nsqsupe: "\u22E3", nsub: "\u2284", nsubE: "\u2AC5\u0338", nsube: "\u2288", nsubset: "\u2282\u20D2", nsubseteq: "\u2288", nsubseteqq: "\u2AC5\u0338", nsucc: "\u2281", nsucceq: "\u2AB0\u0338", nsup: "\u2285", nsupE: "\u2AC6\u0338", nsupe: "\u2289", nsupset: "\u2283\u20D2", nsupseteq: "\u2289", nsupseteqq: "\u2AC6\u0338", ntgl: "\u2279", Ntilde: "\xD1", ntilde: "\xF1", ntlg: "\u2278", ntriangleleft: "\u22EA", ntrianglelefteq: "\u22EC", ntriangleright: "\u22EB", ntrianglerighteq: "\u22ED", Nu: "\u039D", nu: "\u03BD", num: "#", numero: "\u2116", numsp: "\u2007", nvap: "\u224D\u20D2", nvdash: "\u22AC", nvDash: "\u22AD", nVdash: "\u22AE", nVDash: "\u22AF", nvge: "\u2265\u20D2", nvgt: ">\u20D2", nvHarr: "\u2904", nvinfin: "\u29DE", nvlArr: "\u2902", nvle: "\u2264\u20D2", nvlt: "<\u20D2", nvltrie: "\u22B4\u20D2", nvrArr: "\u2903", nvrtrie: "\u22B5\u20D2", nvsim: "\u223C\u20D2", nwarhk: "\u2923", nwarr: "\u2196", nwArr: "\u21D6", nwarrow: "\u2196", nwnear: "\u2927", Oacute: "\xD3", oacute: "\xF3", oast: "\u229B", Ocirc: "\xD4", ocirc: "\xF4", ocir: "\u229A", Ocy: "\u041E", ocy: "\u043E", odash: "\u229D", Odblac: "\u0150", odblac: "\u0151", odiv: "\u2A38", odot: "\u2299", odsold: "\u29BC", OElig: "\u0152", oelig: "\u0153", ofcir: "\u29BF", Ofr: "\u{1D512}", ofr: "\u{1D52C}", ogon: "\u02DB", Ograve: "\xD2", ograve: "\xF2", ogt: "\u29C1", ohbar: "\u29B5", ohm: "\u03A9", oint: "\u222E", olarr: "\u21BA", olcir: "\u29BE", olcross: "\u29BB", oline: "\u203E", olt: "\u29C0", Omacr: "\u014C", omacr: "\u014D", Omega: "\u03A9", omega: "\u03C9", Omicron: "\u039F", omicron: "\u03BF", omid: "\u29B6", ominus: "\u2296", Oopf: "\u{1D546}", oopf: "\u{1D560}", opar: "\u29B7", OpenCurlyDoubleQuote: "\u201C", OpenCurlyQuote: "\u2018", operp: "\u29B9", oplus: "\u2295", orarr: "\u21BB", Or: "\u2A54", or: "\u2228", ord: "\u2A5D", order: "\u2134", orderof: "\u2134", ordf: "\xAA", ordm: "\xBA", origof: "\u22B6", oror: "\u2A56", orslope: "\u2A57", orv: "\u2A5B", oS: "\u24C8", Oscr: "\u{1D4AA}", oscr: "\u2134", Oslash: "\xD8", oslash: "\xF8", osol: "\u2298", Otilde: "\xD5", otilde: "\xF5", otimesas: "\u2A36", Otimes: "\u2A37", otimes: "\u2297", Ouml: "\xD6", ouml: "\xF6", ovbar: "\u233D", OverBar: "\u203E", OverBrace: "\u23DE", OverBracket: "\u23B4", OverParenthesis: "\u23DC", para: "\xB6", parallel: "\u2225", par: "\u2225", parsim: "\u2AF3", parsl: "\u2AFD", part: "\u2202", PartialD: "\u2202", Pcy: "\u041F", pcy: "\u043F", percnt: "%", period: ".", permil: "\u2030", perp: "\u22A5", pertenk: "\u2031", Pfr: "\u{1D513}", pfr: "\u{1D52D}", Phi: "\u03A6", phi: "\u03C6", phiv: "\u03D5", phmmat: "\u2133", phone: "\u260E", Pi: "\u03A0", pi: "\u03C0", pitchfork: "\u22D4", piv: "\u03D6", planck: "\u210F", planckh: "\u210E", plankv: "\u210F", plusacir: "\u2A23", plusb: "\u229E", pluscir: "\u2A22", plus: "+", plusdo: "\u2214", plusdu: "\u2A25", pluse: "\u2A72", PlusMinus: "\xB1", plusmn: "\xB1", plussim: "\u2A26", plustwo: "\u2A27", pm: "\xB1", Poincareplane: "\u210C", pointint: "\u2A15", popf: "\u{1D561}", Popf: "\u2119", pound: "\xA3", prap: "\u2AB7", Pr: "\u2ABB", pr: "\u227A", prcue: "\u227C", precapprox: "\u2AB7", prec: "\u227A", preccurlyeq: "\u227C", Precedes: "\u227A", PrecedesEqual: "\u2AAF", PrecedesSlantEqual: "\u227C", PrecedesTilde: "\u227E", preceq: "\u2AAF", precnapprox: "\u2AB9", precneqq: "\u2AB5", precnsim: "\u22E8", pre: "\u2AAF", prE: "\u2AB3", precsim: "\u227E", prime: "\u2032", Prime: "\u2033", primes: "\u2119", prnap: "\u2AB9", prnE: "\u2AB5", prnsim: "\u22E8", prod: "\u220F", Product: "\u220F", profalar: "\u232E", profline: "\u2312", profsurf: "\u2313", prop: "\u221D", Proportional: "\u221D", Proportion: "\u2237", propto: "\u221D", prsim: "\u227E", prurel: "\u22B0", Pscr: "\u{1D4AB}", pscr: "\u{1D4C5}", Psi: "\u03A8", psi: "\u03C8", puncsp: "\u2008", Qfr: "\u{1D514}", qfr: "\u{1D52E}", qint: "\u2A0C", qopf: "\u{1D562}", Qopf: "\u211A", qprime: "\u2057", Qscr: "\u{1D4AC}", qscr: "\u{1D4C6}", quaternions: "\u210D", quatint: "\u2A16", quest: "?", questeq: "\u225F", quot: '"', QUOT: '"', rAarr: "\u21DB", race: "\u223D\u0331", Racute: "\u0154", racute: "\u0155", radic: "\u221A", raemptyv: "\u29B3", rang: "\u27E9", Rang: "\u27EB", rangd: "\u2992", range: "\u29A5", rangle: "\u27E9", raquo: "\xBB", rarrap: "\u2975", rarrb: "\u21E5", rarrbfs: "\u2920", rarrc: "\u2933", rarr: "\u2192", Rarr: "\u21A0", rArr: "\u21D2", rarrfs: "\u291E", rarrhk: "\u21AA", rarrlp: "\u21AC", rarrpl: "\u2945", rarrsim: "\u2974", Rarrtl: "\u2916", rarrtl: "\u21A3", rarrw: "\u219D", ratail: "\u291A", rAtail: "\u291C", ratio: "\u2236", rationals: "\u211A", rbarr: "\u290D", rBarr: "\u290F", RBarr: "\u2910", rbbrk: "\u2773", rbrace: "}", rbrack: "]", rbrke: "\u298C", rbrksld: "\u298E", rbrkslu: "\u2990", Rcaron: "\u0158", rcaron: "\u0159", Rcedil: "\u0156", rcedil: "\u0157", rceil: "\u2309", rcub: "}", Rcy: "\u0420", rcy: "\u0440", rdca: "\u2937", rdldhar: "\u2969", rdquo: "\u201D", rdquor: "\u201D", rdsh: "\u21B3", real: "\u211C", realine: "\u211B", realpart: "\u211C", reals: "\u211D", Re: "\u211C", rect: "\u25AD", reg: "\xAE", REG: "\xAE", ReverseElement: "\u220B", ReverseEquilibrium: "\u21CB", ReverseUpEquilibrium: "\u296F", rfisht: "\u297D", rfloor: "\u230B", rfr: "\u{1D52F}", Rfr: "\u211C", rHar: "\u2964", rhard: "\u21C1", rharu: "\u21C0", rharul: "\u296C", Rho: "\u03A1", rho: "\u03C1", rhov: "\u03F1", RightAngleBracket: "\u27E9", RightArrowBar: "\u21E5", rightarrow: "\u2192", RightArrow: "\u2192", Rightarrow: "\u21D2", RightArrowLeftArrow: "\u21C4", rightarrowtail: "\u21A3", RightCeiling: "\u2309", RightDoubleBracket: "\u27E7", RightDownTeeVector: "\u295D", RightDownVectorBar: "\u2955", RightDownVector: "\u21C2", RightFloor: "\u230B", rightharpoondown: "\u21C1", rightharpoonup: "\u21C0", rightleftarrows: "\u21C4", rightleftharpoons: "\u21CC", rightrightarrows: "\u21C9", rightsquigarrow: "\u219D", RightTeeArrow: "\u21A6", RightTee: "\u22A2", RightTeeVector: "\u295B", rightthreetimes: "\u22CC", RightTriangleBar: "\u29D0", RightTriangle: "\u22B3", RightTriangleEqual: "\u22B5", RightUpDownVector: "\u294F", RightUpTeeVector: "\u295C", RightUpVectorBar: "\u2954", RightUpVector: "\u21BE", RightVectorBar: "\u2953", RightVector: "\u21C0", ring: "\u02DA", risingdotseq: "\u2253", rlarr: "\u21C4", rlhar: "\u21CC", rlm: "\u200F", rmoustache: "\u23B1", rmoust: "\u23B1", rnmid: "\u2AEE", roang: "\u27ED", roarr: "\u21FE", robrk: "\u27E7", ropar: "\u2986", ropf: "\u{1D563}", Ropf: "\u211D", roplus: "\u2A2E", rotimes: "\u2A35", RoundImplies: "\u2970", rpar: ")", rpargt: "\u2994", rppolint: "\u2A12", rrarr: "\u21C9", Rrightarrow: "\u21DB", rsaquo: "\u203A", rscr: "\u{1D4C7}", Rscr: "\u211B", rsh: "\u21B1", Rsh: "\u21B1", rsqb: "]", rsquo: "\u2019", rsquor: "\u2019", rthree: "\u22CC", rtimes: "\u22CA", rtri: "\u25B9", rtrie: "\u22B5", rtrif: "\u25B8", rtriltri: "\u29CE", RuleDelayed: "\u29F4", ruluhar: "\u2968", rx: "\u211E", Sacute: "\u015A", sacute: "\u015B", sbquo: "\u201A", scap: "\u2AB8", Scaron: "\u0160", scaron: "\u0161", Sc: "\u2ABC", sc: "\u227B", sccue: "\u227D", sce: "\u2AB0", scE: "\u2AB4", Scedil: "\u015E", scedil: "\u015F", Scirc: "\u015C", scirc: "\u015D", scnap: "\u2ABA", scnE: "\u2AB6", scnsim: "\u22E9", scpolint: "\u2A13", scsim: "\u227F", Scy: "\u0421", scy: "\u0441", sdotb: "\u22A1", sdot: "\u22C5", sdote: "\u2A66", searhk: "\u2925", searr: "\u2198", seArr: "\u21D8", searrow: "\u2198", sect: "\xA7", semi: ";", seswar: "\u2929", setminus: "\u2216", setmn: "\u2216", sext: "\u2736", Sfr: "\u{1D516}", sfr: "\u{1D530}", sfrown: "\u2322", sharp: "\u266F", SHCHcy: "\u0429", shchcy: "\u0449", SHcy: "\u0428", shcy: "\u0448", ShortDownArrow: "\u2193", ShortLeftArrow: "\u2190", shortmid: "\u2223", shortparallel: "\u2225", ShortRightArrow: "\u2192", ShortUpArrow: "\u2191", shy: "\xAD", Sigma: "\u03A3", sigma: "\u03C3", sigmaf: "\u03C2", sigmav: "\u03C2", sim: "\u223C", simdot: "\u2A6A", sime: "\u2243", simeq: "\u2243", simg: "\u2A9E", simgE: "\u2AA0", siml: "\u2A9D", simlE: "\u2A9F", simne: "\u2246", simplus: "\u2A24", simrarr: "\u2972", slarr: "\u2190", SmallCircle: "\u2218", smallsetminus: "\u2216", smashp: "\u2A33", smeparsl: "\u29E4", smid: "\u2223", smile: "\u2323", smt: "\u2AAA", smte: "\u2AAC", smtes: "\u2AAC\uFE00", SOFTcy: "\u042C", softcy: "\u044C", solbar: "\u233F", solb: "\u29C4", sol: "/", Sopf: "\u{1D54A}", sopf: "\u{1D564}", spades: "\u2660", spadesuit: "\u2660", spar: "\u2225", sqcap: "\u2293", sqcaps: "\u2293\uFE00", sqcup: "\u2294", sqcups: "\u2294\uFE00", Sqrt: "\u221A", sqsub: "\u228F", sqsube: "\u2291", sqsubset: "\u228F", sqsubseteq: "\u2291", sqsup: "\u2290", sqsupe: "\u2292", sqsupset: "\u2290", sqsupseteq: "\u2292", square: "\u25A1", Square: "\u25A1", SquareIntersection: "\u2293", SquareSubset: "\u228F", SquareSubsetEqual: "\u2291", SquareSuperset: "\u2290", SquareSupersetEqual: "\u2292", SquareUnion: "\u2294", squarf: "\u25AA", squ: "\u25A1", squf: "\u25AA", srarr: "\u2192", Sscr: "\u{1D4AE}", sscr: "\u{1D4C8}", ssetmn: "\u2216", ssmile: "\u2323", sstarf: "\u22C6", Star: "\u22C6", star: "\u2606", starf: "\u2605", straightepsilon: "\u03F5", straightphi: "\u03D5", strns: "\xAF", sub: "\u2282", Sub: "\u22D0", subdot: "\u2ABD", subE: "\u2AC5", sube: "\u2286", subedot: "\u2AC3", submult: "\u2AC1", subnE: "\u2ACB", subne: "\u228A", subplus: "\u2ABF", subrarr: "\u2979", subset: "\u2282", Subset: "\u22D0", subseteq: "\u2286", subseteqq: "\u2AC5", SubsetEqual: "\u2286", subsetneq: "\u228A", subsetneqq: "\u2ACB", subsim: "\u2AC7", subsub: "\u2AD5", subsup: "\u2AD3", succapprox: "\u2AB8", succ: "\u227B", succcurlyeq: "\u227D", Succeeds: "\u227B", SucceedsEqual: "\u2AB0", SucceedsSlantEqual: "\u227D", SucceedsTilde: "\u227F", succeq: "\u2AB0", succnapprox: "\u2ABA", succneqq: "\u2AB6", succnsim: "\u22E9", succsim: "\u227F", SuchThat: "\u220B", sum: "\u2211", Sum: "\u2211", sung: "\u266A", sup1: "\xB9", sup2: "\xB2", sup3: "\xB3", sup: "\u2283", Sup: "\u22D1", supdot: "\u2ABE", supdsub: "\u2AD8", supE: "\u2AC6", supe: "\u2287", supedot: "\u2AC4", Superset: "\u2283", SupersetEqual: "\u2287", suphsol: "\u27C9", suphsub: "\u2AD7", suplarr: "\u297B", supmult: "\u2AC2", supnE: "\u2ACC", supne: "\u228B", supplus: "\u2AC0", supset: "\u2283", Supset: "\u22D1", supseteq: "\u2287", supseteqq: "\u2AC6", supsetneq: "\u228B", supsetneqq: "\u2ACC", supsim: "\u2AC8", supsub: "\u2AD4", supsup: "\u2AD6", swarhk: "\u2926", swarr: "\u2199", swArr: "\u21D9", swarrow: "\u2199", swnwar: "\u292A", szlig: "\xDF", Tab: "	", target: "\u2316", Tau: "\u03A4", tau: "\u03C4", tbrk: "\u23B4", Tcaron: "\u0164", tcaron: "\u0165", Tcedil: "\u0162", tcedil: "\u0163", Tcy: "\u0422", tcy: "\u0442", tdot: "\u20DB", telrec: "\u2315", Tfr: "\u{1D517}", tfr: "\u{1D531}", there4: "\u2234", therefore: "\u2234", Therefore: "\u2234", Theta: "\u0398", theta: "\u03B8", thetasym: "\u03D1", thetav: "\u03D1", thickapprox: "\u2248", thicksim: "\u223C", ThickSpace: "\u205F\u200A", ThinSpace: "\u2009", thinsp: "\u2009", thkap: "\u2248", thksim: "\u223C", THORN: "\xDE", thorn: "\xFE", tilde: "\u02DC", Tilde: "\u223C", TildeEqual: "\u2243", TildeFullEqual: "\u2245", TildeTilde: "\u2248", timesbar: "\u2A31", timesb: "\u22A0", times: "\xD7", timesd: "\u2A30", tint: "\u222D", toea: "\u2928", topbot: "\u2336", topcir: "\u2AF1", top: "\u22A4", Topf: "\u{1D54B}", topf: "\u{1D565}", topfork: "\u2ADA", tosa: "\u2929", tprime: "\u2034", trade: "\u2122", TRADE: "\u2122", triangle: "\u25B5", triangledown: "\u25BF", triangleleft: "\u25C3", trianglelefteq: "\u22B4", triangleq: "\u225C", triangleright: "\u25B9", trianglerighteq: "\u22B5", tridot: "\u25EC", trie: "\u225C", triminus: "\u2A3A", TripleDot: "\u20DB", triplus: "\u2A39", trisb: "\u29CD", tritime: "\u2A3B", trpezium: "\u23E2", Tscr: "\u{1D4AF}", tscr: "\u{1D4C9}", TScy: "\u0426", tscy: "\u0446", TSHcy: "\u040B", tshcy: "\u045B", Tstrok: "\u0166", tstrok: "\u0167", twixt: "\u226C", twoheadleftarrow: "\u219E", twoheadrightarrow: "\u21A0", Uacute: "\xDA", uacute: "\xFA", uarr: "\u2191", Uarr: "\u219F", uArr: "\u21D1", Uarrocir: "\u2949", Ubrcy: "\u040E", ubrcy: "\u045E", Ubreve: "\u016C", ubreve: "\u016D", Ucirc: "\xDB", ucirc: "\xFB", Ucy: "\u0423", ucy: "\u0443", udarr: "\u21C5", Udblac: "\u0170", udblac: "\u0171", udhar: "\u296E", ufisht: "\u297E", Ufr: "\u{1D518}", ufr: "\u{1D532}", Ugrave: "\xD9", ugrave: "\xF9", uHar: "\u2963", uharl: "\u21BF", uharr: "\u21BE", uhblk: "\u2580", ulcorn: "\u231C", ulcorner: "\u231C", ulcrop: "\u230F", ultri: "\u25F8", Umacr: "\u016A", umacr: "\u016B", uml: "\xA8", UnderBar: "_", UnderBrace: "\u23DF", UnderBracket: "\u23B5", UnderParenthesis: "\u23DD", Union: "\u22C3", UnionPlus: "\u228E", Uogon: "\u0172", uogon: "\u0173", Uopf: "\u{1D54C}", uopf: "\u{1D566}", UpArrowBar: "\u2912", uparrow: "\u2191", UpArrow: "\u2191", Uparrow: "\u21D1", UpArrowDownArrow: "\u21C5", updownarrow: "\u2195", UpDownArrow: "\u2195", Updownarrow: "\u21D5", UpEquilibrium: "\u296E", upharpoonleft: "\u21BF", upharpoonright: "\u21BE", uplus: "\u228E", UpperLeftArrow: "\u2196", UpperRightArrow: "\u2197", upsi: "\u03C5", Upsi: "\u03D2", upsih: "\u03D2", Upsilon: "\u03A5", upsilon: "\u03C5", UpTeeArrow: "\u21A5", UpTee: "\u22A5", upuparrows: "\u21C8", urcorn: "\u231D", urcorner: "\u231D", urcrop: "\u230E", Uring: "\u016E", uring: "\u016F", urtri: "\u25F9", Uscr: "\u{1D4B0}", uscr: "\u{1D4CA}", utdot: "\u22F0", Utilde: "\u0168", utilde: "\u0169", utri: "\u25B5", utrif: "\u25B4", uuarr: "\u21C8", Uuml: "\xDC", uuml: "\xFC", uwangle: "\u29A7", vangrt: "\u299C", varepsilon: "\u03F5", varkappa: "\u03F0", varnothing: "\u2205", varphi: "\u03D5", varpi: "\u03D6", varpropto: "\u221D", varr: "\u2195", vArr: "\u21D5", varrho: "\u03F1", varsigma: "\u03C2", varsubsetneq: "\u228A\uFE00", varsubsetneqq: "\u2ACB\uFE00", varsupsetneq: "\u228B\uFE00", varsupsetneqq: "\u2ACC\uFE00", vartheta: "\u03D1", vartriangleleft: "\u22B2", vartriangleright: "\u22B3", vBar: "\u2AE8", Vbar: "\u2AEB", vBarv: "\u2AE9", Vcy: "\u0412", vcy: "\u0432", vdash: "\u22A2", vDash: "\u22A8", Vdash: "\u22A9", VDash: "\u22AB", Vdashl: "\u2AE6", veebar: "\u22BB", vee: "\u2228", Vee: "\u22C1", veeeq: "\u225A", vellip: "\u22EE", verbar: "|", Verbar: "\u2016", vert: "|", Vert: "\u2016", VerticalBar: "\u2223", VerticalLine: "|", VerticalSeparator: "\u2758", VerticalTilde: "\u2240", VeryThinSpace: "\u200A", Vfr: "\u{1D519}", vfr: "\u{1D533}", vltri: "\u22B2", vnsub: "\u2282\u20D2", vnsup: "\u2283\u20D2", Vopf: "\u{1D54D}", vopf: "\u{1D567}", vprop: "\u221D", vrtri: "\u22B3", Vscr: "\u{1D4B1}", vscr: "\u{1D4CB}", vsubnE: "\u2ACB\uFE00", vsubne: "\u228A\uFE00", vsupnE: "\u2ACC\uFE00", vsupne: "\u228B\uFE00", Vvdash: "\u22AA", vzigzag: "\u299A", Wcirc: "\u0174", wcirc: "\u0175", wedbar: "\u2A5F", wedge: "\u2227", Wedge: "\u22C0", wedgeq: "\u2259", weierp: "\u2118", Wfr: "\u{1D51A}", wfr: "\u{1D534}", Wopf: "\u{1D54E}", wopf: "\u{1D568}", wp: "\u2118", wr: "\u2240", wreath: "\u2240", Wscr: "\u{1D4B2}", wscr: "\u{1D4CC}", xcap: "\u22C2", xcirc: "\u25EF", xcup: "\u22C3", xdtri: "\u25BD", Xfr: "\u{1D51B}", xfr: "\u{1D535}", xharr: "\u27F7", xhArr: "\u27FA", Xi: "\u039E", xi: "\u03BE", xlarr: "\u27F5", xlArr: "\u27F8", xmap: "\u27FC", xnis: "\u22FB", xodot: "\u2A00", Xopf: "\u{1D54F}", xopf: "\u{1D569}", xoplus: "\u2A01", xotime: "\u2A02", xrarr: "\u27F6", xrArr: "\u27F9", Xscr: "\u{1D4B3}", xscr: "\u{1D4CD}", xsqcup: "\u2A06", xuplus: "\u2A04", xutri: "\u25B3", xvee: "\u22C1", xwedge: "\u22C0", Yacute: "\xDD", yacute: "\xFD", YAcy: "\u042F", yacy: "\u044F", Ycirc: "\u0176", ycirc: "\u0177", Ycy: "\u042B", ycy: "\u044B", yen: "\xA5", Yfr: "\u{1D51C}", yfr: "\u{1D536}", YIcy: "\u0407", yicy: "\u0457", Yopf: "\u{1D550}", yopf: "\u{1D56A}", Yscr: "\u{1D4B4}", yscr: "\u{1D4CE}", YUcy: "\u042E", yucy: "\u044E", yuml: "\xFF", Yuml: "\u0178", Zacute: "\u0179", zacute: "\u017A", Zcaron: "\u017D", zcaron: "\u017E", Zcy: "\u0417", zcy: "\u0437", Zdot: "\u017B", zdot: "\u017C", zeetrf: "\u2128", ZeroWidthSpace: "\u200B", Zeta: "\u0396", zeta: "\u03B6", zfr: "\u{1D537}", Zfr: "\u2128", ZHcy: "\u0416", zhcy: "\u0436", zigrarr: "\u21DD", zopf: "\u{1D56B}", Zopf: "\u2124", Zscr: "\u{1D4B5}", zscr: "\u{1D4CF}", zwj: "\u200D", zwnj: "\u200C" };
     }
   });
 
   // ../../BirchOutline/birch-outline.js/node_modules/entities/maps/legacy.json
   var require_legacy = __commonJS({
-    "../../BirchOutline/birch-outline.js/node_modules/entities/maps/legacy.json"(exports2, module2) {
-      module2.exports = { Aacute: "\xC1", aacute: "\xE1", Acirc: "\xC2", acirc: "\xE2", acute: "\xB4", AElig: "\xC6", aelig: "\xE6", Agrave: "\xC0", agrave: "\xE0", amp: "&", AMP: "&", Aring: "\xC5", aring: "\xE5", Atilde: "\xC3", atilde: "\xE3", Auml: "\xC4", auml: "\xE4", brvbar: "\xA6", Ccedil: "\xC7", ccedil: "\xE7", cedil: "\xB8", cent: "\xA2", copy: "\xA9", COPY: "\xA9", curren: "\xA4", deg: "\xB0", divide: "\xF7", Eacute: "\xC9", eacute: "\xE9", Ecirc: "\xCA", ecirc: "\xEA", Egrave: "\xC8", egrave: "\xE8", ETH: "\xD0", eth: "\xF0", Euml: "\xCB", euml: "\xEB", frac12: "\xBD", frac14: "\xBC", frac34: "\xBE", gt: ">", GT: ">", Iacute: "\xCD", iacute: "\xED", Icirc: "\xCE", icirc: "\xEE", iexcl: "\xA1", Igrave: "\xCC", igrave: "\xEC", iquest: "\xBF", Iuml: "\xCF", iuml: "\xEF", laquo: "\xAB", lt: "<", LT: "<", macr: "\xAF", micro: "\xB5", middot: "\xB7", nbsp: "\xA0", not: "\xAC", Ntilde: "\xD1", ntilde: "\xF1", Oacute: "\xD3", oacute: "\xF3", Ocirc: "\xD4", ocirc: "\xF4", Ograve: "\xD2", ograve: "\xF2", ordf: "\xAA", ordm: "\xBA", Oslash: "\xD8", oslash: "\xF8", Otilde: "\xD5", otilde: "\xF5", Ouml: "\xD6", ouml: "\xF6", para: "\xB6", plusmn: "\xB1", pound: "\xA3", quot: '"', QUOT: '"', raquo: "\xBB", reg: "\xAE", REG: "\xAE", sect: "\xA7", shy: "\xAD", sup1: "\xB9", sup2: "\xB2", sup3: "\xB3", szlig: "\xDF", THORN: "\xDE", thorn: "\xFE", times: "\xD7", Uacute: "\xDA", uacute: "\xFA", Ucirc: "\xDB", ucirc: "\xFB", Ugrave: "\xD9", ugrave: "\xF9", uml: "\xA8", Uuml: "\xDC", uuml: "\xFC", Yacute: "\xDD", yacute: "\xFD", yen: "\xA5", yuml: "\xFF" };
+    "../../BirchOutline/birch-outline.js/node_modules/entities/maps/legacy.json"(exports, module) {
+      module.exports = { Aacute: "\xC1", aacute: "\xE1", Acirc: "\xC2", acirc: "\xE2", acute: "\xB4", AElig: "\xC6", aelig: "\xE6", Agrave: "\xC0", agrave: "\xE0", amp: "&", AMP: "&", Aring: "\xC5", aring: "\xE5", Atilde: "\xC3", atilde: "\xE3", Auml: "\xC4", auml: "\xE4", brvbar: "\xA6", Ccedil: "\xC7", ccedil: "\xE7", cedil: "\xB8", cent: "\xA2", copy: "\xA9", COPY: "\xA9", curren: "\xA4", deg: "\xB0", divide: "\xF7", Eacute: "\xC9", eacute: "\xE9", Ecirc: "\xCA", ecirc: "\xEA", Egrave: "\xC8", egrave: "\xE8", ETH: "\xD0", eth: "\xF0", Euml: "\xCB", euml: "\xEB", frac12: "\xBD", frac14: "\xBC", frac34: "\xBE", gt: ">", GT: ">", Iacute: "\xCD", iacute: "\xED", Icirc: "\xCE", icirc: "\xEE", iexcl: "\xA1", Igrave: "\xCC", igrave: "\xEC", iquest: "\xBF", Iuml: "\xCF", iuml: "\xEF", laquo: "\xAB", lt: "<", LT: "<", macr: "\xAF", micro: "\xB5", middot: "\xB7", nbsp: "\xA0", not: "\xAC", Ntilde: "\xD1", ntilde: "\xF1", Oacute: "\xD3", oacute: "\xF3", Ocirc: "\xD4", ocirc: "\xF4", Ograve: "\xD2", ograve: "\xF2", ordf: "\xAA", ordm: "\xBA", Oslash: "\xD8", oslash: "\xF8", Otilde: "\xD5", otilde: "\xF5", Ouml: "\xD6", ouml: "\xF6", para: "\xB6", plusmn: "\xB1", pound: "\xA3", quot: '"', QUOT: '"', raquo: "\xBB", reg: "\xAE", REG: "\xAE", sect: "\xA7", shy: "\xAD", sup1: "\xB9", sup2: "\xB2", sup3: "\xB3", szlig: "\xDF", THORN: "\xDE", thorn: "\xFE", times: "\xD7", Uacute: "\xDA", uacute: "\xFA", Ucirc: "\xDB", ucirc: "\xFB", Ugrave: "\xD9", ugrave: "\xF9", uml: "\xA8", Uuml: "\xDC", uuml: "\xFC", Yacute: "\xDD", yacute: "\xFD", yen: "\xA5", yuml: "\xFF" };
     }
   });
 
   // ../../BirchOutline/birch-outline.js/node_modules/entities/maps/xml.json
   var require_xml = __commonJS({
-    "../../BirchOutline/birch-outline.js/node_modules/entities/maps/xml.json"(exports2, module2) {
-      module2.exports = { amp: "&", apos: "'", gt: ">", lt: "<", quot: '"' };
+    "../../BirchOutline/birch-outline.js/node_modules/entities/maps/xml.json"(exports, module) {
+      module.exports = { amp: "&", apos: "'", gt: ">", lt: "<", quot: '"' };
     }
   });
 
   // ../../BirchOutline/birch-outline.js/node_modules/htmlparser2/lib/Tokenizer.js
   var require_Tokenizer = __commonJS({
-    "../../BirchOutline/birch-outline.js/node_modules/htmlparser2/lib/Tokenizer.js"(exports2, module2) {
+    "../../BirchOutline/birch-outline.js/node_modules/htmlparser2/lib/Tokenizer.js"(exports, module) {
       init_esbuild_process_shim();
-      module2.exports = Tokenizer;
+      module.exports = Tokenizer;
       var decodeCodePoint = require_decode_codepoint();
       var entityMap = require_entities();
       var legacyMap = require_legacy();
@@ -2696,10 +2683,10 @@ var bircheditor = (() => {
 
   // ../../BirchOutline/birch-outline.js/node_modules/inherits/inherits_browser.js
   var require_inherits_browser = __commonJS({
-    "../../BirchOutline/birch-outline.js/node_modules/inherits/inherits_browser.js"(exports2, module2) {
+    "../../BirchOutline/birch-outline.js/node_modules/inherits/inherits_browser.js"(exports, module) {
       init_esbuild_process_shim();
       if (typeof Object.create === "function") {
-        module2.exports = function inherits(ctor3, superCtor) {
+        module.exports = function inherits(ctor3, superCtor) {
           if (superCtor) {
             ctor3.super_ = superCtor;
             ctor3.prototype = Object.create(superCtor.prototype, {
@@ -2713,7 +2700,7 @@ var bircheditor = (() => {
           }
         };
       } else {
-        module2.exports = function inherits(ctor3, superCtor) {
+        module.exports = function inherits(ctor3, superCtor) {
           if (superCtor) {
             ctor3.super_ = superCtor;
             var TempCtor = function() {
@@ -2729,7 +2716,7 @@ var bircheditor = (() => {
 
   // ../../BirchOutline/birch-outline.js/node_modules/events/events.js
   var require_events = __commonJS({
-    "../../BirchOutline/birch-outline.js/node_modules/events/events.js"(exports2, module2) {
+    "../../BirchOutline/birch-outline.js/node_modules/events/events.js"(exports, module) {
       "use strict";
       init_esbuild_process_shim();
       var R = typeof Reflect === "object" ? Reflect : null;
@@ -2757,8 +2744,8 @@ var bircheditor = (() => {
       function EventEmitter() {
         EventEmitter.init.call(this);
       }
-      module2.exports = EventEmitter;
-      module2.exports.once = once;
+      module.exports = EventEmitter;
+      module.exports.once = once;
       EventEmitter.EventEmitter = EventEmitter;
       EventEmitter.prototype._events = void 0;
       EventEmitter.prototype._eventsCount = 0;
@@ -3099,7 +3086,7 @@ var bircheditor = (() => {
 
   // ../../BirchOutline/birch-outline.js/node_modules/htmlparser2/lib/Parser.js
   var require_Parser = __commonJS({
-    "../../BirchOutline/birch-outline.js/node_modules/htmlparser2/lib/Parser.js"(exports2, module2) {
+    "../../BirchOutline/birch-outline.js/node_modules/htmlparser2/lib/Parser.js"(exports, module) {
       init_esbuild_process_shim();
       var Tokenizer = require_Tokenizer();
       var formTags = {
@@ -3366,15 +3353,15 @@ var bircheditor = (() => {
       };
       Parser3.prototype.parseChunk = Parser3.prototype.write;
       Parser3.prototype.done = Parser3.prototype.end;
-      module2.exports = Parser3;
+      module.exports = Parser3;
     }
   });
 
   // ../../BirchOutline/birch-outline.js/node_modules/domhandler/lib/node.js
   var require_node = __commonJS({
-    "../../BirchOutline/birch-outline.js/node_modules/domhandler/lib/node.js"(exports2, module2) {
+    "../../BirchOutline/birch-outline.js/node_modules/domhandler/lib/node.js"(exports, module) {
       init_esbuild_process_shim();
-      var NodePrototype = module2.exports = {
+      var NodePrototype = module.exports = {
         get firstChild() {
           var children = this.children;
           return children && children[0] || null;
@@ -3418,10 +3405,10 @@ var bircheditor = (() => {
 
   // ../../BirchOutline/birch-outline.js/node_modules/domhandler/lib/element.js
   var require_element = __commonJS({
-    "../../BirchOutline/birch-outline.js/node_modules/domhandler/lib/element.js"(exports2, module2) {
+    "../../BirchOutline/birch-outline.js/node_modules/domhandler/lib/element.js"(exports, module) {
       init_esbuild_process_shim();
       var NodePrototype = require_node();
-      var ElementPrototype = module2.exports = Object.create(NodePrototype);
+      var ElementPrototype = module.exports = Object.create(NodePrototype);
       var domLvl1 = {
         tagName: "name"
       };
@@ -3442,7 +3429,7 @@ var bircheditor = (() => {
 
   // ../../BirchOutline/birch-outline.js/node_modules/domhandler/index.js
   var require_domhandler = __commonJS({
-    "../../BirchOutline/birch-outline.js/node_modules/domhandler/index.js"(exports2, module2) {
+    "../../BirchOutline/birch-outline.js/node_modules/domhandler/index.js"(exports, module) {
       init_esbuild_process_shim();
       var ElementType4 = require_domelementtype();
       var re_whitespace = /\s+/g;
@@ -3610,17 +3597,17 @@ var bircheditor = (() => {
         });
         this._addDomElement(element);
       };
-      module2.exports = DomHandler3;
+      module.exports = DomHandler3;
     }
   });
 
   // ../../BirchOutline/birch-outline.js/node_modules/dom-serializer/node_modules/domelementtype/lib/index.js
   var require_lib = __commonJS({
-    "../../BirchOutline/birch-outline.js/node_modules/dom-serializer/node_modules/domelementtype/lib/index.js"(exports2) {
+    "../../BirchOutline/birch-outline.js/node_modules/dom-serializer/node_modules/domelementtype/lib/index.js"(exports) {
       "use strict";
       init_esbuild_process_shim();
-      Object.defineProperty(exports2, "__esModule", { value: true });
-      exports2.Doctype = exports2.CDATA = exports2.Tag = exports2.Style = exports2.Script = exports2.Comment = exports2.Directive = exports2.Text = exports2.Root = exports2.isTag = exports2.ElementType = void 0;
+      Object.defineProperty(exports, "__esModule", { value: true });
+      exports.Doctype = exports.CDATA = exports.Tag = exports.Style = exports.Script = exports.Comment = exports.Directive = exports.Text = exports.Root = exports.isTag = exports.ElementType = void 0;
       var ElementType4;
       (function(ElementType5) {
         ElementType5["Root"] = "root";
@@ -3632,60 +3619,60 @@ var bircheditor = (() => {
         ElementType5["Tag"] = "tag";
         ElementType5["CDATA"] = "cdata";
         ElementType5["Doctype"] = "doctype";
-      })(ElementType4 = exports2.ElementType || (exports2.ElementType = {}));
+      })(ElementType4 = exports.ElementType || (exports.ElementType = {}));
       function isTag(elem) {
         return elem.type === ElementType4.Tag || elem.type === ElementType4.Script || elem.type === ElementType4.Style;
       }
-      exports2.isTag = isTag;
-      exports2.Root = ElementType4.Root;
-      exports2.Text = ElementType4.Text;
-      exports2.Directive = ElementType4.Directive;
-      exports2.Comment = ElementType4.Comment;
-      exports2.Script = ElementType4.Script;
-      exports2.Style = ElementType4.Style;
-      exports2.Tag = ElementType4.Tag;
-      exports2.CDATA = ElementType4.CDATA;
-      exports2.Doctype = ElementType4.Doctype;
+      exports.isTag = isTag;
+      exports.Root = ElementType4.Root;
+      exports.Text = ElementType4.Text;
+      exports.Directive = ElementType4.Directive;
+      exports.Comment = ElementType4.Comment;
+      exports.Script = ElementType4.Script;
+      exports.Style = ElementType4.Style;
+      exports.Tag = ElementType4.Tag;
+      exports.CDATA = ElementType4.CDATA;
+      exports.Doctype = ElementType4.Doctype;
     }
   });
 
   // ../../BirchOutline/birch-outline.js/node_modules/dom-serializer/node_modules/entities/lib/maps/entities.json
   var require_entities2 = __commonJS({
-    "../../BirchOutline/birch-outline.js/node_modules/dom-serializer/node_modules/entities/lib/maps/entities.json"(exports2, module2) {
-      module2.exports = { Aacute: "\xC1", aacute: "\xE1", Abreve: "\u0102", abreve: "\u0103", ac: "\u223E", acd: "\u223F", acE: "\u223E\u0333", Acirc: "\xC2", acirc: "\xE2", acute: "\xB4", Acy: "\u0410", acy: "\u0430", AElig: "\xC6", aelig: "\xE6", af: "\u2061", Afr: "\u{1D504}", afr: "\u{1D51E}", Agrave: "\xC0", agrave: "\xE0", alefsym: "\u2135", aleph: "\u2135", Alpha: "\u0391", alpha: "\u03B1", Amacr: "\u0100", amacr: "\u0101", amalg: "\u2A3F", amp: "&", AMP: "&", andand: "\u2A55", And: "\u2A53", and: "\u2227", andd: "\u2A5C", andslope: "\u2A58", andv: "\u2A5A", ang: "\u2220", ange: "\u29A4", angle: "\u2220", angmsdaa: "\u29A8", angmsdab: "\u29A9", angmsdac: "\u29AA", angmsdad: "\u29AB", angmsdae: "\u29AC", angmsdaf: "\u29AD", angmsdag: "\u29AE", angmsdah: "\u29AF", angmsd: "\u2221", angrt: "\u221F", angrtvb: "\u22BE", angrtvbd: "\u299D", angsph: "\u2222", angst: "\xC5", angzarr: "\u237C", Aogon: "\u0104", aogon: "\u0105", Aopf: "\u{1D538}", aopf: "\u{1D552}", apacir: "\u2A6F", ap: "\u2248", apE: "\u2A70", ape: "\u224A", apid: "\u224B", apos: "'", ApplyFunction: "\u2061", approx: "\u2248", approxeq: "\u224A", Aring: "\xC5", aring: "\xE5", Ascr: "\u{1D49C}", ascr: "\u{1D4B6}", Assign: "\u2254", ast: "*", asymp: "\u2248", asympeq: "\u224D", Atilde: "\xC3", atilde: "\xE3", Auml: "\xC4", auml: "\xE4", awconint: "\u2233", awint: "\u2A11", backcong: "\u224C", backepsilon: "\u03F6", backprime: "\u2035", backsim: "\u223D", backsimeq: "\u22CD", Backslash: "\u2216", Barv: "\u2AE7", barvee: "\u22BD", barwed: "\u2305", Barwed: "\u2306", barwedge: "\u2305", bbrk: "\u23B5", bbrktbrk: "\u23B6", bcong: "\u224C", Bcy: "\u0411", bcy: "\u0431", bdquo: "\u201E", becaus: "\u2235", because: "\u2235", Because: "\u2235", bemptyv: "\u29B0", bepsi: "\u03F6", bernou: "\u212C", Bernoullis: "\u212C", Beta: "\u0392", beta: "\u03B2", beth: "\u2136", between: "\u226C", Bfr: "\u{1D505}", bfr: "\u{1D51F}", bigcap: "\u22C2", bigcirc: "\u25EF", bigcup: "\u22C3", bigodot: "\u2A00", bigoplus: "\u2A01", bigotimes: "\u2A02", bigsqcup: "\u2A06", bigstar: "\u2605", bigtriangledown: "\u25BD", bigtriangleup: "\u25B3", biguplus: "\u2A04", bigvee: "\u22C1", bigwedge: "\u22C0", bkarow: "\u290D", blacklozenge: "\u29EB", blacksquare: "\u25AA", blacktriangle: "\u25B4", blacktriangledown: "\u25BE", blacktriangleleft: "\u25C2", blacktriangleright: "\u25B8", blank: "\u2423", blk12: "\u2592", blk14: "\u2591", blk34: "\u2593", block: "\u2588", bne: "=\u20E5", bnequiv: "\u2261\u20E5", bNot: "\u2AED", bnot: "\u2310", Bopf: "\u{1D539}", bopf: "\u{1D553}", bot: "\u22A5", bottom: "\u22A5", bowtie: "\u22C8", boxbox: "\u29C9", boxdl: "\u2510", boxdL: "\u2555", boxDl: "\u2556", boxDL: "\u2557", boxdr: "\u250C", boxdR: "\u2552", boxDr: "\u2553", boxDR: "\u2554", boxh: "\u2500", boxH: "\u2550", boxhd: "\u252C", boxHd: "\u2564", boxhD: "\u2565", boxHD: "\u2566", boxhu: "\u2534", boxHu: "\u2567", boxhU: "\u2568", boxHU: "\u2569", boxminus: "\u229F", boxplus: "\u229E", boxtimes: "\u22A0", boxul: "\u2518", boxuL: "\u255B", boxUl: "\u255C", boxUL: "\u255D", boxur: "\u2514", boxuR: "\u2558", boxUr: "\u2559", boxUR: "\u255A", boxv: "\u2502", boxV: "\u2551", boxvh: "\u253C", boxvH: "\u256A", boxVh: "\u256B", boxVH: "\u256C", boxvl: "\u2524", boxvL: "\u2561", boxVl: "\u2562", boxVL: "\u2563", boxvr: "\u251C", boxvR: "\u255E", boxVr: "\u255F", boxVR: "\u2560", bprime: "\u2035", breve: "\u02D8", Breve: "\u02D8", brvbar: "\xA6", bscr: "\u{1D4B7}", Bscr: "\u212C", bsemi: "\u204F", bsim: "\u223D", bsime: "\u22CD", bsolb: "\u29C5", bsol: "\\", bsolhsub: "\u27C8", bull: "\u2022", bullet: "\u2022", bump: "\u224E", bumpE: "\u2AAE", bumpe: "\u224F", Bumpeq: "\u224E", bumpeq: "\u224F", Cacute: "\u0106", cacute: "\u0107", capand: "\u2A44", capbrcup: "\u2A49", capcap: "\u2A4B", cap: "\u2229", Cap: "\u22D2", capcup: "\u2A47", capdot: "\u2A40", CapitalDifferentialD: "\u2145", caps: "\u2229\uFE00", caret: "\u2041", caron: "\u02C7", Cayleys: "\u212D", ccaps: "\u2A4D", Ccaron: "\u010C", ccaron: "\u010D", Ccedil: "\xC7", ccedil: "\xE7", Ccirc: "\u0108", ccirc: "\u0109", Cconint: "\u2230", ccups: "\u2A4C", ccupssm: "\u2A50", Cdot: "\u010A", cdot: "\u010B", cedil: "\xB8", Cedilla: "\xB8", cemptyv: "\u29B2", cent: "\xA2", centerdot: "\xB7", CenterDot: "\xB7", cfr: "\u{1D520}", Cfr: "\u212D", CHcy: "\u0427", chcy: "\u0447", check: "\u2713", checkmark: "\u2713", Chi: "\u03A7", chi: "\u03C7", circ: "\u02C6", circeq: "\u2257", circlearrowleft: "\u21BA", circlearrowright: "\u21BB", circledast: "\u229B", circledcirc: "\u229A", circleddash: "\u229D", CircleDot: "\u2299", circledR: "\xAE", circledS: "\u24C8", CircleMinus: "\u2296", CirclePlus: "\u2295", CircleTimes: "\u2297", cir: "\u25CB", cirE: "\u29C3", cire: "\u2257", cirfnint: "\u2A10", cirmid: "\u2AEF", cirscir: "\u29C2", ClockwiseContourIntegral: "\u2232", CloseCurlyDoubleQuote: "\u201D", CloseCurlyQuote: "\u2019", clubs: "\u2663", clubsuit: "\u2663", colon: ":", Colon: "\u2237", Colone: "\u2A74", colone: "\u2254", coloneq: "\u2254", comma: ",", commat: "@", comp: "\u2201", compfn: "\u2218", complement: "\u2201", complexes: "\u2102", cong: "\u2245", congdot: "\u2A6D", Congruent: "\u2261", conint: "\u222E", Conint: "\u222F", ContourIntegral: "\u222E", copf: "\u{1D554}", Copf: "\u2102", coprod: "\u2210", Coproduct: "\u2210", copy: "\xA9", COPY: "\xA9", copysr: "\u2117", CounterClockwiseContourIntegral: "\u2233", crarr: "\u21B5", cross: "\u2717", Cross: "\u2A2F", Cscr: "\u{1D49E}", cscr: "\u{1D4B8}", csub: "\u2ACF", csube: "\u2AD1", csup: "\u2AD0", csupe: "\u2AD2", ctdot: "\u22EF", cudarrl: "\u2938", cudarrr: "\u2935", cuepr: "\u22DE", cuesc: "\u22DF", cularr: "\u21B6", cularrp: "\u293D", cupbrcap: "\u2A48", cupcap: "\u2A46", CupCap: "\u224D", cup: "\u222A", Cup: "\u22D3", cupcup: "\u2A4A", cupdot: "\u228D", cupor: "\u2A45", cups: "\u222A\uFE00", curarr: "\u21B7", curarrm: "\u293C", curlyeqprec: "\u22DE", curlyeqsucc: "\u22DF", curlyvee: "\u22CE", curlywedge: "\u22CF", curren: "\xA4", curvearrowleft: "\u21B6", curvearrowright: "\u21B7", cuvee: "\u22CE", cuwed: "\u22CF", cwconint: "\u2232", cwint: "\u2231", cylcty: "\u232D", dagger: "\u2020", Dagger: "\u2021", daleth: "\u2138", darr: "\u2193", Darr: "\u21A1", dArr: "\u21D3", dash: "\u2010", Dashv: "\u2AE4", dashv: "\u22A3", dbkarow: "\u290F", dblac: "\u02DD", Dcaron: "\u010E", dcaron: "\u010F", Dcy: "\u0414", dcy: "\u0434", ddagger: "\u2021", ddarr: "\u21CA", DD: "\u2145", dd: "\u2146", DDotrahd: "\u2911", ddotseq: "\u2A77", deg: "\xB0", Del: "\u2207", Delta: "\u0394", delta: "\u03B4", demptyv: "\u29B1", dfisht: "\u297F", Dfr: "\u{1D507}", dfr: "\u{1D521}", dHar: "\u2965", dharl: "\u21C3", dharr: "\u21C2", DiacriticalAcute: "\xB4", DiacriticalDot: "\u02D9", DiacriticalDoubleAcute: "\u02DD", DiacriticalGrave: "`", DiacriticalTilde: "\u02DC", diam: "\u22C4", diamond: "\u22C4", Diamond: "\u22C4", diamondsuit: "\u2666", diams: "\u2666", die: "\xA8", DifferentialD: "\u2146", digamma: "\u03DD", disin: "\u22F2", div: "\xF7", divide: "\xF7", divideontimes: "\u22C7", divonx: "\u22C7", DJcy: "\u0402", djcy: "\u0452", dlcorn: "\u231E", dlcrop: "\u230D", dollar: "$", Dopf: "\u{1D53B}", dopf: "\u{1D555}", Dot: "\xA8", dot: "\u02D9", DotDot: "\u20DC", doteq: "\u2250", doteqdot: "\u2251", DotEqual: "\u2250", dotminus: "\u2238", dotplus: "\u2214", dotsquare: "\u22A1", doublebarwedge: "\u2306", DoubleContourIntegral: "\u222F", DoubleDot: "\xA8", DoubleDownArrow: "\u21D3", DoubleLeftArrow: "\u21D0", DoubleLeftRightArrow: "\u21D4", DoubleLeftTee: "\u2AE4", DoubleLongLeftArrow: "\u27F8", DoubleLongLeftRightArrow: "\u27FA", DoubleLongRightArrow: "\u27F9", DoubleRightArrow: "\u21D2", DoubleRightTee: "\u22A8", DoubleUpArrow: "\u21D1", DoubleUpDownArrow: "\u21D5", DoubleVerticalBar: "\u2225", DownArrowBar: "\u2913", downarrow: "\u2193", DownArrow: "\u2193", Downarrow: "\u21D3", DownArrowUpArrow: "\u21F5", DownBreve: "\u0311", downdownarrows: "\u21CA", downharpoonleft: "\u21C3", downharpoonright: "\u21C2", DownLeftRightVector: "\u2950", DownLeftTeeVector: "\u295E", DownLeftVectorBar: "\u2956", DownLeftVector: "\u21BD", DownRightTeeVector: "\u295F", DownRightVectorBar: "\u2957", DownRightVector: "\u21C1", DownTeeArrow: "\u21A7", DownTee: "\u22A4", drbkarow: "\u2910", drcorn: "\u231F", drcrop: "\u230C", Dscr: "\u{1D49F}", dscr: "\u{1D4B9}", DScy: "\u0405", dscy: "\u0455", dsol: "\u29F6", Dstrok: "\u0110", dstrok: "\u0111", dtdot: "\u22F1", dtri: "\u25BF", dtrif: "\u25BE", duarr: "\u21F5", duhar: "\u296F", dwangle: "\u29A6", DZcy: "\u040F", dzcy: "\u045F", dzigrarr: "\u27FF", Eacute: "\xC9", eacute: "\xE9", easter: "\u2A6E", Ecaron: "\u011A", ecaron: "\u011B", Ecirc: "\xCA", ecirc: "\xEA", ecir: "\u2256", ecolon: "\u2255", Ecy: "\u042D", ecy: "\u044D", eDDot: "\u2A77", Edot: "\u0116", edot: "\u0117", eDot: "\u2251", ee: "\u2147", efDot: "\u2252", Efr: "\u{1D508}", efr: "\u{1D522}", eg: "\u2A9A", Egrave: "\xC8", egrave: "\xE8", egs: "\u2A96", egsdot: "\u2A98", el: "\u2A99", Element: "\u2208", elinters: "\u23E7", ell: "\u2113", els: "\u2A95", elsdot: "\u2A97", Emacr: "\u0112", emacr: "\u0113", empty: "\u2205", emptyset: "\u2205", EmptySmallSquare: "\u25FB", emptyv: "\u2205", EmptyVerySmallSquare: "\u25AB", emsp13: "\u2004", emsp14: "\u2005", emsp: "\u2003", ENG: "\u014A", eng: "\u014B", ensp: "\u2002", Eogon: "\u0118", eogon: "\u0119", Eopf: "\u{1D53C}", eopf: "\u{1D556}", epar: "\u22D5", eparsl: "\u29E3", eplus: "\u2A71", epsi: "\u03B5", Epsilon: "\u0395", epsilon: "\u03B5", epsiv: "\u03F5", eqcirc: "\u2256", eqcolon: "\u2255", eqsim: "\u2242", eqslantgtr: "\u2A96", eqslantless: "\u2A95", Equal: "\u2A75", equals: "=", EqualTilde: "\u2242", equest: "\u225F", Equilibrium: "\u21CC", equiv: "\u2261", equivDD: "\u2A78", eqvparsl: "\u29E5", erarr: "\u2971", erDot: "\u2253", escr: "\u212F", Escr: "\u2130", esdot: "\u2250", Esim: "\u2A73", esim: "\u2242", Eta: "\u0397", eta: "\u03B7", ETH: "\xD0", eth: "\xF0", Euml: "\xCB", euml: "\xEB", euro: "\u20AC", excl: "!", exist: "\u2203", Exists: "\u2203", expectation: "\u2130", exponentiale: "\u2147", ExponentialE: "\u2147", fallingdotseq: "\u2252", Fcy: "\u0424", fcy: "\u0444", female: "\u2640", ffilig: "\uFB03", fflig: "\uFB00", ffllig: "\uFB04", Ffr: "\u{1D509}", ffr: "\u{1D523}", filig: "\uFB01", FilledSmallSquare: "\u25FC", FilledVerySmallSquare: "\u25AA", fjlig: "fj", flat: "\u266D", fllig: "\uFB02", fltns: "\u25B1", fnof: "\u0192", Fopf: "\u{1D53D}", fopf: "\u{1D557}", forall: "\u2200", ForAll: "\u2200", fork: "\u22D4", forkv: "\u2AD9", Fouriertrf: "\u2131", fpartint: "\u2A0D", frac12: "\xBD", frac13: "\u2153", frac14: "\xBC", frac15: "\u2155", frac16: "\u2159", frac18: "\u215B", frac23: "\u2154", frac25: "\u2156", frac34: "\xBE", frac35: "\u2157", frac38: "\u215C", frac45: "\u2158", frac56: "\u215A", frac58: "\u215D", frac78: "\u215E", frasl: "\u2044", frown: "\u2322", fscr: "\u{1D4BB}", Fscr: "\u2131", gacute: "\u01F5", Gamma: "\u0393", gamma: "\u03B3", Gammad: "\u03DC", gammad: "\u03DD", gap: "\u2A86", Gbreve: "\u011E", gbreve: "\u011F", Gcedil: "\u0122", Gcirc: "\u011C", gcirc: "\u011D", Gcy: "\u0413", gcy: "\u0433", Gdot: "\u0120", gdot: "\u0121", ge: "\u2265", gE: "\u2267", gEl: "\u2A8C", gel: "\u22DB", geq: "\u2265", geqq: "\u2267", geqslant: "\u2A7E", gescc: "\u2AA9", ges: "\u2A7E", gesdot: "\u2A80", gesdoto: "\u2A82", gesdotol: "\u2A84", gesl: "\u22DB\uFE00", gesles: "\u2A94", Gfr: "\u{1D50A}", gfr: "\u{1D524}", gg: "\u226B", Gg: "\u22D9", ggg: "\u22D9", gimel: "\u2137", GJcy: "\u0403", gjcy: "\u0453", gla: "\u2AA5", gl: "\u2277", glE: "\u2A92", glj: "\u2AA4", gnap: "\u2A8A", gnapprox: "\u2A8A", gne: "\u2A88", gnE: "\u2269", gneq: "\u2A88", gneqq: "\u2269", gnsim: "\u22E7", Gopf: "\u{1D53E}", gopf: "\u{1D558}", grave: "`", GreaterEqual: "\u2265", GreaterEqualLess: "\u22DB", GreaterFullEqual: "\u2267", GreaterGreater: "\u2AA2", GreaterLess: "\u2277", GreaterSlantEqual: "\u2A7E", GreaterTilde: "\u2273", Gscr: "\u{1D4A2}", gscr: "\u210A", gsim: "\u2273", gsime: "\u2A8E", gsiml: "\u2A90", gtcc: "\u2AA7", gtcir: "\u2A7A", gt: ">", GT: ">", Gt: "\u226B", gtdot: "\u22D7", gtlPar: "\u2995", gtquest: "\u2A7C", gtrapprox: "\u2A86", gtrarr: "\u2978", gtrdot: "\u22D7", gtreqless: "\u22DB", gtreqqless: "\u2A8C", gtrless: "\u2277", gtrsim: "\u2273", gvertneqq: "\u2269\uFE00", gvnE: "\u2269\uFE00", Hacek: "\u02C7", hairsp: "\u200A", half: "\xBD", hamilt: "\u210B", HARDcy: "\u042A", hardcy: "\u044A", harrcir: "\u2948", harr: "\u2194", hArr: "\u21D4", harrw: "\u21AD", Hat: "^", hbar: "\u210F", Hcirc: "\u0124", hcirc: "\u0125", hearts: "\u2665", heartsuit: "\u2665", hellip: "\u2026", hercon: "\u22B9", hfr: "\u{1D525}", Hfr: "\u210C", HilbertSpace: "\u210B", hksearow: "\u2925", hkswarow: "\u2926", hoarr: "\u21FF", homtht: "\u223B", hookleftarrow: "\u21A9", hookrightarrow: "\u21AA", hopf: "\u{1D559}", Hopf: "\u210D", horbar: "\u2015", HorizontalLine: "\u2500", hscr: "\u{1D4BD}", Hscr: "\u210B", hslash: "\u210F", Hstrok: "\u0126", hstrok: "\u0127", HumpDownHump: "\u224E", HumpEqual: "\u224F", hybull: "\u2043", hyphen: "\u2010", Iacute: "\xCD", iacute: "\xED", ic: "\u2063", Icirc: "\xCE", icirc: "\xEE", Icy: "\u0418", icy: "\u0438", Idot: "\u0130", IEcy: "\u0415", iecy: "\u0435", iexcl: "\xA1", iff: "\u21D4", ifr: "\u{1D526}", Ifr: "\u2111", Igrave: "\xCC", igrave: "\xEC", ii: "\u2148", iiiint: "\u2A0C", iiint: "\u222D", iinfin: "\u29DC", iiota: "\u2129", IJlig: "\u0132", ijlig: "\u0133", Imacr: "\u012A", imacr: "\u012B", image: "\u2111", ImaginaryI: "\u2148", imagline: "\u2110", imagpart: "\u2111", imath: "\u0131", Im: "\u2111", imof: "\u22B7", imped: "\u01B5", Implies: "\u21D2", incare: "\u2105", in: "\u2208", infin: "\u221E", infintie: "\u29DD", inodot: "\u0131", intcal: "\u22BA", int: "\u222B", Int: "\u222C", integers: "\u2124", Integral: "\u222B", intercal: "\u22BA", Intersection: "\u22C2", intlarhk: "\u2A17", intprod: "\u2A3C", InvisibleComma: "\u2063", InvisibleTimes: "\u2062", IOcy: "\u0401", iocy: "\u0451", Iogon: "\u012E", iogon: "\u012F", Iopf: "\u{1D540}", iopf: "\u{1D55A}", Iota: "\u0399", iota: "\u03B9", iprod: "\u2A3C", iquest: "\xBF", iscr: "\u{1D4BE}", Iscr: "\u2110", isin: "\u2208", isindot: "\u22F5", isinE: "\u22F9", isins: "\u22F4", isinsv: "\u22F3", isinv: "\u2208", it: "\u2062", Itilde: "\u0128", itilde: "\u0129", Iukcy: "\u0406", iukcy: "\u0456", Iuml: "\xCF", iuml: "\xEF", Jcirc: "\u0134", jcirc: "\u0135", Jcy: "\u0419", jcy: "\u0439", Jfr: "\u{1D50D}", jfr: "\u{1D527}", jmath: "\u0237", Jopf: "\u{1D541}", jopf: "\u{1D55B}", Jscr: "\u{1D4A5}", jscr: "\u{1D4BF}", Jsercy: "\u0408", jsercy: "\u0458", Jukcy: "\u0404", jukcy: "\u0454", Kappa: "\u039A", kappa: "\u03BA", kappav: "\u03F0", Kcedil: "\u0136", kcedil: "\u0137", Kcy: "\u041A", kcy: "\u043A", Kfr: "\u{1D50E}", kfr: "\u{1D528}", kgreen: "\u0138", KHcy: "\u0425", khcy: "\u0445", KJcy: "\u040C", kjcy: "\u045C", Kopf: "\u{1D542}", kopf: "\u{1D55C}", Kscr: "\u{1D4A6}", kscr: "\u{1D4C0}", lAarr: "\u21DA", Lacute: "\u0139", lacute: "\u013A", laemptyv: "\u29B4", lagran: "\u2112", Lambda: "\u039B", lambda: "\u03BB", lang: "\u27E8", Lang: "\u27EA", langd: "\u2991", langle: "\u27E8", lap: "\u2A85", Laplacetrf: "\u2112", laquo: "\xAB", larrb: "\u21E4", larrbfs: "\u291F", larr: "\u2190", Larr: "\u219E", lArr: "\u21D0", larrfs: "\u291D", larrhk: "\u21A9", larrlp: "\u21AB", larrpl: "\u2939", larrsim: "\u2973", larrtl: "\u21A2", latail: "\u2919", lAtail: "\u291B", lat: "\u2AAB", late: "\u2AAD", lates: "\u2AAD\uFE00", lbarr: "\u290C", lBarr: "\u290E", lbbrk: "\u2772", lbrace: "{", lbrack: "[", lbrke: "\u298B", lbrksld: "\u298F", lbrkslu: "\u298D", Lcaron: "\u013D", lcaron: "\u013E", Lcedil: "\u013B", lcedil: "\u013C", lceil: "\u2308", lcub: "{", Lcy: "\u041B", lcy: "\u043B", ldca: "\u2936", ldquo: "\u201C", ldquor: "\u201E", ldrdhar: "\u2967", ldrushar: "\u294B", ldsh: "\u21B2", le: "\u2264", lE: "\u2266", LeftAngleBracket: "\u27E8", LeftArrowBar: "\u21E4", leftarrow: "\u2190", LeftArrow: "\u2190", Leftarrow: "\u21D0", LeftArrowRightArrow: "\u21C6", leftarrowtail: "\u21A2", LeftCeiling: "\u2308", LeftDoubleBracket: "\u27E6", LeftDownTeeVector: "\u2961", LeftDownVectorBar: "\u2959", LeftDownVector: "\u21C3", LeftFloor: "\u230A", leftharpoondown: "\u21BD", leftharpoonup: "\u21BC", leftleftarrows: "\u21C7", leftrightarrow: "\u2194", LeftRightArrow: "\u2194", Leftrightarrow: "\u21D4", leftrightarrows: "\u21C6", leftrightharpoons: "\u21CB", leftrightsquigarrow: "\u21AD", LeftRightVector: "\u294E", LeftTeeArrow: "\u21A4", LeftTee: "\u22A3", LeftTeeVector: "\u295A", leftthreetimes: "\u22CB", LeftTriangleBar: "\u29CF", LeftTriangle: "\u22B2", LeftTriangleEqual: "\u22B4", LeftUpDownVector: "\u2951", LeftUpTeeVector: "\u2960", LeftUpVectorBar: "\u2958", LeftUpVector: "\u21BF", LeftVectorBar: "\u2952", LeftVector: "\u21BC", lEg: "\u2A8B", leg: "\u22DA", leq: "\u2264", leqq: "\u2266", leqslant: "\u2A7D", lescc: "\u2AA8", les: "\u2A7D", lesdot: "\u2A7F", lesdoto: "\u2A81", lesdotor: "\u2A83", lesg: "\u22DA\uFE00", lesges: "\u2A93", lessapprox: "\u2A85", lessdot: "\u22D6", lesseqgtr: "\u22DA", lesseqqgtr: "\u2A8B", LessEqualGreater: "\u22DA", LessFullEqual: "\u2266", LessGreater: "\u2276", lessgtr: "\u2276", LessLess: "\u2AA1", lesssim: "\u2272", LessSlantEqual: "\u2A7D", LessTilde: "\u2272", lfisht: "\u297C", lfloor: "\u230A", Lfr: "\u{1D50F}", lfr: "\u{1D529}", lg: "\u2276", lgE: "\u2A91", lHar: "\u2962", lhard: "\u21BD", lharu: "\u21BC", lharul: "\u296A", lhblk: "\u2584", LJcy: "\u0409", ljcy: "\u0459", llarr: "\u21C7", ll: "\u226A", Ll: "\u22D8", llcorner: "\u231E", Lleftarrow: "\u21DA", llhard: "\u296B", lltri: "\u25FA", Lmidot: "\u013F", lmidot: "\u0140", lmoustache: "\u23B0", lmoust: "\u23B0", lnap: "\u2A89", lnapprox: "\u2A89", lne: "\u2A87", lnE: "\u2268", lneq: "\u2A87", lneqq: "\u2268", lnsim: "\u22E6", loang: "\u27EC", loarr: "\u21FD", lobrk: "\u27E6", longleftarrow: "\u27F5", LongLeftArrow: "\u27F5", Longleftarrow: "\u27F8", longleftrightarrow: "\u27F7", LongLeftRightArrow: "\u27F7", Longleftrightarrow: "\u27FA", longmapsto: "\u27FC", longrightarrow: "\u27F6", LongRightArrow: "\u27F6", Longrightarrow: "\u27F9", looparrowleft: "\u21AB", looparrowright: "\u21AC", lopar: "\u2985", Lopf: "\u{1D543}", lopf: "\u{1D55D}", loplus: "\u2A2D", lotimes: "\u2A34", lowast: "\u2217", lowbar: "_", LowerLeftArrow: "\u2199", LowerRightArrow: "\u2198", loz: "\u25CA", lozenge: "\u25CA", lozf: "\u29EB", lpar: "(", lparlt: "\u2993", lrarr: "\u21C6", lrcorner: "\u231F", lrhar: "\u21CB", lrhard: "\u296D", lrm: "\u200E", lrtri: "\u22BF", lsaquo: "\u2039", lscr: "\u{1D4C1}", Lscr: "\u2112", lsh: "\u21B0", Lsh: "\u21B0", lsim: "\u2272", lsime: "\u2A8D", lsimg: "\u2A8F", lsqb: "[", lsquo: "\u2018", lsquor: "\u201A", Lstrok: "\u0141", lstrok: "\u0142", ltcc: "\u2AA6", ltcir: "\u2A79", lt: "<", LT: "<", Lt: "\u226A", ltdot: "\u22D6", lthree: "\u22CB", ltimes: "\u22C9", ltlarr: "\u2976", ltquest: "\u2A7B", ltri: "\u25C3", ltrie: "\u22B4", ltrif: "\u25C2", ltrPar: "\u2996", lurdshar: "\u294A", luruhar: "\u2966", lvertneqq: "\u2268\uFE00", lvnE: "\u2268\uFE00", macr: "\xAF", male: "\u2642", malt: "\u2720", maltese: "\u2720", Map: "\u2905", map: "\u21A6", mapsto: "\u21A6", mapstodown: "\u21A7", mapstoleft: "\u21A4", mapstoup: "\u21A5", marker: "\u25AE", mcomma: "\u2A29", Mcy: "\u041C", mcy: "\u043C", mdash: "\u2014", mDDot: "\u223A", measuredangle: "\u2221", MediumSpace: "\u205F", Mellintrf: "\u2133", Mfr: "\u{1D510}", mfr: "\u{1D52A}", mho: "\u2127", micro: "\xB5", midast: "*", midcir: "\u2AF0", mid: "\u2223", middot: "\xB7", minusb: "\u229F", minus: "\u2212", minusd: "\u2238", minusdu: "\u2A2A", MinusPlus: "\u2213", mlcp: "\u2ADB", mldr: "\u2026", mnplus: "\u2213", models: "\u22A7", Mopf: "\u{1D544}", mopf: "\u{1D55E}", mp: "\u2213", mscr: "\u{1D4C2}", Mscr: "\u2133", mstpos: "\u223E", Mu: "\u039C", mu: "\u03BC", multimap: "\u22B8", mumap: "\u22B8", nabla: "\u2207", Nacute: "\u0143", nacute: "\u0144", nang: "\u2220\u20D2", nap: "\u2249", napE: "\u2A70\u0338", napid: "\u224B\u0338", napos: "\u0149", napprox: "\u2249", natural: "\u266E", naturals: "\u2115", natur: "\u266E", nbsp: "\xA0", nbump: "\u224E\u0338", nbumpe: "\u224F\u0338", ncap: "\u2A43", Ncaron: "\u0147", ncaron: "\u0148", Ncedil: "\u0145", ncedil: "\u0146", ncong: "\u2247", ncongdot: "\u2A6D\u0338", ncup: "\u2A42", Ncy: "\u041D", ncy: "\u043D", ndash: "\u2013", nearhk: "\u2924", nearr: "\u2197", neArr: "\u21D7", nearrow: "\u2197", ne: "\u2260", nedot: "\u2250\u0338", NegativeMediumSpace: "\u200B", NegativeThickSpace: "\u200B", NegativeThinSpace: "\u200B", NegativeVeryThinSpace: "\u200B", nequiv: "\u2262", nesear: "\u2928", nesim: "\u2242\u0338", NestedGreaterGreater: "\u226B", NestedLessLess: "\u226A", NewLine: "\n", nexist: "\u2204", nexists: "\u2204", Nfr: "\u{1D511}", nfr: "\u{1D52B}", ngE: "\u2267\u0338", nge: "\u2271", ngeq: "\u2271", ngeqq: "\u2267\u0338", ngeqslant: "\u2A7E\u0338", nges: "\u2A7E\u0338", nGg: "\u22D9\u0338", ngsim: "\u2275", nGt: "\u226B\u20D2", ngt: "\u226F", ngtr: "\u226F", nGtv: "\u226B\u0338", nharr: "\u21AE", nhArr: "\u21CE", nhpar: "\u2AF2", ni: "\u220B", nis: "\u22FC", nisd: "\u22FA", niv: "\u220B", NJcy: "\u040A", njcy: "\u045A", nlarr: "\u219A", nlArr: "\u21CD", nldr: "\u2025", nlE: "\u2266\u0338", nle: "\u2270", nleftarrow: "\u219A", nLeftarrow: "\u21CD", nleftrightarrow: "\u21AE", nLeftrightarrow: "\u21CE", nleq: "\u2270", nleqq: "\u2266\u0338", nleqslant: "\u2A7D\u0338", nles: "\u2A7D\u0338", nless: "\u226E", nLl: "\u22D8\u0338", nlsim: "\u2274", nLt: "\u226A\u20D2", nlt: "\u226E", nltri: "\u22EA", nltrie: "\u22EC", nLtv: "\u226A\u0338", nmid: "\u2224", NoBreak: "\u2060", NonBreakingSpace: "\xA0", nopf: "\u{1D55F}", Nopf: "\u2115", Not: "\u2AEC", not: "\xAC", NotCongruent: "\u2262", NotCupCap: "\u226D", NotDoubleVerticalBar: "\u2226", NotElement: "\u2209", NotEqual: "\u2260", NotEqualTilde: "\u2242\u0338", NotExists: "\u2204", NotGreater: "\u226F", NotGreaterEqual: "\u2271", NotGreaterFullEqual: "\u2267\u0338", NotGreaterGreater: "\u226B\u0338", NotGreaterLess: "\u2279", NotGreaterSlantEqual: "\u2A7E\u0338", NotGreaterTilde: "\u2275", NotHumpDownHump: "\u224E\u0338", NotHumpEqual: "\u224F\u0338", notin: "\u2209", notindot: "\u22F5\u0338", notinE: "\u22F9\u0338", notinva: "\u2209", notinvb: "\u22F7", notinvc: "\u22F6", NotLeftTriangleBar: "\u29CF\u0338", NotLeftTriangle: "\u22EA", NotLeftTriangleEqual: "\u22EC", NotLess: "\u226E", NotLessEqual: "\u2270", NotLessGreater: "\u2278", NotLessLess: "\u226A\u0338", NotLessSlantEqual: "\u2A7D\u0338", NotLessTilde: "\u2274", NotNestedGreaterGreater: "\u2AA2\u0338", NotNestedLessLess: "\u2AA1\u0338", notni: "\u220C", notniva: "\u220C", notnivb: "\u22FE", notnivc: "\u22FD", NotPrecedes: "\u2280", NotPrecedesEqual: "\u2AAF\u0338", NotPrecedesSlantEqual: "\u22E0", NotReverseElement: "\u220C", NotRightTriangleBar: "\u29D0\u0338", NotRightTriangle: "\u22EB", NotRightTriangleEqual: "\u22ED", NotSquareSubset: "\u228F\u0338", NotSquareSubsetEqual: "\u22E2", NotSquareSuperset: "\u2290\u0338", NotSquareSupersetEqual: "\u22E3", NotSubset: "\u2282\u20D2", NotSubsetEqual: "\u2288", NotSucceeds: "\u2281", NotSucceedsEqual: "\u2AB0\u0338", NotSucceedsSlantEqual: "\u22E1", NotSucceedsTilde: "\u227F\u0338", NotSuperset: "\u2283\u20D2", NotSupersetEqual: "\u2289", NotTilde: "\u2241", NotTildeEqual: "\u2244", NotTildeFullEqual: "\u2247", NotTildeTilde: "\u2249", NotVerticalBar: "\u2224", nparallel: "\u2226", npar: "\u2226", nparsl: "\u2AFD\u20E5", npart: "\u2202\u0338", npolint: "\u2A14", npr: "\u2280", nprcue: "\u22E0", nprec: "\u2280", npreceq: "\u2AAF\u0338", npre: "\u2AAF\u0338", nrarrc: "\u2933\u0338", nrarr: "\u219B", nrArr: "\u21CF", nrarrw: "\u219D\u0338", nrightarrow: "\u219B", nRightarrow: "\u21CF", nrtri: "\u22EB", nrtrie: "\u22ED", nsc: "\u2281", nsccue: "\u22E1", nsce: "\u2AB0\u0338", Nscr: "\u{1D4A9}", nscr: "\u{1D4C3}", nshortmid: "\u2224", nshortparallel: "\u2226", nsim: "\u2241", nsime: "\u2244", nsimeq: "\u2244", nsmid: "\u2224", nspar: "\u2226", nsqsube: "\u22E2", nsqsupe: "\u22E3", nsub: "\u2284", nsubE: "\u2AC5\u0338", nsube: "\u2288", nsubset: "\u2282\u20D2", nsubseteq: "\u2288", nsubseteqq: "\u2AC5\u0338", nsucc: "\u2281", nsucceq: "\u2AB0\u0338", nsup: "\u2285", nsupE: "\u2AC6\u0338", nsupe: "\u2289", nsupset: "\u2283\u20D2", nsupseteq: "\u2289", nsupseteqq: "\u2AC6\u0338", ntgl: "\u2279", Ntilde: "\xD1", ntilde: "\xF1", ntlg: "\u2278", ntriangleleft: "\u22EA", ntrianglelefteq: "\u22EC", ntriangleright: "\u22EB", ntrianglerighteq: "\u22ED", Nu: "\u039D", nu: "\u03BD", num: "#", numero: "\u2116", numsp: "\u2007", nvap: "\u224D\u20D2", nvdash: "\u22AC", nvDash: "\u22AD", nVdash: "\u22AE", nVDash: "\u22AF", nvge: "\u2265\u20D2", nvgt: ">\u20D2", nvHarr: "\u2904", nvinfin: "\u29DE", nvlArr: "\u2902", nvle: "\u2264\u20D2", nvlt: "<\u20D2", nvltrie: "\u22B4\u20D2", nvrArr: "\u2903", nvrtrie: "\u22B5\u20D2", nvsim: "\u223C\u20D2", nwarhk: "\u2923", nwarr: "\u2196", nwArr: "\u21D6", nwarrow: "\u2196", nwnear: "\u2927", Oacute: "\xD3", oacute: "\xF3", oast: "\u229B", Ocirc: "\xD4", ocirc: "\xF4", ocir: "\u229A", Ocy: "\u041E", ocy: "\u043E", odash: "\u229D", Odblac: "\u0150", odblac: "\u0151", odiv: "\u2A38", odot: "\u2299", odsold: "\u29BC", OElig: "\u0152", oelig: "\u0153", ofcir: "\u29BF", Ofr: "\u{1D512}", ofr: "\u{1D52C}", ogon: "\u02DB", Ograve: "\xD2", ograve: "\xF2", ogt: "\u29C1", ohbar: "\u29B5", ohm: "\u03A9", oint: "\u222E", olarr: "\u21BA", olcir: "\u29BE", olcross: "\u29BB", oline: "\u203E", olt: "\u29C0", Omacr: "\u014C", omacr: "\u014D", Omega: "\u03A9", omega: "\u03C9", Omicron: "\u039F", omicron: "\u03BF", omid: "\u29B6", ominus: "\u2296", Oopf: "\u{1D546}", oopf: "\u{1D560}", opar: "\u29B7", OpenCurlyDoubleQuote: "\u201C", OpenCurlyQuote: "\u2018", operp: "\u29B9", oplus: "\u2295", orarr: "\u21BB", Or: "\u2A54", or: "\u2228", ord: "\u2A5D", order: "\u2134", orderof: "\u2134", ordf: "\xAA", ordm: "\xBA", origof: "\u22B6", oror: "\u2A56", orslope: "\u2A57", orv: "\u2A5B", oS: "\u24C8", Oscr: "\u{1D4AA}", oscr: "\u2134", Oslash: "\xD8", oslash: "\xF8", osol: "\u2298", Otilde: "\xD5", otilde: "\xF5", otimesas: "\u2A36", Otimes: "\u2A37", otimes: "\u2297", Ouml: "\xD6", ouml: "\xF6", ovbar: "\u233D", OverBar: "\u203E", OverBrace: "\u23DE", OverBracket: "\u23B4", OverParenthesis: "\u23DC", para: "\xB6", parallel: "\u2225", par: "\u2225", parsim: "\u2AF3", parsl: "\u2AFD", part: "\u2202", PartialD: "\u2202", Pcy: "\u041F", pcy: "\u043F", percnt: "%", period: ".", permil: "\u2030", perp: "\u22A5", pertenk: "\u2031", Pfr: "\u{1D513}", pfr: "\u{1D52D}", Phi: "\u03A6", phi: "\u03C6", phiv: "\u03D5", phmmat: "\u2133", phone: "\u260E", Pi: "\u03A0", pi: "\u03C0", pitchfork: "\u22D4", piv: "\u03D6", planck: "\u210F", planckh: "\u210E", plankv: "\u210F", plusacir: "\u2A23", plusb: "\u229E", pluscir: "\u2A22", plus: "+", plusdo: "\u2214", plusdu: "\u2A25", pluse: "\u2A72", PlusMinus: "\xB1", plusmn: "\xB1", plussim: "\u2A26", plustwo: "\u2A27", pm: "\xB1", Poincareplane: "\u210C", pointint: "\u2A15", popf: "\u{1D561}", Popf: "\u2119", pound: "\xA3", prap: "\u2AB7", Pr: "\u2ABB", pr: "\u227A", prcue: "\u227C", precapprox: "\u2AB7", prec: "\u227A", preccurlyeq: "\u227C", Precedes: "\u227A", PrecedesEqual: "\u2AAF", PrecedesSlantEqual: "\u227C", PrecedesTilde: "\u227E", preceq: "\u2AAF", precnapprox: "\u2AB9", precneqq: "\u2AB5", precnsim: "\u22E8", pre: "\u2AAF", prE: "\u2AB3", precsim: "\u227E", prime: "\u2032", Prime: "\u2033", primes: "\u2119", prnap: "\u2AB9", prnE: "\u2AB5", prnsim: "\u22E8", prod: "\u220F", Product: "\u220F", profalar: "\u232E", profline: "\u2312", profsurf: "\u2313", prop: "\u221D", Proportional: "\u221D", Proportion: "\u2237", propto: "\u221D", prsim: "\u227E", prurel: "\u22B0", Pscr: "\u{1D4AB}", pscr: "\u{1D4C5}", Psi: "\u03A8", psi: "\u03C8", puncsp: "\u2008", Qfr: "\u{1D514}", qfr: "\u{1D52E}", qint: "\u2A0C", qopf: "\u{1D562}", Qopf: "\u211A", qprime: "\u2057", Qscr: "\u{1D4AC}", qscr: "\u{1D4C6}", quaternions: "\u210D", quatint: "\u2A16", quest: "?", questeq: "\u225F", quot: '"', QUOT: '"', rAarr: "\u21DB", race: "\u223D\u0331", Racute: "\u0154", racute: "\u0155", radic: "\u221A", raemptyv: "\u29B3", rang: "\u27E9", Rang: "\u27EB", rangd: "\u2992", range: "\u29A5", rangle: "\u27E9", raquo: "\xBB", rarrap: "\u2975", rarrb: "\u21E5", rarrbfs: "\u2920", rarrc: "\u2933", rarr: "\u2192", Rarr: "\u21A0", rArr: "\u21D2", rarrfs: "\u291E", rarrhk: "\u21AA", rarrlp: "\u21AC", rarrpl: "\u2945", rarrsim: "\u2974", Rarrtl: "\u2916", rarrtl: "\u21A3", rarrw: "\u219D", ratail: "\u291A", rAtail: "\u291C", ratio: "\u2236", rationals: "\u211A", rbarr: "\u290D", rBarr: "\u290F", RBarr: "\u2910", rbbrk: "\u2773", rbrace: "}", rbrack: "]", rbrke: "\u298C", rbrksld: "\u298E", rbrkslu: "\u2990", Rcaron: "\u0158", rcaron: "\u0159", Rcedil: "\u0156", rcedil: "\u0157", rceil: "\u2309", rcub: "}", Rcy: "\u0420", rcy: "\u0440", rdca: "\u2937", rdldhar: "\u2969", rdquo: "\u201D", rdquor: "\u201D", rdsh: "\u21B3", real: "\u211C", realine: "\u211B", realpart: "\u211C", reals: "\u211D", Re: "\u211C", rect: "\u25AD", reg: "\xAE", REG: "\xAE", ReverseElement: "\u220B", ReverseEquilibrium: "\u21CB", ReverseUpEquilibrium: "\u296F", rfisht: "\u297D", rfloor: "\u230B", rfr: "\u{1D52F}", Rfr: "\u211C", rHar: "\u2964", rhard: "\u21C1", rharu: "\u21C0", rharul: "\u296C", Rho: "\u03A1", rho: "\u03C1", rhov: "\u03F1", RightAngleBracket: "\u27E9", RightArrowBar: "\u21E5", rightarrow: "\u2192", RightArrow: "\u2192", Rightarrow: "\u21D2", RightArrowLeftArrow: "\u21C4", rightarrowtail: "\u21A3", RightCeiling: "\u2309", RightDoubleBracket: "\u27E7", RightDownTeeVector: "\u295D", RightDownVectorBar: "\u2955", RightDownVector: "\u21C2", RightFloor: "\u230B", rightharpoondown: "\u21C1", rightharpoonup: "\u21C0", rightleftarrows: "\u21C4", rightleftharpoons: "\u21CC", rightrightarrows: "\u21C9", rightsquigarrow: "\u219D", RightTeeArrow: "\u21A6", RightTee: "\u22A2", RightTeeVector: "\u295B", rightthreetimes: "\u22CC", RightTriangleBar: "\u29D0", RightTriangle: "\u22B3", RightTriangleEqual: "\u22B5", RightUpDownVector: "\u294F", RightUpTeeVector: "\u295C", RightUpVectorBar: "\u2954", RightUpVector: "\u21BE", RightVectorBar: "\u2953", RightVector: "\u21C0", ring: "\u02DA", risingdotseq: "\u2253", rlarr: "\u21C4", rlhar: "\u21CC", rlm: "\u200F", rmoustache: "\u23B1", rmoust: "\u23B1", rnmid: "\u2AEE", roang: "\u27ED", roarr: "\u21FE", robrk: "\u27E7", ropar: "\u2986", ropf: "\u{1D563}", Ropf: "\u211D", roplus: "\u2A2E", rotimes: "\u2A35", RoundImplies: "\u2970", rpar: ")", rpargt: "\u2994", rppolint: "\u2A12", rrarr: "\u21C9", Rrightarrow: "\u21DB", rsaquo: "\u203A", rscr: "\u{1D4C7}", Rscr: "\u211B", rsh: "\u21B1", Rsh: "\u21B1", rsqb: "]", rsquo: "\u2019", rsquor: "\u2019", rthree: "\u22CC", rtimes: "\u22CA", rtri: "\u25B9", rtrie: "\u22B5", rtrif: "\u25B8", rtriltri: "\u29CE", RuleDelayed: "\u29F4", ruluhar: "\u2968", rx: "\u211E", Sacute: "\u015A", sacute: "\u015B", sbquo: "\u201A", scap: "\u2AB8", Scaron: "\u0160", scaron: "\u0161", Sc: "\u2ABC", sc: "\u227B", sccue: "\u227D", sce: "\u2AB0", scE: "\u2AB4", Scedil: "\u015E", scedil: "\u015F", Scirc: "\u015C", scirc: "\u015D", scnap: "\u2ABA", scnE: "\u2AB6", scnsim: "\u22E9", scpolint: "\u2A13", scsim: "\u227F", Scy: "\u0421", scy: "\u0441", sdotb: "\u22A1", sdot: "\u22C5", sdote: "\u2A66", searhk: "\u2925", searr: "\u2198", seArr: "\u21D8", searrow: "\u2198", sect: "\xA7", semi: ";", seswar: "\u2929", setminus: "\u2216", setmn: "\u2216", sext: "\u2736", Sfr: "\u{1D516}", sfr: "\u{1D530}", sfrown: "\u2322", sharp: "\u266F", SHCHcy: "\u0429", shchcy: "\u0449", SHcy: "\u0428", shcy: "\u0448", ShortDownArrow: "\u2193", ShortLeftArrow: "\u2190", shortmid: "\u2223", shortparallel: "\u2225", ShortRightArrow: "\u2192", ShortUpArrow: "\u2191", shy: "\xAD", Sigma: "\u03A3", sigma: "\u03C3", sigmaf: "\u03C2", sigmav: "\u03C2", sim: "\u223C", simdot: "\u2A6A", sime: "\u2243", simeq: "\u2243", simg: "\u2A9E", simgE: "\u2AA0", siml: "\u2A9D", simlE: "\u2A9F", simne: "\u2246", simplus: "\u2A24", simrarr: "\u2972", slarr: "\u2190", SmallCircle: "\u2218", smallsetminus: "\u2216", smashp: "\u2A33", smeparsl: "\u29E4", smid: "\u2223", smile: "\u2323", smt: "\u2AAA", smte: "\u2AAC", smtes: "\u2AAC\uFE00", SOFTcy: "\u042C", softcy: "\u044C", solbar: "\u233F", solb: "\u29C4", sol: "/", Sopf: "\u{1D54A}", sopf: "\u{1D564}", spades: "\u2660", spadesuit: "\u2660", spar: "\u2225", sqcap: "\u2293", sqcaps: "\u2293\uFE00", sqcup: "\u2294", sqcups: "\u2294\uFE00", Sqrt: "\u221A", sqsub: "\u228F", sqsube: "\u2291", sqsubset: "\u228F", sqsubseteq: "\u2291", sqsup: "\u2290", sqsupe: "\u2292", sqsupset: "\u2290", sqsupseteq: "\u2292", square: "\u25A1", Square: "\u25A1", SquareIntersection: "\u2293", SquareSubset: "\u228F", SquareSubsetEqual: "\u2291", SquareSuperset: "\u2290", SquareSupersetEqual: "\u2292", SquareUnion: "\u2294", squarf: "\u25AA", squ: "\u25A1", squf: "\u25AA", srarr: "\u2192", Sscr: "\u{1D4AE}", sscr: "\u{1D4C8}", ssetmn: "\u2216", ssmile: "\u2323", sstarf: "\u22C6", Star: "\u22C6", star: "\u2606", starf: "\u2605", straightepsilon: "\u03F5", straightphi: "\u03D5", strns: "\xAF", sub: "\u2282", Sub: "\u22D0", subdot: "\u2ABD", subE: "\u2AC5", sube: "\u2286", subedot: "\u2AC3", submult: "\u2AC1", subnE: "\u2ACB", subne: "\u228A", subplus: "\u2ABF", subrarr: "\u2979", subset: "\u2282", Subset: "\u22D0", subseteq: "\u2286", subseteqq: "\u2AC5", SubsetEqual: "\u2286", subsetneq: "\u228A", subsetneqq: "\u2ACB", subsim: "\u2AC7", subsub: "\u2AD5", subsup: "\u2AD3", succapprox: "\u2AB8", succ: "\u227B", succcurlyeq: "\u227D", Succeeds: "\u227B", SucceedsEqual: "\u2AB0", SucceedsSlantEqual: "\u227D", SucceedsTilde: "\u227F", succeq: "\u2AB0", succnapprox: "\u2ABA", succneqq: "\u2AB6", succnsim: "\u22E9", succsim: "\u227F", SuchThat: "\u220B", sum: "\u2211", Sum: "\u2211", sung: "\u266A", sup1: "\xB9", sup2: "\xB2", sup3: "\xB3", sup: "\u2283", Sup: "\u22D1", supdot: "\u2ABE", supdsub: "\u2AD8", supE: "\u2AC6", supe: "\u2287", supedot: "\u2AC4", Superset: "\u2283", SupersetEqual: "\u2287", suphsol: "\u27C9", suphsub: "\u2AD7", suplarr: "\u297B", supmult: "\u2AC2", supnE: "\u2ACC", supne: "\u228B", supplus: "\u2AC0", supset: "\u2283", Supset: "\u22D1", supseteq: "\u2287", supseteqq: "\u2AC6", supsetneq: "\u228B", supsetneqq: "\u2ACC", supsim: "\u2AC8", supsub: "\u2AD4", supsup: "\u2AD6", swarhk: "\u2926", swarr: "\u2199", swArr: "\u21D9", swarrow: "\u2199", swnwar: "\u292A", szlig: "\xDF", Tab: "	", target: "\u2316", Tau: "\u03A4", tau: "\u03C4", tbrk: "\u23B4", Tcaron: "\u0164", tcaron: "\u0165", Tcedil: "\u0162", tcedil: "\u0163", Tcy: "\u0422", tcy: "\u0442", tdot: "\u20DB", telrec: "\u2315", Tfr: "\u{1D517}", tfr: "\u{1D531}", there4: "\u2234", therefore: "\u2234", Therefore: "\u2234", Theta: "\u0398", theta: "\u03B8", thetasym: "\u03D1", thetav: "\u03D1", thickapprox: "\u2248", thicksim: "\u223C", ThickSpace: "\u205F\u200A", ThinSpace: "\u2009", thinsp: "\u2009", thkap: "\u2248", thksim: "\u223C", THORN: "\xDE", thorn: "\xFE", tilde: "\u02DC", Tilde: "\u223C", TildeEqual: "\u2243", TildeFullEqual: "\u2245", TildeTilde: "\u2248", timesbar: "\u2A31", timesb: "\u22A0", times: "\xD7", timesd: "\u2A30", tint: "\u222D", toea: "\u2928", topbot: "\u2336", topcir: "\u2AF1", top: "\u22A4", Topf: "\u{1D54B}", topf: "\u{1D565}", topfork: "\u2ADA", tosa: "\u2929", tprime: "\u2034", trade: "\u2122", TRADE: "\u2122", triangle: "\u25B5", triangledown: "\u25BF", triangleleft: "\u25C3", trianglelefteq: "\u22B4", triangleq: "\u225C", triangleright: "\u25B9", trianglerighteq: "\u22B5", tridot: "\u25EC", trie: "\u225C", triminus: "\u2A3A", TripleDot: "\u20DB", triplus: "\u2A39", trisb: "\u29CD", tritime: "\u2A3B", trpezium: "\u23E2", Tscr: "\u{1D4AF}", tscr: "\u{1D4C9}", TScy: "\u0426", tscy: "\u0446", TSHcy: "\u040B", tshcy: "\u045B", Tstrok: "\u0166", tstrok: "\u0167", twixt: "\u226C", twoheadleftarrow: "\u219E", twoheadrightarrow: "\u21A0", Uacute: "\xDA", uacute: "\xFA", uarr: "\u2191", Uarr: "\u219F", uArr: "\u21D1", Uarrocir: "\u2949", Ubrcy: "\u040E", ubrcy: "\u045E", Ubreve: "\u016C", ubreve: "\u016D", Ucirc: "\xDB", ucirc: "\xFB", Ucy: "\u0423", ucy: "\u0443", udarr: "\u21C5", Udblac: "\u0170", udblac: "\u0171", udhar: "\u296E", ufisht: "\u297E", Ufr: "\u{1D518}", ufr: "\u{1D532}", Ugrave: "\xD9", ugrave: "\xF9", uHar: "\u2963", uharl: "\u21BF", uharr: "\u21BE", uhblk: "\u2580", ulcorn: "\u231C", ulcorner: "\u231C", ulcrop: "\u230F", ultri: "\u25F8", Umacr: "\u016A", umacr: "\u016B", uml: "\xA8", UnderBar: "_", UnderBrace: "\u23DF", UnderBracket: "\u23B5", UnderParenthesis: "\u23DD", Union: "\u22C3", UnionPlus: "\u228E", Uogon: "\u0172", uogon: "\u0173", Uopf: "\u{1D54C}", uopf: "\u{1D566}", UpArrowBar: "\u2912", uparrow: "\u2191", UpArrow: "\u2191", Uparrow: "\u21D1", UpArrowDownArrow: "\u21C5", updownarrow: "\u2195", UpDownArrow: "\u2195", Updownarrow: "\u21D5", UpEquilibrium: "\u296E", upharpoonleft: "\u21BF", upharpoonright: "\u21BE", uplus: "\u228E", UpperLeftArrow: "\u2196", UpperRightArrow: "\u2197", upsi: "\u03C5", Upsi: "\u03D2", upsih: "\u03D2", Upsilon: "\u03A5", upsilon: "\u03C5", UpTeeArrow: "\u21A5", UpTee: "\u22A5", upuparrows: "\u21C8", urcorn: "\u231D", urcorner: "\u231D", urcrop: "\u230E", Uring: "\u016E", uring: "\u016F", urtri: "\u25F9", Uscr: "\u{1D4B0}", uscr: "\u{1D4CA}", utdot: "\u22F0", Utilde: "\u0168", utilde: "\u0169", utri: "\u25B5", utrif: "\u25B4", uuarr: "\u21C8", Uuml: "\xDC", uuml: "\xFC", uwangle: "\u29A7", vangrt: "\u299C", varepsilon: "\u03F5", varkappa: "\u03F0", varnothing: "\u2205", varphi: "\u03D5", varpi: "\u03D6", varpropto: "\u221D", varr: "\u2195", vArr: "\u21D5", varrho: "\u03F1", varsigma: "\u03C2", varsubsetneq: "\u228A\uFE00", varsubsetneqq: "\u2ACB\uFE00", varsupsetneq: "\u228B\uFE00", varsupsetneqq: "\u2ACC\uFE00", vartheta: "\u03D1", vartriangleleft: "\u22B2", vartriangleright: "\u22B3", vBar: "\u2AE8", Vbar: "\u2AEB", vBarv: "\u2AE9", Vcy: "\u0412", vcy: "\u0432", vdash: "\u22A2", vDash: "\u22A8", Vdash: "\u22A9", VDash: "\u22AB", Vdashl: "\u2AE6", veebar: "\u22BB", vee: "\u2228", Vee: "\u22C1", veeeq: "\u225A", vellip: "\u22EE", verbar: "|", Verbar: "\u2016", vert: "|", Vert: "\u2016", VerticalBar: "\u2223", VerticalLine: "|", VerticalSeparator: "\u2758", VerticalTilde: "\u2240", VeryThinSpace: "\u200A", Vfr: "\u{1D519}", vfr: "\u{1D533}", vltri: "\u22B2", vnsub: "\u2282\u20D2", vnsup: "\u2283\u20D2", Vopf: "\u{1D54D}", vopf: "\u{1D567}", vprop: "\u221D", vrtri: "\u22B3", Vscr: "\u{1D4B1}", vscr: "\u{1D4CB}", vsubnE: "\u2ACB\uFE00", vsubne: "\u228A\uFE00", vsupnE: "\u2ACC\uFE00", vsupne: "\u228B\uFE00", Vvdash: "\u22AA", vzigzag: "\u299A", Wcirc: "\u0174", wcirc: "\u0175", wedbar: "\u2A5F", wedge: "\u2227", Wedge: "\u22C0", wedgeq: "\u2259", weierp: "\u2118", Wfr: "\u{1D51A}", wfr: "\u{1D534}", Wopf: "\u{1D54E}", wopf: "\u{1D568}", wp: "\u2118", wr: "\u2240", wreath: "\u2240", Wscr: "\u{1D4B2}", wscr: "\u{1D4CC}", xcap: "\u22C2", xcirc: "\u25EF", xcup: "\u22C3", xdtri: "\u25BD", Xfr: "\u{1D51B}", xfr: "\u{1D535}", xharr: "\u27F7", xhArr: "\u27FA", Xi: "\u039E", xi: "\u03BE", xlarr: "\u27F5", xlArr: "\u27F8", xmap: "\u27FC", xnis: "\u22FB", xodot: "\u2A00", Xopf: "\u{1D54F}", xopf: "\u{1D569}", xoplus: "\u2A01", xotime: "\u2A02", xrarr: "\u27F6", xrArr: "\u27F9", Xscr: "\u{1D4B3}", xscr: "\u{1D4CD}", xsqcup: "\u2A06", xuplus: "\u2A04", xutri: "\u25B3", xvee: "\u22C1", xwedge: "\u22C0", Yacute: "\xDD", yacute: "\xFD", YAcy: "\u042F", yacy: "\u044F", Ycirc: "\u0176", ycirc: "\u0177", Ycy: "\u042B", ycy: "\u044B", yen: "\xA5", Yfr: "\u{1D51C}", yfr: "\u{1D536}", YIcy: "\u0407", yicy: "\u0457", Yopf: "\u{1D550}", yopf: "\u{1D56A}", Yscr: "\u{1D4B4}", yscr: "\u{1D4CE}", YUcy: "\u042E", yucy: "\u044E", yuml: "\xFF", Yuml: "\u0178", Zacute: "\u0179", zacute: "\u017A", Zcaron: "\u017D", zcaron: "\u017E", Zcy: "\u0417", zcy: "\u0437", Zdot: "\u017B", zdot: "\u017C", zeetrf: "\u2128", ZeroWidthSpace: "\u200B", Zeta: "\u0396", zeta: "\u03B6", zfr: "\u{1D537}", Zfr: "\u2128", ZHcy: "\u0416", zhcy: "\u0436", zigrarr: "\u21DD", zopf: "\u{1D56B}", Zopf: "\u2124", Zscr: "\u{1D4B5}", zscr: "\u{1D4CF}", zwj: "\u200D", zwnj: "\u200C" };
+    "../../BirchOutline/birch-outline.js/node_modules/dom-serializer/node_modules/entities/lib/maps/entities.json"(exports, module) {
+      module.exports = { Aacute: "\xC1", aacute: "\xE1", Abreve: "\u0102", abreve: "\u0103", ac: "\u223E", acd: "\u223F", acE: "\u223E\u0333", Acirc: "\xC2", acirc: "\xE2", acute: "\xB4", Acy: "\u0410", acy: "\u0430", AElig: "\xC6", aelig: "\xE6", af: "\u2061", Afr: "\u{1D504}", afr: "\u{1D51E}", Agrave: "\xC0", agrave: "\xE0", alefsym: "\u2135", aleph: "\u2135", Alpha: "\u0391", alpha: "\u03B1", Amacr: "\u0100", amacr: "\u0101", amalg: "\u2A3F", amp: "&", AMP: "&", andand: "\u2A55", And: "\u2A53", and: "\u2227", andd: "\u2A5C", andslope: "\u2A58", andv: "\u2A5A", ang: "\u2220", ange: "\u29A4", angle: "\u2220", angmsdaa: "\u29A8", angmsdab: "\u29A9", angmsdac: "\u29AA", angmsdad: "\u29AB", angmsdae: "\u29AC", angmsdaf: "\u29AD", angmsdag: "\u29AE", angmsdah: "\u29AF", angmsd: "\u2221", angrt: "\u221F", angrtvb: "\u22BE", angrtvbd: "\u299D", angsph: "\u2222", angst: "\xC5", angzarr: "\u237C", Aogon: "\u0104", aogon: "\u0105", Aopf: "\u{1D538}", aopf: "\u{1D552}", apacir: "\u2A6F", ap: "\u2248", apE: "\u2A70", ape: "\u224A", apid: "\u224B", apos: "'", ApplyFunction: "\u2061", approx: "\u2248", approxeq: "\u224A", Aring: "\xC5", aring: "\xE5", Ascr: "\u{1D49C}", ascr: "\u{1D4B6}", Assign: "\u2254", ast: "*", asymp: "\u2248", asympeq: "\u224D", Atilde: "\xC3", atilde: "\xE3", Auml: "\xC4", auml: "\xE4", awconint: "\u2233", awint: "\u2A11", backcong: "\u224C", backepsilon: "\u03F6", backprime: "\u2035", backsim: "\u223D", backsimeq: "\u22CD", Backslash: "\u2216", Barv: "\u2AE7", barvee: "\u22BD", barwed: "\u2305", Barwed: "\u2306", barwedge: "\u2305", bbrk: "\u23B5", bbrktbrk: "\u23B6", bcong: "\u224C", Bcy: "\u0411", bcy: "\u0431", bdquo: "\u201E", becaus: "\u2235", because: "\u2235", Because: "\u2235", bemptyv: "\u29B0", bepsi: "\u03F6", bernou: "\u212C", Bernoullis: "\u212C", Beta: "\u0392", beta: "\u03B2", beth: "\u2136", between: "\u226C", Bfr: "\u{1D505}", bfr: "\u{1D51F}", bigcap: "\u22C2", bigcirc: "\u25EF", bigcup: "\u22C3", bigodot: "\u2A00", bigoplus: "\u2A01", bigotimes: "\u2A02", bigsqcup: "\u2A06", bigstar: "\u2605", bigtriangledown: "\u25BD", bigtriangleup: "\u25B3", biguplus: "\u2A04", bigvee: "\u22C1", bigwedge: "\u22C0", bkarow: "\u290D", blacklozenge: "\u29EB", blacksquare: "\u25AA", blacktriangle: "\u25B4", blacktriangledown: "\u25BE", blacktriangleleft: "\u25C2", blacktriangleright: "\u25B8", blank: "\u2423", blk12: "\u2592", blk14: "\u2591", blk34: "\u2593", block: "\u2588", bne: "=\u20E5", bnequiv: "\u2261\u20E5", bNot: "\u2AED", bnot: "\u2310", Bopf: "\u{1D539}", bopf: "\u{1D553}", bot: "\u22A5", bottom: "\u22A5", bowtie: "\u22C8", boxbox: "\u29C9", boxdl: "\u2510", boxdL: "\u2555", boxDl: "\u2556", boxDL: "\u2557", boxdr: "\u250C", boxdR: "\u2552", boxDr: "\u2553", boxDR: "\u2554", boxh: "\u2500", boxH: "\u2550", boxhd: "\u252C", boxHd: "\u2564", boxhD: "\u2565", boxHD: "\u2566", boxhu: "\u2534", boxHu: "\u2567", boxhU: "\u2568", boxHU: "\u2569", boxminus: "\u229F", boxplus: "\u229E", boxtimes: "\u22A0", boxul: "\u2518", boxuL: "\u255B", boxUl: "\u255C", boxUL: "\u255D", boxur: "\u2514", boxuR: "\u2558", boxUr: "\u2559", boxUR: "\u255A", boxv: "\u2502", boxV: "\u2551", boxvh: "\u253C", boxvH: "\u256A", boxVh: "\u256B", boxVH: "\u256C", boxvl: "\u2524", boxvL: "\u2561", boxVl: "\u2562", boxVL: "\u2563", boxvr: "\u251C", boxvR: "\u255E", boxVr: "\u255F", boxVR: "\u2560", bprime: "\u2035", breve: "\u02D8", Breve: "\u02D8", brvbar: "\xA6", bscr: "\u{1D4B7}", Bscr: "\u212C", bsemi: "\u204F", bsim: "\u223D", bsime: "\u22CD", bsolb: "\u29C5", bsol: "\\", bsolhsub: "\u27C8", bull: "\u2022", bullet: "\u2022", bump: "\u224E", bumpE: "\u2AAE", bumpe: "\u224F", Bumpeq: "\u224E", bumpeq: "\u224F", Cacute: "\u0106", cacute: "\u0107", capand: "\u2A44", capbrcup: "\u2A49", capcap: "\u2A4B", cap: "\u2229", Cap: "\u22D2", capcup: "\u2A47", capdot: "\u2A40", CapitalDifferentialD: "\u2145", caps: "\u2229\uFE00", caret: "\u2041", caron: "\u02C7", Cayleys: "\u212D", ccaps: "\u2A4D", Ccaron: "\u010C", ccaron: "\u010D", Ccedil: "\xC7", ccedil: "\xE7", Ccirc: "\u0108", ccirc: "\u0109", Cconint: "\u2230", ccups: "\u2A4C", ccupssm: "\u2A50", Cdot: "\u010A", cdot: "\u010B", cedil: "\xB8", Cedilla: "\xB8", cemptyv: "\u29B2", cent: "\xA2", centerdot: "\xB7", CenterDot: "\xB7", cfr: "\u{1D520}", Cfr: "\u212D", CHcy: "\u0427", chcy: "\u0447", check: "\u2713", checkmark: "\u2713", Chi: "\u03A7", chi: "\u03C7", circ: "\u02C6", circeq: "\u2257", circlearrowleft: "\u21BA", circlearrowright: "\u21BB", circledast: "\u229B", circledcirc: "\u229A", circleddash: "\u229D", CircleDot: "\u2299", circledR: "\xAE", circledS: "\u24C8", CircleMinus: "\u2296", CirclePlus: "\u2295", CircleTimes: "\u2297", cir: "\u25CB", cirE: "\u29C3", cire: "\u2257", cirfnint: "\u2A10", cirmid: "\u2AEF", cirscir: "\u29C2", ClockwiseContourIntegral: "\u2232", CloseCurlyDoubleQuote: "\u201D", CloseCurlyQuote: "\u2019", clubs: "\u2663", clubsuit: "\u2663", colon: ":", Colon: "\u2237", Colone: "\u2A74", colone: "\u2254", coloneq: "\u2254", comma: ",", commat: "@", comp: "\u2201", compfn: "\u2218", complement: "\u2201", complexes: "\u2102", cong: "\u2245", congdot: "\u2A6D", Congruent: "\u2261", conint: "\u222E", Conint: "\u222F", ContourIntegral: "\u222E", copf: "\u{1D554}", Copf: "\u2102", coprod: "\u2210", Coproduct: "\u2210", copy: "\xA9", COPY: "\xA9", copysr: "\u2117", CounterClockwiseContourIntegral: "\u2233", crarr: "\u21B5", cross: "\u2717", Cross: "\u2A2F", Cscr: "\u{1D49E}", cscr: "\u{1D4B8}", csub: "\u2ACF", csube: "\u2AD1", csup: "\u2AD0", csupe: "\u2AD2", ctdot: "\u22EF", cudarrl: "\u2938", cudarrr: "\u2935", cuepr: "\u22DE", cuesc: "\u22DF", cularr: "\u21B6", cularrp: "\u293D", cupbrcap: "\u2A48", cupcap: "\u2A46", CupCap: "\u224D", cup: "\u222A", Cup: "\u22D3", cupcup: "\u2A4A", cupdot: "\u228D", cupor: "\u2A45", cups: "\u222A\uFE00", curarr: "\u21B7", curarrm: "\u293C", curlyeqprec: "\u22DE", curlyeqsucc: "\u22DF", curlyvee: "\u22CE", curlywedge: "\u22CF", curren: "\xA4", curvearrowleft: "\u21B6", curvearrowright: "\u21B7", cuvee: "\u22CE", cuwed: "\u22CF", cwconint: "\u2232", cwint: "\u2231", cylcty: "\u232D", dagger: "\u2020", Dagger: "\u2021", daleth: "\u2138", darr: "\u2193", Darr: "\u21A1", dArr: "\u21D3", dash: "\u2010", Dashv: "\u2AE4", dashv: "\u22A3", dbkarow: "\u290F", dblac: "\u02DD", Dcaron: "\u010E", dcaron: "\u010F", Dcy: "\u0414", dcy: "\u0434", ddagger: "\u2021", ddarr: "\u21CA", DD: "\u2145", dd: "\u2146", DDotrahd: "\u2911", ddotseq: "\u2A77", deg: "\xB0", Del: "\u2207", Delta: "\u0394", delta: "\u03B4", demptyv: "\u29B1", dfisht: "\u297F", Dfr: "\u{1D507}", dfr: "\u{1D521}", dHar: "\u2965", dharl: "\u21C3", dharr: "\u21C2", DiacriticalAcute: "\xB4", DiacriticalDot: "\u02D9", DiacriticalDoubleAcute: "\u02DD", DiacriticalGrave: "`", DiacriticalTilde: "\u02DC", diam: "\u22C4", diamond: "\u22C4", Diamond: "\u22C4", diamondsuit: "\u2666", diams: "\u2666", die: "\xA8", DifferentialD: "\u2146", digamma: "\u03DD", disin: "\u22F2", div: "\xF7", divide: "\xF7", divideontimes: "\u22C7", divonx: "\u22C7", DJcy: "\u0402", djcy: "\u0452", dlcorn: "\u231E", dlcrop: "\u230D", dollar: "$", Dopf: "\u{1D53B}", dopf: "\u{1D555}", Dot: "\xA8", dot: "\u02D9", DotDot: "\u20DC", doteq: "\u2250", doteqdot: "\u2251", DotEqual: "\u2250", dotminus: "\u2238", dotplus: "\u2214", dotsquare: "\u22A1", doublebarwedge: "\u2306", DoubleContourIntegral: "\u222F", DoubleDot: "\xA8", DoubleDownArrow: "\u21D3", DoubleLeftArrow: "\u21D0", DoubleLeftRightArrow: "\u21D4", DoubleLeftTee: "\u2AE4", DoubleLongLeftArrow: "\u27F8", DoubleLongLeftRightArrow: "\u27FA", DoubleLongRightArrow: "\u27F9", DoubleRightArrow: "\u21D2", DoubleRightTee: "\u22A8", DoubleUpArrow: "\u21D1", DoubleUpDownArrow: "\u21D5", DoubleVerticalBar: "\u2225", DownArrowBar: "\u2913", downarrow: "\u2193", DownArrow: "\u2193", Downarrow: "\u21D3", DownArrowUpArrow: "\u21F5", DownBreve: "\u0311", downdownarrows: "\u21CA", downharpoonleft: "\u21C3", downharpoonright: "\u21C2", DownLeftRightVector: "\u2950", DownLeftTeeVector: "\u295E", DownLeftVectorBar: "\u2956", DownLeftVector: "\u21BD", DownRightTeeVector: "\u295F", DownRightVectorBar: "\u2957", DownRightVector: "\u21C1", DownTeeArrow: "\u21A7", DownTee: "\u22A4", drbkarow: "\u2910", drcorn: "\u231F", drcrop: "\u230C", Dscr: "\u{1D49F}", dscr: "\u{1D4B9}", DScy: "\u0405", dscy: "\u0455", dsol: "\u29F6", Dstrok: "\u0110", dstrok: "\u0111", dtdot: "\u22F1", dtri: "\u25BF", dtrif: "\u25BE", duarr: "\u21F5", duhar: "\u296F", dwangle: "\u29A6", DZcy: "\u040F", dzcy: "\u045F", dzigrarr: "\u27FF", Eacute: "\xC9", eacute: "\xE9", easter: "\u2A6E", Ecaron: "\u011A", ecaron: "\u011B", Ecirc: "\xCA", ecirc: "\xEA", ecir: "\u2256", ecolon: "\u2255", Ecy: "\u042D", ecy: "\u044D", eDDot: "\u2A77", Edot: "\u0116", edot: "\u0117", eDot: "\u2251", ee: "\u2147", efDot: "\u2252", Efr: "\u{1D508}", efr: "\u{1D522}", eg: "\u2A9A", Egrave: "\xC8", egrave: "\xE8", egs: "\u2A96", egsdot: "\u2A98", el: "\u2A99", Element: "\u2208", elinters: "\u23E7", ell: "\u2113", els: "\u2A95", elsdot: "\u2A97", Emacr: "\u0112", emacr: "\u0113", empty: "\u2205", emptyset: "\u2205", EmptySmallSquare: "\u25FB", emptyv: "\u2205", EmptyVerySmallSquare: "\u25AB", emsp13: "\u2004", emsp14: "\u2005", emsp: "\u2003", ENG: "\u014A", eng: "\u014B", ensp: "\u2002", Eogon: "\u0118", eogon: "\u0119", Eopf: "\u{1D53C}", eopf: "\u{1D556}", epar: "\u22D5", eparsl: "\u29E3", eplus: "\u2A71", epsi: "\u03B5", Epsilon: "\u0395", epsilon: "\u03B5", epsiv: "\u03F5", eqcirc: "\u2256", eqcolon: "\u2255", eqsim: "\u2242", eqslantgtr: "\u2A96", eqslantless: "\u2A95", Equal: "\u2A75", equals: "=", EqualTilde: "\u2242", equest: "\u225F", Equilibrium: "\u21CC", equiv: "\u2261", equivDD: "\u2A78", eqvparsl: "\u29E5", erarr: "\u2971", erDot: "\u2253", escr: "\u212F", Escr: "\u2130", esdot: "\u2250", Esim: "\u2A73", esim: "\u2242", Eta: "\u0397", eta: "\u03B7", ETH: "\xD0", eth: "\xF0", Euml: "\xCB", euml: "\xEB", euro: "\u20AC", excl: "!", exist: "\u2203", Exists: "\u2203", expectation: "\u2130", exponentiale: "\u2147", ExponentialE: "\u2147", fallingdotseq: "\u2252", Fcy: "\u0424", fcy: "\u0444", female: "\u2640", ffilig: "\uFB03", fflig: "\uFB00", ffllig: "\uFB04", Ffr: "\u{1D509}", ffr: "\u{1D523}", filig: "\uFB01", FilledSmallSquare: "\u25FC", FilledVerySmallSquare: "\u25AA", fjlig: "fj", flat: "\u266D", fllig: "\uFB02", fltns: "\u25B1", fnof: "\u0192", Fopf: "\u{1D53D}", fopf: "\u{1D557}", forall: "\u2200", ForAll: "\u2200", fork: "\u22D4", forkv: "\u2AD9", Fouriertrf: "\u2131", fpartint: "\u2A0D", frac12: "\xBD", frac13: "\u2153", frac14: "\xBC", frac15: "\u2155", frac16: "\u2159", frac18: "\u215B", frac23: "\u2154", frac25: "\u2156", frac34: "\xBE", frac35: "\u2157", frac38: "\u215C", frac45: "\u2158", frac56: "\u215A", frac58: "\u215D", frac78: "\u215E", frasl: "\u2044", frown: "\u2322", fscr: "\u{1D4BB}", Fscr: "\u2131", gacute: "\u01F5", Gamma: "\u0393", gamma: "\u03B3", Gammad: "\u03DC", gammad: "\u03DD", gap: "\u2A86", Gbreve: "\u011E", gbreve: "\u011F", Gcedil: "\u0122", Gcirc: "\u011C", gcirc: "\u011D", Gcy: "\u0413", gcy: "\u0433", Gdot: "\u0120", gdot: "\u0121", ge: "\u2265", gE: "\u2267", gEl: "\u2A8C", gel: "\u22DB", geq: "\u2265", geqq: "\u2267", geqslant: "\u2A7E", gescc: "\u2AA9", ges: "\u2A7E", gesdot: "\u2A80", gesdoto: "\u2A82", gesdotol: "\u2A84", gesl: "\u22DB\uFE00", gesles: "\u2A94", Gfr: "\u{1D50A}", gfr: "\u{1D524}", gg: "\u226B", Gg: "\u22D9", ggg: "\u22D9", gimel: "\u2137", GJcy: "\u0403", gjcy: "\u0453", gla: "\u2AA5", gl: "\u2277", glE: "\u2A92", glj: "\u2AA4", gnap: "\u2A8A", gnapprox: "\u2A8A", gne: "\u2A88", gnE: "\u2269", gneq: "\u2A88", gneqq: "\u2269", gnsim: "\u22E7", Gopf: "\u{1D53E}", gopf: "\u{1D558}", grave: "`", GreaterEqual: "\u2265", GreaterEqualLess: "\u22DB", GreaterFullEqual: "\u2267", GreaterGreater: "\u2AA2", GreaterLess: "\u2277", GreaterSlantEqual: "\u2A7E", GreaterTilde: "\u2273", Gscr: "\u{1D4A2}", gscr: "\u210A", gsim: "\u2273", gsime: "\u2A8E", gsiml: "\u2A90", gtcc: "\u2AA7", gtcir: "\u2A7A", gt: ">", GT: ">", Gt: "\u226B", gtdot: "\u22D7", gtlPar: "\u2995", gtquest: "\u2A7C", gtrapprox: "\u2A86", gtrarr: "\u2978", gtrdot: "\u22D7", gtreqless: "\u22DB", gtreqqless: "\u2A8C", gtrless: "\u2277", gtrsim: "\u2273", gvertneqq: "\u2269\uFE00", gvnE: "\u2269\uFE00", Hacek: "\u02C7", hairsp: "\u200A", half: "\xBD", hamilt: "\u210B", HARDcy: "\u042A", hardcy: "\u044A", harrcir: "\u2948", harr: "\u2194", hArr: "\u21D4", harrw: "\u21AD", Hat: "^", hbar: "\u210F", Hcirc: "\u0124", hcirc: "\u0125", hearts: "\u2665", heartsuit: "\u2665", hellip: "\u2026", hercon: "\u22B9", hfr: "\u{1D525}", Hfr: "\u210C", HilbertSpace: "\u210B", hksearow: "\u2925", hkswarow: "\u2926", hoarr: "\u21FF", homtht: "\u223B", hookleftarrow: "\u21A9", hookrightarrow: "\u21AA", hopf: "\u{1D559}", Hopf: "\u210D", horbar: "\u2015", HorizontalLine: "\u2500", hscr: "\u{1D4BD}", Hscr: "\u210B", hslash: "\u210F", Hstrok: "\u0126", hstrok: "\u0127", HumpDownHump: "\u224E", HumpEqual: "\u224F", hybull: "\u2043", hyphen: "\u2010", Iacute: "\xCD", iacute: "\xED", ic: "\u2063", Icirc: "\xCE", icirc: "\xEE", Icy: "\u0418", icy: "\u0438", Idot: "\u0130", IEcy: "\u0415", iecy: "\u0435", iexcl: "\xA1", iff: "\u21D4", ifr: "\u{1D526}", Ifr: "\u2111", Igrave: "\xCC", igrave: "\xEC", ii: "\u2148", iiiint: "\u2A0C", iiint: "\u222D", iinfin: "\u29DC", iiota: "\u2129", IJlig: "\u0132", ijlig: "\u0133", Imacr: "\u012A", imacr: "\u012B", image: "\u2111", ImaginaryI: "\u2148", imagline: "\u2110", imagpart: "\u2111", imath: "\u0131", Im: "\u2111", imof: "\u22B7", imped: "\u01B5", Implies: "\u21D2", incare: "\u2105", in: "\u2208", infin: "\u221E", infintie: "\u29DD", inodot: "\u0131", intcal: "\u22BA", int: "\u222B", Int: "\u222C", integers: "\u2124", Integral: "\u222B", intercal: "\u22BA", Intersection: "\u22C2", intlarhk: "\u2A17", intprod: "\u2A3C", InvisibleComma: "\u2063", InvisibleTimes: "\u2062", IOcy: "\u0401", iocy: "\u0451", Iogon: "\u012E", iogon: "\u012F", Iopf: "\u{1D540}", iopf: "\u{1D55A}", Iota: "\u0399", iota: "\u03B9", iprod: "\u2A3C", iquest: "\xBF", iscr: "\u{1D4BE}", Iscr: "\u2110", isin: "\u2208", isindot: "\u22F5", isinE: "\u22F9", isins: "\u22F4", isinsv: "\u22F3", isinv: "\u2208", it: "\u2062", Itilde: "\u0128", itilde: "\u0129", Iukcy: "\u0406", iukcy: "\u0456", Iuml: "\xCF", iuml: "\xEF", Jcirc: "\u0134", jcirc: "\u0135", Jcy: "\u0419", jcy: "\u0439", Jfr: "\u{1D50D}", jfr: "\u{1D527}", jmath: "\u0237", Jopf: "\u{1D541}", jopf: "\u{1D55B}", Jscr: "\u{1D4A5}", jscr: "\u{1D4BF}", Jsercy: "\u0408", jsercy: "\u0458", Jukcy: "\u0404", jukcy: "\u0454", Kappa: "\u039A", kappa: "\u03BA", kappav: "\u03F0", Kcedil: "\u0136", kcedil: "\u0137", Kcy: "\u041A", kcy: "\u043A", Kfr: "\u{1D50E}", kfr: "\u{1D528}", kgreen: "\u0138", KHcy: "\u0425", khcy: "\u0445", KJcy: "\u040C", kjcy: "\u045C", Kopf: "\u{1D542}", kopf: "\u{1D55C}", Kscr: "\u{1D4A6}", kscr: "\u{1D4C0}", lAarr: "\u21DA", Lacute: "\u0139", lacute: "\u013A", laemptyv: "\u29B4", lagran: "\u2112", Lambda: "\u039B", lambda: "\u03BB", lang: "\u27E8", Lang: "\u27EA", langd: "\u2991", langle: "\u27E8", lap: "\u2A85", Laplacetrf: "\u2112", laquo: "\xAB", larrb: "\u21E4", larrbfs: "\u291F", larr: "\u2190", Larr: "\u219E", lArr: "\u21D0", larrfs: "\u291D", larrhk: "\u21A9", larrlp: "\u21AB", larrpl: "\u2939", larrsim: "\u2973", larrtl: "\u21A2", latail: "\u2919", lAtail: "\u291B", lat: "\u2AAB", late: "\u2AAD", lates: "\u2AAD\uFE00", lbarr: "\u290C", lBarr: "\u290E", lbbrk: "\u2772", lbrace: "{", lbrack: "[", lbrke: "\u298B", lbrksld: "\u298F", lbrkslu: "\u298D", Lcaron: "\u013D", lcaron: "\u013E", Lcedil: "\u013B", lcedil: "\u013C", lceil: "\u2308", lcub: "{", Lcy: "\u041B", lcy: "\u043B", ldca: "\u2936", ldquo: "\u201C", ldquor: "\u201E", ldrdhar: "\u2967", ldrushar: "\u294B", ldsh: "\u21B2", le: "\u2264", lE: "\u2266", LeftAngleBracket: "\u27E8", LeftArrowBar: "\u21E4", leftarrow: "\u2190", LeftArrow: "\u2190", Leftarrow: "\u21D0", LeftArrowRightArrow: "\u21C6", leftarrowtail: "\u21A2", LeftCeiling: "\u2308", LeftDoubleBracket: "\u27E6", LeftDownTeeVector: "\u2961", LeftDownVectorBar: "\u2959", LeftDownVector: "\u21C3", LeftFloor: "\u230A", leftharpoondown: "\u21BD", leftharpoonup: "\u21BC", leftleftarrows: "\u21C7", leftrightarrow: "\u2194", LeftRightArrow: "\u2194", Leftrightarrow: "\u21D4", leftrightarrows: "\u21C6", leftrightharpoons: "\u21CB", leftrightsquigarrow: "\u21AD", LeftRightVector: "\u294E", LeftTeeArrow: "\u21A4", LeftTee: "\u22A3", LeftTeeVector: "\u295A", leftthreetimes: "\u22CB", LeftTriangleBar: "\u29CF", LeftTriangle: "\u22B2", LeftTriangleEqual: "\u22B4", LeftUpDownVector: "\u2951", LeftUpTeeVector: "\u2960", LeftUpVectorBar: "\u2958", LeftUpVector: "\u21BF", LeftVectorBar: "\u2952", LeftVector: "\u21BC", lEg: "\u2A8B", leg: "\u22DA", leq: "\u2264", leqq: "\u2266", leqslant: "\u2A7D", lescc: "\u2AA8", les: "\u2A7D", lesdot: "\u2A7F", lesdoto: "\u2A81", lesdotor: "\u2A83", lesg: "\u22DA\uFE00", lesges: "\u2A93", lessapprox: "\u2A85", lessdot: "\u22D6", lesseqgtr: "\u22DA", lesseqqgtr: "\u2A8B", LessEqualGreater: "\u22DA", LessFullEqual: "\u2266", LessGreater: "\u2276", lessgtr: "\u2276", LessLess: "\u2AA1", lesssim: "\u2272", LessSlantEqual: "\u2A7D", LessTilde: "\u2272", lfisht: "\u297C", lfloor: "\u230A", Lfr: "\u{1D50F}", lfr: "\u{1D529}", lg: "\u2276", lgE: "\u2A91", lHar: "\u2962", lhard: "\u21BD", lharu: "\u21BC", lharul: "\u296A", lhblk: "\u2584", LJcy: "\u0409", ljcy: "\u0459", llarr: "\u21C7", ll: "\u226A", Ll: "\u22D8", llcorner: "\u231E", Lleftarrow: "\u21DA", llhard: "\u296B", lltri: "\u25FA", Lmidot: "\u013F", lmidot: "\u0140", lmoustache: "\u23B0", lmoust: "\u23B0", lnap: "\u2A89", lnapprox: "\u2A89", lne: "\u2A87", lnE: "\u2268", lneq: "\u2A87", lneqq: "\u2268", lnsim: "\u22E6", loang: "\u27EC", loarr: "\u21FD", lobrk: "\u27E6", longleftarrow: "\u27F5", LongLeftArrow: "\u27F5", Longleftarrow: "\u27F8", longleftrightarrow: "\u27F7", LongLeftRightArrow: "\u27F7", Longleftrightarrow: "\u27FA", longmapsto: "\u27FC", longrightarrow: "\u27F6", LongRightArrow: "\u27F6", Longrightarrow: "\u27F9", looparrowleft: "\u21AB", looparrowright: "\u21AC", lopar: "\u2985", Lopf: "\u{1D543}", lopf: "\u{1D55D}", loplus: "\u2A2D", lotimes: "\u2A34", lowast: "\u2217", lowbar: "_", LowerLeftArrow: "\u2199", LowerRightArrow: "\u2198", loz: "\u25CA", lozenge: "\u25CA", lozf: "\u29EB", lpar: "(", lparlt: "\u2993", lrarr: "\u21C6", lrcorner: "\u231F", lrhar: "\u21CB", lrhard: "\u296D", lrm: "\u200E", lrtri: "\u22BF", lsaquo: "\u2039", lscr: "\u{1D4C1}", Lscr: "\u2112", lsh: "\u21B0", Lsh: "\u21B0", lsim: "\u2272", lsime: "\u2A8D", lsimg: "\u2A8F", lsqb: "[", lsquo: "\u2018", lsquor: "\u201A", Lstrok: "\u0141", lstrok: "\u0142", ltcc: "\u2AA6", ltcir: "\u2A79", lt: "<", LT: "<", Lt: "\u226A", ltdot: "\u22D6", lthree: "\u22CB", ltimes: "\u22C9", ltlarr: "\u2976", ltquest: "\u2A7B", ltri: "\u25C3", ltrie: "\u22B4", ltrif: "\u25C2", ltrPar: "\u2996", lurdshar: "\u294A", luruhar: "\u2966", lvertneqq: "\u2268\uFE00", lvnE: "\u2268\uFE00", macr: "\xAF", male: "\u2642", malt: "\u2720", maltese: "\u2720", Map: "\u2905", map: "\u21A6", mapsto: "\u21A6", mapstodown: "\u21A7", mapstoleft: "\u21A4", mapstoup: "\u21A5", marker: "\u25AE", mcomma: "\u2A29", Mcy: "\u041C", mcy: "\u043C", mdash: "\u2014", mDDot: "\u223A", measuredangle: "\u2221", MediumSpace: "\u205F", Mellintrf: "\u2133", Mfr: "\u{1D510}", mfr: "\u{1D52A}", mho: "\u2127", micro: "\xB5", midast: "*", midcir: "\u2AF0", mid: "\u2223", middot: "\xB7", minusb: "\u229F", minus: "\u2212", minusd: "\u2238", minusdu: "\u2A2A", MinusPlus: "\u2213", mlcp: "\u2ADB", mldr: "\u2026", mnplus: "\u2213", models: "\u22A7", Mopf: "\u{1D544}", mopf: "\u{1D55E}", mp: "\u2213", mscr: "\u{1D4C2}", Mscr: "\u2133", mstpos: "\u223E", Mu: "\u039C", mu: "\u03BC", multimap: "\u22B8", mumap: "\u22B8", nabla: "\u2207", Nacute: "\u0143", nacute: "\u0144", nang: "\u2220\u20D2", nap: "\u2249", napE: "\u2A70\u0338", napid: "\u224B\u0338", napos: "\u0149", napprox: "\u2249", natural: "\u266E", naturals: "\u2115", natur: "\u266E", nbsp: "\xA0", nbump: "\u224E\u0338", nbumpe: "\u224F\u0338", ncap: "\u2A43", Ncaron: "\u0147", ncaron: "\u0148", Ncedil: "\u0145", ncedil: "\u0146", ncong: "\u2247", ncongdot: "\u2A6D\u0338", ncup: "\u2A42", Ncy: "\u041D", ncy: "\u043D", ndash: "\u2013", nearhk: "\u2924", nearr: "\u2197", neArr: "\u21D7", nearrow: "\u2197", ne: "\u2260", nedot: "\u2250\u0338", NegativeMediumSpace: "\u200B", NegativeThickSpace: "\u200B", NegativeThinSpace: "\u200B", NegativeVeryThinSpace: "\u200B", nequiv: "\u2262", nesear: "\u2928", nesim: "\u2242\u0338", NestedGreaterGreater: "\u226B", NestedLessLess: "\u226A", NewLine: "\n", nexist: "\u2204", nexists: "\u2204", Nfr: "\u{1D511}", nfr: "\u{1D52B}", ngE: "\u2267\u0338", nge: "\u2271", ngeq: "\u2271", ngeqq: "\u2267\u0338", ngeqslant: "\u2A7E\u0338", nges: "\u2A7E\u0338", nGg: "\u22D9\u0338", ngsim: "\u2275", nGt: "\u226B\u20D2", ngt: "\u226F", ngtr: "\u226F", nGtv: "\u226B\u0338", nharr: "\u21AE", nhArr: "\u21CE", nhpar: "\u2AF2", ni: "\u220B", nis: "\u22FC", nisd: "\u22FA", niv: "\u220B", NJcy: "\u040A", njcy: "\u045A", nlarr: "\u219A", nlArr: "\u21CD", nldr: "\u2025", nlE: "\u2266\u0338", nle: "\u2270", nleftarrow: "\u219A", nLeftarrow: "\u21CD", nleftrightarrow: "\u21AE", nLeftrightarrow: "\u21CE", nleq: "\u2270", nleqq: "\u2266\u0338", nleqslant: "\u2A7D\u0338", nles: "\u2A7D\u0338", nless: "\u226E", nLl: "\u22D8\u0338", nlsim: "\u2274", nLt: "\u226A\u20D2", nlt: "\u226E", nltri: "\u22EA", nltrie: "\u22EC", nLtv: "\u226A\u0338", nmid: "\u2224", NoBreak: "\u2060", NonBreakingSpace: "\xA0", nopf: "\u{1D55F}", Nopf: "\u2115", Not: "\u2AEC", not: "\xAC", NotCongruent: "\u2262", NotCupCap: "\u226D", NotDoubleVerticalBar: "\u2226", NotElement: "\u2209", NotEqual: "\u2260", NotEqualTilde: "\u2242\u0338", NotExists: "\u2204", NotGreater: "\u226F", NotGreaterEqual: "\u2271", NotGreaterFullEqual: "\u2267\u0338", NotGreaterGreater: "\u226B\u0338", NotGreaterLess: "\u2279", NotGreaterSlantEqual: "\u2A7E\u0338", NotGreaterTilde: "\u2275", NotHumpDownHump: "\u224E\u0338", NotHumpEqual: "\u224F\u0338", notin: "\u2209", notindot: "\u22F5\u0338", notinE: "\u22F9\u0338", notinva: "\u2209", notinvb: "\u22F7", notinvc: "\u22F6", NotLeftTriangleBar: "\u29CF\u0338", NotLeftTriangle: "\u22EA", NotLeftTriangleEqual: "\u22EC", NotLess: "\u226E", NotLessEqual: "\u2270", NotLessGreater: "\u2278", NotLessLess: "\u226A\u0338", NotLessSlantEqual: "\u2A7D\u0338", NotLessTilde: "\u2274", NotNestedGreaterGreater: "\u2AA2\u0338", NotNestedLessLess: "\u2AA1\u0338", notni: "\u220C", notniva: "\u220C", notnivb: "\u22FE", notnivc: "\u22FD", NotPrecedes: "\u2280", NotPrecedesEqual: "\u2AAF\u0338", NotPrecedesSlantEqual: "\u22E0", NotReverseElement: "\u220C", NotRightTriangleBar: "\u29D0\u0338", NotRightTriangle: "\u22EB", NotRightTriangleEqual: "\u22ED", NotSquareSubset: "\u228F\u0338", NotSquareSubsetEqual: "\u22E2", NotSquareSuperset: "\u2290\u0338", NotSquareSupersetEqual: "\u22E3", NotSubset: "\u2282\u20D2", NotSubsetEqual: "\u2288", NotSucceeds: "\u2281", NotSucceedsEqual: "\u2AB0\u0338", NotSucceedsSlantEqual: "\u22E1", NotSucceedsTilde: "\u227F\u0338", NotSuperset: "\u2283\u20D2", NotSupersetEqual: "\u2289", NotTilde: "\u2241", NotTildeEqual: "\u2244", NotTildeFullEqual: "\u2247", NotTildeTilde: "\u2249", NotVerticalBar: "\u2224", nparallel: "\u2226", npar: "\u2226", nparsl: "\u2AFD\u20E5", npart: "\u2202\u0338", npolint: "\u2A14", npr: "\u2280", nprcue: "\u22E0", nprec: "\u2280", npreceq: "\u2AAF\u0338", npre: "\u2AAF\u0338", nrarrc: "\u2933\u0338", nrarr: "\u219B", nrArr: "\u21CF", nrarrw: "\u219D\u0338", nrightarrow: "\u219B", nRightarrow: "\u21CF", nrtri: "\u22EB", nrtrie: "\u22ED", nsc: "\u2281", nsccue: "\u22E1", nsce: "\u2AB0\u0338", Nscr: "\u{1D4A9}", nscr: "\u{1D4C3}", nshortmid: "\u2224", nshortparallel: "\u2226", nsim: "\u2241", nsime: "\u2244", nsimeq: "\u2244", nsmid: "\u2224", nspar: "\u2226", nsqsube: "\u22E2", nsqsupe: "\u22E3", nsub: "\u2284", nsubE: "\u2AC5\u0338", nsube: "\u2288", nsubset: "\u2282\u20D2", nsubseteq: "\u2288", nsubseteqq: "\u2AC5\u0338", nsucc: "\u2281", nsucceq: "\u2AB0\u0338", nsup: "\u2285", nsupE: "\u2AC6\u0338", nsupe: "\u2289", nsupset: "\u2283\u20D2", nsupseteq: "\u2289", nsupseteqq: "\u2AC6\u0338", ntgl: "\u2279", Ntilde: "\xD1", ntilde: "\xF1", ntlg: "\u2278", ntriangleleft: "\u22EA", ntrianglelefteq: "\u22EC", ntriangleright: "\u22EB", ntrianglerighteq: "\u22ED", Nu: "\u039D", nu: "\u03BD", num: "#", numero: "\u2116", numsp: "\u2007", nvap: "\u224D\u20D2", nvdash: "\u22AC", nvDash: "\u22AD", nVdash: "\u22AE", nVDash: "\u22AF", nvge: "\u2265\u20D2", nvgt: ">\u20D2", nvHarr: "\u2904", nvinfin: "\u29DE", nvlArr: "\u2902", nvle: "\u2264\u20D2", nvlt: "<\u20D2", nvltrie: "\u22B4\u20D2", nvrArr: "\u2903", nvrtrie: "\u22B5\u20D2", nvsim: "\u223C\u20D2", nwarhk: "\u2923", nwarr: "\u2196", nwArr: "\u21D6", nwarrow: "\u2196", nwnear: "\u2927", Oacute: "\xD3", oacute: "\xF3", oast: "\u229B", Ocirc: "\xD4", ocirc: "\xF4", ocir: "\u229A", Ocy: "\u041E", ocy: "\u043E", odash: "\u229D", Odblac: "\u0150", odblac: "\u0151", odiv: "\u2A38", odot: "\u2299", odsold: "\u29BC", OElig: "\u0152", oelig: "\u0153", ofcir: "\u29BF", Ofr: "\u{1D512}", ofr: "\u{1D52C}", ogon: "\u02DB", Ograve: "\xD2", ograve: "\xF2", ogt: "\u29C1", ohbar: "\u29B5", ohm: "\u03A9", oint: "\u222E", olarr: "\u21BA", olcir: "\u29BE", olcross: "\u29BB", oline: "\u203E", olt: "\u29C0", Omacr: "\u014C", omacr: "\u014D", Omega: "\u03A9", omega: "\u03C9", Omicron: "\u039F", omicron: "\u03BF", omid: "\u29B6", ominus: "\u2296", Oopf: "\u{1D546}", oopf: "\u{1D560}", opar: "\u29B7", OpenCurlyDoubleQuote: "\u201C", OpenCurlyQuote: "\u2018", operp: "\u29B9", oplus: "\u2295", orarr: "\u21BB", Or: "\u2A54", or: "\u2228", ord: "\u2A5D", order: "\u2134", orderof: "\u2134", ordf: "\xAA", ordm: "\xBA", origof: "\u22B6", oror: "\u2A56", orslope: "\u2A57", orv: "\u2A5B", oS: "\u24C8", Oscr: "\u{1D4AA}", oscr: "\u2134", Oslash: "\xD8", oslash: "\xF8", osol: "\u2298", Otilde: "\xD5", otilde: "\xF5", otimesas: "\u2A36", Otimes: "\u2A37", otimes: "\u2297", Ouml: "\xD6", ouml: "\xF6", ovbar: "\u233D", OverBar: "\u203E", OverBrace: "\u23DE", OverBracket: "\u23B4", OverParenthesis: "\u23DC", para: "\xB6", parallel: "\u2225", par: "\u2225", parsim: "\u2AF3", parsl: "\u2AFD", part: "\u2202", PartialD: "\u2202", Pcy: "\u041F", pcy: "\u043F", percnt: "%", period: ".", permil: "\u2030", perp: "\u22A5", pertenk: "\u2031", Pfr: "\u{1D513}", pfr: "\u{1D52D}", Phi: "\u03A6", phi: "\u03C6", phiv: "\u03D5", phmmat: "\u2133", phone: "\u260E", Pi: "\u03A0", pi: "\u03C0", pitchfork: "\u22D4", piv: "\u03D6", planck: "\u210F", planckh: "\u210E", plankv: "\u210F", plusacir: "\u2A23", plusb: "\u229E", pluscir: "\u2A22", plus: "+", plusdo: "\u2214", plusdu: "\u2A25", pluse: "\u2A72", PlusMinus: "\xB1", plusmn: "\xB1", plussim: "\u2A26", plustwo: "\u2A27", pm: "\xB1", Poincareplane: "\u210C", pointint: "\u2A15", popf: "\u{1D561}", Popf: "\u2119", pound: "\xA3", prap: "\u2AB7", Pr: "\u2ABB", pr: "\u227A", prcue: "\u227C", precapprox: "\u2AB7", prec: "\u227A", preccurlyeq: "\u227C", Precedes: "\u227A", PrecedesEqual: "\u2AAF", PrecedesSlantEqual: "\u227C", PrecedesTilde: "\u227E", preceq: "\u2AAF", precnapprox: "\u2AB9", precneqq: "\u2AB5", precnsim: "\u22E8", pre: "\u2AAF", prE: "\u2AB3", precsim: "\u227E", prime: "\u2032", Prime: "\u2033", primes: "\u2119", prnap: "\u2AB9", prnE: "\u2AB5", prnsim: "\u22E8", prod: "\u220F", Product: "\u220F", profalar: "\u232E", profline: "\u2312", profsurf: "\u2313", prop: "\u221D", Proportional: "\u221D", Proportion: "\u2237", propto: "\u221D", prsim: "\u227E", prurel: "\u22B0", Pscr: "\u{1D4AB}", pscr: "\u{1D4C5}", Psi: "\u03A8", psi: "\u03C8", puncsp: "\u2008", Qfr: "\u{1D514}", qfr: "\u{1D52E}", qint: "\u2A0C", qopf: "\u{1D562}", Qopf: "\u211A", qprime: "\u2057", Qscr: "\u{1D4AC}", qscr: "\u{1D4C6}", quaternions: "\u210D", quatint: "\u2A16", quest: "?", questeq: "\u225F", quot: '"', QUOT: '"', rAarr: "\u21DB", race: "\u223D\u0331", Racute: "\u0154", racute: "\u0155", radic: "\u221A", raemptyv: "\u29B3", rang: "\u27E9", Rang: "\u27EB", rangd: "\u2992", range: "\u29A5", rangle: "\u27E9", raquo: "\xBB", rarrap: "\u2975", rarrb: "\u21E5", rarrbfs: "\u2920", rarrc: "\u2933", rarr: "\u2192", Rarr: "\u21A0", rArr: "\u21D2", rarrfs: "\u291E", rarrhk: "\u21AA", rarrlp: "\u21AC", rarrpl: "\u2945", rarrsim: "\u2974", Rarrtl: "\u2916", rarrtl: "\u21A3", rarrw: "\u219D", ratail: "\u291A", rAtail: "\u291C", ratio: "\u2236", rationals: "\u211A", rbarr: "\u290D", rBarr: "\u290F", RBarr: "\u2910", rbbrk: "\u2773", rbrace: "}", rbrack: "]", rbrke: "\u298C", rbrksld: "\u298E", rbrkslu: "\u2990", Rcaron: "\u0158", rcaron: "\u0159", Rcedil: "\u0156", rcedil: "\u0157", rceil: "\u2309", rcub: "}", Rcy: "\u0420", rcy: "\u0440", rdca: "\u2937", rdldhar: "\u2969", rdquo: "\u201D", rdquor: "\u201D", rdsh: "\u21B3", real: "\u211C", realine: "\u211B", realpart: "\u211C", reals: "\u211D", Re: "\u211C", rect: "\u25AD", reg: "\xAE", REG: "\xAE", ReverseElement: "\u220B", ReverseEquilibrium: "\u21CB", ReverseUpEquilibrium: "\u296F", rfisht: "\u297D", rfloor: "\u230B", rfr: "\u{1D52F}", Rfr: "\u211C", rHar: "\u2964", rhard: "\u21C1", rharu: "\u21C0", rharul: "\u296C", Rho: "\u03A1", rho: "\u03C1", rhov: "\u03F1", RightAngleBracket: "\u27E9", RightArrowBar: "\u21E5", rightarrow: "\u2192", RightArrow: "\u2192", Rightarrow: "\u21D2", RightArrowLeftArrow: "\u21C4", rightarrowtail: "\u21A3", RightCeiling: "\u2309", RightDoubleBracket: "\u27E7", RightDownTeeVector: "\u295D", RightDownVectorBar: "\u2955", RightDownVector: "\u21C2", RightFloor: "\u230B", rightharpoondown: "\u21C1", rightharpoonup: "\u21C0", rightleftarrows: "\u21C4", rightleftharpoons: "\u21CC", rightrightarrows: "\u21C9", rightsquigarrow: "\u219D", RightTeeArrow: "\u21A6", RightTee: "\u22A2", RightTeeVector: "\u295B", rightthreetimes: "\u22CC", RightTriangleBar: "\u29D0", RightTriangle: "\u22B3", RightTriangleEqual: "\u22B5", RightUpDownVector: "\u294F", RightUpTeeVector: "\u295C", RightUpVectorBar: "\u2954", RightUpVector: "\u21BE", RightVectorBar: "\u2953", RightVector: "\u21C0", ring: "\u02DA", risingdotseq: "\u2253", rlarr: "\u21C4", rlhar: "\u21CC", rlm: "\u200F", rmoustache: "\u23B1", rmoust: "\u23B1", rnmid: "\u2AEE", roang: "\u27ED", roarr: "\u21FE", robrk: "\u27E7", ropar: "\u2986", ropf: "\u{1D563}", Ropf: "\u211D", roplus: "\u2A2E", rotimes: "\u2A35", RoundImplies: "\u2970", rpar: ")", rpargt: "\u2994", rppolint: "\u2A12", rrarr: "\u21C9", Rrightarrow: "\u21DB", rsaquo: "\u203A", rscr: "\u{1D4C7}", Rscr: "\u211B", rsh: "\u21B1", Rsh: "\u21B1", rsqb: "]", rsquo: "\u2019", rsquor: "\u2019", rthree: "\u22CC", rtimes: "\u22CA", rtri: "\u25B9", rtrie: "\u22B5", rtrif: "\u25B8", rtriltri: "\u29CE", RuleDelayed: "\u29F4", ruluhar: "\u2968", rx: "\u211E", Sacute: "\u015A", sacute: "\u015B", sbquo: "\u201A", scap: "\u2AB8", Scaron: "\u0160", scaron: "\u0161", Sc: "\u2ABC", sc: "\u227B", sccue: "\u227D", sce: "\u2AB0", scE: "\u2AB4", Scedil: "\u015E", scedil: "\u015F", Scirc: "\u015C", scirc: "\u015D", scnap: "\u2ABA", scnE: "\u2AB6", scnsim: "\u22E9", scpolint: "\u2A13", scsim: "\u227F", Scy: "\u0421", scy: "\u0441", sdotb: "\u22A1", sdot: "\u22C5", sdote: "\u2A66", searhk: "\u2925", searr: "\u2198", seArr: "\u21D8", searrow: "\u2198", sect: "\xA7", semi: ";", seswar: "\u2929", setminus: "\u2216", setmn: "\u2216", sext: "\u2736", Sfr: "\u{1D516}", sfr: "\u{1D530}", sfrown: "\u2322", sharp: "\u266F", SHCHcy: "\u0429", shchcy: "\u0449", SHcy: "\u0428", shcy: "\u0448", ShortDownArrow: "\u2193", ShortLeftArrow: "\u2190", shortmid: "\u2223", shortparallel: "\u2225", ShortRightArrow: "\u2192", ShortUpArrow: "\u2191", shy: "\xAD", Sigma: "\u03A3", sigma: "\u03C3", sigmaf: "\u03C2", sigmav: "\u03C2", sim: "\u223C", simdot: "\u2A6A", sime: "\u2243", simeq: "\u2243", simg: "\u2A9E", simgE: "\u2AA0", siml: "\u2A9D", simlE: "\u2A9F", simne: "\u2246", simplus: "\u2A24", simrarr: "\u2972", slarr: "\u2190", SmallCircle: "\u2218", smallsetminus: "\u2216", smashp: "\u2A33", smeparsl: "\u29E4", smid: "\u2223", smile: "\u2323", smt: "\u2AAA", smte: "\u2AAC", smtes: "\u2AAC\uFE00", SOFTcy: "\u042C", softcy: "\u044C", solbar: "\u233F", solb: "\u29C4", sol: "/", Sopf: "\u{1D54A}", sopf: "\u{1D564}", spades: "\u2660", spadesuit: "\u2660", spar: "\u2225", sqcap: "\u2293", sqcaps: "\u2293\uFE00", sqcup: "\u2294", sqcups: "\u2294\uFE00", Sqrt: "\u221A", sqsub: "\u228F", sqsube: "\u2291", sqsubset: "\u228F", sqsubseteq: "\u2291", sqsup: "\u2290", sqsupe: "\u2292", sqsupset: "\u2290", sqsupseteq: "\u2292", square: "\u25A1", Square: "\u25A1", SquareIntersection: "\u2293", SquareSubset: "\u228F", SquareSubsetEqual: "\u2291", SquareSuperset: "\u2290", SquareSupersetEqual: "\u2292", SquareUnion: "\u2294", squarf: "\u25AA", squ: "\u25A1", squf: "\u25AA", srarr: "\u2192", Sscr: "\u{1D4AE}", sscr: "\u{1D4C8}", ssetmn: "\u2216", ssmile: "\u2323", sstarf: "\u22C6", Star: "\u22C6", star: "\u2606", starf: "\u2605", straightepsilon: "\u03F5", straightphi: "\u03D5", strns: "\xAF", sub: "\u2282", Sub: "\u22D0", subdot: "\u2ABD", subE: "\u2AC5", sube: "\u2286", subedot: "\u2AC3", submult: "\u2AC1", subnE: "\u2ACB", subne: "\u228A", subplus: "\u2ABF", subrarr: "\u2979", subset: "\u2282", Subset: "\u22D0", subseteq: "\u2286", subseteqq: "\u2AC5", SubsetEqual: "\u2286", subsetneq: "\u228A", subsetneqq: "\u2ACB", subsim: "\u2AC7", subsub: "\u2AD5", subsup: "\u2AD3", succapprox: "\u2AB8", succ: "\u227B", succcurlyeq: "\u227D", Succeeds: "\u227B", SucceedsEqual: "\u2AB0", SucceedsSlantEqual: "\u227D", SucceedsTilde: "\u227F", succeq: "\u2AB0", succnapprox: "\u2ABA", succneqq: "\u2AB6", succnsim: "\u22E9", succsim: "\u227F", SuchThat: "\u220B", sum: "\u2211", Sum: "\u2211", sung: "\u266A", sup1: "\xB9", sup2: "\xB2", sup3: "\xB3", sup: "\u2283", Sup: "\u22D1", supdot: "\u2ABE", supdsub: "\u2AD8", supE: "\u2AC6", supe: "\u2287", supedot: "\u2AC4", Superset: "\u2283", SupersetEqual: "\u2287", suphsol: "\u27C9", suphsub: "\u2AD7", suplarr: "\u297B", supmult: "\u2AC2", supnE: "\u2ACC", supne: "\u228B", supplus: "\u2AC0", supset: "\u2283", Supset: "\u22D1", supseteq: "\u2287", supseteqq: "\u2AC6", supsetneq: "\u228B", supsetneqq: "\u2ACC", supsim: "\u2AC8", supsub: "\u2AD4", supsup: "\u2AD6", swarhk: "\u2926", swarr: "\u2199", swArr: "\u21D9", swarrow: "\u2199", swnwar: "\u292A", szlig: "\xDF", Tab: "	", target: "\u2316", Tau: "\u03A4", tau: "\u03C4", tbrk: "\u23B4", Tcaron: "\u0164", tcaron: "\u0165", Tcedil: "\u0162", tcedil: "\u0163", Tcy: "\u0422", tcy: "\u0442", tdot: "\u20DB", telrec: "\u2315", Tfr: "\u{1D517}", tfr: "\u{1D531}", there4: "\u2234", therefore: "\u2234", Therefore: "\u2234", Theta: "\u0398", theta: "\u03B8", thetasym: "\u03D1", thetav: "\u03D1", thickapprox: "\u2248", thicksim: "\u223C", ThickSpace: "\u205F\u200A", ThinSpace: "\u2009", thinsp: "\u2009", thkap: "\u2248", thksim: "\u223C", THORN: "\xDE", thorn: "\xFE", tilde: "\u02DC", Tilde: "\u223C", TildeEqual: "\u2243", TildeFullEqual: "\u2245", TildeTilde: "\u2248", timesbar: "\u2A31", timesb: "\u22A0", times: "\xD7", timesd: "\u2A30", tint: "\u222D", toea: "\u2928", topbot: "\u2336", topcir: "\u2AF1", top: "\u22A4", Topf: "\u{1D54B}", topf: "\u{1D565}", topfork: "\u2ADA", tosa: "\u2929", tprime: "\u2034", trade: "\u2122", TRADE: "\u2122", triangle: "\u25B5", triangledown: "\u25BF", triangleleft: "\u25C3", trianglelefteq: "\u22B4", triangleq: "\u225C", triangleright: "\u25B9", trianglerighteq: "\u22B5", tridot: "\u25EC", trie: "\u225C", triminus: "\u2A3A", TripleDot: "\u20DB", triplus: "\u2A39", trisb: "\u29CD", tritime: "\u2A3B", trpezium: "\u23E2", Tscr: "\u{1D4AF}", tscr: "\u{1D4C9}", TScy: "\u0426", tscy: "\u0446", TSHcy: "\u040B", tshcy: "\u045B", Tstrok: "\u0166", tstrok: "\u0167", twixt: "\u226C", twoheadleftarrow: "\u219E", twoheadrightarrow: "\u21A0", Uacute: "\xDA", uacute: "\xFA", uarr: "\u2191", Uarr: "\u219F", uArr: "\u21D1", Uarrocir: "\u2949", Ubrcy: "\u040E", ubrcy: "\u045E", Ubreve: "\u016C", ubreve: "\u016D", Ucirc: "\xDB", ucirc: "\xFB", Ucy: "\u0423", ucy: "\u0443", udarr: "\u21C5", Udblac: "\u0170", udblac: "\u0171", udhar: "\u296E", ufisht: "\u297E", Ufr: "\u{1D518}", ufr: "\u{1D532}", Ugrave: "\xD9", ugrave: "\xF9", uHar: "\u2963", uharl: "\u21BF", uharr: "\u21BE", uhblk: "\u2580", ulcorn: "\u231C", ulcorner: "\u231C", ulcrop: "\u230F", ultri: "\u25F8", Umacr: "\u016A", umacr: "\u016B", uml: "\xA8", UnderBar: "_", UnderBrace: "\u23DF", UnderBracket: "\u23B5", UnderParenthesis: "\u23DD", Union: "\u22C3", UnionPlus: "\u228E", Uogon: "\u0172", uogon: "\u0173", Uopf: "\u{1D54C}", uopf: "\u{1D566}", UpArrowBar: "\u2912", uparrow: "\u2191", UpArrow: "\u2191", Uparrow: "\u21D1", UpArrowDownArrow: "\u21C5", updownarrow: "\u2195", UpDownArrow: "\u2195", Updownarrow: "\u21D5", UpEquilibrium: "\u296E", upharpoonleft: "\u21BF", upharpoonright: "\u21BE", uplus: "\u228E", UpperLeftArrow: "\u2196", UpperRightArrow: "\u2197", upsi: "\u03C5", Upsi: "\u03D2", upsih: "\u03D2", Upsilon: "\u03A5", upsilon: "\u03C5", UpTeeArrow: "\u21A5", UpTee: "\u22A5", upuparrows: "\u21C8", urcorn: "\u231D", urcorner: "\u231D", urcrop: "\u230E", Uring: "\u016E", uring: "\u016F", urtri: "\u25F9", Uscr: "\u{1D4B0}", uscr: "\u{1D4CA}", utdot: "\u22F0", Utilde: "\u0168", utilde: "\u0169", utri: "\u25B5", utrif: "\u25B4", uuarr: "\u21C8", Uuml: "\xDC", uuml: "\xFC", uwangle: "\u29A7", vangrt: "\u299C", varepsilon: "\u03F5", varkappa: "\u03F0", varnothing: "\u2205", varphi: "\u03D5", varpi: "\u03D6", varpropto: "\u221D", varr: "\u2195", vArr: "\u21D5", varrho: "\u03F1", varsigma: "\u03C2", varsubsetneq: "\u228A\uFE00", varsubsetneqq: "\u2ACB\uFE00", varsupsetneq: "\u228B\uFE00", varsupsetneqq: "\u2ACC\uFE00", vartheta: "\u03D1", vartriangleleft: "\u22B2", vartriangleright: "\u22B3", vBar: "\u2AE8", Vbar: "\u2AEB", vBarv: "\u2AE9", Vcy: "\u0412", vcy: "\u0432", vdash: "\u22A2", vDash: "\u22A8", Vdash: "\u22A9", VDash: "\u22AB", Vdashl: "\u2AE6", veebar: "\u22BB", vee: "\u2228", Vee: "\u22C1", veeeq: "\u225A", vellip: "\u22EE", verbar: "|", Verbar: "\u2016", vert: "|", Vert: "\u2016", VerticalBar: "\u2223", VerticalLine: "|", VerticalSeparator: "\u2758", VerticalTilde: "\u2240", VeryThinSpace: "\u200A", Vfr: "\u{1D519}", vfr: "\u{1D533}", vltri: "\u22B2", vnsub: "\u2282\u20D2", vnsup: "\u2283\u20D2", Vopf: "\u{1D54D}", vopf: "\u{1D567}", vprop: "\u221D", vrtri: "\u22B3", Vscr: "\u{1D4B1}", vscr: "\u{1D4CB}", vsubnE: "\u2ACB\uFE00", vsubne: "\u228A\uFE00", vsupnE: "\u2ACC\uFE00", vsupne: "\u228B\uFE00", Vvdash: "\u22AA", vzigzag: "\u299A", Wcirc: "\u0174", wcirc: "\u0175", wedbar: "\u2A5F", wedge: "\u2227", Wedge: "\u22C0", wedgeq: "\u2259", weierp: "\u2118", Wfr: "\u{1D51A}", wfr: "\u{1D534}", Wopf: "\u{1D54E}", wopf: "\u{1D568}", wp: "\u2118", wr: "\u2240", wreath: "\u2240", Wscr: "\u{1D4B2}", wscr: "\u{1D4CC}", xcap: "\u22C2", xcirc: "\u25EF", xcup: "\u22C3", xdtri: "\u25BD", Xfr: "\u{1D51B}", xfr: "\u{1D535}", xharr: "\u27F7", xhArr: "\u27FA", Xi: "\u039E", xi: "\u03BE", xlarr: "\u27F5", xlArr: "\u27F8", xmap: "\u27FC", xnis: "\u22FB", xodot: "\u2A00", Xopf: "\u{1D54F}", xopf: "\u{1D569}", xoplus: "\u2A01", xotime: "\u2A02", xrarr: "\u27F6", xrArr: "\u27F9", Xscr: "\u{1D4B3}", xscr: "\u{1D4CD}", xsqcup: "\u2A06", xuplus: "\u2A04", xutri: "\u25B3", xvee: "\u22C1", xwedge: "\u22C0", Yacute: "\xDD", yacute: "\xFD", YAcy: "\u042F", yacy: "\u044F", Ycirc: "\u0176", ycirc: "\u0177", Ycy: "\u042B", ycy: "\u044B", yen: "\xA5", Yfr: "\u{1D51C}", yfr: "\u{1D536}", YIcy: "\u0407", yicy: "\u0457", Yopf: "\u{1D550}", yopf: "\u{1D56A}", Yscr: "\u{1D4B4}", yscr: "\u{1D4CE}", YUcy: "\u042E", yucy: "\u044E", yuml: "\xFF", Yuml: "\u0178", Zacute: "\u0179", zacute: "\u017A", Zcaron: "\u017D", zcaron: "\u017E", Zcy: "\u0417", zcy: "\u0437", Zdot: "\u017B", zdot: "\u017C", zeetrf: "\u2128", ZeroWidthSpace: "\u200B", Zeta: "\u0396", zeta: "\u03B6", zfr: "\u{1D537}", Zfr: "\u2128", ZHcy: "\u0416", zhcy: "\u0436", zigrarr: "\u21DD", zopf: "\u{1D56B}", Zopf: "\u2124", Zscr: "\u{1D4B5}", zscr: "\u{1D4CF}", zwj: "\u200D", zwnj: "\u200C" };
     }
   });
 
   // ../../BirchOutline/birch-outline.js/node_modules/dom-serializer/node_modules/entities/lib/maps/legacy.json
   var require_legacy2 = __commonJS({
-    "../../BirchOutline/birch-outline.js/node_modules/dom-serializer/node_modules/entities/lib/maps/legacy.json"(exports2, module2) {
-      module2.exports = { Aacute: "\xC1", aacute: "\xE1", Acirc: "\xC2", acirc: "\xE2", acute: "\xB4", AElig: "\xC6", aelig: "\xE6", Agrave: "\xC0", agrave: "\xE0", amp: "&", AMP: "&", Aring: "\xC5", aring: "\xE5", Atilde: "\xC3", atilde: "\xE3", Auml: "\xC4", auml: "\xE4", brvbar: "\xA6", Ccedil: "\xC7", ccedil: "\xE7", cedil: "\xB8", cent: "\xA2", copy: "\xA9", COPY: "\xA9", curren: "\xA4", deg: "\xB0", divide: "\xF7", Eacute: "\xC9", eacute: "\xE9", Ecirc: "\xCA", ecirc: "\xEA", Egrave: "\xC8", egrave: "\xE8", ETH: "\xD0", eth: "\xF0", Euml: "\xCB", euml: "\xEB", frac12: "\xBD", frac14: "\xBC", frac34: "\xBE", gt: ">", GT: ">", Iacute: "\xCD", iacute: "\xED", Icirc: "\xCE", icirc: "\xEE", iexcl: "\xA1", Igrave: "\xCC", igrave: "\xEC", iquest: "\xBF", Iuml: "\xCF", iuml: "\xEF", laquo: "\xAB", lt: "<", LT: "<", macr: "\xAF", micro: "\xB5", middot: "\xB7", nbsp: "\xA0", not: "\xAC", Ntilde: "\xD1", ntilde: "\xF1", Oacute: "\xD3", oacute: "\xF3", Ocirc: "\xD4", ocirc: "\xF4", Ograve: "\xD2", ograve: "\xF2", ordf: "\xAA", ordm: "\xBA", Oslash: "\xD8", oslash: "\xF8", Otilde: "\xD5", otilde: "\xF5", Ouml: "\xD6", ouml: "\xF6", para: "\xB6", plusmn: "\xB1", pound: "\xA3", quot: '"', QUOT: '"', raquo: "\xBB", reg: "\xAE", REG: "\xAE", sect: "\xA7", shy: "\xAD", sup1: "\xB9", sup2: "\xB2", sup3: "\xB3", szlig: "\xDF", THORN: "\xDE", thorn: "\xFE", times: "\xD7", Uacute: "\xDA", uacute: "\xFA", Ucirc: "\xDB", ucirc: "\xFB", Ugrave: "\xD9", ugrave: "\xF9", uml: "\xA8", Uuml: "\xDC", uuml: "\xFC", Yacute: "\xDD", yacute: "\xFD", yen: "\xA5", yuml: "\xFF" };
+    "../../BirchOutline/birch-outline.js/node_modules/dom-serializer/node_modules/entities/lib/maps/legacy.json"(exports, module) {
+      module.exports = { Aacute: "\xC1", aacute: "\xE1", Acirc: "\xC2", acirc: "\xE2", acute: "\xB4", AElig: "\xC6", aelig: "\xE6", Agrave: "\xC0", agrave: "\xE0", amp: "&", AMP: "&", Aring: "\xC5", aring: "\xE5", Atilde: "\xC3", atilde: "\xE3", Auml: "\xC4", auml: "\xE4", brvbar: "\xA6", Ccedil: "\xC7", ccedil: "\xE7", cedil: "\xB8", cent: "\xA2", copy: "\xA9", COPY: "\xA9", curren: "\xA4", deg: "\xB0", divide: "\xF7", Eacute: "\xC9", eacute: "\xE9", Ecirc: "\xCA", ecirc: "\xEA", Egrave: "\xC8", egrave: "\xE8", ETH: "\xD0", eth: "\xF0", Euml: "\xCB", euml: "\xEB", frac12: "\xBD", frac14: "\xBC", frac34: "\xBE", gt: ">", GT: ">", Iacute: "\xCD", iacute: "\xED", Icirc: "\xCE", icirc: "\xEE", iexcl: "\xA1", Igrave: "\xCC", igrave: "\xEC", iquest: "\xBF", Iuml: "\xCF", iuml: "\xEF", laquo: "\xAB", lt: "<", LT: "<", macr: "\xAF", micro: "\xB5", middot: "\xB7", nbsp: "\xA0", not: "\xAC", Ntilde: "\xD1", ntilde: "\xF1", Oacute: "\xD3", oacute: "\xF3", Ocirc: "\xD4", ocirc: "\xF4", Ograve: "\xD2", ograve: "\xF2", ordf: "\xAA", ordm: "\xBA", Oslash: "\xD8", oslash: "\xF8", Otilde: "\xD5", otilde: "\xF5", Ouml: "\xD6", ouml: "\xF6", para: "\xB6", plusmn: "\xB1", pound: "\xA3", quot: '"', QUOT: '"', raquo: "\xBB", reg: "\xAE", REG: "\xAE", sect: "\xA7", shy: "\xAD", sup1: "\xB9", sup2: "\xB2", sup3: "\xB3", szlig: "\xDF", THORN: "\xDE", thorn: "\xFE", times: "\xD7", Uacute: "\xDA", uacute: "\xFA", Ucirc: "\xDB", ucirc: "\xFB", Ugrave: "\xD9", ugrave: "\xF9", uml: "\xA8", Uuml: "\xDC", uuml: "\xFC", Yacute: "\xDD", yacute: "\xFD", yen: "\xA5", yuml: "\xFF" };
     }
   });
 
   // ../../BirchOutline/birch-outline.js/node_modules/dom-serializer/node_modules/entities/lib/maps/xml.json
   var require_xml2 = __commonJS({
-    "../../BirchOutline/birch-outline.js/node_modules/dom-serializer/node_modules/entities/lib/maps/xml.json"(exports2, module2) {
-      module2.exports = { amp: "&", apos: "'", gt: ">", lt: "<", quot: '"' };
+    "../../BirchOutline/birch-outline.js/node_modules/dom-serializer/node_modules/entities/lib/maps/xml.json"(exports, module) {
+      module.exports = { amp: "&", apos: "'", gt: ">", lt: "<", quot: '"' };
     }
   });
 
   // ../../BirchOutline/birch-outline.js/node_modules/dom-serializer/node_modules/entities/lib/maps/decode.json
   var require_decode2 = __commonJS({
-    "../../BirchOutline/birch-outline.js/node_modules/dom-serializer/node_modules/entities/lib/maps/decode.json"(exports2, module2) {
-      module2.exports = { "0": 65533, "128": 8364, "130": 8218, "131": 402, "132": 8222, "133": 8230, "134": 8224, "135": 8225, "136": 710, "137": 8240, "138": 352, "139": 8249, "140": 338, "142": 381, "145": 8216, "146": 8217, "147": 8220, "148": 8221, "149": 8226, "150": 8211, "151": 8212, "152": 732, "153": 8482, "154": 353, "155": 8250, "156": 339, "158": 382, "159": 376 };
+    "../../BirchOutline/birch-outline.js/node_modules/dom-serializer/node_modules/entities/lib/maps/decode.json"(exports, module) {
+      module.exports = { "0": 65533, "128": 8364, "130": 8218, "131": 402, "132": 8222, "133": 8230, "134": 8224, "135": 8225, "136": 710, "137": 8240, "138": 352, "139": 8249, "140": 338, "142": 381, "145": 8216, "146": 8217, "147": 8220, "148": 8221, "149": 8226, "150": 8211, "151": 8212, "152": 732, "153": 8482, "154": 353, "155": 8250, "156": 339, "158": 382, "159": 376 };
     }
   });
 
   // ../../BirchOutline/birch-outline.js/node_modules/dom-serializer/node_modules/entities/lib/decode_codepoint.js
   var require_decode_codepoint2 = __commonJS({
-    "../../BirchOutline/birch-outline.js/node_modules/dom-serializer/node_modules/entities/lib/decode_codepoint.js"(exports2) {
+    "../../BirchOutline/birch-outline.js/node_modules/dom-serializer/node_modules/entities/lib/decode_codepoint.js"(exports) {
       "use strict";
       init_esbuild_process_shim();
-      var __importDefault = exports2 && exports2.__importDefault || function(mod) {
+      var __importDefault = exports && exports.__importDefault || function(mod) {
         return mod && mod.__esModule ? mod : { "default": mod };
       };
-      Object.defineProperty(exports2, "__esModule", { value: true });
+      Object.defineProperty(exports, "__esModule", { value: true });
       var decode_json_1 = __importDefault(require_decode2());
       var fromCodePoint = (
         // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
@@ -3709,27 +3696,27 @@ var bircheditor = (() => {
         }
         return fromCodePoint(codePoint);
       }
-      exports2.default = decodeCodePoint;
+      exports.default = decodeCodePoint;
     }
   });
 
   // ../../BirchOutline/birch-outline.js/node_modules/dom-serializer/node_modules/entities/lib/decode.js
   var require_decode3 = __commonJS({
-    "../../BirchOutline/birch-outline.js/node_modules/dom-serializer/node_modules/entities/lib/decode.js"(exports2) {
+    "../../BirchOutline/birch-outline.js/node_modules/dom-serializer/node_modules/entities/lib/decode.js"(exports) {
       "use strict";
       init_esbuild_process_shim();
-      var __importDefault = exports2 && exports2.__importDefault || function(mod) {
+      var __importDefault = exports && exports.__importDefault || function(mod) {
         return mod && mod.__esModule ? mod : { "default": mod };
       };
-      Object.defineProperty(exports2, "__esModule", { value: true });
-      exports2.decodeHTML = exports2.decodeHTMLStrict = exports2.decodeXML = void 0;
+      Object.defineProperty(exports, "__esModule", { value: true });
+      exports.decodeHTML = exports.decodeHTMLStrict = exports.decodeXML = void 0;
       var entities_json_1 = __importDefault(require_entities2());
       var legacy_json_1 = __importDefault(require_legacy2());
       var xml_json_1 = __importDefault(require_xml2());
       var decode_codepoint_1 = __importDefault(require_decode_codepoint2());
       var strictEntityRe = /&(?:[a-zA-Z0-9]+|#[xX][\da-fA-F]+|#\d+);/g;
-      exports2.decodeXML = getStrictDecoder(xml_json_1.default);
-      exports2.decodeHTMLStrict = getStrictDecoder(entities_json_1.default);
+      exports.decodeXML = getStrictDecoder(xml_json_1.default);
+      exports.decodeHTMLStrict = getStrictDecoder(entities_json_1.default);
       function getStrictDecoder(map3) {
         var replace = getReplacer(map3);
         return function(str) {
@@ -3739,7 +3726,7 @@ var bircheditor = (() => {
       var sorter = function(a, b2) {
         return a < b2 ? 1 : -1;
       };
-      exports2.decodeHTML = (function() {
+      exports.decodeHTML = (function() {
         var legacy = Object.keys(legacy_json_1.default).sort(sorter);
         var keys3 = Object.keys(entities_json_1.default).sort(sorter);
         for (var i = 0, j = 0; i < keys3.length; i++) {
@@ -3778,23 +3765,23 @@ var bircheditor = (() => {
 
   // ../../BirchOutline/birch-outline.js/node_modules/dom-serializer/node_modules/entities/lib/encode.js
   var require_encode = __commonJS({
-    "../../BirchOutline/birch-outline.js/node_modules/dom-serializer/node_modules/entities/lib/encode.js"(exports2) {
+    "../../BirchOutline/birch-outline.js/node_modules/dom-serializer/node_modules/entities/lib/encode.js"(exports) {
       "use strict";
       init_esbuild_process_shim();
-      var __importDefault = exports2 && exports2.__importDefault || function(mod) {
+      var __importDefault = exports && exports.__importDefault || function(mod) {
         return mod && mod.__esModule ? mod : { "default": mod };
       };
-      Object.defineProperty(exports2, "__esModule", { value: true });
-      exports2.escapeUTF8 = exports2.escape = exports2.encodeNonAsciiHTML = exports2.encodeHTML = exports2.encodeXML = void 0;
+      Object.defineProperty(exports, "__esModule", { value: true });
+      exports.escapeUTF8 = exports.escape = exports.encodeNonAsciiHTML = exports.encodeHTML = exports.encodeXML = void 0;
       var xml_json_1 = __importDefault(require_xml2());
       var inverseXML = getInverseObj(xml_json_1.default);
       var xmlReplacer = getInverseReplacer(inverseXML);
-      exports2.encodeXML = getASCIIEncoder(inverseXML);
+      exports.encodeXML = getASCIIEncoder(inverseXML);
       var entities_json_1 = __importDefault(require_entities2());
       var inverseHTML = getInverseObj(entities_json_1.default);
       var htmlReplacer = getInverseReplacer(inverseHTML);
-      exports2.encodeHTML = getInverse(inverseHTML, htmlReplacer);
-      exports2.encodeNonAsciiHTML = getASCIIEncoder(inverseHTML);
+      exports.encodeHTML = getInverse(inverseHTML, htmlReplacer);
+      exports.encodeNonAsciiHTML = getASCIIEncoder(inverseHTML);
       function getInverseObj(obj) {
         return Object.keys(obj).sort().reduce(function(inverse, name) {
           inverse[obj[name]] = "&" + name + ";";
@@ -3855,11 +3842,11 @@ var bircheditor = (() => {
       function escape(data) {
         return data.replace(reEscapeChars, singleCharReplacer);
       }
-      exports2.escape = escape;
+      exports.escape = escape;
       function escapeUTF8(data) {
         return data.replace(xmlReplacer, singleCharReplacer);
       }
-      exports2.escapeUTF8 = escapeUTF8;
+      exports.escapeUTF8 = escapeUTF8;
       function getASCIIEncoder(obj) {
         return function(data) {
           return data.replace(reEscapeChars, function(c) {
@@ -3872,70 +3859,70 @@ var bircheditor = (() => {
 
   // ../../BirchOutline/birch-outline.js/node_modules/dom-serializer/node_modules/entities/lib/index.js
   var require_lib2 = __commonJS({
-    "../../BirchOutline/birch-outline.js/node_modules/dom-serializer/node_modules/entities/lib/index.js"(exports2) {
+    "../../BirchOutline/birch-outline.js/node_modules/dom-serializer/node_modules/entities/lib/index.js"(exports) {
       "use strict";
       init_esbuild_process_shim();
-      Object.defineProperty(exports2, "__esModule", { value: true });
-      exports2.decodeXMLStrict = exports2.decodeHTML5Strict = exports2.decodeHTML4Strict = exports2.decodeHTML5 = exports2.decodeHTML4 = exports2.decodeHTMLStrict = exports2.decodeHTML = exports2.decodeXML = exports2.encodeHTML5 = exports2.encodeHTML4 = exports2.escapeUTF8 = exports2.escape = exports2.encodeNonAsciiHTML = exports2.encodeHTML = exports2.encodeXML = exports2.encode = exports2.decodeStrict = exports2.decode = void 0;
+      Object.defineProperty(exports, "__esModule", { value: true });
+      exports.decodeXMLStrict = exports.decodeHTML5Strict = exports.decodeHTML4Strict = exports.decodeHTML5 = exports.decodeHTML4 = exports.decodeHTMLStrict = exports.decodeHTML = exports.decodeXML = exports.encodeHTML5 = exports.encodeHTML4 = exports.escapeUTF8 = exports.escape = exports.encodeNonAsciiHTML = exports.encodeHTML = exports.encodeXML = exports.encode = exports.decodeStrict = exports.decode = void 0;
       var decode_1 = require_decode3();
       var encode_1 = require_encode();
       function decode(data, level) {
         return (!level || level <= 0 ? decode_1.decodeXML : decode_1.decodeHTML)(data);
       }
-      exports2.decode = decode;
+      exports.decode = decode;
       function decodeStrict(data, level) {
         return (!level || level <= 0 ? decode_1.decodeXML : decode_1.decodeHTMLStrict)(data);
       }
-      exports2.decodeStrict = decodeStrict;
+      exports.decodeStrict = decodeStrict;
       function encode(data, level) {
         return (!level || level <= 0 ? encode_1.encodeXML : encode_1.encodeHTML)(data);
       }
-      exports2.encode = encode;
+      exports.encode = encode;
       var encode_2 = require_encode();
-      Object.defineProperty(exports2, "encodeXML", { enumerable: true, get: function() {
+      Object.defineProperty(exports, "encodeXML", { enumerable: true, get: function() {
         return encode_2.encodeXML;
       } });
-      Object.defineProperty(exports2, "encodeHTML", { enumerable: true, get: function() {
+      Object.defineProperty(exports, "encodeHTML", { enumerable: true, get: function() {
         return encode_2.encodeHTML;
       } });
-      Object.defineProperty(exports2, "encodeNonAsciiHTML", { enumerable: true, get: function() {
+      Object.defineProperty(exports, "encodeNonAsciiHTML", { enumerable: true, get: function() {
         return encode_2.encodeNonAsciiHTML;
       } });
-      Object.defineProperty(exports2, "escape", { enumerable: true, get: function() {
+      Object.defineProperty(exports, "escape", { enumerable: true, get: function() {
         return encode_2.escape;
       } });
-      Object.defineProperty(exports2, "escapeUTF8", { enumerable: true, get: function() {
+      Object.defineProperty(exports, "escapeUTF8", { enumerable: true, get: function() {
         return encode_2.escapeUTF8;
       } });
-      Object.defineProperty(exports2, "encodeHTML4", { enumerable: true, get: function() {
+      Object.defineProperty(exports, "encodeHTML4", { enumerable: true, get: function() {
         return encode_2.encodeHTML;
       } });
-      Object.defineProperty(exports2, "encodeHTML5", { enumerable: true, get: function() {
+      Object.defineProperty(exports, "encodeHTML5", { enumerable: true, get: function() {
         return encode_2.encodeHTML;
       } });
       var decode_2 = require_decode3();
-      Object.defineProperty(exports2, "decodeXML", { enumerable: true, get: function() {
+      Object.defineProperty(exports, "decodeXML", { enumerable: true, get: function() {
         return decode_2.decodeXML;
       } });
-      Object.defineProperty(exports2, "decodeHTML", { enumerable: true, get: function() {
+      Object.defineProperty(exports, "decodeHTML", { enumerable: true, get: function() {
         return decode_2.decodeHTML;
       } });
-      Object.defineProperty(exports2, "decodeHTMLStrict", { enumerable: true, get: function() {
+      Object.defineProperty(exports, "decodeHTMLStrict", { enumerable: true, get: function() {
         return decode_2.decodeHTMLStrict;
       } });
-      Object.defineProperty(exports2, "decodeHTML4", { enumerable: true, get: function() {
+      Object.defineProperty(exports, "decodeHTML4", { enumerable: true, get: function() {
         return decode_2.decodeHTML;
       } });
-      Object.defineProperty(exports2, "decodeHTML5", { enumerable: true, get: function() {
+      Object.defineProperty(exports, "decodeHTML5", { enumerable: true, get: function() {
         return decode_2.decodeHTML;
       } });
-      Object.defineProperty(exports2, "decodeHTML4Strict", { enumerable: true, get: function() {
+      Object.defineProperty(exports, "decodeHTML4Strict", { enumerable: true, get: function() {
         return decode_2.decodeHTMLStrict;
       } });
-      Object.defineProperty(exports2, "decodeHTML5Strict", { enumerable: true, get: function() {
+      Object.defineProperty(exports, "decodeHTML5Strict", { enumerable: true, get: function() {
         return decode_2.decodeHTMLStrict;
       } });
-      Object.defineProperty(exports2, "decodeXMLStrict", { enumerable: true, get: function() {
+      Object.defineProperty(exports, "decodeXMLStrict", { enumerable: true, get: function() {
         return decode_2.decodeXML;
       } });
     }
@@ -3943,8 +3930,8 @@ var bircheditor = (() => {
 
   // ../../BirchOutline/birch-outline.js/node_modules/dom-serializer/foreignNames.json
   var require_foreignNames = __commonJS({
-    "../../BirchOutline/birch-outline.js/node_modules/dom-serializer/foreignNames.json"(exports2, module2) {
-      module2.exports = {
+    "../../BirchOutline/birch-outline.js/node_modules/dom-serializer/foreignNames.json"(exports, module) {
+      module.exports = {
         elementNames: {
           altglyph: "altGlyph",
           altglyphdef: "altGlyphDef",
@@ -4051,7 +4038,7 @@ var bircheditor = (() => {
 
   // ../../BirchOutline/birch-outline.js/node_modules/dom-serializer/index.js
   var require_dom_serializer = __commonJS({
-    "../../BirchOutline/birch-outline.js/node_modules/dom-serializer/index.js"(exports2, module2) {
+    "../../BirchOutline/birch-outline.js/node_modules/dom-serializer/index.js"(exports, module) {
       init_esbuild_process_shim();
       var ElementType4 = require_lib();
       var entities = require_lib2();
@@ -4110,7 +4097,7 @@ var bircheditor = (() => {
         track: true,
         wbr: true
       };
-      var render = module2.exports = function(dom, opts) {
+      var render = module.exports = function(dom, opts) {
         if (!Array.isArray(dom) && !dom.cheerio) dom = [dom];
         opts = opts || {};
         var output = "";
@@ -4185,12 +4172,12 @@ var bircheditor = (() => {
 
   // ../../BirchOutline/birch-outline.js/node_modules/domutils/lib/stringify.js
   var require_stringify = __commonJS({
-    "../../BirchOutline/birch-outline.js/node_modules/domutils/lib/stringify.js"(exports2, module2) {
+    "../../BirchOutline/birch-outline.js/node_modules/domutils/lib/stringify.js"(exports, module) {
       init_esbuild_process_shim();
       var ElementType4 = require_domelementtype();
       var getOuterHTML2 = require_dom_serializer();
       var isTag = ElementType4.isTag;
-      module2.exports = {
+      module.exports = {
         getInnerHTML: getInnerHTML2,
         getOuterHTML: getOuterHTML2,
         getText
@@ -4212,25 +4199,25 @@ var bircheditor = (() => {
 
   // ../../BirchOutline/birch-outline.js/node_modules/domutils/lib/traversal.js
   var require_traversal = __commonJS({
-    "../../BirchOutline/birch-outline.js/node_modules/domutils/lib/traversal.js"(exports2) {
+    "../../BirchOutline/birch-outline.js/node_modules/domutils/lib/traversal.js"(exports) {
       init_esbuild_process_shim();
-      var getChildren = exports2.getChildren = function(elem) {
+      var getChildren = exports.getChildren = function(elem) {
         return elem.children;
       };
-      var getParent = exports2.getParent = function(elem) {
+      var getParent = exports.getParent = function(elem) {
         return elem.parent;
       };
-      exports2.getSiblings = function(elem) {
+      exports.getSiblings = function(elem) {
         var parent = getParent(elem);
         return parent ? getChildren(parent) : [elem];
       };
-      exports2.getAttributeValue = function(elem, name) {
+      exports.getAttributeValue = function(elem, name) {
         return elem.attribs && elem.attribs[name];
       };
-      exports2.hasAttrib = function(elem, name) {
+      exports.hasAttrib = function(elem, name) {
         return !!elem.attribs && hasOwnProperty.call(elem.attribs, name);
       };
-      exports2.getName = function(elem) {
+      exports.getName = function(elem) {
         return elem.name;
       };
     }
@@ -4238,9 +4225,9 @@ var bircheditor = (() => {
 
   // ../../BirchOutline/birch-outline.js/node_modules/domutils/lib/manipulation.js
   var require_manipulation = __commonJS({
-    "../../BirchOutline/birch-outline.js/node_modules/domutils/lib/manipulation.js"(exports2) {
+    "../../BirchOutline/birch-outline.js/node_modules/domutils/lib/manipulation.js"(exports) {
       init_esbuild_process_shim();
-      exports2.removeElement = function(elem) {
+      exports.removeElement = function(elem) {
         if (elem.prev) elem.prev.next = elem.next;
         if (elem.next) elem.next.prev = elem.prev;
         if (elem.parent) {
@@ -4248,7 +4235,7 @@ var bircheditor = (() => {
           childs.splice(childs.lastIndexOf(elem), 1);
         }
       };
-      exports2.replaceElement = function(elem, replacement) {
+      exports.replaceElement = function(elem, replacement) {
         var prev = replacement.prev = elem.prev;
         if (prev) {
           prev.next = replacement;
@@ -4263,7 +4250,7 @@ var bircheditor = (() => {
           childs[childs.lastIndexOf(elem)] = replacement;
         }
       };
-      exports2.appendChild = function(elem, child) {
+      exports.appendChild = function(elem, child) {
         child.parent = elem;
         if (elem.children.push(child) !== 1) {
           var sibling = elem.children[elem.children.length - 2];
@@ -4272,7 +4259,7 @@ var bircheditor = (() => {
           child.next = null;
         }
       };
-      exports2.append = function(elem, next) {
+      exports.append = function(elem, next) {
         var parent = elem.parent, currNext = elem.next;
         next.next = currNext;
         next.prev = elem;
@@ -4288,7 +4275,7 @@ var bircheditor = (() => {
           parent.children.push(next);
         }
       };
-      exports2.prepend = function(elem, prev) {
+      exports.prepend = function(elem, prev) {
         var parent = elem.parent;
         if (parent) {
           var childs = parent.children;
@@ -4307,18 +4294,18 @@ var bircheditor = (() => {
 
   // ../../BirchOutline/birch-outline.js/node_modules/domutils/lib/querying.js
   var require_querying = __commonJS({
-    "../../BirchOutline/birch-outline.js/node_modules/domutils/lib/querying.js"(exports2, module2) {
+    "../../BirchOutline/birch-outline.js/node_modules/domutils/lib/querying.js"(exports, module) {
       init_esbuild_process_shim();
       var isTag = require_domelementtype().isTag;
-      module2.exports = {
-        filter: filter3,
+      module.exports = {
+        filter: filter4,
         find: find3,
         findOneChild,
         findOne,
         existsOne,
         findAll
       };
-      function filter3(test, element, recurse, limit) {
+      function filter4(test, element, recurse, limit) {
         if (!Array.isArray(element)) element = [element];
         if (typeof limit !== "number" || !isFinite(limit)) {
           limit = Infinity;
@@ -4387,11 +4374,11 @@ var bircheditor = (() => {
 
   // ../../BirchOutline/birch-outline.js/node_modules/domutils/lib/legacy.js
   var require_legacy3 = __commonJS({
-    "../../BirchOutline/birch-outline.js/node_modules/domutils/lib/legacy.js"(exports2) {
+    "../../BirchOutline/birch-outline.js/node_modules/domutils/lib/legacy.js"(exports) {
       init_esbuild_process_shim();
       var ElementType4 = require_domelementtype();
-      var isTag = exports2.isTag = ElementType4.isTag;
-      exports2.testElement = function(options2, element) {
+      var isTag = exports.isTag = ElementType4.isTag;
+      exports.testElement = function(options2, element) {
         for (var key in options2) {
           if (!options2.hasOwnProperty(key)) ;
           else if (key === "tag_name") {
@@ -4463,7 +4450,7 @@ var bircheditor = (() => {
           return a(elem) || b2(elem);
         };
       }
-      exports2.getElements = function(options2, element, recurse, limit) {
+      exports.getElements = function(options2, element, recurse, limit) {
         var funcs = Object.keys(options2).map(function(key) {
           var value = options2[key];
           return key in Checks ? Checks[key](value) : getAttribCheck(key, value);
@@ -4475,14 +4462,14 @@ var bircheditor = (() => {
           limit
         );
       };
-      exports2.getElementById = function(id, element, recurse) {
+      exports.getElementById = function(id, element, recurse) {
         if (!Array.isArray(element)) element = [element];
         return this.findOne(getAttribCheck("id", id), element, recurse !== false);
       };
-      exports2.getElementsByTagName = function(name, element, recurse, limit) {
+      exports.getElementsByTagName = function(name, element, recurse, limit) {
         return this.filter(Checks.tag_name(name), element, recurse, limit);
       };
-      exports2.getElementsByTagType = function(type, element, recurse, limit) {
+      exports.getElementsByTagType = function(type, element, recurse, limit) {
         return this.filter(Checks.tag_type(type), element, recurse, limit);
       };
     }
@@ -4490,9 +4477,9 @@ var bircheditor = (() => {
 
   // ../../BirchOutline/birch-outline.js/node_modules/domutils/lib/helpers.js
   var require_helpers = __commonJS({
-    "../../BirchOutline/birch-outline.js/node_modules/domutils/lib/helpers.js"(exports2) {
+    "../../BirchOutline/birch-outline.js/node_modules/domutils/lib/helpers.js"(exports) {
       init_esbuild_process_shim();
-      exports2.removeSubsets = function(nodes) {
+      exports.removeSubsets = function(nodes) {
         var idx = nodes.length, node, ancestor, replace;
         while (--idx > -1) {
           node = ancestor = nodes[idx];
@@ -4519,7 +4506,7 @@ var bircheditor = (() => {
         CONTAINS: 8,
         CONTAINED_BY: 16
       };
-      var comparePos = exports2.compareDocumentPosition = function(nodeA, nodeB) {
+      var comparePos = exports.compareDocumentPosition = function(nodeA, nodeB) {
         var aParents = [];
         var bParents = [];
         var current, sharedParent, siblings, aSibling, bSibling, idx;
@@ -4559,7 +4546,7 @@ var bircheditor = (() => {
           return POSITION.PRECEDING;
         }
       };
-      exports2.uniqueSort = function(nodes) {
+      exports.uniqueSort = function(nodes) {
         var idx = nodes.length, node, position;
         nodes = nodes.slice();
         while (--idx > -1) {
@@ -4585,9 +4572,9 @@ var bircheditor = (() => {
 
   // ../../BirchOutline/birch-outline.js/node_modules/domutils/index.js
   var require_domutils = __commonJS({
-    "../../BirchOutline/birch-outline.js/node_modules/domutils/index.js"(exports2, module2) {
+    "../../BirchOutline/birch-outline.js/node_modules/domutils/index.js"(exports, module) {
       init_esbuild_process_shim();
-      var DomUtils = module2.exports;
+      var DomUtils = module.exports;
       [
         require_stringify(),
         require_traversal(),
@@ -4775,12 +4762,12 @@ var bircheditor = (() => {
   }
   function fromInlineBML(domArray) {
     if (domArray.length === 0) {
-      new AttributedString2();
+      new AttributedString();
     }
     if (domArray.length === 1 && domArray[0].type === import_domelementtype2.default.Text) {
-      return new AttributedString2(domArray[0].data);
+      return new AttributedString(domArray[0].data);
     } else {
-      const attributedString = new AttributedString2();
+      const attributedString = new AttributedString();
       for (const each3 of domArray) {
         addDOMNodeToAttributedString(each3, attributedString);
       }
@@ -4793,7 +4780,7 @@ var bircheditor = (() => {
     while (each3 !== end) {
       const tagName = each3.name;
       if (tagName) {
-        assert2(bmlTags[tagName], `Unexpected tagName '${tagName}' in 'P'`);
+        assert(bmlTags[tagName], `Unexpected tagName '${tagName}' in 'P'`);
       }
       each3 = nextNode(each3);
     }
@@ -4810,9 +4797,9 @@ var bircheditor = (() => {
         } else if (type === import_domelementtype2.default.Tag && !firstChild(each3)) {
           const tagName = each3.name;
           if (tagName === "br") {
-            text.push(AttributedString2.LineSeparatorCharacter);
+            text.push(AttributedString.LineSeparatorCharacter);
           } else if (tagName === "img") {
-            text.push(AttributedString2.ObjectReplacementCharacter);
+            text.push(AttributedString.ObjectReplacementCharacter);
           }
         }
         each3 = nextNode(each3);
@@ -4841,7 +4828,7 @@ var bircheditor = (() => {
           type
         } = node;
         if (type === import_domelementtype2.default.Text) {
-          return attributedString.appendText(new AttributedString2(ItemSerializer2.replaceParagraphBreaks(node.data, "")));
+          return attributedString.appendText(new AttributedString(ItemSerializer.replaceParagraphBreaks(node.data, "")));
         } else if (type === import_domelementtype2.default.Tag) {
           const tagStart = attributedString.getLength();
           let each3 = firstChild(node);
@@ -4855,11 +4842,11 @@ var bircheditor = (() => {
             }
           } else if (bmlTags[node.name]) {
             if (node.name === "br") {
-              const lineBreak = new AttributedString2(AttributedString2.LineSeparatorCharacter);
+              const lineBreak = new AttributedString(AttributedString.LineSeparatorCharacter);
               lineBreak.addAttributeInRange("br", node.attribs, 0, 1);
               return attributedString.appendText(lineBreak);
             } else if (node.name === "img") {
-              const image = new AttributedString2(AttributedString2.ObjectReplacementCharacter);
+              const image = new AttributedString(AttributedString.ObjectReplacementCharacter);
               image.addAttributeInRange("img", node.attribs, 0, 1);
               return attributedString.appendText(image);
             }
@@ -5371,21 +5358,21 @@ var bircheditor = (() => {
   });
 
   // ../../BirchOutline/birch-outline.js/node_modules/underscore/modules/underscore.js
-  function _2(obj) {
-    if (obj instanceof _2) return obj;
-    if (!(this instanceof _2)) return new _2(obj);
+  function _(obj) {
+    if (obj instanceof _) return obj;
+    if (!(this instanceof _)) return new _(obj);
     this._wrapped = obj;
   }
   var init_underscore = __esm({
     "../../BirchOutline/birch-outline.js/node_modules/underscore/modules/underscore.js"() {
       init_esbuild_process_shim();
       init_setup();
-      _2.VERSION = VERSION;
-      _2.prototype.value = function() {
+      _.VERSION = VERSION;
+      _.prototype.value = function() {
         return this._wrapped;
       };
-      _2.prototype.valueOf = _2.prototype.toJSON = _2.prototype.value;
-      _2.prototype.toString = function() {
+      _.prototype.valueOf = _.prototype.toJSON = _.prototype.value;
+      _.prototype.toString = function() {
         return String(this._wrapped);
       };
     }
@@ -5430,8 +5417,8 @@ var bircheditor = (() => {
       }
       var type = typeof a;
       if (type !== "function" && type !== "object" && typeof b2 != "object") return false;
-      if (a instanceof _2) a = a._wrapped;
-      if (b2 instanceof _2) b2 = b2._wrapped;
+      if (a instanceof _) a = a._wrapped;
+      if (b2 instanceof _) b2 = b2._wrapped;
       var className = toString.call(a);
       if (className !== toString.call(b2)) return false;
       if (hasDataViewBug && className == "[object Object]" && isDataView_default(a)) {
@@ -5805,13 +5792,13 @@ var bircheditor = (() => {
       init_esbuild_process_shim();
       init_underscore();
       init_isArray();
-      _2.toPath = toPath;
+      _.toPath = toPath;
     }
   });
 
   // ../../BirchOutline/birch-outline.js/node_modules/underscore/modules/_toPath.js
   function toPath2(path) {
-    return _2.toPath(path);
+    return _.toPath(path);
   }
   var init_toPath2 = __esm({
     "../../BirchOutline/birch-outline.js/node_modules/underscore/modules/_toPath.js"() {
@@ -5966,13 +5953,13 @@ var bircheditor = (() => {
       init_esbuild_process_shim();
       init_underscore();
       init_baseIteratee();
-      _2.iteratee = iteratee;
+      _.iteratee = iteratee;
     }
   });
 
   // ../../BirchOutline/birch-outline.js/node_modules/underscore/modules/_cb.js
   function cb(value, context, argCount) {
-    if (_2.iteratee !== iteratee) return _2.iteratee(value, context);
+    if (_.iteratee !== iteratee) return _.iteratee(value, context);
     return baseIteratee(value, context, argCount);
   }
   var init_cb = __esm({
@@ -6067,8 +6054,8 @@ var bircheditor = (() => {
 
   // ../../BirchOutline/birch-outline.js/node_modules/underscore/modules/_createEscaper.js
   function createEscaper(map3) {
-    var escaper = function(match) {
-      return map3[match];
+    var escaper = function(match2) {
+      return map3[match2];
     };
     var source = "(?:" + keys(map3).join("|") + ")";
     var testRegexp = RegExp(source);
@@ -6140,7 +6127,7 @@ var bircheditor = (() => {
     "../../BirchOutline/birch-outline.js/node_modules/underscore/modules/templateSettings.js"() {
       init_esbuild_process_shim();
       init_underscore();
-      templateSettings_default = _2.templateSettings = {
+      templateSettings_default = _.templateSettings = {
         evaluate: /<%([\s\S]+?)%>/g,
         interpolate: /<%=([\s\S]+?)%>/g,
         escape: /<%-([\s\S]+?)%>/g
@@ -6149,12 +6136,12 @@ var bircheditor = (() => {
   });
 
   // ../../BirchOutline/birch-outline.js/node_modules/underscore/modules/template.js
-  function escapeChar(match) {
-    return "\\" + escapes[match];
+  function escapeChar(match2) {
+    return "\\" + escapes[match2];
   }
   function template(text, settings, oldSettings) {
     if (!settings && oldSettings) settings = oldSettings;
-    settings = defaults_default({}, settings, _2.templateSettings);
+    settings = defaults_default({}, settings, _.templateSettings);
     var matcher3 = RegExp([
       (settings.escape || noMatch).source,
       (settings.interpolate || noMatch).source,
@@ -6162,9 +6149,9 @@ var bircheditor = (() => {
     ].join("|") + "|$", "g");
     var index = 0;
     var source = "__p+='";
-    text.replace(matcher3, function(match, escape, interpolate, evaluate, offset) {
+    text.replace(matcher3, function(match2, escape, interpolate, evaluate, offset) {
       source += text.slice(index, offset).replace(escapeRegExp, escapeChar);
-      index = offset + match.length;
+      index = offset + match2.length;
       if (escape) {
         source += "'+\n((__t=(" + escape + "))==null?'':_.escape(__t))+\n'";
       } else if (interpolate) {
@@ -6172,7 +6159,7 @@ var bircheditor = (() => {
       } else if (evaluate) {
         source += "';\n" + evaluate + "\n__p+='";
       }
-      return match;
+      return match2;
     });
     source += "';\n";
     var argument = settings.variable;
@@ -6193,7 +6180,7 @@ var bircheditor = (() => {
       throw e;
     }
     var template3 = function(data) {
-      return render.call(this, data, _2);
+      return render.call(this, data, _);
     };
     template3.source = "function(" + argument + "){\n" + source + "}";
     return template3;
@@ -6259,7 +6246,7 @@ var bircheditor = (() => {
 
   // ../../BirchOutline/birch-outline.js/node_modules/underscore/modules/chain.js
   function chain(obj) {
-    var instance = _2(obj);
+    var instance = _(obj);
     instance._chain = true;
     return instance;
   }
@@ -6307,7 +6294,7 @@ var bircheditor = (() => {
         };
         return bound;
       });
-      partial.placeholder = _2;
+      partial.placeholder = _;
       partial_default = partial;
     }
   });
@@ -6342,7 +6329,7 @@ var bircheditor = (() => {
   });
 
   // ../../BirchOutline/birch-outline.js/node_modules/underscore/modules/_flatten.js
-  function flatten2(input, depth, strict) {
+  function flatten(input, depth, strict) {
     if (!depth && depth !== 0) depth = Infinity;
     var output = [], idx = 0, i = 0, length = getLength_default(input) || 0, stack = [];
     while (true) {
@@ -6387,7 +6374,7 @@ var bircheditor = (() => {
       init_flatten();
       init_bind();
       bindAll_default = restArguments(function(obj, keys3) {
-        keys3 = flatten2(keys3, false, false);
+        keys3 = flatten(keys3, false, false);
         var index = keys3.length;
         if (index < 1) throw new Error("bindAll must be passed function names");
         while (index--) {
@@ -6439,7 +6426,7 @@ var bircheditor = (() => {
       init_partial();
       init_delay();
       init_underscore();
-      defer_default = partial_default(delay_default, _2, 1);
+      defer_default = partial_default(delay_default, _, 1);
     }
   });
 
@@ -7273,7 +7260,7 @@ var bircheditor = (() => {
           keys3 = allKeys(obj);
         } else {
           iteratee3 = keyInObj;
-          keys3 = flatten2(keys3, false, false);
+          keys3 = flatten(keys3, false, false);
           obj = Object(obj);
         }
         for (var i = 0, length = keys3.length; i < length; i++) {
@@ -7304,7 +7291,7 @@ var bircheditor = (() => {
           iteratee3 = negate(iteratee3);
           if (keys3.length > 1) context = keys3[1];
         } else {
-          keys3 = map(flatten2(keys3, false, false), String);
+          keys3 = map(flatten(keys3, false, false), String);
           iteratee3 = function(value, key) {
             return !contains(keys3, key);
           };
@@ -7374,8 +7361,8 @@ var bircheditor = (() => {
   });
 
   // ../../BirchOutline/birch-outline.js/node_modules/underscore/modules/flatten.js
-  function flatten3(array, depth) {
-    return flatten2(array, depth, false);
+  function flatten2(array, depth) {
+    return flatten(array, depth, false);
   }
   var init_flatten2 = __esm({
     "../../BirchOutline/birch-outline.js/node_modules/underscore/modules/flatten.js"() {
@@ -7394,7 +7381,7 @@ var bircheditor = (() => {
       init_filter();
       init_contains();
       difference_default = restArguments(function(array, rest3) {
-        rest3 = flatten2(rest3, true, true);
+        rest3 = flatten(rest3, true, true);
         return filter(array, function(value) {
           return !contains(rest3, value);
         });
@@ -7460,7 +7447,7 @@ var bircheditor = (() => {
       init_uniq();
       init_flatten();
       union_default = restArguments(function(arrays) {
-        return uniq(flatten2(arrays, true, true));
+        return uniq(flatten(arrays, true, true));
       });
     }
   });
@@ -7577,7 +7564,7 @@ var bircheditor = (() => {
 
   // ../../BirchOutline/birch-outline.js/node_modules/underscore/modules/_chainResult.js
   function chainResult(instance, obj) {
-    return instance._chain ? _2(obj).chain() : obj;
+    return instance._chain ? _(obj).chain() : obj;
   }
   var init_chainResult = __esm({
     "../../BirchOutline/birch-outline.js/node_modules/underscore/modules/_chainResult.js"() {
@@ -7589,14 +7576,14 @@ var bircheditor = (() => {
   // ../../BirchOutline/birch-outline.js/node_modules/underscore/modules/mixin.js
   function mixin(obj) {
     each(functions(obj), function(name) {
-      var func2 = _2[name] = obj[name];
-      _2.prototype[name] = function() {
+      var func2 = _[name] = obj[name];
+      _.prototype[name] = function() {
         var args = [this._wrapped];
         push.apply(args, arguments);
-        return chainResult(this, func2.apply(_2, args));
+        return chainResult(this, func2.apply(_, args));
       };
     });
-    return _2;
+    return _;
   }
   var init_mixin = __esm({
     "../../BirchOutline/birch-outline.js/node_modules/underscore/modules/mixin.js"() {
@@ -7620,7 +7607,7 @@ var bircheditor = (() => {
       init_chainResult();
       each(["pop", "push", "reverse", "shift", "sort", "splice", "unshift"], function(name) {
         var method = ArrayProto[name];
-        _2.prototype[name] = function() {
+        _.prototype[name] = function() {
           var obj = this._wrapped;
           if (obj != null) {
             method.apply(obj, arguments);
@@ -7633,13 +7620,13 @@ var bircheditor = (() => {
       });
       each(["concat", "join", "slice"], function(name) {
         var method = ArrayProto[name];
-        _2.prototype[name] = function() {
+        _.prototype[name] = function() {
           var obj = this._wrapped;
           if (obj != null) obj = method.apply(obj, arguments);
           return chainResult(this, obj);
         };
       });
-      underscore_array_methods_default = _2;
+      underscore_array_methods_default = _;
     }
   });
 
@@ -7685,7 +7672,7 @@ var bircheditor = (() => {
     findLastIndex: () => findLastIndex_default,
     findWhere: () => findWhere,
     first: () => first,
-    flatten: () => flatten3,
+    flatten: () => flatten2,
     foldl: () => reduce_default,
     foldr: () => reduceRight_default,
     forEach: () => each,
@@ -7926,15 +7913,15 @@ var bircheditor = (() => {
   });
 
   // ../../BirchOutline/birch-outline.js/node_modules/underscore/modules/index-default.js
-  var _3, index_default_default;
+  var _2, index_default_default;
   var init_index_default = __esm({
     "../../BirchOutline/birch-outline.js/node_modules/underscore/modules/index-default.js"() {
       init_esbuild_process_shim();
       init_modules();
       init_modules();
-      _3 = mixin(modules_exports);
-      _3._ = _3;
-      index_default_default = _3;
+      _2 = mixin(modules_exports);
+      _2._ = _2;
+      index_default_default = _2;
     }
   });
 
@@ -7980,7 +7967,7 @@ var bircheditor = (() => {
     findLastIndex: () => findLastIndex_default,
     findWhere: () => findWhere,
     first: () => first,
-    flatten: () => flatten3,
+    flatten: () => flatten2,
     foldl: () => reduce_default,
     foldr: () => reduceRight_default,
     forEach: () => each,
@@ -8098,11 +8085,11 @@ var bircheditor = (() => {
 
   // ../../BirchOutline/birch-outline.js/node_modules/underscore-plus/lib/underscore-plus.js
   var require_underscore_plus = __commonJS({
-    "../../BirchOutline/birch-outline.js/node_modules/underscore-plus/lib/underscore-plus.js"(exports2, module2) {
+    "../../BirchOutline/birch-outline.js/node_modules/underscore-plus/lib/underscore-plus.js"(exports, module) {
       init_esbuild_process_shim();
       (function() {
-        var isEqual3, isPlainObject, macModifierKeyMap, nonMacModifierKeyMap, plus, shiftKeyMap, splitKeyPath, _8, __slice = [].slice;
-        _8 = (init_index_all(), __toCommonJS(index_all_exports));
+        var isEqual3, isPlainObject, macModifierKeyMap, nonMacModifierKeyMap, plus, shiftKeyMap, splitKeyPath, _9, __slice = [].slice;
+        _9 = (init_index_all(), __toCommonJS(index_all_exports));
         macModifierKeyMap = {
           cmd: "\u2318",
           ctrl: "\u2303",
@@ -8158,7 +8145,7 @@ var bircheditor = (() => {
           return keyPathArray;
         };
         isPlainObject = function(value) {
-          return _8.isObject(value) && !_8.isArray(value);
+          return _9.isObject(value) && !_9.isArray(value);
         };
         plus = {
           adviseBefore: function(object3, methodName, advice) {
@@ -8216,11 +8203,11 @@ var bircheditor = (() => {
             });
           },
           deepClone: function(object3) {
-            if (_8.isArray(object3)) {
+            if (_9.isArray(object3)) {
               return object3.map(function(value) {
                 return plus.deepClone(value);
               });
-            } else if (_8.isObject(object3) && !_8.isFunction(object3)) {
+            } else if (_9.isObject(object3) && !_9.isFunction(object3)) {
               return plus.mapObject(object3, /* @__PURE__ */ (function(_this) {
                 return function(key, value) {
                   return [key, plus.deepClone(value)];
@@ -8255,7 +8242,7 @@ var bircheditor = (() => {
             }
             for (_i = 0, _len = array.length; _i < _len; _i++) {
               object3 = array[_i];
-              if (_8.isEqual(object3, target)) {
+              if (_9.isEqual(object3, target)) {
                 return true;
               }
             }
@@ -8345,7 +8332,7 @@ var bircheditor = (() => {
                   keys3.push(plus.humanizeKey(key, platform));
                 }
               }
-              keys3 = _8.uniq(_8.flatten(keys3));
+              keys3 = _9.uniq(_9.flatten(keys3));
               if (platform === "darwin") {
                 keys3 = keys3.join("");
               } else {
@@ -8356,8 +8343,8 @@ var bircheditor = (() => {
             return humanizedKeystrokes.join(" ");
           },
           isSubset: function(potentialSubset, potentialSuperset) {
-            return _8.every(potentialSubset, function(element) {
-              return _8.include(potentialSuperset, element);
+            return _9.every(potentialSubset, function(element) {
+              return _9.include(potentialSuperset, element);
             });
           },
           losslessInvert: function(hash) {
@@ -8472,7 +8459,7 @@ var bircheditor = (() => {
             if (!string) {
               return "";
             }
-            result4 = string.replace(/([A-Z])|_+/g, function(match, letter) {
+            result4 = string.replace(/([A-Z])|_+/g, function(match2, letter) {
               if (letter == null) {
                 letter = "";
               }
@@ -8492,7 +8479,7 @@ var bircheditor = (() => {
               return "";
             }
             string = string[0].toLowerCase() + string.slice(1);
-            return string.replace(/([A-Z])|-+/g, function(match, letter) {
+            return string.replace(/([A-Z])|-+/g, function(match2, letter) {
               if (letter == null) {
                 letter = "";
               }
@@ -8512,7 +8499,7 @@ var bircheditor = (() => {
             return object3;
           },
           isEqual: function(a, b2, aStack, bStack) {
-            if (_8.isArray(aStack) && _8.isArray(bStack)) {
+            if (_9.isArray(aStack) && _9.isArray(bStack)) {
               return isEqual3(a, b2, aStack, bStack);
             } else {
               return isEqual3(a, b2);
@@ -8523,7 +8510,7 @@ var bircheditor = (() => {
             a = arguments[0], b2 = arguments[1], properties = 3 <= arguments.length ? __slice.call(arguments, 2) : [];
             for (_i = 0, _len = properties.length; _i < _len; _i++) {
               property3 = properties[_i];
-              if (!_8.isEqual(a[property3], b2[property3])) {
+              if (!_9.isEqual(a[property3], b2[property3])) {
                 return false;
               }
             }
@@ -8539,10 +8526,10 @@ var bircheditor = (() => {
             bStack = [];
           }
           if (a === b2) {
-            return _8.isEqual(a, b2);
+            return _9.isEqual(a, b2);
           }
-          if (_8.isFunction(a) || _8.isFunction(b2)) {
-            return _8.isEqual(a, b2);
+          if (_9.isFunction(a) || _9.isFunction(b2)) {
+            return _9.isEqual(a, b2);
           }
           stackIndex = aStack.length;
           while (stackIndex--) {
@@ -8553,11 +8540,11 @@ var bircheditor = (() => {
           aStack.push(a);
           bStack.push(b2);
           equal = false;
-          if (_8.isFunction(a != null ? a.isEqual : void 0)) {
+          if (_9.isFunction(a != null ? a.isEqual : void 0)) {
             equal = a.isEqual(b2, aStack, bStack);
-          } else if (_8.isFunction(b2 != null ? b2.isEqual : void 0)) {
+          } else if (_9.isFunction(b2 != null ? b2.isEqual : void 0)) {
             equal = b2.isEqual(a, bStack, aStack);
-          } else if (_8.isArray(a) && _8.isArray(b2) && a.length === b2.length) {
+          } else if (_9.isArray(a) && _9.isArray(b2) && a.length === b2.length) {
             equal = true;
             for (i = _i = 0, _len = a.length; _i < _len; i = ++_i) {
               aElement = a[i];
@@ -8566,15 +8553,15 @@ var bircheditor = (() => {
                 break;
               }
             }
-          } else if (_8.isRegExp(a) && _8.isRegExp(b2)) {
-            equal = _8.isEqual(a, b2);
-          } else if (_8.isElement(a) && _8.isElement(b2)) {
+          } else if (_9.isRegExp(a) && _9.isRegExp(b2)) {
+            equal = _9.isEqual(a, b2);
+          } else if (_9.isElement(a) && _9.isElement(b2)) {
             equal = a === b2;
-          } else if (_8.isObject(a) && _8.isObject(b2)) {
+          } else if (_9.isObject(a) && _9.isObject(b2)) {
             aCtor = a.constructor;
             bCtor = b2.constructor;
-            aCtorValid = _8.isFunction(aCtor) && aCtor instanceof aCtor;
-            bCtorValid = _8.isFunction(bCtor) && bCtor instanceof bCtor;
+            aCtorValid = _9.isFunction(aCtor) && aCtor instanceof aCtor;
+            bCtorValid = _9.isFunction(bCtor) && bCtor instanceof bCtor;
             if (aCtor !== bCtor && !(aCtorValid && bCtorValid)) {
               equal = false;
             } else {
@@ -8582,11 +8569,11 @@ var bircheditor = (() => {
               equal = true;
               for (key in a) {
                 aValue = a[key];
-                if (!_8.has(a, key)) {
+                if (!_9.has(a, key)) {
                   continue;
                 }
                 aKeyCount++;
-                if (!(_8.has(b2, key) && isEqual3(aValue, b2[key], aStack, bStack))) {
+                if (!(_9.has(b2, key) && isEqual3(aValue, b2[key], aStack, bStack))) {
                   equal = false;
                   break;
                 }
@@ -8595,7 +8582,7 @@ var bircheditor = (() => {
                 bKeyCount = 0;
                 for (key in b2) {
                   bValue = b2[key];
-                  if (_8.has(b2, key)) {
+                  if (_9.has(b2, key)) {
                     bKeyCount++;
                   }
                 }
@@ -8603,14 +8590,14 @@ var bircheditor = (() => {
               }
             }
           } else {
-            equal = _8.isEqual(a, b2);
+            equal = _9.isEqual(a, b2);
           }
           aStack.pop();
           bStack.pop();
           return equal;
         };
-        module2.exports = _8.extend({}, _8, plus);
-      }).call(exports2);
+        module.exports = _9.extend({}, _9, plus);
+      }).call(exports);
     }
   });
 
@@ -8684,7 +8671,7 @@ var bircheditor = (() => {
               }
             }
             const text = run.getString();
-            if (text !== AttributedString2.ObjectReplacementCharacter && text !== AttributedString2.LineSeparatorCharacter) {
+            if (text !== AttributedString.ObjectReplacementCharacter && text !== AttributedString.LineSeparatorCharacter) {
               nodeRanges.push({
                 start: runLocation,
                 end: runLocation + run.getLength(),
@@ -8783,7 +8770,7 @@ var bircheditor = (() => {
   });
 
   // ../../BirchOutline/birch-outline.js/src/attributed-string.ts
-  var _AttributedString, AttributedString2;
+  var _AttributedString, AttributedString;
   var init_attributed_string = __esm({
     "../../BirchOutline/birch-outline.js/src/attributed-string.ts"() {
       "use strict";
@@ -9090,13 +9077,13 @@ var bircheditor = (() => {
       };
       _AttributedString.ObjectReplacementCharacter = "\uFFFC";
       _AttributedString.LineSeparatorCharacter = "\u2028";
-      AttributedString2 = _AttributedString;
+      AttributedString = _AttributedString;
     }
   });
 
   // ../../BirchOutline/birch-outline.js/node_modules/string-hash/index.js
   var require_string_hash = __commonJS({
-    "../../BirchOutline/birch-outline.js/node_modules/string-hash/index.js"(exports2, module2) {
+    "../../BirchOutline/birch-outline.js/node_modules/string-hash/index.js"(exports, module) {
       "use strict";
       init_esbuild_process_shim();
       function hash(str) {
@@ -9106,13 +9093,13 @@ var bircheditor = (() => {
         }
         return hash2 >>> 0;
       }
-      module2.exports = hash;
+      module.exports = hash;
     }
   });
 
   // ../../BirchOutline/birch-outline.js/src/date-time-parser.js
   var require_date_time_parser = __commonJS({
-    "../../BirchOutline/birch-outline.js/src/date-time-parser.js"(exports2, module2) {
+    "../../BirchOutline/birch-outline.js/src/date-time-parser.js"(exports, module) {
       "use strict";
       init_esbuild_process_shim();
       function peg$subclass(child, parent) {
@@ -11655,7 +11642,7 @@ var bircheditor = (() => {
           );
         }
       }
-      module2.exports = {
+      module.exports = {
         StartRules: ["DateTimeExpression", "Time", "Duration"],
         SyntaxError: peg$SyntaxError,
         parse: peg$parse
@@ -11665,11 +11652,11 @@ var bircheditor = (() => {
 
   // ../../BirchOutline/birch-outline.js/node_modules/moment/moment.js
   var require_moment = __commonJS({
-    "../../BirchOutline/birch-outline.js/node_modules/moment/moment.js"(exports2, module2) {
+    "../../BirchOutline/birch-outline.js/node_modules/moment/moment.js"(exports, module) {
       init_esbuild_process_shim();
       (function(global2, factory) {
-        typeof exports2 === "object" && typeof module2 !== "undefined" ? module2.exports = factory() : typeof define === "function" && define.amd ? define(factory) : global2.moment = factory();
-      })(exports2, (function() {
+        typeof exports === "object" && typeof module !== "undefined" ? module.exports = factory() : typeof define === "function" && define.amd ? define(factory) : global2.moment = factory();
+      })(exports, (function() {
         "use strict";
         var hookCallback;
         function hooks() {
@@ -13106,7 +13093,7 @@ var bircheditor = (() => {
         }
         function loadLocale(name) {
           var oldLocale = null, aliasedRequire;
-          if (locales[name] === void 0 && typeof module2 !== "undefined" && module2 && module2.exports && isLocaleNameSane(name)) {
+          if (locales[name] === void 0 && typeof module !== "undefined" && module && module.exports && isLocaleNameSane(name)) {
             try {
               oldLocale = globalLocale._abbr;
               aliasedRequire = __require;
@@ -13287,11 +13274,11 @@ var bircheditor = (() => {
           PST: -8 * 60
         };
         function configFromISO(config) {
-          var i, l, string = config._i, match = extendedIsoRegex.exec(string) || basicIsoRegex.exec(string), allowTime, dateFormat, timeFormat, tzFormat, isoDatesLen = isoDates.length, isoTimesLen = isoTimes.length;
-          if (match) {
+          var i, l, string = config._i, match5 = extendedIsoRegex.exec(string) || basicIsoRegex.exec(string), allowTime, dateFormat, timeFormat, tzFormat, isoDatesLen = isoDates.length, isoTimesLen = isoTimes.length;
+          if (match5) {
             getParsingFlags(config).iso = true;
             for (i = 0, l = isoDatesLen; i < l; i++) {
-              if (isoDates[i][1].exec(match[1])) {
+              if (isoDates[i][1].exec(match5[1])) {
                 dateFormat = isoDates[i][0];
                 allowTime = isoDates[i][2] !== false;
                 break;
@@ -13301,10 +13288,10 @@ var bircheditor = (() => {
               config._isValid = false;
               return;
             }
-            if (match[3]) {
+            if (match5[3]) {
               for (i = 0, l = isoTimesLen; i < l; i++) {
-                if (isoTimes[i][1].exec(match[3])) {
-                  timeFormat = (match[2] || " ") + isoTimes[i][0];
+                if (isoTimes[i][1].exec(match5[3])) {
+                  timeFormat = (match5[2] || " ") + isoTimes[i][0];
                   break;
                 }
               }
@@ -13317,8 +13304,8 @@ var bircheditor = (() => {
               config._isValid = false;
               return;
             }
-            if (match[4]) {
-              if (tzRegex.exec(match[4])) {
+            if (match5[4]) {
+              if (tzRegex.exec(match5[4])) {
                 tzFormat = "Z";
               } else {
                 config._isValid = false;
@@ -13382,21 +13369,21 @@ var bircheditor = (() => {
           }
         }
         function configFromRFC2822(config) {
-          var match = rfc2822.exec(preprocessRFC2822(config._i)), parsedArray;
-          if (match) {
+          var match5 = rfc2822.exec(preprocessRFC2822(config._i)), parsedArray;
+          if (match5) {
             parsedArray = extractFromRFC2822Strings(
-              match[4],
-              match[3],
-              match[2],
-              match[5],
-              match[6],
-              match[7]
+              match5[4],
+              match5[3],
+              match5[2],
+              match5[5],
+              match5[6],
+              match5[7]
             );
-            if (!checkWeekday(match[1], parsedArray, config)) {
+            if (!checkWeekday(match5[1], parsedArray, config)) {
               return;
             }
             config._a = parsedArray;
-            config._tzm = calculateOffset(match[8], match[9], match[10]);
+            config._tzm = calculateOffset(match5[8], match5[9], match5[10]);
             config._d = createUTCDate.apply(null, config._a);
             config._d.setUTCMinutes(config._d.getUTCMinutes() - config._tzm);
             getParsingFlags(config).rfc2822 = true;
@@ -14031,7 +14018,7 @@ var bircheditor = (() => {
         }
         var aspNetRegex = /^(-|\+)?(?:(\d*)[. ])?(\d+):(\d+)(?::(\d+)(\.\d*)?)?$/, isoRegex = /^(-|\+)?P(?:([-+]?[0-9,.]*)Y)?(?:([-+]?[0-9,.]*)M)?(?:([-+]?[0-9,.]*)W)?(?:([-+]?[0-9,.]*)D)?(?:T(?:([-+]?[0-9,.]*)H)?(?:([-+]?[0-9,.]*)M)?(?:([-+]?[0-9,.]*)S)?)?$/;
         function createDuration(input, key) {
-          var duration = input, match = null, sign2, ret, diffRes;
+          var duration = input, match5 = null, sign2, ret, diffRes;
           if (isDuration(input)) {
             duration = {
               ms: input._milliseconds,
@@ -14045,27 +14032,27 @@ var bircheditor = (() => {
             } else {
               duration.milliseconds = +input;
             }
-          } else if (match = aspNetRegex.exec(input)) {
-            sign2 = match[1] === "-" ? -1 : 1;
+          } else if (match5 = aspNetRegex.exec(input)) {
+            sign2 = match5[1] === "-" ? -1 : 1;
             duration = {
               y: 0,
-              d: toInt(match[DATE]) * sign2,
-              h: toInt(match[HOUR]) * sign2,
-              m: toInt(match[MINUTE]) * sign2,
-              s: toInt(match[SECOND]) * sign2,
-              ms: toInt(absRound(match[MILLISECOND] * 1e3)) * sign2
+              d: toInt(match5[DATE]) * sign2,
+              h: toInt(match5[HOUR]) * sign2,
+              m: toInt(match5[MINUTE]) * sign2,
+              s: toInt(match5[SECOND]) * sign2,
+              ms: toInt(absRound(match5[MILLISECOND] * 1e3)) * sign2
               // the millisecond decimal point is included in the match
             };
-          } else if (match = isoRegex.exec(input)) {
-            sign2 = match[1] === "-" ? -1 : 1;
+          } else if (match5 = isoRegex.exec(input)) {
+            sign2 = match5[1] === "-" ? -1 : 1;
             duration = {
-              y: parseIso(match[2], sign2),
-              M: parseIso(match[3], sign2),
-              w: parseIso(match[4], sign2),
-              d: parseIso(match[5], sign2),
-              h: parseIso(match[6], sign2),
-              m: parseIso(match[7], sign2),
-              s: parseIso(match[8], sign2)
+              y: parseIso(match5[2], sign2),
+              M: parseIso(match5[3], sign2),
+              w: parseIso(match5[4], sign2),
+              d: parseIso(match5[5], sign2),
+              h: parseIso(match5[6], sign2),
+              m: parseIso(match5[7], sign2),
+              s: parseIso(match5[8], sign2)
             };
           } else if (duration == null) {
             duration = {};
@@ -14670,12 +14657,12 @@ var bircheditor = (() => {
         addRegexToken("yo", matchEraYearOrdinal);
         addParseToken(["y", "yy", "yyy", "yyyy"], YEAR);
         addParseToken(["yo"], function(input, array, config, token2) {
-          var match;
+          var match5;
           if (config._locale._eraYearOrdinalRegex) {
-            match = input.match(config._locale._eraYearOrdinalRegex);
+            match5 = input.match(config._locale._eraYearOrdinalRegex);
           }
           if (config._locale.eraYearOrdinalParse) {
-            array[YEAR] = config._locale.eraYearOrdinalParse(input, match);
+            array[YEAR] = config._locale.eraYearOrdinalParse(input, match5);
           } else {
             array[YEAR] = parseInt(input, 10);
           }
@@ -15600,14 +15587,14 @@ var bircheditor = (() => {
   });
 
   // ../../BirchOutline/birch-outline.js/src/date-time.ts
-  var DateTimeParser, import_moment, DateTime2;
+  var DateTimeParser, import_moment, DateTime;
   var init_date_time = __esm({
     "../../BirchOutline/birch-outline.js/src/date-time.ts"() {
       "use strict";
       init_esbuild_process_shim();
       DateTimeParser = __toESM(require_date_time_parser());
       import_moment = __toESM(require_moment());
-      DateTime2 = class {
+      DateTime = class {
         // Public: Parse the given string and return associated {Date}.
         //
         // - `string` The date/time {String}.
@@ -15661,7 +15648,7 @@ var bircheditor = (() => {
   });
 
   // ../../BirchOutline/birch-outline.js/src/mutation.ts
-  var _Mutation, Mutation2;
+  var _Mutation, Mutation;
   var init_mutation = __esm({
     "../../BirchOutline/birch-outline.js/src/mutation.ts"() {
       "use strict";
@@ -15706,15 +15693,15 @@ var bircheditor = (() => {
           return this.replacedText.length;
         }
         static createAttributeMutation(target, attributeName, attributeOldValue) {
-          assert2(attributeName, "Expect valid attribute name");
+          assert(attributeName, "Expect valid attribute name");
           const mutation = new _Mutation(target, _Mutation.ATTRIBUTE_CHANGED);
           mutation.attributeName = attributeName;
           mutation.attributeOldValue = attributeOldValue;
           return mutation;
         }
         static createBodyMutation(target, insertedTextLocation, insertedTextLength, replacedText) {
-          assert2(insertedTextLocation != null, "Expect valid insertedTextLocation");
-          assert2(insertedTextLength != null, "Expect valid insertedTextLength");
+          assert(insertedTextLocation != null, "Expect valid insertedTextLocation");
+          assert(insertedTextLength != null, "Expect valid insertedTextLength");
           const mutation = new _Mutation(target, _Mutation.BODY_CHANGED);
           mutation.insertedTextLocation = insertedTextLocation;
           mutation.insertedTextLength = insertedTextLength;
@@ -15722,7 +15709,7 @@ var bircheditor = (() => {
           return mutation;
         }
         static createChildrenMutation(target, addedItems, removedItems, previousSibling, nextSibling2) {
-          assert2(addedItems.length > 0 || removedItems.length > 0, "Children added or removed");
+          assert(addedItems.length > 0 || removedItems.length > 0, "Children added or removed");
           const mutation = new _Mutation(target, _Mutation.CHILDREN_CHANGED);
           mutation.addedItems = (addedItems != null ? addedItems.slice() : void 0) || [];
           mutation.removedItems = (removedItems != null ? removedItems.slice() : void 0) || [];
@@ -15841,12 +15828,12 @@ var bircheditor = (() => {
       _Mutation.BODY_CHANGED = "body";
       // Public: CHILDREN_CHANGED Mutation type constant.
       _Mutation.CHILDREN_CHANGED = "children";
-      Mutation2 = _Mutation;
+      Mutation = _Mutation;
     }
   });
 
   // ../../BirchOutline/birch-outline.js/src/item.ts
-  var import_string_hash, Item2;
+  var import_string_hash, Item;
   var init_item = __esm({
     "../../BirchOutline/birch-outline.js/src/item.ts"() {
       "use strict";
@@ -15856,7 +15843,7 @@ var bircheditor = (() => {
       init_date_time();
       init_mutation();
       init_util();
-      Item2 = class _Item {
+      Item = class _Item {
         constructor(outline, text, id, remappedIDCallback) {
           // Public: Read-only parent {Item}.
           this.parent = null;
@@ -15883,10 +15870,10 @@ var bircheditor = (() => {
           this.inOutline = false;
           this.hasBeenInOutline = false;
           this.bodyHighlighted = null;
-          if (text instanceof AttributedString2) {
+          if (text instanceof AttributedString) {
             this.body = text;
           } else {
-            this.body = new AttributedString2(text);
+            this.body = new AttributedString(text);
           }
           outline.itemDidChangeBody(this, "");
           if (id !== this.id) {
@@ -16106,10 +16093,10 @@ var bircheditor = (() => {
           }
           const { previousSibling, nextSibling: nextSibling2 } = this;
           if (previousSibling) {
-            assert2(indent <= previousSibling.indent, "item indent must be less then or equal to previousSibling indent");
+            assert(indent <= previousSibling.indent, "item indent must be less then or equal to previousSibling indent");
           }
           if (nextSibling2) {
-            assert2(indent >= nextSibling2.indent, "item indent must be greater then or equal to nextSibling indent");
+            assert(indent >= nextSibling2.indent, "item indent must be greater then or equal to nextSibling indent");
           }
           this.setAttribute("indent", this.parent && indent === 1 ? null : indent);
         }
@@ -16167,7 +16154,7 @@ var bircheditor = (() => {
           return this.bodyAttributedString.toInlineBMLString();
         }
         set bodyHTMLString(html) {
-          this.bodyAttributedString = AttributedString2.fromInlineBMLString(html);
+          this.bodyAttributedString = AttributedString.fromInlineBMLString(html);
         }
         // Public: Body text as immutable {AttributedString}. Do not modify this
         // AttributedString, instead use the other methods in this "Body Text"
@@ -16175,7 +16162,7 @@ var bircheditor = (() => {
         // {Mutation} events needed to keep the outline valid.
         get bodyAttributedString() {
           if (this.isOutlineRoot) {
-            return new AttributedString2();
+            return new AttributedString();
           }
           return this.body;
         }
@@ -16391,21 +16378,21 @@ var bircheditor = (() => {
           _Item.removeItemsFromParents(children);
           let previousSibling;
           if (referenceSibling) {
-            assert2(referenceSibling.parent === this, "referenceSibling must be child of this item");
+            assert(referenceSibling.parent === this, "referenceSibling must be child of this item");
             ({ previousSibling } = referenceSibling);
           } else {
             previousSibling = this.lastChild;
           }
           if (generateMutation) {
-            mutation = Mutation2.createChildrenMutation(this, children, [], previousSibling, referenceSibling ?? null);
+            mutation = Mutation.createChildrenMutation(this, children, [], previousSibling, referenceSibling ?? null);
             outline.willChange(mutation);
             outline.recordChange(mutation);
           }
           const childIndent = previousSibling?.indent ?? referenceSibling?.indent ?? 1;
           for (let i = 0; i < children.length; i++) {
             const each3 = children[i];
-            assert2(each3.parent !== this, "insert items must not already be children");
-            assert2(each3.outline === this.outline, "children must share same outline as parent");
+            assert(each3.parent !== this, "insert items must not already be children");
+            assert(each3.outline === this.outline, "children must share same outline as parent");
             if (!maintainIndentHack) {
               if (childIndent !== 1) {
                 each3.indent = childIndent;
@@ -16482,7 +16469,7 @@ var bircheditor = (() => {
           if (generateMutation) {
             outline.beginChanges();
             outline.undoManager.beginUndoGrouping();
-            mutation = Mutation2.createChildrenMutation(this, [], children, previousSibling, nextSibling2);
+            mutation = Mutation.createChildrenMutation(this, [], children, previousSibling, nextSibling2);
             outline.willChange(mutation);
             outline.recordChange(mutation);
           }
@@ -16502,7 +16489,7 @@ var bircheditor = (() => {
             depth
           } = this;
           for (const each3 of children) {
-            assert2(each3.parent === this, "removed items must be children of this item");
+            assert(each3.parent === this, "removed items must be children of this item");
             const eachIndent = each3.indent;
             each3.isInOutline = false;
             each3.nextSibling = null;
@@ -16555,7 +16542,7 @@ var bircheditor = (() => {
         // - `value` The new attribute value.
         setAttribute(name, value) {
           let mutation;
-          assert2(name !== "id", "id is reserved attribute name");
+          assert(name !== "id", "id is reserved attribute name");
           let valueString = value;
           if (value) {
             valueString = _Item.objectToAttributeValueString(value);
@@ -16574,7 +16561,7 @@ var bircheditor = (() => {
           if (generateMutation) {
             outline.undoManager.beginUndoGrouping();
             outline.beginChanges();
-            mutation = Mutation2.createAttributeMutation(this, name, oldValue);
+            mutation = Mutation.createAttributeMutation(this, name, oldValue);
             outline.willChange(mutation);
             outline.recordChange(mutation);
           }
@@ -16627,7 +16614,7 @@ var bircheditor = (() => {
                 }
               case Date:
               case "Date":
-                return DateTime2.parse(value) ?? "";
+                return DateTime.parse(value) ?? "";
               default:
                 return value;
             }
@@ -16710,7 +16697,7 @@ var bircheditor = (() => {
         // - `length` Range length.
         addBodyAttributesInRange(attributes, location, length) {
           for (const eachTagName in attributes) {
-            assert2(eachTagName === eachTagName.toLowerCase(), "Tag Names Must be Lowercase");
+            assert(eachTagName === eachTagName.toLowerCase(), "Tag Names Must be Lowercase");
           }
           const changedText = this.bodyAttributedSubstringFromRange(location, length);
           changedText.addAttributesInRange(attributes, 0, length);
@@ -16745,7 +16732,7 @@ var bircheditor = (() => {
           if (this.isOutlineRoot) {
             return;
           }
-          if (insertedText instanceof AttributedString2) {
+          if (insertedText instanceof AttributedString) {
             insertedString = insertedText.string;
           } else {
             insertedString = insertedText;
@@ -16764,15 +16751,15 @@ var bircheditor = (() => {
           } = this;
           const oldBody = bodyAttributedString.getString();
           const generateMutation = this.hasBeenInOutline && !outline.disableMutationEvents;
-          assert2(insertedString.indexOf("\n") === -1, "Item body text cannot contain newlines");
-          assert2(location + length <= oldBody.length, "Replace range end must not be greater then body text");
+          assert(insertedString.indexOf("\n") === -1, "Item body text cannot contain newlines");
+          assert(location + length <= oldBody.length, "Replace range end must not be greater then body text");
           if (generateMutation) {
             const replacedText = bodyAttributedString.attributedSubstringFromRange(location, length);
             if (replacedText.length === 0 && insertedText.length === 0) {
               return;
             }
             outline.undoManager.beginUndoGrouping();
-            mutation = Mutation2.createBodyMutation(this, location, insertedString.length, replacedText);
+            mutation = Mutation.createBodyMutation(this, location, insertedString.length, replacedText);
             outline.beginChanges();
             outline.willChange(mutation);
             outline.recordChange(mutation);
@@ -16889,7 +16876,7 @@ var bircheditor = (() => {
         const items = [];
         const expandedItemIDs = [];
         items.loadOptions = { expanded: expandedItemIDs };
-        const sourceOutline = Outline2.getOutlineForID(parsed.outlineID);
+        const sourceOutline = Outline.getOutlineForID(parsed.outlineID);
         if (sourceOutline) {
           for (const each3 of parsed.items) {
             const item = sourceOutline.getItemForID(each3.id);
@@ -16901,7 +16888,20 @@ var bircheditor = (() => {
             }
           }
         }
-        return Item2.getCommonAncestors(items);
+        return Item.getCommonAncestors(items);
+      };
+    }
+  });
+
+  // ../../BirchOutline/birch-outline.js/src/birch.ts
+  var Birch;
+  var init_birch = __esm({
+    "../../BirchOutline/birch-outline.js/src/birch.ts"() {
+      "use strict";
+      init_esbuild_process_shim();
+      Birch = {
+        RootID: "Birch",
+        Version: [0, 2, 1]
       };
     }
   });
@@ -16955,7 +16955,7 @@ var bircheditor = (() => {
         appendChild(head, encodingMeta);
         const body = createElement("body");
         appendChild(context.html, body);
-        const rootUL = createElement("ul", { id: Birch2.RootID });
+        const rootUL = createElement("ul", { id: Birch.RootID });
         appendChild(body, rootUL);
         context.pushElement(rootUL);
       };
@@ -17002,9 +17002,9 @@ var bircheditor = (() => {
       };
       deserializeItems2 = function(bmlString, outline, _options) {
         const parsedDOM = parseDOM(bmlString);
-        const rootUL = getElementById(Birch2.RootID, parsedDOM) ?? getElementById("Birch.Root", parsedDOM) ?? getElementById("Birch", parsedDOM) ?? getElementById("Root", parsedDOM);
+        const rootUL = getElementById(Birch.RootID, parsedDOM) ?? getElementById("Birch.Root", parsedDOM) ?? getElementById("Birch", parsedDOM) ?? getElementById("Root", parsedDOM);
         if (rootUL) {
-          rootUL.attribs["id"] = Birch2.RootID;
+          rootUL.attribs["id"] = Birch.RootID;
           normalizeDOM(rootUL, { "p": true });
           const expandedItemIDs = {};
           const flatItems = [];
@@ -17018,7 +17018,7 @@ var bircheditor = (() => {
             });
             eachLI = eachLI.next;
           }
-          const items = Item2.buildItemHiearchy(flatItems);
+          const items = Item.buildItemHiearchy(flatItems);
           return items;
         } else {
           throw new Error('Could not find <ul id="Birch"> element.');
@@ -17031,22 +17031,22 @@ var bircheditor = (() => {
           const pOrUL = lastChild(liOrRootUL);
           const pTagName = p != null ? p.name : void 0;
           const pOrULTagName = pOrUL != null ? pOrUL.name : void 0;
-          assert2(pTagName === "p", `Expected 'P', but got ${pTagName}`);
+          assert(pTagName === "p", `Expected 'P', but got ${pTagName}`);
           if (pTagName === pOrULTagName) {
-            assert2(pOrUL === p, "Expect single 'P' child in 'LI'");
+            assert(pOrUL === p, "Expect single 'P' child in 'LI'");
           } else {
-            assert2(pOrULTagName === "ul", `Expected 'UL', but got ${pOrULTagName}`);
-            assert2(pOrUL.prev === p, "Expected previous sibling of 'UL' to be 'P'");
+            assert(pOrULTagName === "ul", `Expected 'UL', but got ${pOrULTagName}`);
+            assert(pOrUL.prev === p, "Expected previous sibling of 'UL' to be 'P'");
           }
-          AttributedString2.validateInlineBML(p);
+          AttributedString.validateInlineBML(p);
         } else if (tagName === "ul") {
-          assert2(liOrRootUL.id === Birch2.RootID);
+          assert(liOrRootUL.id === Birch.RootID);
         } else {
-          assert2(false, `Expected 'LI' or 'UL', but got ${tagName}`);
+          assert(false, `Expected 'LI' or 'UL', but got ${tagName}`);
         }
         const P = firstChild(liOrRootUL);
         const UL = lastChild(liOrRootUL);
-        const text = AttributedString2.fromInlineBML(P.children);
+        const text = AttributedString.fromInlineBML(P.children);
         const item = outline.createItem(text, liOrRootUL.attribs["id"], remapIDCallback);
         flatItems.push(item);
         if (liOrRootUL.attribs) {
@@ -17154,14 +17154,14 @@ var bircheditor = (() => {
             createItem2(outline, eachOutline, 0, flatItems);
             eachOutline = eachOutline.next;
           }
-          const items = Item2.buildItemHiearchy(flatItems);
+          const items = Item.buildItemHiearchy(flatItems);
           return items;
         } else {
           throw new Error("Could not find <body> element.");
         }
       };
       createItem2 = function(outline, outlineElement, depth, flatItems, remapIDCallback) {
-        assert2(outlineElement.name === "outline", `Expected OUTLINE element but got ${outlineElement.name}`);
+        assert(outlineElement.name === "outline", `Expected OUTLINE element but got ${outlineElement.name}`);
         const item = outline.createItem("", outlineElement.attribs["id"]);
         item.bodyHTMLString = outlineElement.attribs["text"] || "";
         for (const each3 of Object.keys(outlineElement.attribs)) {
@@ -17205,20 +17205,20 @@ var bircheditor = (() => {
       encodesAttributeName = (attributeName) => !reservedTags[attributeName] && attributeName.indexOf("data-") === 0;
       parseTags = function(text, callback) {
         let trailingMatch;
-        const tags = {};
+        const tags2 = {};
         if (text.indexOf("@") !== -1) {
-          let match;
+          let match2;
           let foundTag = false;
-          while (match = tagRegex.exec(text)) {
+          while (match2 = tagRegex.exec(text)) {
             foundTag = true;
-            const tag = "data-" + match[2];
-            let value = match[3] != null ? match[3] : "";
-            if (tags[tag] == null && encodesAttributeName(tag)) {
+            const tag = "data-" + match2[2];
+            let value = match2[3] != null ? match2[3] : "";
+            if (tags2[tag] == null && encodesAttributeName(tag)) {
               value = value.replace(/\\\)/g, ")");
               value = value.replace(/\\\(/g, "(");
-              tags[tag] = value;
+              tags2[tag] = value;
               if (callback) {
-                callback(tag, value, match);
+                callback(tag, value, match2);
               }
             }
           }
@@ -17227,7 +17227,7 @@ var bircheditor = (() => {
           }
         }
         return {
-          tags,
+          tags: tags2,
           trailingMatch
         };
       };
@@ -17246,7 +17246,7 @@ var bircheditor = (() => {
       };
       encodeTag = function(tag, value) {
         if (value) {
-          let valueString = Item2.objectToAttributeValueString(value);
+          let valueString = Item.objectToAttributeValueString(value);
           valueString = valueString.replace(/\)/g, "\\)");
           valueString = valueString.replace(/\(/g, "\\(");
           return `@${tag}(${valueString})`;
@@ -17304,30 +17304,30 @@ var bircheditor = (() => {
       pathRegex = /(?:^|\s)(\~?\.?\/(?:\\\s|[^\0 ])+)/gi;
       webRegex = /\b(?:([a-z][\w\-]+:(?:\/{1,3}|[a-z0-9%.])|www\d{0,3}[.])(?:[^\s()<>]+|\([^\s()<>]+\))+(?:\([^\s()<>]+\)|[^`!()\[\]{};:'".,<>?«»“”‘’\s]))/gi;
       highlightLinks = function(item) {
-        let linkIndex, linkText, match;
+        let linkIndex, linkText, match2;
         const {
           bodyString
         } = item;
         if (bodyString.indexOf("@") !== -1) {
-          while (match = emailRegex.exec(bodyString)) {
-            linkIndex = match.index;
-            linkText = bodyString.substring(linkIndex, linkIndex + match[0].length);
+          while (match2 = emailRegex.exec(bodyString)) {
+            linkIndex = match2.index;
+            linkText = bodyString.substring(linkIndex, linkIndex + match2[0].length);
             if (bodyString[linkIndex - 1] !== ":") {
               item.addBodyHighlightAttributesInRange({ link: "mailto:" + linkText }, linkIndex, linkText.length);
             }
           }
         }
         if (bodyString.indexOf("/") !== -1) {
-          while (match = pathRegex.exec(bodyString)) {
-            linkIndex = match.index;
-            linkText = match[1];
-            linkIndex += match[0].length - match[1].length;
+          while (match2 = pathRegex.exec(bodyString)) {
+            linkIndex = match2.index;
+            linkText = match2[1];
+            linkIndex += match2[0].length - match2[1].length;
             item.addBodyHighlightAttributesInRange({ link: "path:" + linkText.replace(/\\ /g, " ") }, linkIndex, linkText.length);
           }
         }
-        while (match = webRegex.exec(bodyString)) {
-          linkIndex = match.index;
-          linkText = bodyString.substring(linkIndex, linkIndex + match[0].length);
+        while (match2 = webRegex.exec(bodyString)) {
+          linkIndex = match2.index;
+          linkText = bodyString.substring(linkIndex, linkIndex + match2[0].length);
           let linkTarget = linkText;
           if (linkText.indexOf("www") === 0) {
             linkTarget = "http://" + linkText;
@@ -17409,8 +17409,8 @@ var bircheditor = (() => {
         let contentString;
         const oldTags = parseTags(oldBody).tags;
         const newTagMatches = [];
-        const parseResults = parseTags(item.bodyString, (tag, value, match) => {
-          newTagMatches.push({ tag, value, match });
+        const parseResults = parseTags(item.bodyString, (tag, value, match2) => {
+          newTagMatches.push({ tag, value, match: match2 });
         });
         const newTags = parseResults.tags;
         const {
@@ -17435,19 +17435,19 @@ var bircheditor = (() => {
           }
         }
       };
-      highlightItemBody = function(item, type, tags, tagMatches, contentString) {
+      highlightItemBody = function(item, type, tags2, tagMatches, contentString) {
         let length;
         const {
           bodyString
         } = item;
-        if (!tags) {
+        if (!tags2) {
           const parsedTagMatches = [];
-          const parseResults = parseTags(bodyString, (tag, value, match) => {
-            parsedTagMatches.push({ tag, value, match });
+          const parseResults = parseTags(bodyString, (tag, value, match2) => {
+            parsedTagMatches.push({ tag, value, match: match2 });
           });
           tagMatches = parsedTagMatches;
           ({
-            tags
+            tags: tags2
           } = parseResults);
           if (parseResults.trailingMatch) {
             contentString = bodyString.substr(0, bodyString.length - parseResults.trailingMatch[0].length);
@@ -17456,14 +17456,14 @@ var bircheditor = (() => {
           }
         }
         for (const each3 of tagMatches) {
-          const { tag, value, match } = each3;
-          const leadingSpace = match[1];
-          const start = match.index + leadingSpace.length;
-          length = match[0].length - leadingSpace.length;
+          const { tag, value, match: match2 } = each3;
+          const leadingSpace = match2[1];
+          const start = match2.index + leadingSpace.length;
+          length = match2[0].length - leadingSpace.length;
           item.addBodyHighlightAttributeInRange("tag", tag, start, length);
           const encodedTagName = encodeNameForAttributeName(tag);
           let attributes = { tagname: tag, link: `filter://@${encodedTagName}` };
-          item.addBodyHighlightAttributesInRange(attributes, start, match[2].length + 1);
+          item.addBodyHighlightAttributesInRange(attributes, start, match2[2].length + 1);
           if (value != null ? value.length : void 0) {
             if (value.indexOf(",") !== -1) {
               let tagValueItemOffset = 0;
@@ -17471,13 +17471,13 @@ var bircheditor = (() => {
                 if (eachTagValue.length > 0) {
                   const eachTagQuotedValue = `"${eachTagValue.trim()}"`;
                   attributes = { tagvalue: eachTagValue, link: `filter://@${encodedTagName} contains[l] ${eachTagQuotedValue}` };
-                  item.addBodyHighlightAttributesInRange(attributes, start + 1 + match[2].length + 1 + tagValueItemOffset, eachTagValue.length);
+                  item.addBodyHighlightAttributesInRange(attributes, start + 1 + match2[2].length + 1 + tagValueItemOffset, eachTagValue.length);
                 }
                 tagValueItemOffset += eachTagValue.length + 1;
               }
             } else {
               attributes = { tagvalue: value, link: `filter://@${encodedTagName} = "${value}"` };
-              item.addBodyHighlightAttributesInRange(attributes, start + 1 + match[2].length + 1, value.length);
+              item.addBodyHighlightAttributesInRange(attributes, start + 1 + match2[2].length + 1, value.length);
             }
           }
         }
@@ -17618,7 +17618,7 @@ var bircheditor = (() => {
             eachEmpty.indent = 1;
           }
         }
-        const roots = Item2.buildItemHiearchy(flatItems);
+        const roots = Item.buildItemHiearchy(flatItems);
         return roots;
       };
     }
@@ -17674,11 +17674,11 @@ var bircheditor = (() => {
         item.bodyString = body;
         if (item.outline.changeDelegate !== change_delegate_exports) {
           let removedLength = 0;
-          parseTags(body, function(tag, value, match) {
+          parseTags(body, function(tag, value, match2) {
             item.setAttribute(tag, value);
-            const index = match.index - removedLength;
-            body = body.substring(0, index) + body.substring(index + match[0].length);
-            removedLength += match[0].length;
+            const index = match2.index - removedLength;
+            body = body.substring(0, index) + body.substring(index + match2[0].length);
+            removedLength += match2[0].length;
           });
         }
         return item;
@@ -17754,7 +17754,7 @@ var bircheditor = (() => {
   });
 
   // ../../BirchOutline/birch-outline.js/src/item-serializer.ts
-  var _ItemSerializer, ItemSerializer2;
+  var _ItemSerializer, ItemSerializer;
   var init_item_serializer = __esm({
     "../../BirchOutline/birch-outline.js/src/item-serializer.ts"() {
       "use strict";
@@ -17956,47 +17956,47 @@ var bircheditor = (() => {
       // Do not include line separator (u2028), that is reserved for when people
       // want a break in an item, but want text to be part of same item.
       _ItemSerializer.paragraphBreakRegex = /\r\n?|[\n\f\u2B7F\u2029]/g;
-      ItemSerializer2 = _ItemSerializer;
-      ItemSerializer2.registerSerialization({
+      ItemSerializer = _ItemSerializer;
+      ItemSerializer.registerSerialization({
         priority: 0,
         extensions: [],
-        types: [ItemSerializer2.ItemReferencesType],
+        types: [ItemSerializer.ItemReferencesType],
         serialization: item_references_exports
       });
-      ItemSerializer2.registerSerialization({
+      ItemSerializer.registerSerialization({
         priority: 1,
         extensions: ["bml"],
-        types: [ItemSerializer2.BMLType],
+        types: [ItemSerializer.BMLType],
         serialization: bml_exports
       });
-      ItemSerializer2.registerSerialization({
+      ItemSerializer.registerSerialization({
         priority: 2,
         extensions: ["opml"],
-        types: [ItemSerializer2.OPMLType],
+        types: [ItemSerializer.OPMLType],
         serialization: opml_exports
       });
-      ItemSerializer2.registerSerialization({
+      ItemSerializer.registerSerialization({
         priority: 3,
         extensions: ["taskpaper"],
-        types: [ItemSerializer2.TaskPaperType],
+        types: [ItemSerializer.TaskPaperType],
         serialization: taskpaper_exports
       });
-      ItemSerializer2.registerSerialization({
+      ItemSerializer.registerSerialization({
         priority: 3,
         extensions: ["writeroom"],
-        types: [ItemSerializer2.WriteRoomType],
+        types: [ItemSerializer.WriteRoomType],
         serialization: writeroom_exports
       });
-      ItemSerializer2.registerSerialization({
+      ItemSerializer.registerSerialization({
         priority: 4,
         extensions: [],
         types: ["public.file-url", "NSFilenamesPboardType"],
         serialization: paths_exports
       });
-      ItemSerializer2.registerSerialization({
+      ItemSerializer.registerSerialization({
         priority: 5,
         extensions: [],
-        types: [ItemSerializer2.TEXTType],
+        types: [ItemSerializer.TEXTType],
         serialization: text_exports
       });
     }
@@ -18113,8 +18113,8 @@ var bircheditor = (() => {
           return !this.isUndoing && !this.isRedoing && this.redoStack.length > 0;
         }
         undo(context) {
-          assert2(this.groupingLevel === 0, "Unclosed grouping");
-          assert2(this.disabledLevel === 0, "Unclosed disable");
+          assert(this.groupingLevel === 0, "Unclosed grouping");
+          assert(this.disabledLevel === 0, "Unclosed disable");
           if (!this.canUndo()) {
             return;
           }
@@ -18134,8 +18134,8 @@ var bircheditor = (() => {
           this.emitter.emit("did-undo", this.getRedoGroupMetadata());
         }
         redo(context) {
-          assert2(this.groupingLevel === 0, "Unclosed grouping");
-          assert2(this.disabledLevel === 0, "Unclosed disable");
+          assert(this.groupingLevel === 0, "Unclosed grouping");
+          assert(this.disabledLevel === 0, "Unclosed disable");
           if (!this.canRedo()) {
             return;
           }
@@ -18160,8 +18160,8 @@ var bircheditor = (() => {
           return this.redoStack[this.redoStack.length - 1]?.metadata;
         }
         removeAllActions() {
-          assert2(this.groupingLevel === 0, "Unclosed grouping");
-          assert2(this.disabledLevel === 0, "Unclosed disable");
+          assert(this.groupingLevel === 0, "Unclosed grouping");
+          assert(this.disabledLevel === 0, "Unclosed disable");
           this.undoStack = [];
           this.redoStack = [];
         }
@@ -18171,7 +18171,7 @@ var bircheditor = (() => {
 
   // ../../BirchOutline/birch-outline.js/src/item-path-parser.js
   var require_item_path_parser = __commonJS({
-    "../../BirchOutline/birch-outline.js/src/item-path-parser.js"(exports2, module2) {
+    "../../BirchOutline/birch-outline.js/src/item-path-parser.js"(exports, module) {
       "use strict";
       init_esbuild_process_shim();
       function peg$subclass(child, parent) {
@@ -20867,7 +20867,7 @@ var bircheditor = (() => {
           );
         }
       }
-      module2.exports = {
+      module.exports = {
         StartRules: ["ItemPathExpression", "StringValue"],
         SyntaxError: peg$SyntaxError,
         parse: peg$parse
@@ -20876,7 +20876,7 @@ var bircheditor = (() => {
   });
 
   // ../../BirchOutline/birch-outline.js/src/item-path.ts
-  var ItemPathParser, ItemPath2;
+  var ItemPathParser, ItemPath;
   var init_item_path = __esm({
     "../../BirchOutline/birch-outline.js/src/item-path.ts"() {
       "use strict";
@@ -20884,7 +20884,7 @@ var bircheditor = (() => {
       init_item();
       ItemPathParser = __toESM(require_item_path_parser());
       init_util();
-      ItemPath2 = class _ItemPath {
+      ItemPath = class _ItemPath {
         constructor(pathExpressionString, options2) {
           this.now = null;
           this.pathExpressionString = pathExpressionString;
@@ -21300,22 +21300,22 @@ var bircheditor = (() => {
         convertValueForModifier(value, modifier) {
           if (modifier.element === "i") {
             if (modifier.list) {
-              return Item2.attributeValueStringToObject(value, String, true).map((each3) => each3.toLowerCase());
+              return Item.attributeValueStringToObject(value, String, true).map((each3) => each3.toLowerCase());
             } else {
               return value.toLowerCase();
             }
           } else if (modifier.element === "n") {
-            return Item2.attributeValueStringToObject(value, Number, modifier.list);
+            return Item.attributeValueStringToObject(value, Number, modifier.list);
           } else if (modifier.element === "d") {
             if (modifier.list) {
-              return Item2.attributeValueStringToObject(value, Date, true).map((each3) => each3.getTime?.());
+              return Item.attributeValueStringToObject(value, Date, true).map((each3) => each3.getTime?.());
             } else {
-              return Item2.attributeValueStringToObject(value, Date).getTime?.();
+              return Item.attributeValueStringToObject(value, Date).getTime?.();
             }
           } else if (modifier.element === "b") {
-            return Item2.attributeValueStringToObject(value, Boolean, modifier.list);
+            return Item.attributeValueStringToObject(value, Boolean, modifier.list);
           } else if (modifier.element === "s") {
-            return Item2.attributeValueStringToObject(value, String, modifier.list);
+            return Item.attributeValueStringToObject(value, String, modifier.list);
           } else {
             throw new Error("Unexpected Modifier: " + modifier);
           }
@@ -21745,15 +21745,15 @@ var bircheditor = (() => {
 
   // ../../BirchOutline/birch-outline.js/src/shortid/random.js
   var require_random = __commonJS({
-    "../../BirchOutline/birch-outline.js/src/shortid/random.js"(exports2, module2) {
+    "../../BirchOutline/birch-outline.js/src/shortid/random.js"(exports, module) {
       "use strict";
       init_esbuild_process_shim();
       var seed = 1;
-      module2.exports = function random3() {
+      module.exports = function random3() {
         seed = (seed * 9301 + 49297) % 233280;
         return seed / 233280;
       };
-      module2.exports.seed = function(_seed_) {
+      module.exports.seed = function(_seed_) {
         seed = _seed_;
       };
     }
@@ -21761,7 +21761,7 @@ var bircheditor = (() => {
 
   // ../../BirchOutline/birch-outline.js/src/shortid/alphabet.js
   var require_alphabet = __commonJS({
-    "../../BirchOutline/birch-outline.js/src/shortid/alphabet.js"(exports2, module2) {
+    "../../BirchOutline/birch-outline.js/src/shortid/alphabet.js"(exports, module) {
       "use strict";
       init_esbuild_process_shim();
       var random3 = require_random();
@@ -21828,7 +21828,7 @@ var bircheditor = (() => {
         var alphabetShuffled = getShuffled();
         return alphabetShuffled[index];
       }
-      module2.exports = {
+      module.exports = {
         characters: setCharacters,
         seed: setSeed,
         lookup,
@@ -21839,7 +21839,7 @@ var bircheditor = (() => {
 
   // ../../BirchOutline/birch-outline.js/src/shortid/encode.js
   var require_encode2 = __commonJS({
-    "../../BirchOutline/birch-outline.js/src/shortid/encode.js"(exports2, module2) {
+    "../../BirchOutline/birch-outline.js/src/shortid/encode.js"(exports, module) {
       "use strict";
       init_esbuild_process_shim();
       function encode(lookup, number) {
@@ -21853,13 +21853,13 @@ var bircheditor = (() => {
         }
         return str;
       }
-      module2.exports = encode;
+      module.exports = encode;
     }
   });
 
   // ../../BirchOutline/birch-outline.js/src/shortid/shortid.js
   var require_shortid = __commonJS({
-    "../../BirchOutline/birch-outline.js/src/shortid/shortid.js"(exports2, module2) {
+    "../../BirchOutline/birch-outline.js/src/shortid/shortid.js"(exports, module) {
       "use strict";
       init_esbuild_process_shim();
       var alphabet = require_alphabet();
@@ -21891,11 +21891,11 @@ var bircheditor = (() => {
       }
       function seed(seedValue) {
         alphabet.seed(seedValue);
-        return module2.exports;
+        return module.exports;
       }
       function worker(workerId) {
         clusterWorkerId = workerId;
-        return module2.exports;
+        return module.exports;
       }
       function characters(newCharacters) {
         if (newCharacters !== void 0) {
@@ -21910,26 +21910,26 @@ var bircheditor = (() => {
           worker: alphabet2.indexOf(id.substr(1, 1)) & 15
         };
       }
-      module2.exports = generate;
-      module2.exports.generate = generate;
-      module2.exports.seed = seed;
-      module2.exports.worker = worker;
-      module2.exports.characters = characters;
-      module2.exports.decode = decode;
+      module.exports = generate;
+      module.exports.generate = generate;
+      module.exports.seed = seed;
+      module.exports.worker = worker;
+      module.exports.characters = characters;
+      module.exports.decode = decode;
     }
   });
 
   // ../../BirchOutline/birch-outline.js/src/shortid/index.js
   var require_shortid2 = __commonJS({
-    "../../BirchOutline/birch-outline.js/src/shortid/index.js"(exports2, module2) {
+    "../../BirchOutline/birch-outline.js/src/shortid/index.js"(exports, module) {
       "use strict";
       init_esbuild_process_shim();
-      module2.exports = require_shortid();
+      module.exports = require_shortid();
     }
   });
 
   // ../../BirchOutline/birch-outline.js/src/outline.ts
-  var import_event_kit3, import_shortid, _Outline, Outline2;
+  var import_event_kit3, import_shortid, _Outline, Outline;
   var init_outline = __esm({
     "../../BirchOutline/birch-outline.js/src/outline.ts"() {
       "use strict";
@@ -21964,11 +21964,11 @@ var bircheditor = (() => {
           this.metadata = /* @__PURE__ */ new Map();
           this.idsToItems = /* @__PURE__ */ new Map();
           this.branchContentIDsToItems = null;
-          this.type = type != null ? type : ItemSerializer2.TEXTType;
-          this.root = this.createItem("", Birch2.RootID);
+          this.type = type != null ? type : ItemSerializer.TEXTType;
+          this.root = this.createItem("", Birch.RootID);
           this.root.isInOutline = true;
           this.changeDelegateProcessing = 0;
-          this.changeDelegate = ItemSerializer2.getSerializationsForType(this.type)[0]?.changeDelegate;
+          this.changeDelegate = ItemSerializer.getSerializationsForType(this.type)[0]?.changeDelegate;
           const undoManager = new UndoManager();
           this.undoManager = undoManager;
           this.emitter = new import_event_kit3.Emitter();
@@ -22046,10 +22046,10 @@ var bircheditor = (() => {
         //
         // - `content` {String} (optional) outline content in TaskPaper format.
         static createTaskPaperOutline(content) {
-          return new _Outline(ItemSerializer2.TaskPaperType, content);
+          return new _Outline(ItemSerializer.TaskPaperType, content);
         }
         static createWriteRoomOutline(content) {
-          return new _Outline(ItemSerializer2.WriteRoomType, content);
+          return new _Outline(ItemSerializer.WriteRoomType, content);
         }
         destroy() {
           if (!this.destroyed) {
@@ -22087,7 +22087,7 @@ var bircheditor = (() => {
           return this.addOutlineAtIndex(outline, this.outlines.length);
         }
         static addOutlineAtIndex(outline, index) {
-          assert2(!this.getOutlineForID(outline.id));
+          assert(!this.getOutlineForID(outline.id));
           this.outlines.splice(index, 0, outline);
           outline.onDidDestroy(() => {
             this.removeOutline(outline);
@@ -22113,7 +22113,7 @@ var bircheditor = (() => {
           return this.retainCount > 0;
         }
         retain() {
-          assert2(!this.destroyed, "Cant retain destroyed outline");
+          assert(!this.destroyed, "Cant retain destroyed outline");
           if (this.retainCount === 0) {
             _Outline.addOutline(this);
           }
@@ -22300,12 +22300,12 @@ var bircheditor = (() => {
             options2.root = this.root;
           }
           if (options2.types == null) {
-            options2.types = ItemSerializer2.getSerializationsForType(this.type)[0].itemPathTypes;
+            options2.types = ItemSerializer.getSerializationsForType(this.type)[0].itemPathTypes;
           }
           if (contextItem == null) {
             contextItem = this.root;
           }
-          return ItemPath2.evaluate(itemPath, contextItem, options2);
+          return ItemPath.evaluate(itemPath, contextItem, options2);
         }
         /*
         Section: Creating Items
@@ -22315,7 +22315,7 @@ var bircheditor = (() => {
         //
         // - `text` (optional) {String} or {AttributedString}.
         createItem(text, id, remapIDCallback) {
-          return new Item2(this, text, id, remapIDCallback);
+          return new Item(this, text, id, remapIDCallback);
         }
         // Public: The cloned item is owned by this outline, but is not yet inserted
         // into it so it won't be visible until you insert it.
@@ -22328,8 +22328,8 @@ var bircheditor = (() => {
           if (deep == null) {
             deep = true;
           }
-          assert2(!item.isOutlineRoot, "Can not clone root");
-          assert2(item.outline === this, "Item must be owned by this outline");
+          assert(!item.isOutlineRoot, "Can not clone root");
+          assert(item.outline === this, "Item must be owned by this outline");
           const clonedItem = this.createItem(item.bodyAttributedString.clone());
           if (item.attributes) {
             clonedItem.attributes = Object.assign({}, item.attributes);
@@ -22372,8 +22372,8 @@ var bircheditor = (() => {
           if (deep == null) {
             deep = true;
           }
-          assert2(!item.isOutlineRoot, "Can not import root item");
-          assert2(item.outline !== this, "Item must not be owned by this outline");
+          assert(!item.isOutlineRoot, "Can not import root item");
+          assert(item.outline !== this, "Item must not be owned by this outline");
           const importedItem = this.createItem(item.bodyAttributedString.clone(), item.id, remapIDCallback);
           if (item.attributes) {
             importedItem.attributes = Object.assign({}, item.attributes);
@@ -22410,10 +22410,10 @@ var bircheditor = (() => {
             return;
           }
           this.groupUndoAndChanges(() => {
-            const roots = Item2.buildItemHiearchy(items);
+            const roots = Item.buildItemHiearchy(items);
             if (referenceItem) {
-              assert2(referenceItem.isInOutline, "reference item must be in outline if defined");
-              assert2(referenceItem.outline === this, "reference item outline must be this outline if defined");
+              assert(referenceItem.isInOutline, "reference item must be in outline if defined");
+              assert(referenceItem.outline === this, "reference item outline must be this outline if defined");
             }
             for (const each4 of roots) {
               if (each4.indent < 1) {
@@ -22459,7 +22459,7 @@ var bircheditor = (() => {
               trailingBranches.push(referenceItem);
               referenceItem = referenceItem.nextBranch;
             }
-            Item2.buildItemHiearchy(trailingBranches, ancestorStack);
+            Item.buildItemHiearchy(trailingBranches, ancestorStack);
           });
         }
         // Public: Remove the items but leave their child items in the outline and
@@ -22493,7 +22493,7 @@ var bircheditor = (() => {
         }
         _removeContiguousItems(items) {
           const coveredItems = [];
-          const commonAncestors = Item2.getCommonAncestors(items);
+          const commonAncestors = Item.getCommonAncestors(items);
           const end = commonAncestors[commonAncestors.length - 1].nextBranch;
           let each3 = items[0];
           while (each3 !== end) {
@@ -22511,7 +22511,7 @@ var bircheditor = (() => {
               reinsertChildren.push(eachCovered);
             }
           }
-          Item2.removeItemsFromParents(items);
+          Item.removeItemsFromParents(items);
           this.insertItemsBefore(reinsertChildren, insertBefore);
         }
         /*
@@ -22584,7 +22584,7 @@ var bircheditor = (() => {
           if (this.coalescingMutation && this.coalescingMutation.coalesce(mutation)) {
             const metadata = this.undoManager.getUndoGroupMetadata();
             const undoSelection = metadata?.undoSelection;
-            if (undoSelection && this.coalescingMutation.type === Mutation2.BODY_CHANGED) {
+            if (undoSelection && this.coalescingMutation.type === Mutation.BODY_CHANGED) {
               undoSelection.anchorOffset = this.coalescingMutation.insertedTextLocation;
               undoSelection.startOffset = this.coalescingMutation.insertedTextLocation;
               undoSelection.headOffset = this.coalescingMutation.insertedTextLocation + this.coalescingMutation.replacedTextLength;
@@ -22669,14 +22669,14 @@ var bircheditor = (() => {
           if (options2 == null) {
             options2 = {};
           }
-          return ItemSerializer2.serializeItems(items, options2);
+          return ItemSerializer.serializeItems(items, options2);
         }
         deserializeItems(serializedItems, options2) {
           if (options2 == null) {
             options2 = {};
           }
           try {
-            return ItemSerializer2.deserializeItems(serializedItems, this, options2);
+            return ItemSerializer.deserializeItems(serializedItems, this, options2);
           } catch {
             return null;
           }
@@ -22692,7 +22692,7 @@ var bircheditor = (() => {
           if (options2["type"] == null) {
             options2["type"] = this.type;
           }
-          return ItemSerializer2.serializeItems(this.root.descendants, options2);
+          return ItemSerializer.serializeItems(this.root.descendants, options2);
         }
         // Public: Reload the content of this outline using the given string serilaization.
         //
@@ -22712,7 +22712,7 @@ var bircheditor = (() => {
             this.undoManager.disableUndoRegistration();
             this.groupChanges(() => {
               try {
-                const items = ItemSerializer2.deserializeItems(serialization, this, options2);
+                const items = ItemSerializer.deserializeItems(serialization, this, options2);
                 this.root.removeChildren(this.root.children);
                 this.root.appendChildren(items);
               } catch {
@@ -22755,61 +22755,20 @@ var bircheditor = (() => {
       _Outline.ChangeRedone = "Redone";
       _Outline.ChangeCleared = "Cleared";
       _Outline.outlines = [];
-      Outline2 = _Outline;
+      Outline = _Outline;
     }
   });
 
-  // ../../BirchOutline/birch-outline.js/src/extensions.ts
-  var _Extensions, Extensions;
-  var init_extensions = __esm({
-    "../../BirchOutline/birch-outline.js/src/extensions.ts"() {
+  // src/configuration-outlines.ts
+  var searches, tags;
+  var init_configuration_outlines = __esm({
+    "src/configuration-outlines.ts"() {
       "use strict";
       init_esbuild_process_shim();
-      _Extensions = class _Extensions {
-        constructor() {
-          this.extensionPointsToExtensions = /* @__PURE__ */ new Map();
-        }
-        add(extensionPoint, extension, priority) {
-          if (priority == null) {
-            priority = _Extensions.PRIORITY_NORMAL;
-          }
-          let extensions = this.extensionPointsToExtensions.get(extensionPoint);
-          if (!extensions) {
-            extensions = [];
-            this.extensionPointsToExtensions.set(extensionPoint, extensions);
-          }
-          extensions.needsSort = true;
-          return extensions.push({
-            extension,
-            priority
-          });
-        }
-        // NOTE: preserved quirk from the original CoffeeScript — this returns the
-        // extension array's (uncalled) filter function, so nothing is actually
-        // removed. Kept byte-equivalent; fix separately if removal is ever needed.
-        remove(extensionPoint, _extension) {
-          return this.extensionPointsToExtensions.get(extensionPoint)?.filter;
-        }
-        processExtensions(extensionPoint, callback, returnFirst) {
-          const extensions = this.extensionPointsToExtensions.get(extensionPoint);
-          if (extensions) {
-            if (extensions.needsSort) {
-              extensions.sort((a, b2) => a.priority - b2.priority);
-            }
-            for (const each3 of extensions) {
-              const result4 = callback(each3);
-              if (result4 !== void 0 && returnFirst) {
-                return result4;
-              }
-            }
-          }
-          return void 0;
-        }
-      };
-      _Extensions.PRIORITY_NORMAL = 0;
-      _Extensions.PRIORITY_FIRST = -1;
-      _Extensions.PRIORITY_LAST = 1;
-      Extensions = _Extensions;
+      init_outline();
+      init_item_serializer();
+      searches = new Outline(ItemSerializer.TaskPaperType);
+      tags = new Outline(ItemSerializer.TaskPaperType);
     }
   });
 
@@ -22950,61 +22909,9 @@ var bircheditor = (() => {
     }
   });
 
-  // ../../BirchOutline/birch-outline.js/src/index.ts
-  var require_src = __commonJS({
-    "../../BirchOutline/birch-outline.js/src/index.ts"(exports2, module2) {
-      "use strict";
-      init_esbuild_process_shim();
-      init_birch();
-      init_outline();
-      init_item();
-      init_mutation();
-      init_item_serializer();
-      init_item_path();
-      init_date_time();
-      init_attributed_string();
-      init_extensions();
-      init_item_path_query();
-      init_span_buffer();
-      init_span();
-      var import_shortid2 = __toESM(require_shortid2());
-      init_util();
-      module2.exports = {
-        Birch: Birch2,
-        Outline: Outline2,
-        Item: Item2,
-        Mutation: Mutation2,
-        ItemSerializer: ItemSerializer2,
-        ItemPath: ItemPath2,
-        DateTime: DateTime2,
-        AttributedString: AttributedString2,
-        Extensions,
-        // Private exports
-        ItemPathQuery,
-        SpanBuffer,
-        Span,
-        shortid: import_shortid2.default,
-        util: util_exports
-      };
-    }
-  });
-
-  // src/configuration-outlines.ts
-  var require_configuration_outlines = __commonJS({
-    "src/configuration-outlines.ts"(exports2, module2) {
-      "use strict";
-      init_esbuild_process_shim();
-      var { Outline: Outline3, ItemSerializer: ItemSerializer3 } = require_src();
-      module2.exports = {
-        searches: new Outline3(ItemSerializer3.TaskPaperType),
-        tags: new Outline3(ItemSerializer3.TaskPaperType)
-      };
-    }
-  });
-
   // node_modules/string-hash/index.js
   var require_string_hash2 = __commonJS({
-    "node_modules/string-hash/index.js"(exports2, module2) {
+    "node_modules/string-hash/index.js"(exports, module) {
       "use strict";
       init_esbuild_process_shim();
       function hash(str) {
@@ -23014,17 +22921,17 @@ var bircheditor = (() => {
         }
         return hash2 >>> 0;
       }
-      module2.exports = hash;
+      module.exports = hash;
     }
   });
 
   // src/choice-palette-item.ts
-  var require_choice_palette_item = __commonJS({
-    "src/choice-palette-item.ts"(exports2, module2) {
+  var ChoicePaletteItem;
+  var init_choice_palette_item = __esm({
+    "src/choice-palette-item.ts"() {
       "use strict";
       init_esbuild_process_shim();
-      var ChoicePaletteItem;
-      module2.exports = ChoicePaletteItem = (function() {
+      ChoicePaletteItem = (function() {
         ChoicePaletteItem = class ChoicePaletteItem {
           static initClass() {
             Object.defineProperty(
@@ -23082,14 +22989,14 @@ var bircheditor = (() => {
   });
 
   // src/outline-sidebar-item.ts
-  var require_outline_sidebar_item = __commonJS({
-    "src/outline-sidebar-item.ts"(exports2, module2) {
+  var import_string_hash2, OutlineSidebarItem;
+  var init_outline_sidebar_item = __esm({
+    "src/outline-sidebar-item.ts"() {
       "use strict";
       init_esbuild_process_shim();
-      var OutlineSidebarItem;
-      var stringHash3 = require_string_hash2();
-      var ChoicePaletteItem = require_choice_palette_item();
-      module2.exports = OutlineSidebarItem = (function() {
+      import_string_hash2 = __toESM(require_string_hash2());
+      init_choice_palette_item();
+      OutlineSidebarItem = (function() {
         OutlineSidebarItem = class OutlineSidebarItem extends ChoicePaletteItem {
           static initClass() {
             Object.defineProperty(
@@ -23099,8 +23006,8 @@ var bircheditor = (() => {
                 get() {
                   if (!this._attributesHash) {
                     this._attributesHash = this._idHash;
-                    this._attributesHash ^= stringHash3(this.title);
-                    this._attributesHash ^= stringHash3(this.representedObject != null ? this.representedObject : "");
+                    this._attributesHash ^= (0, import_string_hash2.default)(this.title);
+                    this._attributesHash ^= (0, import_string_hash2.default)(this.representedObject != null ? this.representedObject : "");
                   }
                   return this._attributesHash;
                 }
@@ -23114,7 +23021,7 @@ var bircheditor = (() => {
                   if (!this._childrenHash) {
                     const childrenIDs = Array.from(this.children).map((each3) => each3.id);
                     childrenIDs.push(this.id);
-                    this._childrenHash = stringHash3(childrenIDs.join(""));
+                    this._childrenHash = (0, import_string_hash2.default)(childrenIDs.join(""));
                   }
                   return this._childrenHash;
                 }
@@ -23143,7 +23050,7 @@ var bircheditor = (() => {
             this.type = type;
             this.title = title;
             this.representedObject = representedObject;
-            this._idHash = stringHash3(this.id);
+            this._idHash = (0, import_string_hash2.default)(this.id);
             this.reInit(this.title, this.representedObject);
           }
           reInit(title, representedObject) {
@@ -23166,9 +23073,9 @@ var bircheditor = (() => {
               return this;
             }
             for (var each3 of Array.from(this.children)) {
-              var match;
-              if (match = each3.find(id, type, title, representedObject)) {
-                return match;
+              var match2;
+              if (match2 = each3.find(id, type, title, representedObject)) {
+                return match2;
               }
             }
             return null;
@@ -23182,7 +23089,7 @@ var bircheditor = (() => {
 
   // node_modules/event-kit/dist/disposable.js
   var require_disposable2 = __commonJS({
-    "node_modules/event-kit/dist/disposable.js"(exports2, module2) {
+    "node_modules/event-kit/dist/disposable.js"(exports, module) {
       "use strict";
       init_esbuild_process_shim();
       function _classCallCheck(instance, Constructor) {
@@ -23204,8 +23111,8 @@ var bircheditor = (() => {
         if (staticProps) _defineProperties(Constructor, staticProps);
         return Constructor;
       }
-      module2.exports = /* @__PURE__ */ (function() {
-        _createClass(Disposable6, null, [{
+      module.exports = /* @__PURE__ */ (function() {
+        _createClass(Disposable7, null, [{
           key: "isDisposable",
           // Public: Ensure that `object` correctly implements the `Disposable`
           // contract.
@@ -23224,12 +23131,12 @@ var bircheditor = (() => {
           // * `disposalAction` A {Function} to call when {::dispose} is called for the
           //   first time.
         }]);
-        function Disposable6(disposalAction) {
-          _classCallCheck(this, Disposable6);
+        function Disposable7(disposalAction) {
+          _classCallCheck(this, Disposable7);
           this.disposed = false;
           this.disposalAction = disposalAction;
         }
-        _createClass(Disposable6, [{
+        _createClass(Disposable7, [{
           key: "dispose",
           value: function dispose() {
             if (!this.disposed) {
@@ -23241,14 +23148,14 @@ var bircheditor = (() => {
             }
           }
         }]);
-        return Disposable6;
+        return Disposable7;
       })();
     }
   });
 
   // node_modules/event-kit/dist/composite-disposable.js
   var require_composite_disposable2 = __commonJS({
-    "node_modules/event-kit/dist/composite-disposable.js"(exports2, module2) {
+    "node_modules/event-kit/dist/composite-disposable.js"(exports, module) {
       "use strict";
       init_esbuild_process_shim();
       function _classCallCheck(instance, Constructor) {
@@ -23270,10 +23177,10 @@ var bircheditor = (() => {
         if (staticProps) _defineProperties(Constructor, staticProps);
         return Constructor;
       }
-      var Disposable6;
-      module2.exports = /* @__PURE__ */ (function() {
-        function CompositeDisposable4() {
-          _classCallCheck(this, CompositeDisposable4);
+      var Disposable7;
+      module.exports = /* @__PURE__ */ (function() {
+        function CompositeDisposable8() {
+          _classCallCheck(this, CompositeDisposable8);
           this.disposed = false;
           this.disposables = /* @__PURE__ */ new Set();
           var _iteratorNormalCompletion = true;
@@ -23299,7 +23206,7 @@ var bircheditor = (() => {
             }
           }
         }
-        _createClass(CompositeDisposable4, [{
+        _createClass(CompositeDisposable8, [{
           key: "dispose",
           value: function dispose() {
             if (!this.disposed) {
@@ -23375,13 +23282,13 @@ var bircheditor = (() => {
             }
           }
         }]);
-        return CompositeDisposable4;
+        return CompositeDisposable8;
       })();
       function assertDisposable(disposable) {
-        if (Disposable6 == null) {
-          Disposable6 = require_disposable2();
+        if (Disposable7 == null) {
+          Disposable7 = require_disposable2();
         }
-        if (!Disposable6.isDisposable(disposable)) {
+        if (!Disposable7.isDisposable(disposable)) {
           throw new TypeError("Arguments to CompositeDisposable.add must have a .dispose() method");
         }
       }
@@ -23390,7 +23297,7 @@ var bircheditor = (() => {
 
   // node_modules/event-kit/dist/emitter.js
   var require_emitter2 = __commonJS({
-    "node_modules/event-kit/dist/emitter.js"(exports2, module2) {
+    "node_modules/event-kit/dist/emitter.js"(exports, module) {
       "use strict";
       init_esbuild_process_shim();
       function _classCallCheck(instance, Constructor) {
@@ -23412,10 +23319,10 @@ var bircheditor = (() => {
         if (staticProps) _defineProperties(Constructor, staticProps);
         return Constructor;
       }
-      var Disposable6 = require_disposable2();
-      var CompositeDisposable3 = require_composite_disposable2();
-      var Emitter6 = /* @__PURE__ */ (function() {
-        _createClass(Emitter7, null, [{
+      var Disposable7 = require_disposable2();
+      var CompositeDisposable7 = require_composite_disposable2();
+      var Emitter8 = /* @__PURE__ */ (function() {
+        _createClass(Emitter9, null, [{
           key: "onEventHandlerException",
           value: function onEventHandlerException(exceptionHandler) {
             var _this = this;
@@ -23423,7 +23330,7 @@ var bircheditor = (() => {
               this.dispatch = this.exceptionHandlingDispatch;
             }
             this.exceptionHandlers.push(exceptionHandler);
-            return new Disposable6(function() {
+            return new Disposable7(function() {
               _this.exceptionHandlers.splice(_this.exceptionHandlers.indexOf(exceptionHandler), 1);
               if (_this.exceptionHandlers.length === 0) {
                 return _this.dispatch = _this.simpleDispatch;
@@ -23455,18 +23362,18 @@ var bircheditor = (() => {
           // this.emitter = new Emitter()
           // ```
         }]);
-        function Emitter7() {
-          _classCallCheck(this, Emitter7);
+        function Emitter9() {
+          _classCallCheck(this, Emitter9);
           this.disposed = false;
           this.clear();
         }
-        _createClass(Emitter7, [{
+        _createClass(Emitter9, [{
           key: "clear",
           value: function clear() {
             if (this.subscriptions != null) {
               this.subscriptions.dispose();
             }
-            this.subscriptions = new CompositeDisposable3();
+            this.subscriptions = new CompositeDisposable7();
             this.handlersByEventName = {};
           }
           // Public: Unsubscribe all handlers.
@@ -23512,7 +23419,7 @@ var bircheditor = (() => {
             } else {
               this.handlersByEventName[eventName] = [handler];
             }
-            var cleanup = new Disposable6(function() {
+            var cleanup = new Disposable7(function() {
               _this2.subscriptions.remove(cleanup);
               return _this2.off(eventName, handler);
             });
@@ -23637,28 +23544,28 @@ var bircheditor = (() => {
             return result4;
           }
         }]);
-        return Emitter7;
+        return Emitter9;
       })();
-      Emitter6.dispatch = Emitter6.simpleDispatch;
-      Emitter6.exceptionHandlers = [];
-      module2.exports = Emitter6;
+      Emitter8.dispatch = Emitter8.simpleDispatch;
+      Emitter8.exceptionHandlers = [];
+      module.exports = Emitter8;
     }
   });
 
   // node_modules/event-kit/dist/event-kit.js
   var require_event_kit2 = __commonJS({
-    "node_modules/event-kit/dist/event-kit.js"(exports2) {
+    "node_modules/event-kit/dist/event-kit.js"(exports) {
       "use strict";
       init_esbuild_process_shim();
-      exports2.Emitter = require_emitter2();
-      exports2.Disposable = require_disposable2();
-      exports2.CompositeDisposable = require_composite_disposable2();
+      exports.Emitter = require_emitter2();
+      exports.Disposable = require_disposable2();
+      exports.CompositeDisposable = require_composite_disposable2();
     }
   });
 
   // node_modules/path-browserify/index.js
   var require_path_browserify = __commonJS({
-    "node_modules/path-browserify/index.js"(exports2, module2) {
+    "node_modules/path-browserify/index.js"(exports, module) {
       "use strict";
       init_esbuild_process_shim();
       function assertPath(path) {
@@ -24060,13 +23967,13 @@ var bircheditor = (() => {
         posix: null
       };
       posix.posix = posix;
-      module2.exports = posix;
+      module.exports = posix;
     }
   });
 
   // node_modules/fuzzaldrin-plus/lib/scorer.js
   var require_scorer = __commonJS({
-    "node_modules/fuzzaldrin-plus/lib/scorer.js"(exports2) {
+    "node_modules/fuzzaldrin-plus/lib/scorer.js"(exports) {
       init_esbuild_process_shim();
       (function() {
         var AcronymResult, PathSeparator, Query, basenameScore, coreChars, countDir, doScore, emptyAcronymResult, file_coeff, isMatch3, isSeparator, isWordEnd, isWordStart, miss_coeff, opt_char_re, pos_bonus, scoreAcronyms, scoreCharacter, scoreConsecutives, scoreExact, scoreExactMatch, scorePattern, scorePosition, scoreSize, tau_depth, tau_size, truncatedUpperCase, wm;
@@ -24078,11 +23985,11 @@ var bircheditor = (() => {
         file_coeff = 1.2;
         miss_coeff = 0.75;
         opt_char_re = /[ _\-:\/\\]/g;
-        exports2.coreChars = coreChars = function(query) {
+        exports.coreChars = coreChars = function(query) {
           return query.replace(opt_char_re, "");
         };
-        exports2.score = function(string, query, prepQuery, allowErrors) {
-          var score, string_lw;
+        exports.score = function(string, query, prepQuery, allowErrors) {
+          var score2, string_lw;
           if (prepQuery == null) {
             prepQuery = new Query(query);
           }
@@ -24093,8 +24000,8 @@ var bircheditor = (() => {
             return 0;
           }
           string_lw = string.toLowerCase();
-          score = doScore(string, string_lw, prepQuery);
-          return Math.ceil(basenameScore(string, string_lw, prepQuery, score));
+          score2 = doScore(string, string_lw, prepQuery);
+          return Math.ceil(basenameScore(string, string_lw, prepQuery, score2));
         };
         Query = /* @__PURE__ */ (function() {
           function Query2(query) {
@@ -24110,10 +24017,10 @@ var bircheditor = (() => {
           }
           return Query2;
         })();
-        exports2.prepQuery = function(query) {
+        exports.prepQuery = function(query) {
           return new Query(query);
         };
-        exports2.isMatch = isMatch3 = function(subject, query_lw, query_up) {
+        exports.isMatch = isMatch3 = function(subject, query_lw, query_up) {
           var i, j, m, n, qj_lw, qj_up, si;
           m = subject.length;
           n = query_lw.length;
@@ -24138,7 +24045,7 @@ var bircheditor = (() => {
           return true;
         };
         doScore = function(subject, subject_lw, prepQuery) {
-          var acro, acro_score, align, csc_diag, csc_row, csc_score, i, j, m, miss_budget, miss_left, mm, n, pos, query, query_lw, record_miss, score, score_diag, score_row, score_up, si_lw, start, sz;
+          var acro, acro_score, align, csc_diag, csc_row, csc_score, i, j, m, miss_budget, miss_left, mm, n, pos, query, query_lw, record_miss, score2, score_diag, score_row, score_up, si_lw, start, sz;
           query = prepQuery.query;
           query_lw = prepQuery.query_lw;
           m = subject.length;
@@ -24171,7 +24078,7 @@ var bircheditor = (() => {
             m = mm + 1;
           }
           while (++i < m) {
-            score = 0;
+            score2 = 0;
             score_diag = 0;
             csc_diag = 0;
             si_lw = subject_lw[i];
@@ -24179,16 +24086,16 @@ var bircheditor = (() => {
             j = -1;
             while (++j < n) {
               score_up = score_row[j];
-              if (score_up > score) {
-                score = score_up;
+              if (score_up > score2) {
+                score2 = score_up;
               }
               csc_score = 0;
               if (query_lw[j] === si_lw) {
                 start = isWordStart(i, subject, subject_lw);
                 csc_score = csc_diag > 0 ? csc_diag : scoreConsecutives(subject, subject_lw, query, query_lw, i, j, start);
                 align = score_diag + scoreCharacter(i, j, start, acro_score, csc_score);
-                if (align > score) {
-                  score = align;
+                if (align > score2) {
+                  score2 = align;
                   miss_left = miss_budget;
                 } else {
                   if (record_miss && --miss_left <= 0) {
@@ -24200,12 +24107,12 @@ var bircheditor = (() => {
               score_diag = score_up;
               csc_diag = csc_row[j];
               csc_row[j] = csc_score;
-              score_row[j] = score;
+              score_row[j] = score2;
             }
           }
-          return score * sz;
+          return score2 * sz;
         };
-        exports2.isWordStart = isWordStart = function(pos, subject, subject_lw) {
+        exports.isWordStart = isWordStart = function(pos, subject, subject_lw) {
           var curr_s, prev_s;
           if (pos === 0) {
             return true;
@@ -24214,7 +24121,7 @@ var bircheditor = (() => {
           prev_s = subject[pos - 1];
           return isSeparator(curr_s) || isSeparator(prev_s) || curr_s !== subject_lw[pos] && prev_s === subject_lw[pos - 1];
         };
-        exports2.isWordEnd = isWordEnd = function(pos, subject, subject_lw, len) {
+        exports.isWordEnd = isWordEnd = function(pos, subject, subject_lw, len) {
           var curr_s, next_s;
           if (pos === len - 1) {
             return true;
@@ -24241,7 +24148,7 @@ var bircheditor = (() => {
         scoreExact = function(n, m, quality, pos) {
           return 2 * n * (wm * quality + scorePosition(pos)) * scoreSize(n, m);
         };
-        exports2.scorePattern = scorePattern = function(count, len, sameCase, start, end) {
+        exports.scorePattern = scorePattern = function(count, len, sameCase, start, end) {
           var bonus, sz;
           sz = count;
           bonus = 6;
@@ -24268,7 +24175,7 @@ var bircheditor = (() => {
           }
           return sameCase + sz * (sz + bonus);
         };
-        exports2.scoreCharacter = scoreCharacter = function(i, j, start, acro_score, csc_score) {
+        exports.scoreCharacter = scoreCharacter = function(i, j, start, acro_score, csc_score) {
           var posBonus;
           posBonus = scorePosition(i);
           if (start) {
@@ -24276,7 +24183,7 @@ var bircheditor = (() => {
           }
           return posBonus + wm * csc_score;
         };
-        exports2.scoreConsecutives = scoreConsecutives = function(subject, subject_lw, query, query_lw, i, j, start) {
+        exports.scoreConsecutives = scoreConsecutives = function(subject, subject_lw, query, query_lw, i, j, start) {
           var k, m, mi, n, nj, sameCase, startPos, sz;
           m = subject.length;
           n = query.length;
@@ -24299,7 +24206,7 @@ var bircheditor = (() => {
           }
           return scorePattern(sz, n, sameCase, start, isWordEnd(i, subject, subject_lw, m));
         };
-        exports2.scoreExactMatch = scoreExactMatch = function(subject, subject_lw, query, query_lw, pos, n, m) {
+        exports.scoreExactMatch = scoreExactMatch = function(subject, subject_lw, query, query_lw, pos, n, m) {
           var end, i, pos2, sameCase, start;
           start = isWordStart(pos, subject, subject_lw);
           if (!start) {
@@ -24322,16 +24229,16 @@ var bircheditor = (() => {
           return scoreExact(n, m, scorePattern(n, n, sameCase, start, end), pos);
         };
         AcronymResult = /* @__PURE__ */ (function() {
-          function AcronymResult2(score, pos, count) {
-            this.score = score;
+          function AcronymResult2(score2, pos, count) {
+            this.score = score2;
             this.pos = pos;
             this.count = count;
           }
           return AcronymResult2;
         })();
         emptyAcronymResult = new AcronymResult(0, 0.1, 0);
-        exports2.scoreAcronyms = scoreAcronyms = function(subject, subject_lw, query, query_lw) {
-          var count, i, j, m, n, pos, qj_lw, sameCase, score;
+        exports.scoreAcronyms = scoreAcronyms = function(subject, subject_lw, query, query_lw) {
+          var count, i, j, m, n, pos, qj_lw, sameCase, score2;
           m = subject.length;
           n = query.length;
           if (!(m > 1 && n > 1)) {
@@ -24361,8 +24268,8 @@ var bircheditor = (() => {
           if (count < 2) {
             return emptyAcronymResult;
           }
-          score = scorePattern(count, n, sameCase, true, false);
-          return new AcronymResult(score, pos / count, count);
+          score2 = scorePattern(count, n, sameCase, true, false);
+          return new AcronymResult(score2, pos / count, count);
         };
         basenameScore = function(subject, subject_lw, prepQuery, fullPathScore) {
           var alpha, basePathScore, basePos, depth, end;
@@ -24390,7 +24297,7 @@ var bircheditor = (() => {
           alpha = 0.5 * tau_depth / (tau_depth + countDir(subject, end + 1));
           return alpha * basePathScore + (1 - alpha) * fullPathScore * scoreSize(0, file_coeff * (end - basePos));
         };
-        exports2.countDir = countDir = function(path, end) {
+        exports.countDir = countDir = function(path, end) {
           var count, i;
           if (end < 1) {
             return 0;
@@ -24419,18 +24326,18 @@ var bircheditor = (() => {
           }
           return upper;
         };
-      }).call(exports2);
+      }).call(exports);
     }
   });
 
   // node_modules/fuzzaldrin-plus/lib/legacy.js
   var require_legacy4 = __commonJS({
-    "node_modules/fuzzaldrin-plus/lib/legacy.js"(exports2) {
+    "node_modules/fuzzaldrin-plus/lib/legacy.js"(exports) {
       init_esbuild_process_shim();
       (function() {
         var PathSeparator, queryIsLastPathSegment;
         PathSeparator = require_path_browserify().sep;
-        exports2.basenameScore = function(string, query, score) {
+        exports.basenameScore = function(string, query, score2) {
           var base, depth, index, lastCharacter, segmentCount, slashCount;
           index = string.length - 1;
           while (string[index] === PathSeparator) {
@@ -24459,16 +24366,16 @@ var bircheditor = (() => {
             index--;
           }
           if (base === string) {
-            score *= 2;
+            score2 *= 2;
           } else if (base) {
-            score += exports2.score(base, query);
+            score2 += exports.score(base, query);
           }
           segmentCount = slashCount + 1;
           depth = Math.max(1, 10 - segmentCount);
-          score *= depth * 0.01;
-          return score;
+          score2 *= depth * 0.01;
+          return score2;
         };
-        exports2.score = function(string, query) {
+        exports.score = function(string, query) {
           var character, characterScore, indexInQuery, indexInString, lowerCaseIndex, minIndex, queryLength, queryScore, stringLength, totalCharacterScore, upperCaseIndex, _ref;
           if (string === query) {
             return 1;
@@ -24513,7 +24420,7 @@ var bircheditor = (() => {
             return string.lastIndexOf(query) === string.length - query.length;
           }
         };
-        exports2.match = function(string, query, stringOffset) {
+        exports.match = function(string, query, stringOffset) {
           var character, indexInQuery, indexInString, lowerCaseIndex, matches, minIndex, queryLength, stringLength, upperCaseIndex, _i, _ref, _results;
           if (stringOffset == null) {
             stringOffset = 0;
@@ -24550,13 +24457,13 @@ var bircheditor = (() => {
           }
           return matches;
         };
-      }).call(exports2);
+      }).call(exports);
     }
   });
 
   // node_modules/fuzzaldrin-plus/lib/filter.js
   var require_filter = __commonJS({
-    "node_modules/fuzzaldrin-plus/lib/filter.js"(exports2, module2) {
+    "node_modules/fuzzaldrin-plus/lib/filter.js"(exports, module) {
       init_esbuild_process_shim();
       (function() {
         var PathSeparator, legacy_scorer, pluckCandidates, scorer, sortCandidates;
@@ -24569,8 +24476,8 @@ var bircheditor = (() => {
           return b2.score - a.score;
         };
         PathSeparator = require_path_browserify().sep;
-        module2.exports = function(candidates, query, _arg) {
-          var allowErrors, bAllowErrors, bKey, candidate, coreQuery, key, legacy, maxInners, maxResults, prepQuery, queryHasSlashes, score, scoredCandidates, spotLeft, string, _i, _j, _len, _len1, _ref;
+        module.exports = function(candidates, query, _arg) {
+          var allowErrors, bAllowErrors, bKey, candidate, coreQuery, key, legacy, maxInners, maxResults, prepQuery, queryHasSlashes, score2, scoredCandidates, spotLeft, string, _i, _j, _len, _len1, _ref;
           _ref = _arg != null ? _arg : {}, key = _ref.key, maxResults = _ref.maxResults, maxInners = _ref.maxInners, allowErrors = _ref.allowErrors, legacy = _ref.legacy;
           scoredCandidates = [];
           spotLeft = maxInners != null && maxInners > 0 ? maxInners : candidates.length;
@@ -24584,11 +24491,11 @@ var bircheditor = (() => {
               if (!string) {
                 continue;
               }
-              score = scorer.score(string, query, prepQuery, bAllowErrors);
-              if (score > 0) {
+              score2 = scorer.score(string, query, prepQuery, bAllowErrors);
+              if (score2 > 0) {
                 scoredCandidates.push({
                   candidate,
-                  score
+                  score: score2
                 });
                 if (!--spotLeft) {
                   break;
@@ -24604,14 +24511,14 @@ var bircheditor = (() => {
               if (!string) {
                 continue;
               }
-              score = legacy_scorer.score(string, coreQuery, queryHasSlashes);
+              score2 = legacy_scorer.score(string, coreQuery, queryHasSlashes);
               if (!queryHasSlashes) {
-                score = legacy_scorer.basenameScore(string, coreQuery, score);
+                score2 = legacy_scorer.basenameScore(string, coreQuery, score2);
               }
-              if (score > 0) {
+              if (score2 > 0) {
                 scoredCandidates.push({
                   candidate,
-                  score
+                  score: score2
                 });
               }
             }
@@ -24623,19 +24530,19 @@ var bircheditor = (() => {
           }
           return candidates;
         };
-      }).call(exports2);
+      }).call(exports);
     }
   });
 
   // node_modules/fuzzaldrin-plus/lib/matcher.js
   var require_matcher = __commonJS({
-    "node_modules/fuzzaldrin-plus/lib/matcher.js"(exports2) {
+    "node_modules/fuzzaldrin-plus/lib/matcher.js"(exports) {
       init_esbuild_process_shim();
       (function() {
         var PathSeparator, scorer;
         PathSeparator = require_path_browserify().sep;
         scorer = require_scorer();
-        exports2.basenameMatch = function(subject, subject_lw, prepQuery) {
+        exports.basenameMatch = function(subject, subject_lw, prepQuery) {
           var basePos, depth, end;
           end = subject.length - 1;
           while (subject[end] === PathSeparator) {
@@ -24654,9 +24561,9 @@ var bircheditor = (() => {
           }
           basePos++;
           end++;
-          return exports2.match(subject.slice(basePos, end), subject_lw.slice(basePos, end), prepQuery, basePos);
+          return exports.match(subject.slice(basePos, end), subject_lw.slice(basePos, end), prepQuery, basePos);
         };
-        exports2.mergeMatches = function(a, b2) {
+        exports.mergeMatches = function(a, b2) {
           var ai, bj, i, j, m, n, out;
           m = a.length;
           n = b2.length;
@@ -24685,8 +24592,8 @@ var bircheditor = (() => {
           }
           return out;
         };
-        exports2.match = function(subject, subject_lw, prepQuery, offset) {
-          var DIAGONAL, LEFT, STOP, UP, acro_score, align, backtrack, csc_diag, csc_row, csc_score, i, j, m, matches, move, n, pos, query, query_lw, score, score_diag, score_row, score_up, si_lw, start, trace;
+        exports.match = function(subject, subject_lw, prepQuery, offset) {
+          var DIAGONAL, LEFT, STOP, UP, acro_score, align, backtrack, csc_diag, csc_row, csc_score, i, j, m, matches, move, n, pos, query, query_lw, score2, score_diag, score_row, score_up, si_lw, start, trace;
           if (offset == null) {
             offset = 0;
           }
@@ -24710,7 +24617,7 @@ var bircheditor = (() => {
           }
           i = -1;
           while (++i < m) {
-            score = 0;
+            score2 = 0;
             score_up = 0;
             csc_diag = 0;
             si_lw = subject_lw[i];
@@ -24726,21 +24633,21 @@ var bircheditor = (() => {
               }
               score_up = score_row[j];
               csc_diag = csc_row[j];
-              if (score > score_up) {
+              if (score2 > score_up) {
                 move = LEFT;
               } else {
-                score = score_up;
+                score2 = score_up;
                 move = UP;
               }
-              if (align > score) {
-                score = align;
+              if (align > score2) {
+                score2 = align;
                 move = DIAGONAL;
               } else {
                 csc_score = 0;
               }
-              score_row[j] = score;
+              score_row[j] = score2;
               csc_row[j] = csc_score;
-              trace[++pos] = score > 0 ? move : STOP;
+              trace[++pos] = score2 > 0 ? move : STOP;
             }
           }
           i = m - 1;
@@ -24771,34 +24678,34 @@ var bircheditor = (() => {
           matches.reverse();
           return matches;
         };
-      }).call(exports2);
+      }).call(exports);
     }
   });
 
   // node_modules/fuzzaldrin-plus/lib/fuzzaldrin.js
   var require_fuzzaldrin = __commonJS({
-    "node_modules/fuzzaldrin-plus/lib/fuzzaldrin.js"(exports2, module2) {
+    "node_modules/fuzzaldrin-plus/lib/fuzzaldrin.js"(exports, module) {
       init_esbuild_process_shim();
       (function() {
-        var PathSeparator, filter3, legacy_scorer, matcher3, prepQueryCache, scorer;
+        var PathSeparator, filter4, legacy_scorer, matcher3, prepQueryCache, scorer;
         scorer = require_scorer();
         legacy_scorer = require_legacy4();
-        filter3 = require_filter();
+        filter4 = require_filter();
         matcher3 = require_matcher();
         PathSeparator = require_path_browserify().sep;
         prepQueryCache = null;
-        module2.exports = {
+        module.exports = {
           filter: function(candidates, query, options2) {
             if (!((query != null ? query.length : void 0) && (candidates != null ? candidates.length : void 0))) {
               return [];
             }
-            return filter3(candidates, query, options2);
+            return filter4(candidates, query, options2);
           },
           prepQuery: function(query) {
             return scorer.prepQuery(query);
           },
           score: function(string, query, prepQuery, _arg) {
-            var allowErrors, coreQuery, legacy, queryHasSlashes, score, _ref;
+            var allowErrors, coreQuery, legacy, queryHasSlashes, score2, _ref;
             _ref = _arg != null ? _arg : {}, allowErrors = _ref.allowErrors, legacy = _ref.legacy;
             if (!((string != null ? string.length : void 0) && (query != null ? query.length : void 0))) {
               return 0;
@@ -24807,16 +24714,16 @@ var bircheditor = (() => {
               prepQuery = prepQueryCache && prepQueryCache.query === query ? prepQueryCache : prepQueryCache = scorer.prepQuery(query);
             }
             if (!legacy) {
-              score = scorer.score(string, query, prepQuery, !!allowErrors);
+              score2 = scorer.score(string, query, prepQuery, !!allowErrors);
             } else {
               queryHasSlashes = prepQuery.depth > 0;
               coreQuery = prepQuery.core;
-              score = legacy_scorer.score(string, coreQuery, queryHasSlashes);
+              score2 = legacy_scorer.score(string, coreQuery, queryHasSlashes);
               if (!queryHasSlashes) {
-                score = legacy_scorer.basenameScore(string, coreQuery, score);
+                score2 = legacy_scorer.basenameScore(string, coreQuery, score2);
               }
             }
-            return score;
+            return score2;
           },
           match: function(string, query, prepQuery, _arg) {
             var allowErrors, baseMatches, matches, query_lw, string_lw, _i, _ref, _results;
@@ -24855,24 +24762,24 @@ var bircheditor = (() => {
             return matches;
           }
         };
-      }).call(exports2);
+      }).call(exports);
     }
   });
 
   // src/preferences.ts
-  var require_preferences = __commonJS({
-    "src/preferences.ts"(exports2, module2) {
+  var import_event_kit5, Preferences;
+  var init_preferences = __esm({
+    "src/preferences.ts"() {
       "use strict";
       init_esbuild_process_shim();
-      var Preferences;
-      var { Emitter: Emitter6, CompositeDisposable: CompositeDisposable3 } = require_event_kit2();
-      module2.exports = Preferences = (function() {
+      import_event_kit5 = __toESM(require_event_kit2());
+      Preferences = (function() {
         Preferences = class Preferences {
           static initClass() {
             this.nativePreferences = null;
           }
           constructor() {
-            this.emitter = new Emitter6();
+            this.emitter = new import_event_kit5.Emitter();
             this.map = /* @__PURE__ */ new Map();
           }
           onDidChange(callback) {
@@ -25406,21 +25313,21 @@ var bircheditor = (() => {
   });
 
   // node_modules/underscore/modules/underscore.js
-  function _6(obj) {
-    if (obj instanceof _6) return obj;
-    if (!(this instanceof _6)) return new _6(obj);
+  function _5(obj) {
+    if (obj instanceof _5) return obj;
+    if (!(this instanceof _5)) return new _5(obj);
     this._wrapped = obj;
   }
   var init_underscore2 = __esm({
     "node_modules/underscore/modules/underscore.js"() {
       init_esbuild_process_shim();
       init_setup2();
-      _6.VERSION = VERSION2;
-      _6.prototype.value = function() {
+      _5.VERSION = VERSION2;
+      _5.prototype.value = function() {
         return this._wrapped;
       };
-      _6.prototype.valueOf = _6.prototype.toJSON = _6.prototype.value;
-      _6.prototype.toString = function() {
+      _5.prototype.valueOf = _5.prototype.toJSON = _5.prototype.value;
+      _5.prototype.toString = function() {
         return String(this._wrapped);
       };
     }
@@ -25465,8 +25372,8 @@ var bircheditor = (() => {
       }
       var type = typeof a;
       if (type !== "function" && type !== "object" && typeof b2 != "object") return false;
-      if (a instanceof _6) a = a._wrapped;
-      if (b2 instanceof _6) b2 = b2._wrapped;
+      if (a instanceof _5) a = a._wrapped;
+      if (b2 instanceof _5) b2 = b2._wrapped;
       var className = toString2.call(a);
       if (className !== toString2.call(b2)) return false;
       if (hasDataViewBug2 && className == "[object Object]" && isDataView_default2(a)) {
@@ -25840,13 +25747,13 @@ var bircheditor = (() => {
       init_esbuild_process_shim();
       init_underscore2();
       init_isArray2();
-      _6.toPath = toPath3;
+      _5.toPath = toPath3;
     }
   });
 
   // node_modules/underscore/modules/_toPath.js
   function toPath4(path) {
-    return _6.toPath(path);
+    return _5.toPath(path);
   }
   var init_toPath4 = __esm({
     "node_modules/underscore/modules/_toPath.js"() {
@@ -26001,13 +25908,13 @@ var bircheditor = (() => {
       init_esbuild_process_shim();
       init_underscore2();
       init_baseIteratee2();
-      _6.iteratee = iteratee2;
+      _5.iteratee = iteratee2;
     }
   });
 
   // node_modules/underscore/modules/_cb.js
   function cb2(value, context, argCount) {
-    if (_6.iteratee !== iteratee2) return _6.iteratee(value, context);
+    if (_5.iteratee !== iteratee2) return _5.iteratee(value, context);
     return baseIteratee2(value, context, argCount);
   }
   var init_cb2 = __esm({
@@ -26102,8 +26009,8 @@ var bircheditor = (() => {
 
   // node_modules/underscore/modules/_createEscaper.js
   function createEscaper2(map3) {
-    var escaper = function(match) {
-      return map3[match];
+    var escaper = function(match2) {
+      return map3[match2];
     };
     var source = "(?:" + keys2(map3).join("|") + ")";
     var testRegexp = RegExp(source);
@@ -26175,7 +26082,7 @@ var bircheditor = (() => {
     "node_modules/underscore/modules/templateSettings.js"() {
       init_esbuild_process_shim();
       init_underscore2();
-      templateSettings_default2 = _6.templateSettings = {
+      templateSettings_default2 = _5.templateSettings = {
         evaluate: /<%([\s\S]+?)%>/g,
         interpolate: /<%=([\s\S]+?)%>/g,
         escape: /<%-([\s\S]+?)%>/g
@@ -26184,12 +26091,12 @@ var bircheditor = (() => {
   });
 
   // node_modules/underscore/modules/template.js
-  function escapeChar2(match) {
-    return "\\" + escapes2[match];
+  function escapeChar2(match2) {
+    return "\\" + escapes2[match2];
   }
   function template2(text, settings, oldSettings) {
     if (!settings && oldSettings) settings = oldSettings;
-    settings = defaults_default2({}, settings, _6.templateSettings);
+    settings = defaults_default2({}, settings, _5.templateSettings);
     var matcher3 = RegExp([
       (settings.escape || noMatch2).source,
       (settings.interpolate || noMatch2).source,
@@ -26197,9 +26104,9 @@ var bircheditor = (() => {
     ].join("|") + "|$", "g");
     var index = 0;
     var source = "__p+='";
-    text.replace(matcher3, function(match, escape, interpolate, evaluate, offset) {
+    text.replace(matcher3, function(match2, escape, interpolate, evaluate, offset) {
       source += text.slice(index, offset).replace(escapeRegExp2, escapeChar2);
-      index = offset + match.length;
+      index = offset + match2.length;
       if (escape) {
         source += "'+\n((__t=(" + escape + "))==null?'':_.escape(__t))+\n'";
       } else if (interpolate) {
@@ -26207,7 +26114,7 @@ var bircheditor = (() => {
       } else if (evaluate) {
         source += "';\n" + evaluate + "\n__p+='";
       }
-      return match;
+      return match2;
     });
     source += "';\n";
     var argument = settings.variable;
@@ -26228,7 +26135,7 @@ var bircheditor = (() => {
       throw e;
     }
     var template3 = function(data) {
-      return render.call(this, data, _6);
+      return render.call(this, data, _5);
     };
     template3.source = "function(" + argument + "){\n" + source + "}";
     return template3;
@@ -26294,7 +26201,7 @@ var bircheditor = (() => {
 
   // node_modules/underscore/modules/chain.js
   function chain2(obj) {
-    var instance = _6(obj);
+    var instance = _5(obj);
     instance._chain = true;
     return instance;
   }
@@ -26342,7 +26249,7 @@ var bircheditor = (() => {
         };
         return bound;
       });
-      partial2.placeholder = _6;
+      partial2.placeholder = _5;
       partial_default2 = partial2;
     }
   });
@@ -26377,7 +26284,7 @@ var bircheditor = (() => {
   });
 
   // node_modules/underscore/modules/_flatten.js
-  function flatten4(input, depth, strict) {
+  function flatten3(input, depth, strict) {
     if (!depth && depth !== 0) depth = Infinity;
     var output = [], idx = 0, i = 0, length = getLength_default2(input) || 0, stack = [];
     while (true) {
@@ -26422,7 +26329,7 @@ var bircheditor = (() => {
       init_flatten3();
       init_bind2();
       bindAll_default2 = restArguments2(function(obj, keys3) {
-        keys3 = flatten4(keys3, false, false);
+        keys3 = flatten3(keys3, false, false);
         var index = keys3.length;
         if (index < 1) throw new Error("bindAll must be passed function names");
         while (index--) {
@@ -26474,7 +26381,7 @@ var bircheditor = (() => {
       init_partial2();
       init_delay2();
       init_underscore2();
-      defer_default2 = partial_default2(delay_default2, _6, 1);
+      defer_default2 = partial_default2(delay_default2, _5, 1);
     }
   });
 
@@ -27308,7 +27215,7 @@ var bircheditor = (() => {
           keys3 = allKeys2(obj);
         } else {
           iteratee3 = keyInObj2;
-          keys3 = flatten4(keys3, false, false);
+          keys3 = flatten3(keys3, false, false);
           obj = Object(obj);
         }
         for (var i = 0, length = keys3.length; i < length; i++) {
@@ -27339,7 +27246,7 @@ var bircheditor = (() => {
           iteratee3 = negate2(iteratee3);
           if (keys3.length > 1) context = keys3[1];
         } else {
-          keys3 = map2(flatten4(keys3, false, false), String);
+          keys3 = map2(flatten3(keys3, false, false), String);
           iteratee3 = function(value, key) {
             return !contains2(keys3, key);
           };
@@ -27409,8 +27316,8 @@ var bircheditor = (() => {
   });
 
   // node_modules/underscore/modules/flatten.js
-  function flatten5(array, depth) {
-    return flatten4(array, depth, false);
+  function flatten4(array, depth) {
+    return flatten3(array, depth, false);
   }
   var init_flatten4 = __esm({
     "node_modules/underscore/modules/flatten.js"() {
@@ -27429,7 +27336,7 @@ var bircheditor = (() => {
       init_filter2();
       init_contains2();
       difference_default2 = restArguments2(function(array, rest3) {
-        rest3 = flatten4(rest3, true, true);
+        rest3 = flatten3(rest3, true, true);
         return filter2(array, function(value) {
           return !contains2(rest3, value);
         });
@@ -27495,7 +27402,7 @@ var bircheditor = (() => {
       init_uniq2();
       init_flatten3();
       union_default2 = restArguments2(function(arrays) {
-        return uniq2(flatten4(arrays, true, true));
+        return uniq2(flatten3(arrays, true, true));
       });
     }
   });
@@ -27612,7 +27519,7 @@ var bircheditor = (() => {
 
   // node_modules/underscore/modules/_chainResult.js
   function chainResult2(instance, obj) {
-    return instance._chain ? _6(obj).chain() : obj;
+    return instance._chain ? _5(obj).chain() : obj;
   }
   var init_chainResult2 = __esm({
     "node_modules/underscore/modules/_chainResult.js"() {
@@ -27624,14 +27531,14 @@ var bircheditor = (() => {
   // node_modules/underscore/modules/mixin.js
   function mixin2(obj) {
     each2(functions2(obj), function(name) {
-      var func2 = _6[name] = obj[name];
-      _6.prototype[name] = function() {
+      var func2 = _5[name] = obj[name];
+      _5.prototype[name] = function() {
         var args = [this._wrapped];
         push2.apply(args, arguments);
-        return chainResult2(this, func2.apply(_6, args));
+        return chainResult2(this, func2.apply(_5, args));
       };
     });
-    return _6;
+    return _5;
   }
   var init_mixin2 = __esm({
     "node_modules/underscore/modules/mixin.js"() {
@@ -27655,7 +27562,7 @@ var bircheditor = (() => {
       init_chainResult2();
       each2(["pop", "push", "reverse", "shift", "sort", "splice", "unshift"], function(name) {
         var method = ArrayProto2[name];
-        _6.prototype[name] = function() {
+        _5.prototype[name] = function() {
           var obj = this._wrapped;
           if (obj != null) {
             method.apply(obj, arguments);
@@ -27668,13 +27575,13 @@ var bircheditor = (() => {
       });
       each2(["concat", "join", "slice"], function(name) {
         var method = ArrayProto2[name];
-        _6.prototype[name] = function() {
+        _5.prototype[name] = function() {
           var obj = this._wrapped;
           if (obj != null) obj = method.apply(obj, arguments);
           return chainResult2(this, obj);
         };
       });
-      underscore_array_methods_default2 = _6;
+      underscore_array_methods_default2 = _5;
     }
   });
 
@@ -27720,7 +27627,7 @@ var bircheditor = (() => {
     findLastIndex: () => findLastIndex_default2,
     findWhere: () => findWhere2,
     first: () => first2,
-    flatten: () => flatten5,
+    flatten: () => flatten4,
     foldl: () => reduce_default2,
     foldr: () => reduceRight_default2,
     forEach: () => each2,
@@ -27961,15 +27868,15 @@ var bircheditor = (() => {
   });
 
   // node_modules/underscore/modules/index-default.js
-  var _7, index_default_default2;
+  var _6, index_default_default2;
   var init_index_default2 = __esm({
     "node_modules/underscore/modules/index-default.js"() {
       init_esbuild_process_shim();
       init_modules2();
       init_modules2();
-      _7 = mixin2(modules_exports2);
-      _7._ = _7;
-      index_default_default2 = _7;
+      _6 = mixin2(modules_exports2);
+      _6._ = _6;
+      index_default_default2 = _6;
     }
   });
 
@@ -28015,7 +27922,7 @@ var bircheditor = (() => {
     findLastIndex: () => findLastIndex_default2,
     findWhere: () => findWhere2,
     first: () => first2,
-    flatten: () => flatten5,
+    flatten: () => flatten4,
     foldl: () => reduce_default2,
     foldr: () => reduceRight_default2,
     forEach: () => each2,
@@ -28133,11 +28040,11 @@ var bircheditor = (() => {
 
   // node_modules/underscore-plus/lib/underscore-plus.js
   var require_underscore_plus2 = __commonJS({
-    "node_modules/underscore-plus/lib/underscore-plus.js"(exports2, module2) {
+    "node_modules/underscore-plus/lib/underscore-plus.js"(exports, module) {
       init_esbuild_process_shim();
       (function() {
-        var isEqual3, isPlainObject, macModifierKeyMap, nonMacModifierKeyMap, plus, shiftKeyMap, splitKeyPath, _8, __slice = [].slice;
-        _8 = (init_index_all2(), __toCommonJS(index_all_exports2));
+        var isEqual3, isPlainObject, macModifierKeyMap, nonMacModifierKeyMap, plus, shiftKeyMap, splitKeyPath, _9, __slice = [].slice;
+        _9 = (init_index_all2(), __toCommonJS(index_all_exports2));
         macModifierKeyMap = {
           cmd: "\u2318",
           ctrl: "\u2303",
@@ -28193,7 +28100,7 @@ var bircheditor = (() => {
           return keyPathArray;
         };
         isPlainObject = function(value) {
-          return _8.isObject(value) && !_8.isArray(value);
+          return _9.isObject(value) && !_9.isArray(value);
         };
         plus = {
           adviseBefore: function(object3, methodName, advice) {
@@ -28251,11 +28158,11 @@ var bircheditor = (() => {
             });
           },
           deepClone: function(object3) {
-            if (_8.isArray(object3)) {
+            if (_9.isArray(object3)) {
               return object3.map(function(value) {
                 return plus.deepClone(value);
               });
-            } else if (_8.isObject(object3) && !_8.isFunction(object3)) {
+            } else if (_9.isObject(object3) && !_9.isFunction(object3)) {
               return plus.mapObject(object3, /* @__PURE__ */ (function(_this) {
                 return function(key, value) {
                   return [key, plus.deepClone(value)];
@@ -28290,7 +28197,7 @@ var bircheditor = (() => {
             }
             for (_i = 0, _len = array.length; _i < _len; _i++) {
               object3 = array[_i];
-              if (_8.isEqual(object3, target)) {
+              if (_9.isEqual(object3, target)) {
                 return true;
               }
             }
@@ -28380,7 +28287,7 @@ var bircheditor = (() => {
                   keys3.push(plus.humanizeKey(key, platform));
                 }
               }
-              keys3 = _8.uniq(_8.flatten(keys3));
+              keys3 = _9.uniq(_9.flatten(keys3));
               if (platform === "darwin") {
                 keys3 = keys3.join("");
               } else {
@@ -28391,8 +28298,8 @@ var bircheditor = (() => {
             return humanizedKeystrokes.join(" ");
           },
           isSubset: function(potentialSubset, potentialSuperset) {
-            return _8.every(potentialSubset, function(element) {
-              return _8.include(potentialSuperset, element);
+            return _9.every(potentialSubset, function(element) {
+              return _9.include(potentialSuperset, element);
             });
           },
           losslessInvert: function(hash) {
@@ -28507,7 +28414,7 @@ var bircheditor = (() => {
             if (!string) {
               return "";
             }
-            result4 = string.replace(/([A-Z])|_+/g, function(match, letter) {
+            result4 = string.replace(/([A-Z])|_+/g, function(match2, letter) {
               if (letter == null) {
                 letter = "";
               }
@@ -28527,7 +28434,7 @@ var bircheditor = (() => {
               return "";
             }
             string = string[0].toLowerCase() + string.slice(1);
-            return string.replace(/([A-Z])|-+/g, function(match, letter) {
+            return string.replace(/([A-Z])|-+/g, function(match2, letter) {
               if (letter == null) {
                 letter = "";
               }
@@ -28547,7 +28454,7 @@ var bircheditor = (() => {
             return object3;
           },
           isEqual: function(a, b2, aStack, bStack) {
-            if (_8.isArray(aStack) && _8.isArray(bStack)) {
+            if (_9.isArray(aStack) && _9.isArray(bStack)) {
               return isEqual3(a, b2, aStack, bStack);
             } else {
               return isEqual3(a, b2);
@@ -28558,7 +28465,7 @@ var bircheditor = (() => {
             a = arguments[0], b2 = arguments[1], properties = 3 <= arguments.length ? __slice.call(arguments, 2) : [];
             for (_i = 0, _len = properties.length; _i < _len; _i++) {
               property3 = properties[_i];
-              if (!_8.isEqual(a[property3], b2[property3])) {
+              if (!_9.isEqual(a[property3], b2[property3])) {
                 return false;
               }
             }
@@ -28574,10 +28481,10 @@ var bircheditor = (() => {
             bStack = [];
           }
           if (a === b2) {
-            return _8.isEqual(a, b2);
+            return _9.isEqual(a, b2);
           }
-          if (_8.isFunction(a) || _8.isFunction(b2)) {
-            return _8.isEqual(a, b2);
+          if (_9.isFunction(a) || _9.isFunction(b2)) {
+            return _9.isEqual(a, b2);
           }
           stackIndex = aStack.length;
           while (stackIndex--) {
@@ -28588,11 +28495,11 @@ var bircheditor = (() => {
           aStack.push(a);
           bStack.push(b2);
           equal = false;
-          if (_8.isFunction(a != null ? a.isEqual : void 0)) {
+          if (_9.isFunction(a != null ? a.isEqual : void 0)) {
             equal = a.isEqual(b2, aStack, bStack);
-          } else if (_8.isFunction(b2 != null ? b2.isEqual : void 0)) {
+          } else if (_9.isFunction(b2 != null ? b2.isEqual : void 0)) {
             equal = b2.isEqual(a, bStack, aStack);
-          } else if (_8.isArray(a) && _8.isArray(b2) && a.length === b2.length) {
+          } else if (_9.isArray(a) && _9.isArray(b2) && a.length === b2.length) {
             equal = true;
             for (i = _i = 0, _len = a.length; _i < _len; i = ++_i) {
               aElement = a[i];
@@ -28601,15 +28508,15 @@ var bircheditor = (() => {
                 break;
               }
             }
-          } else if (_8.isRegExp(a) && _8.isRegExp(b2)) {
-            equal = _8.isEqual(a, b2);
-          } else if (_8.isElement(a) && _8.isElement(b2)) {
+          } else if (_9.isRegExp(a) && _9.isRegExp(b2)) {
+            equal = _9.isEqual(a, b2);
+          } else if (_9.isElement(a) && _9.isElement(b2)) {
             equal = a === b2;
-          } else if (_8.isObject(a) && _8.isObject(b2)) {
+          } else if (_9.isObject(a) && _9.isObject(b2)) {
             aCtor = a.constructor;
             bCtor = b2.constructor;
-            aCtorValid = _8.isFunction(aCtor) && aCtor instanceof aCtor;
-            bCtorValid = _8.isFunction(bCtor) && bCtor instanceof bCtor;
+            aCtorValid = _9.isFunction(aCtor) && aCtor instanceof aCtor;
+            bCtorValid = _9.isFunction(bCtor) && bCtor instanceof bCtor;
             if (aCtor !== bCtor && !(aCtorValid && bCtorValid)) {
               equal = false;
             } else {
@@ -28617,11 +28524,11 @@ var bircheditor = (() => {
               equal = true;
               for (key in a) {
                 aValue = a[key];
-                if (!_8.has(a, key)) {
+                if (!_9.has(a, key)) {
                   continue;
                 }
                 aKeyCount++;
-                if (!(_8.has(b2, key) && isEqual3(aValue, b2[key], aStack, bStack))) {
+                if (!(_9.has(b2, key) && isEqual3(aValue, b2[key], aStack, bStack))) {
                   equal = false;
                   break;
                 }
@@ -28630,7 +28537,7 @@ var bircheditor = (() => {
                 bKeyCount = 0;
                 for (key in b2) {
                   bValue = b2[key];
-                  if (_8.has(b2, key)) {
+                  if (_9.has(b2, key)) {
                     bKeyCount++;
                   }
                 }
@@ -28638,30 +28545,30 @@ var bircheditor = (() => {
               }
             }
           } else {
-            equal = _8.isEqual(a, b2);
+            equal = _9.isEqual(a, b2);
           }
           aStack.pop();
           bStack.pop();
           return equal;
         };
-        module2.exports = _8.extend({}, _8, plus);
-      }).call(exports2);
+        module.exports = _9.extend({}, _9, plus);
+      }).call(exports);
     }
   });
 
   // src/commands.ts
-  var require_commands = __commonJS({
-    "src/commands.ts"(exports2, module2) {
+  var import_event_kit6, import_underscore_plus3, Commands, assert2;
+  var init_commands = __esm({
+    "src/commands.ts"() {
       "use strict";
       init_esbuild_process_shim();
-      var Commands;
-      var { CompositeDisposable: CompositeDisposable3, Disposable: Disposable6 } = require_event_kit2();
-      var { util: util2 } = require_src();
-      var _8 = require_underscore_plus2();
-      var {
-        assert: assert3
-      } = util2;
-      module2.exports = Commands = class Commands {
+      import_event_kit6 = __toESM(require_event_kit2());
+      init_util();
+      import_underscore_plus3 = __toESM(require_underscore_plus2());
+      ({
+        assert: assert2
+      } = util_exports);
+      Commands = class Commands2 {
         constructor() {
           this.commands = /* @__PURE__ */ new Map();
         }
@@ -28669,7 +28576,7 @@ var bircheditor = (() => {
           let commands;
           if (typeof commandName === "object") {
             commands = commandName;
-            const disposable = new CompositeDisposable3();
+            const disposable = new import_event_kit6.CompositeDisposable();
             for (commandName in commands) {
               callback = commands[commandName];
               disposable.add(this.add(target, commandName, callback));
@@ -28677,19 +28584,19 @@ var bircheditor = (() => {
             return disposable;
           }
           if (override) {
-            assert3(this.commands.get(commandName) != null);
+            assert2(this.commands.get(commandName) != null);
           } else {
-            assert3(!this.commands.get(commandName));
+            assert2(!this.commands.get(commandName));
           }
           this.commands.set(commandName, callback);
-          return new Disposable6(() => {
+          return new import_event_kit6.Disposable(() => {
             return this.commands.delete(commandName);
           });
         }
         override(target, commandName, callback) {
           if (typeof commandName === "object") {
             const commands = commandName;
-            const disposable = new CompositeDisposable3();
+            const disposable = new import_event_kit6.CompositeDisposable();
             for (commandName in commands) {
               callback = commands[commandName];
               disposable.add(this.add(target, commandName, callback, true));
@@ -28705,7 +28612,7 @@ var bircheditor = (() => {
           const results = [];
           this.commands.forEach((callback, commandName) => results.push({
             command: commandName,
-            displayName: _8.humanizeEventName(commandName)
+            displayName: import_underscore_plus3.default.humanizeEventName(commandName)
           }));
           results.sort((a, b2) => a.displayName.localeCompare(b2.displayName));
           return results;
@@ -28727,33 +28634,130 @@ var bircheditor = (() => {
     }
   });
 
-  // src/birch.ts
-  var require_birch = __commonJS({
-    "src/birch.ts"(exports2, module2) {
+  // ../../BirchOutline/birch-outline.js/src/extensions.ts
+  var _Extensions, Extensions;
+  var init_extensions = __esm({
+    "../../BirchOutline/birch-outline.js/src/extensions.ts"() {
       "use strict";
       init_esbuild_process_shim();
+      _Extensions = class _Extensions {
+        constructor() {
+          this.extensionPointsToExtensions = /* @__PURE__ */ new Map();
+        }
+        add(extensionPoint, extension, priority) {
+          if (priority == null) {
+            priority = _Extensions.PRIORITY_NORMAL;
+          }
+          let extensions = this.extensionPointsToExtensions.get(extensionPoint);
+          if (!extensions) {
+            extensions = [];
+            this.extensionPointsToExtensions.set(extensionPoint, extensions);
+          }
+          extensions.needsSort = true;
+          return extensions.push({
+            extension,
+            priority
+          });
+        }
+        // NOTE: preserved quirk from the original CoffeeScript — this returns the
+        // extension array's (uncalled) filter function, so nothing is actually
+        // removed. Kept byte-equivalent; fix separately if removal is ever needed.
+        remove(extensionPoint, _extension) {
+          return this.extensionPointsToExtensions.get(extensionPoint)?.filter;
+        }
+        processExtensions(extensionPoint, callback, returnFirst) {
+          const extensions = this.extensionPointsToExtensions.get(extensionPoint);
+          if (extensions) {
+            if (extensions.needsSort) {
+              extensions.sort((a, b2) => a.priority - b2.priority);
+            }
+            for (const each3 of extensions) {
+              const result4 = callback(each3);
+              if (result4 !== void 0 && returnFirst) {
+                return result4;
+              }
+            }
+          }
+          return void 0;
+        }
+      };
+      _Extensions.PRIORITY_NORMAL = 0;
+      _Extensions.PRIORITY_FIRST = -1;
+      _Extensions.PRIORITY_LAST = 1;
+      Extensions = _Extensions;
+    }
+  });
+
+  // ../../BirchOutline/birch-outline.js/src/index.ts
+  var require_src = __commonJS({
+    "../../BirchOutline/birch-outline.js/src/index.ts"(exports, module) {
+      "use strict";
+      init_esbuild_process_shim();
+      init_birch();
+      init_outline();
+      init_item();
+      init_mutation();
+      init_item_serializer();
+      init_item_path();
+      init_date_time();
+      init_attributed_string();
+      init_extensions();
+      init_item_path_query();
+      init_span_buffer();
+      init_span();
+      var import_shortid3 = __toESM(require_shortid2());
+      init_util();
+      module.exports = {
+        Birch,
+        Outline,
+        Item,
+        Mutation,
+        ItemSerializer,
+        ItemPath,
+        DateTime,
+        AttributedString,
+        Extensions,
+        // Private exports
+        ItemPathQuery,
+        SpanBuffer,
+        Span,
+        shortid: import_shortid3.default,
+        util: util_exports
+      };
+    }
+  });
+
+  // src/birch.ts
+  var require_birch = __commonJS({
+    "src/birch.ts"(exports, module) {
+      "use strict";
+      init_esbuild_process_shim();
+      init_preferences();
+      init_commands();
       var BirchOutline = require_src();
-      var Preferences = require_preferences();
-      var Commands = require_commands();
       BirchOutline.preferences = new Preferences();
       BirchOutline.commands = new Commands();
-      module2.exports = BirchOutline;
+      module.exports = BirchOutline;
     }
   });
 
   // src/outline-sidebar.ts
-  var require_outline_sidebar = __commonJS({
-    "src/outline-sidebar.ts"(exports2, module2) {
+  function __guard__(value, transform) {
+    return typeof value !== "undefined" && value !== null ? transform(value) : void 0;
+  }
+  var import_event_kit7, fuzzaldrinPlus, import_birch3, OutlineSidebar;
+  var init_outline_sidebar = __esm({
+    "src/outline-sidebar.ts"() {
       "use strict";
       init_esbuild_process_shim();
-      var OutlineSidebar;
-      var { Mutation: Mutation3, ItemPath: ItemPath3, ItemPathQuery: ItemPathQuery2, util: util2 } = require_src();
-      var configurationOutlines = require_configuration_outlines();
-      var OutlineSidebarItem = require_outline_sidebar_item();
-      var { Emitter: Emitter6, CompositeDisposable: CompositeDisposable3 } = require_event_kit2();
-      var fuzzaldrinPlus = require_fuzzaldrin();
-      var Birch3 = require_birch();
-      module2.exports = OutlineSidebar = (function() {
+      init_item_path_query();
+      init_util();
+      init_configuration_outlines();
+      init_outline_sidebar_item();
+      import_event_kit7 = __toESM(require_event_kit2());
+      fuzzaldrinPlus = __toESM(require_fuzzaldrin());
+      import_birch3 = __toESM(require_birch());
+      OutlineSidebar = (function() {
         OutlineSidebar = class OutlineSidebar {
           static initClass() {
             Object.defineProperty(
@@ -28799,8 +28803,8 @@ var bircheditor = (() => {
                   const {
                     itemPathFilter
                   } = this.outlineEditor;
-                  const maintainHoistedItemWhenFilter = Birch3.preferences.get("BMaintainHoistedItemWhenFiltering");
-                  const maintainItemPathWhenHoisting = Birch3.preferences.get("BMaintainItemPathFilterWhenHoisting");
+                  const maintainHoistedItemWhenFilter = import_birch3.default.preferences.get("BMaintainHoistedItemWhenFiltering");
+                  const maintainItemPathWhenHoisting = import_birch3.default.preferences.get("BMaintainItemPathFilterWhenHoisting");
                   if (selectedItem = this.attachedSidebarItemForID(this.selectedItem != null ? this.selectedItem.id : void 0)) {
                     if (selectedItem.representedObject === (focusedItem != null ? focusedItem.id : void 0)) {
                       return selectedItem;
@@ -28838,9 +28842,9 @@ var bircheditor = (() => {
           }
           constructor(outlineEditor) {
             this.outlineEditor = outlineEditor;
-            this.emitter = new Emitter6();
+            this.emitter = new import_event_kit7.Emitter();
             this.idsToSidebarItemsMap = /* @__PURE__ */ new Map();
-            this.query = new ItemPathQuery2(this.outlineEditor.outline);
+            this.query = new ItemPathQuery(this.outlineEditor.outline);
             this.query.options = { debounce: 300 };
             this.query.queryFunction = (outline, contextItem) => {
               const root3 = this.vendSidebarItem("root");
@@ -28882,11 +28886,11 @@ var bircheditor = (() => {
               this.searchesGroup = this.vendSidebarItem("searches", "group", "Searches");
               root3.appendChild(this.searchesGroup);
               const embeddedSearches = outline.evaluateItemPath("//@search");
-              const searchesOutline = configurationOutlines.searches;
+              const searchesOutline = searches;
               const sharedSearches = searchesOutline.evaluateItemPath("//@search");
-              const searches = embeddedSearches.concat(sharedSearches);
-              if (searches.length > 0) {
-                for (var eachSearchItem of Array.from(searches)) {
+              const searches2 = embeddedSearches.concat(sharedSearches);
+              if (searches2.length > 0) {
+                for (var eachSearchItem of Array.from(searches2)) {
                   var eachItemPathFilter = eachSearchItem.getAttribute("data-search");
                   if (eachItemPathFilter) {
                     this.searchesGroup.appendChild(this.vendSidebarItem(`search-${eachSearchItem.id}`, "search", eachSearchItem.bodyContentString, eachItemPathFilter));
@@ -28912,13 +28916,13 @@ var bircheditor = (() => {
             };
             this.query.start();
             this._selectedItem = this.homeItem;
-            this.subscriptions = new CompositeDisposable3();
+            this.subscriptions = new import_event_kit7.CompositeDisposable();
             this.subscriptions.add(this.outlineEditor.onDidChangeHoistedItem(() => this.updateSelectionIfNeeded()));
             this.subscriptions.add(this.outlineEditor.onDidChangeFocusedItem(() => this.updateSelectionIfNeeded()));
             this.subscriptions.add(this.outlineEditor.onDidChangeItemPathFilter(() => this.updateSelectionIfNeeded()));
             this.subscriptions.add(this.outlineEditor.onDidDestroy(() => this.destroy()));
-            this.subscriptions.add(configurationOutlines.searches.onDidChange(() => this.query.run()));
-            this.subscriptions.add(configurationOutlines.tags.onDidChange(() => this.query.run()));
+            this.subscriptions.add(searches.onDidChange(() => this.query.run()));
+            this.subscriptions.add(tags.onDidChange(() => this.query.run()));
             this.subscriptions.add(this.query.onDidDestroy(() => this.destroy()));
             this.subscriptions.add(
               this.query.onDidChange(() => {
@@ -29052,7 +29056,7 @@ var bircheditor = (() => {
           vendSidebarItem(id, type, title, representedObject) {
             let item;
             if (item = this.idsToSidebarItemsMap.get(id)) {
-              util2.assert(item.type === type, "type for id should never change");
+              assert(item.type === type, "type for id should never change");
               item.reInit(title, representedObject);
             } else {
               item = new OutlineSidebarItem(id, type, title, representedObject);
@@ -29066,24 +29070,24 @@ var bircheditor = (() => {
           searchItemForID(id) {
             let left;
             const itemID = id.substring(7);
-            return (left = this.outlineEditor.outline.getItemForID(itemID)) != null ? left : configurationOutlines.searches.getItemForID(itemID);
+            return (left = this.outlineEditor.outline.getItemForID(itemID)) != null ? left : searches.getItemForID(itemID);
           }
           updateSearchItem(id, label, search, embedded) {
             let left;
             const documentOutline = this.outlineEditor.outline;
             const itemID = id.substring(7);
-            let item = (left = documentOutline.getItemForID(itemID)) != null ? left : configurationOutlines.searches.getItemForID(itemID);
+            let item = (left = documentOutline.getItemForID(itemID)) != null ? left : searches.getItemForID(itemID);
             item.outline.groupUndoAndChanges(function() {
               item.bodyContentString = label;
               item.setAttribute("data-search", search);
               if (embedded && item.outline !== documentOutline) {
                 return item.removeFromParent();
-              } else if (!embedded && item.outline !== configurationOutlines.searches) {
+              } else if (!embedded && item.outline !== searches) {
                 return item.removeFromParent();
               }
             });
             if (!item.parent) {
-              const outline = embedded ? documentOutline : configurationOutlines.searches;
+              const outline = embedded ? documentOutline : searches;
               item = outline.importItem(item, true);
               return this.insertSearchItem(outline, item);
             }
@@ -29092,7 +29096,7 @@ var bircheditor = (() => {
             if (referenceID == null) {
               referenceID = "";
             }
-            const outline = embedded ? this.outlineEditor.outline : configurationOutlines.searches;
+            const outline = embedded ? this.outlineEditor.outline : searches;
             const item = outline.createItem(label);
             item.setAttribute("data-search", search);
             const referenceItemID = referenceID.substring(7);
@@ -29118,9 +29122,9 @@ var bircheditor = (() => {
           */
           getTagAttributeNamesToValues() {
             let left, left1;
-            const tagsOutline = configurationOutlines.tags;
-            const includeTags = (left = __guard__2(tagsOutline.evaluateItemPath("/project Include Tags")[0], (x) => x.attributeNames)) != null ? left : [];
-            const excludeTags = (left1 = __guard__2(tagsOutline.evaluateItemPath("/project Exclude Tags")[0], (x1) => x1.attributeNames)) != null ? left1 : [];
+            const tagsOutline = tags;
+            const includeTags = (left = __guard__(tagsOutline.evaluateItemPath("/project Include Tags")[0], (x) => x.attributeNames)) != null ? left : [];
+            const excludeTags = (left1 = __guard__(tagsOutline.evaluateItemPath("/project Exclude Tags")[0], (x1) => x1.attributeNames)) != null ? left1 : [];
             const tagsToValues = this.outlineEditor.outline.getTagAttributeNamesToValues(includeTags, excludeTags);
             return tagsToValues.filter((entry) => entry[0] !== "data-type");
           }
@@ -29128,24 +29132,21 @@ var bircheditor = (() => {
         OutlineSidebar.initClass();
         return OutlineSidebar;
       })();
-      function __guard__2(value, transform) {
-        return typeof value !== "undefined" && value !== null ? transform(value) : void 0;
-      }
     }
   });
 
   // src/outline-editor-native.ts
-  var require_outline_editor_native = __commonJS({
-    "src/outline-editor-native.ts"(exports2, module2) {
+  var OutlineEditorNative, assert3;
+  var init_outline_editor_native = __esm({
+    "src/outline-editor-native.ts"() {
       "use strict";
       init_esbuild_process_shim();
-      var OutlineEditorNative2;
-      var { util: util2 } = require_src();
-      var {
+      init_util();
+      ({
         assert: assert3
-      } = util2;
-      module2.exports = OutlineEditorNative2 = (function() {
-        OutlineEditorNative2 = class OutlineEditorNative {
+      } = util_exports);
+      OutlineEditorNative = (function() {
+        OutlineEditorNative = class OutlineEditorNative {
           static initClass() {
             Object.defineProperty(
               this.prototype,
@@ -29276,37 +29277,37 @@ var bircheditor = (() => {
             return typeof callback === "function" ? callback(true) : void 0;
           }
         };
-        OutlineEditorNative2.initClass();
-        return OutlineEditorNative2;
+        OutlineEditorNative.initClass();
+        return OutlineEditorNative;
       })();
     }
   });
 
   // node_modules/css-selector-parser/lib/utils.js
   var require_utils = __commonJS({
-    "node_modules/css-selector-parser/lib/utils.js"(exports2) {
+    "node_modules/css-selector-parser/lib/utils.js"(exports) {
       "use strict";
       init_esbuild_process_shim();
-      Object.defineProperty(exports2, "__esModule", { value: true });
+      Object.defineProperty(exports, "__esModule", { value: true });
       function isIdentStart(c) {
         return c >= "a" && c <= "z" || c >= "A" && c <= "Z" || c === "-" || c === "_";
       }
-      exports2.isIdentStart = isIdentStart;
+      exports.isIdentStart = isIdentStart;
       function isIdent(c) {
         return c >= "a" && c <= "z" || c >= "A" && c <= "Z" || c >= "0" && c <= "9" || c === "-" || c === "_";
       }
-      exports2.isIdent = isIdent;
+      exports.isIdent = isIdent;
       function isHex(c) {
         return c >= "a" && c <= "f" || c >= "A" && c <= "F" || c >= "0" && c <= "9";
       }
-      exports2.isHex = isHex;
+      exports.isHex = isHex;
       function escapeIdentifier(s) {
         var len = s.length;
         var result4 = "";
         var i = 0;
         while (i < len) {
           var chr = s.charAt(i);
-          if (exports2.identSpecialChars[chr]) {
+          if (exports.identSpecialChars[chr]) {
             result4 += "\\" + chr;
           } else {
             if (!(chr === "_" || chr === "-" || chr >= "A" && chr <= "Z" || chr >= "a" && chr <= "z" || i !== 0 && chr >= "0" && chr <= "9")) {
@@ -29327,7 +29328,7 @@ var bircheditor = (() => {
         }
         return result4;
       }
-      exports2.escapeIdentifier = escapeIdentifier;
+      exports.escapeIdentifier = escapeIdentifier;
       function escapeStr(s) {
         var len = s.length;
         var result4 = "";
@@ -29339,7 +29340,7 @@ var bircheditor = (() => {
             chr = '\\"';
           } else if (chr === "\\") {
             chr = "\\\\";
-          } else if ((replacement = exports2.strReplacementsRev[chr]) !== void 0) {
+          } else if ((replacement = exports.strReplacementsRev[chr]) !== void 0) {
             chr = replacement;
           }
           result4 += chr;
@@ -29347,8 +29348,8 @@ var bircheditor = (() => {
         }
         return '"' + result4 + '"';
       }
-      exports2.escapeStr = escapeStr;
-      exports2.identSpecialChars = {
+      exports.escapeStr = escapeStr;
+      exports.identSpecialChars = {
         "!": true,
         '"': true,
         "#": true,
@@ -29379,14 +29380,14 @@ var bircheditor = (() => {
         "}": true,
         "~": true
       };
-      exports2.strReplacementsRev = {
+      exports.strReplacementsRev = {
         "\n": "\\n",
         "\r": "\\r",
         "	": "\\t",
         "\f": "\\f",
         "\v": "\\v"
       };
-      exports2.singleQuoteEscapeChars = {
+      exports.singleQuoteEscapeChars = {
         n: "\n",
         r: "\r",
         t: "	",
@@ -29394,7 +29395,7 @@ var bircheditor = (() => {
         "\\": "\\",
         "'": "'"
       };
-      exports2.doubleQuotesEscapeChars = {
+      exports.doubleQuotesEscapeChars = {
         n: "\n",
         r: "\r",
         t: "	",
@@ -29407,10 +29408,10 @@ var bircheditor = (() => {
 
   // node_modules/css-selector-parser/lib/parser-context.js
   var require_parser_context = __commonJS({
-    "node_modules/css-selector-parser/lib/parser-context.js"(exports2) {
+    "node_modules/css-selector-parser/lib/parser-context.js"(exports) {
       "use strict";
       init_esbuild_process_shim();
-      Object.defineProperty(exports2, "__esModule", { value: true });
+      Object.defineProperty(exports, "__esModule", { value: true });
       var utils_1 = require_utils();
       function parseCssSelector(str, pos, pseudos, attrEqualityMods, ruleNestingOperators, substitutesEnabled) {
         var l = str.length;
@@ -29704,16 +29705,16 @@ var bircheditor = (() => {
         }
         return parse3();
       }
-      exports2.parseCssSelector = parseCssSelector;
+      exports.parseCssSelector = parseCssSelector;
     }
   });
 
   // node_modules/css-selector-parser/lib/render.js
   var require_render = __commonJS({
-    "node_modules/css-selector-parser/lib/render.js"(exports2) {
+    "node_modules/css-selector-parser/lib/render.js"(exports) {
       "use strict";
       init_esbuild_process_shim();
-      Object.defineProperty(exports2, "__esModule", { value: true });
+      Object.defineProperty(exports, "__esModule", { value: true });
       var utils_1 = require_utils();
       function renderEntity(entity) {
         var res = "";
@@ -29785,28 +29786,28 @@ var bircheditor = (() => {
         }
         return res;
       }
-      exports2.renderEntity = renderEntity;
+      exports.renderEntity = renderEntity;
     }
   });
 
   // node_modules/css-selector-parser/lib/index.js
   var require_lib3 = __commonJS({
-    "node_modules/css-selector-parser/lib/index.js"(exports2) {
+    "node_modules/css-selector-parser/lib/index.js"(exports) {
       "use strict";
       init_esbuild_process_shim();
-      Object.defineProperty(exports2, "__esModule", { value: true });
+      Object.defineProperty(exports, "__esModule", { value: true });
       var parser_context_1 = require_parser_context();
       var render_1 = require_render();
-      var CssSelectorParser = (
+      var CssSelectorParser2 = (
         /** @class */
         (function() {
-          function CssSelectorParser2() {
+          function CssSelectorParser3() {
             this.pseudos = {};
             this.attrEqualityMods = {};
             this.ruleNestingOperators = {};
             this.substitutesEnabled = false;
           }
-          CssSelectorParser2.prototype.registerSelectorPseudos = function() {
+          CssSelectorParser3.prototype.registerSelectorPseudos = function() {
             var pseudos = [];
             for (var _i = 0; _i < arguments.length; _i++) {
               pseudos[_i] = arguments[_i];
@@ -29817,7 +29818,7 @@ var bircheditor = (() => {
             }
             return this;
           };
-          CssSelectorParser2.prototype.unregisterSelectorPseudos = function() {
+          CssSelectorParser3.prototype.unregisterSelectorPseudos = function() {
             var pseudos = [];
             for (var _i = 0; _i < arguments.length; _i++) {
               pseudos[_i] = arguments[_i];
@@ -29828,7 +29829,7 @@ var bircheditor = (() => {
             }
             return this;
           };
-          CssSelectorParser2.prototype.registerNumericPseudos = function() {
+          CssSelectorParser3.prototype.registerNumericPseudos = function() {
             var pseudos = [];
             for (var _i = 0; _i < arguments.length; _i++) {
               pseudos[_i] = arguments[_i];
@@ -29839,7 +29840,7 @@ var bircheditor = (() => {
             }
             return this;
           };
-          CssSelectorParser2.prototype.unregisterNumericPseudos = function() {
+          CssSelectorParser3.prototype.unregisterNumericPseudos = function() {
             var pseudos = [];
             for (var _i = 0; _i < arguments.length; _i++) {
               pseudos[_i] = arguments[_i];
@@ -29850,7 +29851,7 @@ var bircheditor = (() => {
             }
             return this;
           };
-          CssSelectorParser2.prototype.registerNestingOperators = function() {
+          CssSelectorParser3.prototype.registerNestingOperators = function() {
             var operators = [];
             for (var _i = 0; _i < arguments.length; _i++) {
               operators[_i] = arguments[_i];
@@ -29861,7 +29862,7 @@ var bircheditor = (() => {
             }
             return this;
           };
-          CssSelectorParser2.prototype.unregisterNestingOperators = function() {
+          CssSelectorParser3.prototype.unregisterNestingOperators = function() {
             var operators = [];
             for (var _i = 0; _i < arguments.length; _i++) {
               operators[_i] = arguments[_i];
@@ -29872,7 +29873,7 @@ var bircheditor = (() => {
             }
             return this;
           };
-          CssSelectorParser2.prototype.registerAttrEqualityMods = function() {
+          CssSelectorParser3.prototype.registerAttrEqualityMods = function() {
             var mods = [];
             for (var _i = 0; _i < arguments.length; _i++) {
               mods[_i] = arguments[_i];
@@ -29883,7 +29884,7 @@ var bircheditor = (() => {
             }
             return this;
           };
-          CssSelectorParser2.prototype.unregisterAttrEqualityMods = function() {
+          CssSelectorParser3.prototype.unregisterAttrEqualityMods = function() {
             var mods = [];
             for (var _i = 0; _i < arguments.length; _i++) {
               mods[_i] = arguments[_i];
@@ -29894,32 +29895,32 @@ var bircheditor = (() => {
             }
             return this;
           };
-          CssSelectorParser2.prototype.enableSubstitutes = function() {
+          CssSelectorParser3.prototype.enableSubstitutes = function() {
             this.substitutesEnabled = true;
             return this;
           };
-          CssSelectorParser2.prototype.disableSubstitutes = function() {
+          CssSelectorParser3.prototype.disableSubstitutes = function() {
             this.substitutesEnabled = false;
             return this;
           };
-          CssSelectorParser2.prototype.parse = function(str) {
+          CssSelectorParser3.prototype.parse = function(str) {
             return parser_context_1.parseCssSelector(str, 0, this.pseudos, this.attrEqualityMods, this.ruleNestingOperators, this.substitutesEnabled);
           };
-          CssSelectorParser2.prototype.render = function(path) {
+          CssSelectorParser3.prototype.render = function(path) {
             return render_1.renderEntity(path).trim();
           };
-          return CssSelectorParser2;
+          return CssSelectorParser3;
         })()
       );
-      exports2.CssSelectorParser = CssSelectorParser;
+      exports.CssSelectorParser = CssSelectorParser2;
     }
   });
 
   // node_modules/parse-color/node_modules/color-convert/conversions.js
   var require_conversions = __commonJS({
-    "node_modules/parse-color/node_modules/color-convert/conversions.js"(exports2, module2) {
+    "node_modules/parse-color/node_modules/color-convert/conversions.js"(exports, module) {
       init_esbuild_process_shim();
-      module2.exports = {
+      module.exports = {
         rgb2hsl,
         rgb2hsv,
         rgb2hwb,
@@ -30461,7 +30462,7 @@ var bircheditor = (() => {
 
   // node_modules/parse-color/node_modules/color-convert/index.js
   var require_color_convert = __commonJS({
-    "node_modules/parse-color/node_modules/color-convert/index.js"(exports2, module2) {
+    "node_modules/parse-color/node_modules/color-convert/index.js"(exports, module) {
       init_esbuild_process_shim();
       var conversions = require_conversions();
       var convert = function() {
@@ -30527,16 +30528,16 @@ var bircheditor = (() => {
           return this.routeSpace(space, arguments);
         };
       });
-      module2.exports = convert;
+      module.exports = convert;
     }
   });
 
   // node_modules/parse-color/index.js
   var require_parse_color = __commonJS({
-    "node_modules/parse-color/index.js"(exports2, module2) {
+    "node_modules/parse-color/index.js"(exports, module) {
       init_esbuild_process_shim();
       var convert = require_color_convert();
-      module2.exports = function(cstr) {
+      module.exports = function(cstr) {
         var m, conv, parts, alpha;
         if (m = /^((?:rgb|hs[lv]|cmyk|xyz|lab)a?)\s*\(([^\)]*)\)/.exec(cstr)) {
           var name = m[1];
@@ -30628,11 +30629,11 @@ var bircheditor = (() => {
 
   // node_modules/specificity/specificity.js
   var require_specificity = __commonJS({
-    "node_modules/specificity/specificity.js"(exports2) {
+    "node_modules/specificity/specificity.js"(exports) {
       init_esbuild_process_shim();
       var SPECIFICITY = (function() {
-        var calculate, calculateSingle, compare;
-        calculate = function(input) {
+        var calculate2, calculateSingle, compare;
+        calculate2 = function(input) {
           var selectors, selector, i, len, results = [];
           selectors = input.split(",");
           for (i = 0, len = selectors.length; i < len; i += 1) {
@@ -30650,32 +30651,32 @@ var bircheditor = (() => {
             "c": 0
           }, parts = [], attributeRegex = /(\[[^\]]+\])/g, idRegex = /(#[^\s\+>~\.\[:]+)/g, classRegex = /(\.[^\s\+>~\.\[:]+)/g, pseudoElementRegex = /(::[^\s\+>~\.\[:]+|:first-line|:first-letter|:before|:after)/gi, pseudoClassWithBracketsRegex = /(:[\w-]+\([^\)]*\))/gi, pseudoClassRegex = /(:[^\s\+>~\.\[:]+)/g, elementRegex = /([^\s\+>~\.\[:]+)/g;
           findMatch = function(regex, type) {
-            var matches, i, len, match, index, length;
+            var matches, i, len, match2, index, length;
             if (regex.test(selector)) {
               matches = selector.match(regex);
               for (i = 0, len = matches.length; i < len; i += 1) {
                 typeCount[type] += 1;
-                match = matches[i];
-                index = selector.indexOf(match);
-                length = match.length;
+                match2 = matches[i];
+                index = selector.indexOf(match2);
+                length = match2.length;
                 parts.push({
                   selector: input.substr(index, length),
                   type,
                   index,
                   length
                 });
-                selector = selector.replace(match, Array(length + 1).join(" "));
+                selector = selector.replace(match2, Array(length + 1).join(" "));
               }
             }
           };
           (function() {
             var replaceWithPlainText = function(regex) {
-              var matches, i, len, match;
+              var matches, i, len, match2;
               if (regex.test(selector)) {
                 matches = selector.match(regex);
                 for (i = 0, len = matches.length; i < len; i += 1) {
-                  match = matches[i];
-                  selector = selector.replace(match, Array(match.length + 1).join("A"));
+                  match2 = matches[i];
+                  selector = selector.replace(match2, Array(match2.length + 1).join("A"));
                 }
               }
             }, escapeHexadecimalRegex = /\\[0-9A-Fa-f]{6}\s?/g, escapeHexadecimalRegex2 = /\\[0-9A-Fa-f]{1,5}\s/g, escapeSpecialCharacter = /\\./g;
@@ -30690,12 +30691,12 @@ var bircheditor = (() => {
             }
           })();
           (function() {
-            var regex = /{[^]*/gm, matches, i, len, match;
+            var regex = /{[^]*/gm, matches, i, len, match2;
             if (regex.test(selector)) {
               matches = selector.match(regex);
               for (i = 0, len = matches.length; i < len; i += 1) {
-                match = matches[i];
-                selector = selector.replace(match, Array(match.length + 1).join(" "));
+                match2 = matches[i];
+                selector = selector.replace(match2, Array(match2.length + 1).join(" "));
               }
             }
           })();
@@ -30764,23 +30765,23 @@ var bircheditor = (() => {
           return 0;
         };
         return {
-          calculate,
+          calculate: calculate2,
           compare
         };
       })();
-      if (typeof exports2 !== "undefined") {
-        exports2.calculate = SPECIFICITY.calculate;
-        exports2.compare = SPECIFICITY.compare;
+      if (typeof exports !== "undefined") {
+        exports.calculate = SPECIFICITY.calculate;
+        exports.compare = SPECIFICITY.compare;
       }
     }
   });
 
   // node_modules/css/lib/parse/index.js
   var require_parse = __commonJS({
-    "node_modules/css/lib/parse/index.js"(exports2, module2) {
+    "node_modules/css/lib/parse/index.js"(exports, module) {
       init_esbuild_process_shim();
       var commentre = /\/\*[^*]*\*+([^/*][^*]*\*+)*\//g;
-      module2.exports = function(css, options2) {
+      module.exports = function(css, options2) {
         options2 = options2 || {};
         var lineno = 1;
         var column = 1;
@@ -30830,10 +30831,10 @@ var bircheditor = (() => {
           };
         }
         function open() {
-          return match(/^{\s*/);
+          return match2(/^{\s*/);
         }
         function close() {
-          return match(/^}/);
+          return match2(/^}/);
         }
         function rules() {
           var node;
@@ -30848,7 +30849,7 @@ var bircheditor = (() => {
           }
           return rules2;
         }
-        function match(re) {
+        function match2(re) {
           var m = re.exec(css);
           if (!m) return;
           var str = m[0];
@@ -30857,7 +30858,7 @@ var bircheditor = (() => {
           return m;
         }
         function whitespace() {
-          match(/^\s*/);
+          match2(/^\s*/);
         }
         function comments(rules2) {
           var c;
@@ -30889,7 +30890,7 @@ var bircheditor = (() => {
           });
         }
         function selector() {
-          var m = match(/^([^{]+)/);
+          var m = match2(/^([^{]+)/);
           if (!m) return;
           return trim(m[0]).replace(/\/\*([^*]|[\r\n]|(\*+([^*/]|[\r\n])))*\*\/+/g, "").replace(/"(?:\\"|[^"])*"|'(?:\\'|[^'])*'/g, function(m2) {
             return m2.replace(/,/g, "\u200C");
@@ -30899,17 +30900,17 @@ var bircheditor = (() => {
         }
         function declaration() {
           var pos = position();
-          var prop = match(/^(\*?[-#\/\*\\\w]+(\[[0-9a-z_-]+\])?)\s*/);
+          var prop = match2(/^(\*?[-#\/\*\\\w]+(\[[0-9a-z_-]+\])?)\s*/);
           if (!prop) return;
           prop = trim(prop[0]);
-          if (!match(/^:\s*/)) return error("property missing ':'");
-          var val = match(/^((?:'(?:\\'|.)*?'|"(?:\\"|.)*?"|\([^\)]*?\)|[^};])+)/);
+          if (!match2(/^:\s*/)) return error("property missing ':'");
+          var val = match2(/^((?:'(?:\\'|.)*?'|"(?:\\"|.)*?"|\([^\)]*?\)|[^};])+)/);
           var ret = pos({
             type: "declaration",
             property: prop.replace(commentre, ""),
             value: val ? trim(val[0]).replace(commentre, "") : ""
           });
-          match(/^[;\s]*/);
+          match2(/^[;\s]*/);
           return ret;
         }
         function declarations() {
@@ -30930,9 +30931,9 @@ var bircheditor = (() => {
           var m;
           var vals = [];
           var pos = position();
-          while (m = match(/^((\d+\.\d+|\.\d+|\d+)%?|[a-z]+)\s*/)) {
+          while (m = match2(/^((\d+\.\d+|\.\d+|\d+)%?|[a-z]+)\s*/)) {
             vals.push(m[1]);
-            match(/^,\s*/);
+            match2(/^,\s*/);
           }
           if (!vals.length) return;
           return pos({
@@ -30943,10 +30944,10 @@ var bircheditor = (() => {
         }
         function atkeyframes() {
           var pos = position();
-          var m = match(/^@([-\w]+)?keyframes\s*/);
+          var m = match2(/^@([-\w]+)?keyframes\s*/);
           if (!m) return;
           var vendor = m[1];
-          var m = match(/^([-\w]+)\s*/);
+          var m = match2(/^([-\w]+)\s*/);
           if (!m) return error("@keyframes missing name");
           var name = m[1];
           if (!open()) return error("@keyframes missing '{'");
@@ -30966,7 +30967,7 @@ var bircheditor = (() => {
         }
         function atsupports() {
           var pos = position();
-          var m = match(/^@supports *([^{]+)/);
+          var m = match2(/^@supports *([^{]+)/);
           if (!m) return;
           var supports = trim(m[1]);
           if (!open()) return error("@supports missing '{'");
@@ -30980,7 +30981,7 @@ var bircheditor = (() => {
         }
         function athost() {
           var pos = position();
-          var m = match(/^@host\s*/);
+          var m = match2(/^@host\s*/);
           if (!m) return;
           if (!open()) return error("@host missing '{'");
           var style = comments().concat(rules());
@@ -30992,7 +30993,7 @@ var bircheditor = (() => {
         }
         function atmedia() {
           var pos = position();
-          var m = match(/^@media *([^{]+)/);
+          var m = match2(/^@media *([^{]+)/);
           if (!m) return;
           var media = trim(m[1]);
           if (!open()) return error("@media missing '{'");
@@ -31006,7 +31007,7 @@ var bircheditor = (() => {
         }
         function atcustommedia() {
           var pos = position();
-          var m = match(/^@custom-media\s+(--[^\s]+)\s*([^{;]+);/);
+          var m = match2(/^@custom-media\s+(--[^\s]+)\s*([^{;]+);/);
           if (!m) return;
           return pos({
             type: "custom-media",
@@ -31016,7 +31017,7 @@ var bircheditor = (() => {
         }
         function atpage() {
           var pos = position();
-          var m = match(/^@page */);
+          var m = match2(/^@page */);
           if (!m) return;
           var sel = selector() || [];
           if (!open()) return error("@page missing '{'");
@@ -31035,7 +31036,7 @@ var bircheditor = (() => {
         }
         function atdocument() {
           var pos = position();
-          var m = match(/^@([-\w]+)?document *([^{]+)/);
+          var m = match2(/^@([-\w]+)?document *([^{]+)/);
           if (!m) return;
           var vendor = trim(m[1]);
           var doc = trim(m[2]);
@@ -31051,7 +31052,7 @@ var bircheditor = (() => {
         }
         function atfontface() {
           var pos = position();
-          var m = match(/^@font-face\s*/);
+          var m = match2(/^@font-face\s*/);
           if (!m) return;
           if (!open()) return error("@font-face missing '{'");
           var decls = comments();
@@ -31073,7 +31074,7 @@ var bircheditor = (() => {
           var re = new RegExp("^@" + name + "\\s*([^;]+);");
           return function() {
             var pos = position();
-            var m = match(re);
+            var m = match2(re);
             if (!m) return;
             var ret = { type: name };
             ret[name] = m[1].trim();
@@ -31128,9 +31129,9 @@ var bircheditor = (() => {
 
   // node_modules/less/lib/less/logger.js
   var require_logger = __commonJS({
-    "node_modules/less/lib/less/logger.js"(exports2, module2) {
+    "node_modules/less/lib/less/logger.js"(exports, module) {
       init_esbuild_process_shim();
-      module2.exports = {
+      module.exports = {
         error: function(msg) {
           this._fireEvent("error", msg);
         },
@@ -31169,7 +31170,7 @@ var bircheditor = (() => {
 
   // node_modules/less/lib/less/environment/environment.js
   var require_environment = __commonJS({
-    "node_modules/less/lib/less/environment/environment.js"(exports2, module2) {
+    "node_modules/less/lib/less/environment/environment.js"(exports, module) {
       init_esbuild_process_shim();
       var logger = require_logger();
       var environment = function(externalEnvironment, fileManagers) {
@@ -31210,13 +31211,13 @@ var bircheditor = (() => {
       environment.prototype.clearFileManagers = function() {
         this.fileManagers = [];
       };
-      module2.exports = environment;
+      module.exports = environment;
     }
   });
 
   // node_modules/less/lib/less/functions/function-registry.js
   var require_function_registry = __commonJS({
-    "node_modules/less/lib/less/functions/function-registry.js"(exports2, module2) {
+    "node_modules/less/lib/less/functions/function-registry.js"(exports, module) {
       init_esbuild_process_shim();
       function makeRegistry(base) {
         return {
@@ -31242,13 +31243,13 @@ var bircheditor = (() => {
           }
         };
       }
-      module2.exports = makeRegistry(null);
+      module.exports = makeRegistry(null);
     }
   });
 
   // node_modules/less/lib/less/tree/node.js
   var require_node2 = __commonJS({
-    "node_modules/less/lib/less/tree/node.js"(exports2, module2) {
+    "node_modules/less/lib/less/tree/node.js"(exports, module) {
       init_esbuild_process_shim();
       var Node = function() {
       };
@@ -31357,13 +31358,13 @@ var bircheditor = (() => {
         this.visibilityBlocks = info.visibilityBlocks;
         this.nodeVisible = info.nodeVisible;
       };
-      module2.exports = Node;
+      module.exports = Node;
     }
   });
 
   // node_modules/less/lib/less/tree/paren.js
   var require_paren = __commonJS({
-    "node_modules/less/lib/less/tree/paren.js"(exports2, module2) {
+    "node_modules/less/lib/less/tree/paren.js"(exports, module) {
       init_esbuild_process_shim();
       var Node = require_node2();
       var Paren = function(node) {
@@ -31379,13 +31380,13 @@ var bircheditor = (() => {
       Paren.prototype.eval = function(context) {
         return new Paren(this.value.eval(context));
       };
-      module2.exports = Paren;
+      module.exports = Paren;
     }
   });
 
   // node_modules/less/lib/less/tree/debug-info.js
   var require_debug_info = __commonJS({
-    "node_modules/less/lib/less/tree/debug-info.js"(exports2, module2) {
+    "node_modules/less/lib/less/tree/debug-info.js"(exports, module) {
       init_esbuild_process_shim();
       var debugInfo = function(context, ctx, lineSeparator) {
         var result4 = "";
@@ -31419,13 +31420,13 @@ var bircheditor = (() => {
           return "\\" + a;
         }) + "}line{font-family:\\00003" + ctx.debugInfo.lineNumber + "}}\n";
       };
-      module2.exports = debugInfo;
+      module.exports = debugInfo;
     }
   });
 
   // node_modules/less/lib/less/tree/comment.js
   var require_comment = __commonJS({
-    "node_modules/less/lib/less/tree/comment.js"(exports2, module2) {
+    "node_modules/less/lib/less/tree/comment.js"(exports, module) {
       init_esbuild_process_shim();
       var Node = require_node2();
       var getDebugInfo = require_debug_info();
@@ -31447,13 +31448,13 @@ var bircheditor = (() => {
         var isCompressed = context.compress && this.value[2] !== "!";
         return this.isLineComment || isCompressed;
       };
-      module2.exports = Comment;
+      module.exports = Comment;
     }
   });
 
   // node_modules/less/lib/less/tree/expression.js
   var require_expression = __commonJS({
-    "node_modules/less/lib/less/tree/expression.js"(exports2, module2) {
+    "node_modules/less/lib/less/tree/expression.js"(exports, module) {
       init_esbuild_process_shim();
       var Node = require_node2();
       var Paren = require_paren();
@@ -31507,13 +31508,13 @@ var bircheditor = (() => {
           return !(v instanceof Comment);
         });
       };
-      module2.exports = Expression;
+      module.exports = Expression;
     }
   });
 
   // node_modules/less/lib/less/functions/function-caller.js
   var require_function_caller = __commonJS({
-    "node_modules/less/lib/less/functions/function-caller.js"(exports2, module2) {
+    "node_modules/less/lib/less/functions/function-caller.js"(exports, module) {
       init_esbuild_process_shim();
       var Expression = require_expression();
       var functionCaller = function(name, context, index, currentFileInfo) {
@@ -31552,13 +31553,13 @@ var bircheditor = (() => {
         }
         return this.func.apply(this, args);
       };
-      module2.exports = functionCaller;
+      module.exports = functionCaller;
     }
   });
 
   // node_modules/less/lib/less/tree/keyword.js
   var require_keyword = __commonJS({
-    "node_modules/less/lib/less/tree/keyword.js"(exports2, module2) {
+    "node_modules/less/lib/less/tree/keyword.js"(exports, module) {
       init_esbuild_process_shim();
       var Node = require_node2();
       var Keyword = function(value) {
@@ -31574,13 +31575,13 @@ var bircheditor = (() => {
       };
       Keyword.True = new Keyword("true");
       Keyword.False = new Keyword("false");
-      module2.exports = Keyword;
+      module.exports = Keyword;
     }
   });
 
   // node_modules/less/lib/less/functions/default.js
   var require_default = __commonJS({
-    "node_modules/less/lib/less/functions/default.js"(exports2, module2) {
+    "node_modules/less/lib/less/functions/default.js"(exports, module) {
       init_esbuild_process_shim();
       var Keyword = require_keyword();
       var functionRegistry = require_function_registry();
@@ -31605,15 +31606,15 @@ var bircheditor = (() => {
         }
       };
       functionRegistry.add("default", defaultFunc.eval.bind(defaultFunc));
-      module2.exports = defaultFunc;
+      module.exports = defaultFunc;
     }
   });
 
   // node_modules/less/lib/less/data/unit-conversions.js
   var require_unit_conversions = __commonJS({
-    "node_modules/less/lib/less/data/unit-conversions.js"(exports2, module2) {
+    "node_modules/less/lib/less/data/unit-conversions.js"(exports, module) {
       init_esbuild_process_shim();
-      module2.exports = {
+      module.exports = {
         length: {
           "m": 1,
           "cm": 0.01,
@@ -31639,7 +31640,7 @@ var bircheditor = (() => {
 
   // node_modules/less/lib/less/tree/unit.js
   var require_unit = __commonJS({
-    "node_modules/less/lib/less/tree/unit.js"(exports2, module2) {
+    "node_modules/less/lib/less/tree/unit.js"(exports, module) {
       init_esbuild_process_shim();
       var Node = require_node2();
       var unitConversions = require_unit_conversions();
@@ -31743,15 +31744,15 @@ var bircheditor = (() => {
         this.numerator.sort();
         this.denominator.sort();
       };
-      module2.exports = Unit;
+      module.exports = Unit;
     }
   });
 
   // node_modules/less/lib/less/data/colors.js
   var require_colors = __commonJS({
-    "node_modules/less/lib/less/data/colors.js"(exports2, module2) {
+    "node_modules/less/lib/less/data/colors.js"(exports, module) {
       init_esbuild_process_shim();
-      module2.exports = {
+      module.exports = {
         "aliceblue": "#f0f8ff",
         "antiquewhite": "#faebd7",
         "aqua": "#00ffff",
@@ -31906,7 +31907,7 @@ var bircheditor = (() => {
 
   // node_modules/less/lib/less/tree/color.js
   var require_color = __commonJS({
-    "node_modules/less/lib/less/tree/color.js"(exports2, module2) {
+    "node_modules/less/lib/less/tree/color.js"(exports, module) {
       init_esbuild_process_shim();
       var Node = require_node2();
       var colors = require_colors();
@@ -32048,13 +32049,13 @@ var bircheditor = (() => {
           return c;
         }
       };
-      module2.exports = Color;
+      module.exports = Color;
     }
   });
 
   // node_modules/less/lib/less/tree/dimension.js
   var require_dimension = __commonJS({
-    "node_modules/less/lib/less/tree/dimension.js"(exports2, module2) {
+    "node_modules/less/lib/less/tree/dimension.js"(exports, module) {
       init_esbuild_process_shim();
       var Node = require_node2();
       var unitConversions = require_unit_conversions();
@@ -32174,13 +32175,13 @@ var bircheditor = (() => {
         unit.cancel();
         return new Dimension(value, unit);
       };
-      module2.exports = Dimension;
+      module.exports = Dimension;
     }
   });
 
   // node_modules/less/lib/less/tree/variable.js
   var require_variable = __commonJS({
-    "node_modules/less/lib/less/tree/variable.js"(exports2, module2) {
+    "node_modules/less/lib/less/tree/variable.js"(exports, module) {
       init_esbuild_process_shim();
       var Node = require_node2();
       var Variable = function(name, index, currentFileInfo) {
@@ -32235,13 +32236,13 @@ var bircheditor = (() => {
         }
         return null;
       };
-      module2.exports = Variable;
+      module.exports = Variable;
     }
   });
 
   // node_modules/less/lib/less/tree/js-eval-node.js
   var require_js_eval_node = __commonJS({
-    "node_modules/less/lib/less/tree/js-eval-node.js"(exports2, module2) {
+    "node_modules/less/lib/less/tree/js-eval-node.js"(exports, module) {
       init_esbuild_process_shim();
       var Node = require_node2();
       var Variable = require_variable();
@@ -32257,7 +32258,7 @@ var bircheditor = (() => {
             index: this.index
           };
         }
-        expression = expression.replace(/@\{([\w-]+)\}/g, function(_8, name) {
+        expression = expression.replace(/@\{([\w-]+)\}/g, function(_9, name) {
           return that.jsify(new Variable("@" + name, that.index, that.currentFileInfo).eval(context));
         });
         try {
@@ -32300,13 +32301,13 @@ var bircheditor = (() => {
           return obj.toCSS();
         }
       };
-      module2.exports = JsEvalNode;
+      module.exports = JsEvalNode;
     }
   });
 
   // node_modules/less/lib/less/tree/quoted.js
   var require_quoted = __commonJS({
-    "node_modules/less/lib/less/tree/quoted.js"(exports2, module2) {
+    "node_modules/less/lib/less/tree/quoted.js"(exports, module) {
       init_esbuild_process_shim();
       var Node = require_node2();
       var JsEvalNode = require_js_eval_node();
@@ -32334,10 +32335,10 @@ var bircheditor = (() => {
       };
       Quoted.prototype.eval = function(context) {
         var that = this, value = this.value;
-        var javascriptReplacement = function(_8, exp) {
+        var javascriptReplacement = function(_9, exp) {
           return String(that.evaluateJavaScript(exp, context));
         };
-        var interpolationReplacement = function(_8, name) {
+        var interpolationReplacement = function(_9, name) {
           var v = new Variable("@" + name, that.index, that.currentFileInfo).eval(context, true);
           return v instanceof Quoted ? v.value : v.toCSS();
         };
@@ -32360,13 +32361,13 @@ var bircheditor = (() => {
           return other.toCSS && this.toCSS() === other.toCSS() ? 0 : void 0;
         }
       };
-      module2.exports = Quoted;
+      module.exports = Quoted;
     }
   });
 
   // node_modules/less/lib/less/tree/anonymous.js
   var require_anonymous = __commonJS({
-    "node_modules/less/lib/less/tree/anonymous.js"(exports2, module2) {
+    "node_modules/less/lib/less/tree/anonymous.js"(exports, module) {
       init_esbuild_process_shim();
       var Node = require_node2();
       var Anonymous = function(value, index, currentFileInfo, mapLines, rulesetLike, visibilityInfo) {
@@ -32392,7 +32393,7 @@ var bircheditor = (() => {
       Anonymous.prototype.genCSS = function(context, output) {
         output.add(this.value, this.currentFileInfo, this.index, this.mapLines);
       };
-      module2.exports = Anonymous;
+      module.exports = Anonymous;
     }
   });
 
@@ -32769,7 +32770,7 @@ var bircheditor = (() => {
 
   // node_modules/less/lib/less/tree/url.js
   var require_url = __commonJS({
-    "node_modules/less/lib/less/tree/url.js"(exports2, module2) {
+    "node_modules/less/lib/less/tree/url.js"(exports, module) {
       init_esbuild_process_shim();
       var Node = require_node2();
       var URL = function(val, index, currentFileInfo, isEvald) {
@@ -32794,8 +32795,8 @@ var bircheditor = (() => {
           rootpath = this.currentFileInfo && this.currentFileInfo.rootpath;
           if (rootpath && typeof val.value === "string" && context.isPathRelative(val.value)) {
             if (!val.quote) {
-              rootpath = rootpath.replace(/[\(\)'"\s]/g, function(match) {
-                return "\\" + match;
+              rootpath = rootpath.replace(/[\(\)'"\s]/g, function(match2) {
+                return "\\" + match2;
               });
             }
             val.value = rootpath + val.value;
@@ -32815,15 +32816,15 @@ var bircheditor = (() => {
         }
         return new URL(val, this.index, this.currentFileInfo, true);
       };
-      module2.exports = URL;
+      module.exports = URL;
     }
   });
 
   // node_modules/less/lib/less/functions/data-uri.js
   var require_data_uri = __commonJS({
-    "node_modules/less/lib/less/functions/data-uri.js"(exports2, module2) {
+    "node_modules/less/lib/less/functions/data-uri.js"(exports, module) {
       init_esbuild_process_shim();
-      module2.exports = function(environment) {
+      module.exports = function(environment) {
         var Quoted = require_quoted(), URL = require_url(), functionRegistry = require_function_registry(), fallback = function(functionThis, node) {
           return new URL(node, functionThis.index, functionThis.currentFileInfo).eval(functionThis.context);
         }, logger = require_logger();
@@ -32887,7 +32888,7 @@ var bircheditor = (() => {
 
   // node_modules/less/lib/less/functions/math-helper.js
   var require_math_helper = __commonJS({
-    "node_modules/less/lib/less/functions/math-helper.js"(exports2, module2) {
+    "node_modules/less/lib/less/functions/math-helper.js"(exports, module) {
       init_esbuild_process_shim();
       var Dimension = require_dimension();
       var MathHelper = function() {
@@ -32903,7 +32904,7 @@ var bircheditor = (() => {
         }
         return new Dimension(fn(parseFloat(n.value)), unit);
       };
-      module2.exports = MathHelper;
+      module.exports = MathHelper;
     }
   });
 
@@ -33028,7 +33029,7 @@ var bircheditor = (() => {
 
   // node_modules/less/lib/less/tree/javascript.js
   var require_javascript = __commonJS({
-    "node_modules/less/lib/less/tree/javascript.js"(exports2, module2) {
+    "node_modules/less/lib/less/tree/javascript.js"(exports, module) {
       init_esbuild_process_shim();
       var JsEvalNode = require_js_eval_node();
       var Dimension = require_dimension();
@@ -33054,7 +33055,7 @@ var bircheditor = (() => {
           return new Anonymous(result4);
         }
       };
-      module2.exports = JavaScript;
+      module.exports = JavaScript;
     }
   });
 
@@ -33098,9 +33099,9 @@ var bircheditor = (() => {
 
   // node_modules/less/lib/less/functions/svg.js
   var require_svg = __commonJS({
-    "node_modules/less/lib/less/functions/svg.js"(exports2, module2) {
+    "node_modules/less/lib/less/functions/svg.js"(exports, module) {
       init_esbuild_process_shim();
-      module2.exports = function(environment) {
+      module.exports = function(environment) {
         var Dimension = require_dimension(), Color = require_color(), Expression = require_expression(), Quoted = require_quoted(), URL = require_url(), functionRegistry = require_function_registry();
         functionRegistry.add("svg-gradient", function(direction) {
           var stops, gradientDirectionSvg, gradientType = "linear", rectangleDimension = 'x="0" y="0" width="1" height="1"', renderEnv = { compress: false }, returner, directionValue = direction.toCSS(renderEnv), i, color, position, positionValue, alpha;
@@ -33169,10 +33170,10 @@ var bircheditor = (() => {
 
   // node_modules/less/lib/less/contexts.js
   var require_contexts = __commonJS({
-    "node_modules/less/lib/less/contexts.js"(exports2, module2) {
+    "node_modules/less/lib/less/contexts.js"(exports, module) {
       init_esbuild_process_shim();
       var contexts = {};
-      module2.exports = contexts;
+      module.exports = contexts;
       var copyFromOriginal = function copyFromOriginal2(original, destination, propertiesToCopy) {
         if (!original) {
           return;
@@ -33294,7 +33295,7 @@ var bircheditor = (() => {
 
   // node_modules/less/lib/less/tree/detached-ruleset.js
   var require_detached_ruleset = __commonJS({
-    "node_modules/less/lib/less/tree/detached-ruleset.js"(exports2, module2) {
+    "node_modules/less/lib/less/tree/detached-ruleset.js"(exports, module) {
       init_esbuild_process_shim();
       var Node = require_node2();
       var contexts = require_contexts();
@@ -33315,13 +33316,13 @@ var bircheditor = (() => {
       DetachedRuleset.prototype.callEval = function(context) {
         return this.ruleset.eval(this.frames ? new contexts.Eval(context, this.frames.concat(context.frames)) : context);
       };
-      module2.exports = DetachedRuleset;
+      module.exports = DetachedRuleset;
     }
   });
 
   // node_modules/less/lib/less/tree/operation.js
   var require_operation = __commonJS({
-    "node_modules/less/lib/less/tree/operation.js"(exports2, module2) {
+    "node_modules/less/lib/less/tree/operation.js"(exports, module) {
       init_esbuild_process_shim();
       var Node = require_node2();
       var Color = require_color();
@@ -33367,7 +33368,7 @@ var bircheditor = (() => {
         }
         this.operands[1].genCSS(context, output);
       };
-      module2.exports = Operation;
+      module.exports = Operation;
     }
   });
 
@@ -33464,9 +33465,9 @@ var bircheditor = (() => {
 
   // node_modules/less/lib/less/functions/index.js
   var require_functions = __commonJS({
-    "node_modules/less/lib/less/functions/index.js"(exports2, module2) {
+    "node_modules/less/lib/less/functions/index.js"(exports, module) {
       init_esbuild_process_shim();
-      module2.exports = function(environment) {
+      module.exports = function(environment) {
         var functions3 = {
           functionRegistry: require_function_registry(),
           functionCaller: require_function_caller()
@@ -33487,9 +33488,9 @@ var bircheditor = (() => {
 
   // node_modules/less/lib/less/utils.js
   var require_utils2 = __commonJS({
-    "node_modules/less/lib/less/utils.js"(exports2, module2) {
+    "node_modules/less/lib/less/utils.js"(exports, module) {
       init_esbuild_process_shim();
-      module2.exports = {
+      module.exports = {
         getLocation: function(index, inputStream) {
           var n = index + 1, line = null, column = -1;
           while (--n >= 0 && inputStream.charAt(n) !== "\n") {
@@ -33509,10 +33510,10 @@ var bircheditor = (() => {
 
   // node_modules/less/lib/less/less-error.js
   var require_less_error = __commonJS({
-    "node_modules/less/lib/less/less-error.js"(exports2, module2) {
+    "node_modules/less/lib/less/less-error.js"(exports, module) {
       init_esbuild_process_shim();
       var utils = require_utils2();
-      var LessError = module2.exports = function LessError2(e, importManager, currentFilename) {
+      var LessError = module.exports = function LessError2(e, importManager, currentFilename) {
         Error.call(this);
         var filename = e.filename || currentFilename;
         if (importManager && filename) {
@@ -33548,7 +33549,7 @@ var bircheditor = (() => {
 
   // node_modules/less/lib/less/tree/alpha.js
   var require_alpha = __commonJS({
-    "node_modules/less/lib/less/tree/alpha.js"(exports2, module2) {
+    "node_modules/less/lib/less/tree/alpha.js"(exports, module) {
       init_esbuild_process_shim();
       var Node = require_node2();
       var Alpha = function(val) {
@@ -33574,13 +33575,13 @@ var bircheditor = (() => {
         }
         output.add(")");
       };
-      module2.exports = Alpha;
+      module.exports = Alpha;
     }
   });
 
   // node_modules/less/lib/less/tree/combinator.js
   var require_combinator = __commonJS({
-    "node_modules/less/lib/less/tree/combinator.js"(exports2, module2) {
+    "node_modules/less/lib/less/tree/combinator.js"(exports, module) {
       init_esbuild_process_shim();
       var Node = require_node2();
       var Combinator = function(value) {
@@ -33603,13 +33604,13 @@ var bircheditor = (() => {
         var spaceOrEmpty = context.compress || _noSpaceCombinators[this.value] ? "" : " ";
         output.add(spaceOrEmpty + this.value + spaceOrEmpty);
       };
-      module2.exports = Combinator;
+      module.exports = Combinator;
     }
   });
 
   // node_modules/less/lib/less/tree/element.js
   var require_element2 = __commonJS({
-    "node_modules/less/lib/less/tree/element.js"(exports2, module2) {
+    "node_modules/less/lib/less/tree/element.js"(exports, module) {
       init_esbuild_process_shim();
       var Node = require_node2();
       var Paren = require_paren();
@@ -33671,13 +33672,13 @@ var bircheditor = (() => {
           return this.combinator.toCSS(context) + value;
         }
       };
-      module2.exports = Element;
+      module.exports = Element;
     }
   });
 
   // node_modules/less/lib/less/tree/selector.js
   var require_selector = __commonJS({
-    "node_modules/less/lib/less/tree/selector.js"(exports2, module2) {
+    "node_modules/less/lib/less/tree/selector.js"(exports, module) {
       init_esbuild_process_shim();
       var Node = require_node2();
       var Element = require_element2();
@@ -33776,13 +33777,13 @@ var bircheditor = (() => {
       Selector.prototype.getIsOutput = function() {
         return this.evaldCondition;
       };
-      module2.exports = Selector;
+      module.exports = Selector;
     }
   });
 
   // node_modules/less/lib/less/tree/value.js
   var require_value = __commonJS({
-    "node_modules/less/lib/less/tree/value.js"(exports2, module2) {
+    "node_modules/less/lib/less/tree/value.js"(exports, module) {
       init_esbuild_process_shim();
       var Node = require_node2();
       var Value = function(value) {
@@ -33816,13 +33817,13 @@ var bircheditor = (() => {
           }
         }
       };
-      module2.exports = Value;
+      module.exports = Value;
     }
   });
 
   // node_modules/less/lib/less/tree/rule.js
   var require_rule = __commonJS({
-    "node_modules/less/lib/less/tree/rule.js"(exports2, module2) {
+    "node_modules/less/lib/less/tree/rule.js"(exports, module) {
       init_esbuild_process_shim();
       var Node = require_node2();
       var Value = require_value();
@@ -33917,13 +33918,13 @@ var bircheditor = (() => {
           this.inline
         );
       };
-      module2.exports = Rule;
+      module.exports = Rule;
     }
   });
 
   // node_modules/less/lib/less/tree/ruleset.js
   var require_ruleset = __commonJS({
-    "node_modules/less/lib/less/tree/ruleset.js"(exports2, module2) {
+    "node_modules/less/lib/less/tree/ruleset.js"(exports, module) {
       init_esbuild_process_shim();
       var Node = require_node2();
       var Rule = require_rule();
@@ -34162,20 +34163,20 @@ var bircheditor = (() => {
           this.rules = [rule];
         }
       };
-      Ruleset.prototype.find = function(selector, self2, filter3) {
+      Ruleset.prototype.find = function(selector, self2, filter4) {
         self2 = self2 || this;
-        var rules = [], match, foundMixins, key = selector.toCSS();
+        var rules = [], match2, foundMixins, key = selector.toCSS();
         if (key in this._lookups) {
           return this._lookups[key];
         }
         this.rulesets().forEach(function(rule) {
           if (rule !== self2) {
             for (var j = 0; j < rule.selectors.length; j++) {
-              match = selector.match(rule.selectors[j]);
-              if (match) {
-                if (selector.elements.length > match) {
-                  if (!filter3 || filter3(rule)) {
-                    foundMixins = rule.find(new Selector(selector.elements.slice(match)), self2, filter3);
+              match2 = selector.match(rule.selectors[j]);
+              if (match2) {
+                if (selector.elements.length > match2) {
+                  if (!filter4 || filter4(rule)) {
+                    foundMixins = rule.find(new Selector(selector.elements.slice(match2)), self2, filter4);
                     for (var i = 0; i < foundMixins.length; ++i) {
                       foundMixins[i].path.push(rule);
                     }
@@ -34455,13 +34456,13 @@ var bircheditor = (() => {
           paths.push(newPaths[i]);
         }
       };
-      module2.exports = Ruleset;
+      module.exports = Ruleset;
     }
   });
 
   // node_modules/less/lib/less/tree/directive.js
   var require_directive = __commonJS({
-    "node_modules/less/lib/less/tree/directive.js"(exports2, module2) {
+    "node_modules/less/lib/less/tree/directive.js"(exports, module) {
       init_esbuild_process_shim();
       var Node = require_node2();
       var Selector = require_selector();
@@ -34585,13 +34586,13 @@ var bircheditor = (() => {
         }
         context.tabLevel--;
       };
-      module2.exports = Directive;
+      module.exports = Directive;
     }
   });
 
   // node_modules/less/lib/less/tree/attribute.js
   var require_attribute = __commonJS({
-    "node_modules/less/lib/less/tree/attribute.js"(exports2, module2) {
+    "node_modules/less/lib/less/tree/attribute.js"(exports, module) {
       init_esbuild_process_shim();
       var Node = require_node2();
       var Attribute = function(key, op, value) {
@@ -34619,13 +34620,13 @@ var bircheditor = (() => {
         }
         return "[" + value + "]";
       };
-      module2.exports = Attribute;
+      module.exports = Attribute;
     }
   });
 
   // node_modules/less/lib/less/tree/call.js
   var require_call = __commonJS({
-    "node_modules/less/lib/less/tree/call.js"(exports2, module2) {
+    "node_modules/less/lib/less/tree/call.js"(exports, module) {
       init_esbuild_process_shim();
       var Node = require_node2();
       var FunctionCaller = require_function_caller();
@@ -34675,13 +34676,13 @@ var bircheditor = (() => {
         }
         output.add(")");
       };
-      module2.exports = Call;
+      module.exports = Call;
     }
   });
 
   // node_modules/less/lib/less/tree/media.js
   var require_media = __commonJS({
-    "node_modules/less/lib/less/tree/media.js"(exports2, module2) {
+    "node_modules/less/lib/less/tree/media.js"(exports, module) {
       init_esbuild_process_shim();
       var Ruleset = require_ruleset();
       var Value = require_value();
@@ -34797,13 +34798,13 @@ var bircheditor = (() => {
         }
         this.rules = [new Ruleset(selectors.slice(0), [this.rules[0]])];
       };
-      module2.exports = Media;
+      module.exports = Media;
     }
   });
 
   // node_modules/less/lib/less/tree/import.js
   var require_import = __commonJS({
-    "node_modules/less/lib/less/tree/import.js"(exports2, module2) {
+    "node_modules/less/lib/less/tree/import.js"(exports, module) {
       init_esbuild_process_shim();
       var Node = require_node2();
       var Media = require_media();
@@ -34940,13 +34941,13 @@ var bircheditor = (() => {
           return this.features ? new Media(ruleset.rules, this.features.value) : ruleset.rules;
         }
       };
-      module2.exports = Import;
+      module.exports = Import;
     }
   });
 
   // node_modules/less/lib/less/tree/mixin-definition.js
   var require_mixin_definition = __commonJS({
-    "node_modules/less/lib/less/tree/mixin-definition.js"(exports2, module2) {
+    "node_modules/less/lib/less/tree/mixin-definition.js"(exports, module) {
       init_esbuild_process_shim();
       var Selector = require_selector();
       var Element = require_element2();
@@ -35130,13 +35131,13 @@ var bircheditor = (() => {
         }
         return true;
       };
-      module2.exports = Definition;
+      module.exports = Definition;
     }
   });
 
   // node_modules/less/lib/less/tree/mixin-call.js
   var require_mixin_call = __commonJS({
-    "node_modules/less/lib/less/tree/mixin-call.js"(exports2, module2) {
+    "node_modules/less/lib/less/tree/mixin-call.js"(exports, module) {
       init_esbuild_process_shim();
       var Node = require_node2();
       var Selector = require_selector();
@@ -35161,7 +35162,7 @@ var bircheditor = (() => {
         }
       };
       MixinCall.prototype.eval = function(context) {
-        var mixins, mixin3, mixinPath, args = [], arg, argValue, rules = [], match = false, i, m, f, isRecursive, isOneFound, candidates = [], candidate, conditionResult = [], defaultResult, defFalseEitherCase = -1, defNone = 0, defTrue = 1, defFalse = 2, count, originalRuleset, noArgumentsFilter;
+        var mixins, mixin3, mixinPath, args = [], arg, argValue, rules = [], match2 = false, i, m, f, isRecursive, isOneFound, candidates = [], candidate, conditionResult = [], defaultResult, defFalseEitherCase = -1, defNone = 0, defTrue = 1, defFalse = 2, count, originalRuleset, noArgumentsFilter;
         function calcDefGroup(mixin4, mixinPath2) {
           var f2, p, namespace;
           for (f2 = 0; f2 < 2; f2++) {
@@ -35221,7 +35222,7 @@ var bircheditor = (() => {
                 if (candidate.group !== defFalseEitherCase) {
                   candidates.push(candidate);
                 }
-                match = true;
+                match2 = true;
               }
             }
             defaultFunc.reset();
@@ -35260,7 +35261,7 @@ var bircheditor = (() => {
                 }
               }
             }
-            if (match) {
+            if (match2) {
               return rules;
             }
           }
@@ -35304,13 +35305,13 @@ var bircheditor = (() => {
           return argValue;
         }).join(", ") : "") + ")";
       };
-      module2.exports = MixinCall;
+      module.exports = MixinCall;
     }
   });
 
   // node_modules/less/lib/less/tree/assignment.js
   var require_assignment = __commonJS({
-    "node_modules/less/lib/less/tree/assignment.js"(exports2, module2) {
+    "node_modules/less/lib/less/tree/assignment.js"(exports, module) {
       init_esbuild_process_shim();
       var Node = require_node2();
       var Assignment = function(key, val) {
@@ -35336,13 +35337,13 @@ var bircheditor = (() => {
           output.add(this.value);
         }
       };
-      module2.exports = Assignment;
+      module.exports = Assignment;
     }
   });
 
   // node_modules/less/lib/less/tree/condition.js
   var require_condition = __commonJS({
-    "node_modules/less/lib/less/tree/condition.js"(exports2, module2) {
+    "node_modules/less/lib/less/tree/condition.js"(exports, module) {
       init_esbuild_process_shim();
       var Node = require_node2();
       var Condition = function(op, l, r2, i, negate3) {
@@ -35380,13 +35381,13 @@ var bircheditor = (() => {
         })(this.op, this.lvalue.eval(context), this.rvalue.eval(context));
         return this.negate ? !result4 : result4;
       };
-      module2.exports = Condition;
+      module.exports = Condition;
     }
   });
 
   // node_modules/less/lib/less/tree/unicode-descriptor.js
   var require_unicode_descriptor = __commonJS({
-    "node_modules/less/lib/less/tree/unicode-descriptor.js"(exports2, module2) {
+    "node_modules/less/lib/less/tree/unicode-descriptor.js"(exports, module) {
       init_esbuild_process_shim();
       var Node = require_node2();
       var UnicodeDescriptor = function(value) {
@@ -35394,13 +35395,13 @@ var bircheditor = (() => {
       };
       UnicodeDescriptor.prototype = new Node();
       UnicodeDescriptor.prototype.type = "UnicodeDescriptor";
-      module2.exports = UnicodeDescriptor;
+      module.exports = UnicodeDescriptor;
     }
   });
 
   // node_modules/less/lib/less/tree/negative.js
   var require_negative = __commonJS({
-    "node_modules/less/lib/less/tree/negative.js"(exports2, module2) {
+    "node_modules/less/lib/less/tree/negative.js"(exports, module) {
       init_esbuild_process_shim();
       var Node = require_node2();
       var Operation = require_operation();
@@ -35420,13 +35421,13 @@ var bircheditor = (() => {
         }
         return new Negative(this.value.eval(context));
       };
-      module2.exports = Negative;
+      module.exports = Negative;
     }
   });
 
   // node_modules/less/lib/less/tree/extend.js
   var require_extend = __commonJS({
-    "node_modules/less/lib/less/tree/extend.js"(exports2, module2) {
+    "node_modules/less/lib/less/tree/extend.js"(exports, module) {
       init_esbuild_process_shim();
       var Node = require_node2();
       var Selector = require_selector();
@@ -35474,13 +35475,13 @@ var bircheditor = (() => {
         this.selfSelectors = [new Selector(selfElements)];
         this.selfSelectors[0].copyVisibilityInfo(this.visibilityInfo());
       };
-      module2.exports = Extend;
+      module.exports = Extend;
     }
   });
 
   // node_modules/less/lib/less/tree/ruleset-call.js
   var require_ruleset_call = __commonJS({
-    "node_modules/less/lib/less/tree/ruleset-call.js"(exports2, module2) {
+    "node_modules/less/lib/less/tree/ruleset-call.js"(exports, module) {
       init_esbuild_process_shim();
       var Node = require_node2();
       var Variable = require_variable();
@@ -35494,13 +35495,13 @@ var bircheditor = (() => {
         var detachedRuleset = new Variable(this.variable).eval(context);
         return detachedRuleset.callEval(context);
       };
-      module2.exports = RulesetCall;
+      module.exports = RulesetCall;
     }
   });
 
   // node_modules/less/lib/less/tree/index.js
   var require_tree = __commonJS({
-    "node_modules/less/lib/less/tree/index.js"(exports2, module2) {
+    "node_modules/less/lib/less/tree/index.js"(exports, module) {
       init_esbuild_process_shim();
       var tree = {};
       tree.Node = require_node2();
@@ -35540,13 +35541,13 @@ var bircheditor = (() => {
       tree.Negative = require_negative();
       tree.Extend = require_extend();
       tree.RulesetCall = require_ruleset_call();
-      module2.exports = tree;
+      module.exports = tree;
     }
   });
 
   // node_modules/less/lib/less/visitors/visitor.js
   var require_visitor = __commonJS({
-    "node_modules/less/lib/less/visitors/visitor.js"(exports2, module2) {
+    "node_modules/less/lib/less/visitors/visitor.js"(exports, module) {
       init_esbuild_process_shim();
       var tree = require_tree();
       var _visitArgs = { visitDeeper: true };
@@ -35667,13 +35668,13 @@ var bircheditor = (() => {
           return out;
         }
       };
-      module2.exports = Visitor;
+      module.exports = Visitor;
     }
   });
 
   // node_modules/less/lib/less/visitors/import-sequencer.js
   var require_import_sequencer = __commonJS({
-    "node_modules/less/lib/less/visitors/import-sequencer.js"(exports2, module2) {
+    "node_modules/less/lib/less/visitors/import-sequencer.js"(exports, module) {
       init_esbuild_process_shim();
       function ImportSequencer(onSequencerEmpty) {
         this.imports = [];
@@ -35723,13 +35724,13 @@ var bircheditor = (() => {
           this._onSequencerEmpty();
         }
       };
-      module2.exports = ImportSequencer;
+      module.exports = ImportSequencer;
     }
   });
 
   // node_modules/less/lib/less/visitors/import-visitor.js
   var require_import_visitor = __commonJS({
-    "node_modules/less/lib/less/visitors/import-visitor.js"(exports2, module2) {
+    "node_modules/less/lib/less/visitors/import-visitor.js"(exports, module) {
       init_esbuild_process_shim();
       var contexts = require_contexts();
       var Visitor = require_visitor();
@@ -35895,13 +35896,13 @@ var bircheditor = (() => {
           this.context.frames.shift();
         }
       };
-      module2.exports = ImportVisitor;
+      module.exports = ImportVisitor;
     }
   });
 
   // node_modules/less/lib/less/visitors/set-tree-visibility-visitor.js
   var require_set_tree_visibility_visitor = __commonJS({
-    "node_modules/less/lib/less/visitors/set-tree-visibility-visitor.js"(exports2, module2) {
+    "node_modules/less/lib/less/visitors/set-tree-visibility-visitor.js"(exports, module) {
       init_esbuild_process_shim();
       var SetTreeVisibilityVisitor = function(visible) {
         this.visible = visible;
@@ -35937,13 +35938,13 @@ var bircheditor = (() => {
         node.accept(this);
         return node;
       };
-      module2.exports = SetTreeVisibilityVisitor;
+      module.exports = SetTreeVisibilityVisitor;
     }
   });
 
   // node_modules/less/lib/less/visitors/extend-visitor.js
   var require_extend_visitor = __commonJS({
-    "node_modules/less/lib/less/visitors/extend-visitor.js"(exports2, module2) {
+    "node_modules/less/lib/less/visitors/extend-visitor.js"(exports, module) {
       init_esbuild_process_shim();
       var tree = require_tree();
       var Visitor = require_visitor();
@@ -36044,7 +36045,7 @@ var bircheditor = (() => {
             var selector = "_unknown_";
             try {
               selector = extend.selector.toCSS({});
-            } catch (_8) {
+            } catch (_9) {
             }
             if (!indices[extend.index + " " + selector]) {
               indices[extend.index + " " + selector] = true;
@@ -36224,32 +36225,32 @@ var bircheditor = (() => {
           return false;
         },
         extendSelector: function(matches, selectorPath, replacementSelector, isVisible) {
-          var currentSelectorPathIndex = 0, currentSelectorPathElementIndex = 0, path = [], matchIndex, selector, firstElement, match, newElements;
+          var currentSelectorPathIndex = 0, currentSelectorPathElementIndex = 0, path = [], matchIndex, selector, firstElement, match2, newElements;
           for (matchIndex = 0; matchIndex < matches.length; matchIndex++) {
-            match = matches[matchIndex];
-            selector = selectorPath[match.pathIndex];
+            match2 = matches[matchIndex];
+            selector = selectorPath[match2.pathIndex];
             firstElement = new tree.Element(
-              match.initialCombinator,
+              match2.initialCombinator,
               replacementSelector.elements[0].value,
               replacementSelector.elements[0].index,
               replacementSelector.elements[0].currentFileInfo
             );
-            if (match.pathIndex > currentSelectorPathIndex && currentSelectorPathElementIndex > 0) {
+            if (match2.pathIndex > currentSelectorPathIndex && currentSelectorPathElementIndex > 0) {
               path[path.length - 1].elements = path[path.length - 1].elements.concat(selectorPath[currentSelectorPathIndex].elements.slice(currentSelectorPathElementIndex));
               currentSelectorPathElementIndex = 0;
               currentSelectorPathIndex++;
             }
-            newElements = selector.elements.slice(currentSelectorPathElementIndex, match.index).concat([firstElement]).concat(replacementSelector.elements.slice(1));
-            if (currentSelectorPathIndex === match.pathIndex && matchIndex > 0) {
+            newElements = selector.elements.slice(currentSelectorPathElementIndex, match2.index).concat([firstElement]).concat(replacementSelector.elements.slice(1));
+            if (currentSelectorPathIndex === match2.pathIndex && matchIndex > 0) {
               path[path.length - 1].elements = path[path.length - 1].elements.concat(newElements);
             } else {
-              path = path.concat(selectorPath.slice(currentSelectorPathIndex, match.pathIndex));
+              path = path.concat(selectorPath.slice(currentSelectorPathIndex, match2.pathIndex));
               path.push(new tree.Selector(
                 newElements
               ));
             }
-            currentSelectorPathIndex = match.endPathIndex;
-            currentSelectorPathElementIndex = match.endPathElementIndex;
+            currentSelectorPathIndex = match2.endPathIndex;
+            currentSelectorPathElementIndex = match2.endPathElementIndex;
             if (currentSelectorPathElementIndex >= selectorPath[currentSelectorPathIndex].elements.length) {
               currentSelectorPathElementIndex = 0;
               currentSelectorPathIndex++;
@@ -36290,13 +36291,13 @@ var bircheditor = (() => {
           this.allExtendsStack.length = lastIndex;
         }
       };
-      module2.exports = ProcessExtendsVisitor;
+      module.exports = ProcessExtendsVisitor;
     }
   });
 
   // node_modules/less/lib/less/visitors/join-selector-visitor.js
   var require_join_selector_visitor = __commonJS({
-    "node_modules/less/lib/less/visitors/join-selector-visitor.js"(exports2, module2) {
+    "node_modules/less/lib/less/visitors/join-selector-visitor.js"(exports, module) {
       init_esbuild_process_shim();
       var Visitor = require_visitor();
       var JoinSelectorVisitor = function() {
@@ -36347,13 +36348,13 @@ var bircheditor = (() => {
           }
         }
       };
-      module2.exports = JoinSelectorVisitor;
+      module.exports = JoinSelectorVisitor;
     }
   });
 
   // node_modules/less/lib/less/visitors/to-css-visitor.js
   var require_to_css_visitor = __commonJS({
-    "node_modules/less/lib/less/visitors/to-css-visitor.js"(exports2, module2) {
+    "node_modules/less/lib/less/visitors/to-css-visitor.js"(exports, module) {
       init_esbuild_process_shim();
       var tree = require_tree();
       var Visitor = require_visitor();
@@ -36676,13 +36677,13 @@ var bircheditor = (() => {
           return anonymousNode;
         }
       };
-      module2.exports = ToCSSVisitor;
+      module.exports = ToCSSVisitor;
     }
   });
 
   // node_modules/less/lib/less/visitors/index.js
   var require_visitors = __commonJS({
-    "node_modules/less/lib/less/visitors/index.js"(exports2, module2) {
+    "node_modules/less/lib/less/visitors/index.js"(exports, module) {
       init_esbuild_process_shim();
       var visitors = {
         Visitor: require_visitor(),
@@ -36692,18 +36693,18 @@ var bircheditor = (() => {
         JoinSelectorVisitor: require_join_selector_visitor(),
         ToCSSVisitor: require_to_css_visitor()
       };
-      module2.exports = visitors;
+      module.exports = visitors;
     }
   });
 
   // node_modules/less/lib/less/transform-tree.js
   var require_transform_tree = __commonJS({
-    "node_modules/less/lib/less/transform-tree.js"(exports2, module2) {
+    "node_modules/less/lib/less/transform-tree.js"(exports, module) {
       init_esbuild_process_shim();
       var contexts = require_contexts();
       var visitor = require_visitors();
       var tree = require_tree();
-      module2.exports = function(root3, options2) {
+      module.exports = function(root3, options2) {
         options2 = options2 || {};
         var evaldRoot, variables = options2.variables, evalEnv = new contexts.Eval(options2);
         if (typeof variables === "object" && !Array.isArray(variables)) {
@@ -36754,12 +36755,12 @@ var bircheditor = (() => {
 
   // node_modules/less/lib/less/parse-tree.js
   var require_parse_tree = __commonJS({
-    "node_modules/less/lib/less/parse-tree.js"(exports2, module2) {
+    "node_modules/less/lib/less/parse-tree.js"(exports, module) {
       init_esbuild_process_shim();
       var LessError = require_less_error();
       var transformTree = require_transform_tree();
       var logger = require_logger();
-      module2.exports = function(SourceMapBuilder) {
+      module.exports = function(SourceMapBuilder) {
         var ParseTree = function(root3, imports) {
           this.root = root3;
           this.imports = imports;
@@ -36815,9 +36816,9 @@ var bircheditor = (() => {
 
   // node_modules/less/lib/less/parser/chunker.js
   var require_chunker = __commonJS({
-    "node_modules/less/lib/less/parser/chunker.js"(exports2, module2) {
+    "node_modules/less/lib/less/parser/chunker.js"(exports, module) {
       init_esbuild_process_shim();
-      module2.exports = function(input, fail) {
+      module.exports = function(input, fail) {
         var len = input.length, level = 0, parenLevel = 0, lastOpening, lastOpeningParen, lastMultiComment, lastMultiCommentEndBrace, chunks = [], emitFrom = 0, chunkerCurrentIndex, currentChunkStartIndex, cc, cc2, matched;
         function emitChunk(force) {
           var len2 = chunkerCurrentIndex - emitFrom;
@@ -36946,10 +36947,10 @@ var bircheditor = (() => {
 
   // node_modules/less/lib/less/parser/parser-input.js
   var require_parser_input = __commonJS({
-    "node_modules/less/lib/less/parser/parser-input.js"(exports2, module2) {
+    "node_modules/less/lib/less/parser/parser-input.js"(exports, module) {
       init_esbuild_process_shim();
       var chunker = require_chunker();
-      module2.exports = function() {
+      module.exports = function() {
         var input, j, saveStack = [], furthest, furthestPossibleErrorMessage, chunks, current, currentPos, parserInput = {};
         var CHARCODE_SPACE = 32, CHARCODE_TAB = 9, CHARCODE_LF = 10, CHARCODE_CR = 13, CHARCODE_PLUS = 43, CHARCODE_COMMA = 44, CHARCODE_FORWARD_SLASH = 47, CHARCODE_9 = 57;
         function skipWhitespace(length) {
@@ -37136,7 +37137,7 @@ var bircheditor = (() => {
 
   // node_modules/less/lib/less/parser/parser.js
   var require_parser = __commonJS({
-    "node_modules/less/lib/less/parser/parser.js"(exports2, module2) {
+    "node_modules/less/lib/less/parser/parser.js"(exports, module) {
       init_esbuild_process_shim();
       var LessError = require_less_error();
       var tree = require_tree();
@@ -37828,14 +37829,14 @@ var bircheditor = (() => {
               // the `{...}` block.
               //
               definition: function() {
-                var name, params = [], match, ruleset, cond, variadic = false;
+                var name, params = [], match2, ruleset, cond, variadic = false;
                 if (parserInput.currentChar() !== "." && parserInput.currentChar() !== "#" || parserInput.peek(/^[^{]*\}/)) {
                   return;
                 }
                 parserInput.save();
-                match = parserInput.$re(/^([#.](?:[\w-]|\\(?:[A-Fa-f0-9]{1,6} ?|[^A-Fa-f0-9]))+)\s*\(/);
-                if (match) {
-                  name = match[1];
+                match2 = parserInput.$re(/^([#.](?:[\w-]|\\(?:[A-Fa-f0-9]{1,6} ?|[^A-Fa-f0-9]))+)\s*\(/);
+                if (match2) {
+                  name = match2[1];
                   var argInfo = this.args(false);
                   params = argInfo.args;
                   variadic = argInfo.variadic;
@@ -38137,9 +38138,9 @@ var bircheditor = (() => {
               }
             },
             anonymousValue: function() {
-              var match = parserInput.$re(/^([^@+\/'"*`(;{}-]*);/);
-              if (match) {
-                return new tree.Anonymous(match[1]);
+              var match2 = parserInput.$re(/^([^@+\/'"*`(;{}-]*);/);
+              if (match2) {
+                return new tree.Anonymous(match2[1]);
               }
             },
             //
@@ -38684,20 +38685,20 @@ var bircheditor = (() => {
                 parserInput.forget();
                 return name;
               }
-              function match(re) {
+              function match2(re) {
                 var i = parserInput.i, chunk3 = parserInput.$re(re);
                 if (chunk3) {
                   index.push(i);
                   return name.push(chunk3[1]);
                 }
               }
-              match(/^(\*?)/);
+              match2(/^(\*?)/);
               while (true) {
-                if (!match(/^((?:[\w-]+)|(?:@\{[\w-]+\}))/)) {
+                if (!match2(/^((?:[\w-]+)|(?:@\{[\w-]+\}))/)) {
                   break;
                 }
               }
-              if (name.length > 1 && match(/^((?:\+_|\+)?)\s*:/)) {
+              if (name.length > 1 && match2(/^((?:\+_|\+)?)\s*:/)) {
                 parserInput.forget();
                 if (name[0] === "") {
                   name.shift();
@@ -38728,17 +38729,17 @@ var bircheditor = (() => {
         }
         return s;
       };
-      module2.exports = Parser3;
+      module.exports = Parser3;
     }
   });
 
   // node_modules/less/lib/less/plugins/function-importer.js
   var require_function_importer = __commonJS({
-    "node_modules/less/lib/less/plugins/function-importer.js"(exports2, module2) {
+    "node_modules/less/lib/less/plugins/function-importer.js"(exports, module) {
       init_esbuild_process_shim();
       var LessError = require_less_error();
       var tree = require_tree();
-      var FunctionImporter = module2.exports = function FunctionImporter2(context, fileInfo) {
+      var FunctionImporter = module.exports = function FunctionImporter2(context, fileInfo) {
         this.fileInfo = fileInfo;
       };
       FunctionImporter.prototype.eval = function(contents, callback) {
@@ -38769,12 +38770,12 @@ var bircheditor = (() => {
 
   // node_modules/less/lib/less/import-manager.js
   var require_import_manager = __commonJS({
-    "node_modules/less/lib/less/import-manager.js"(exports2, module2) {
+    "node_modules/less/lib/less/import-manager.js"(exports, module) {
       init_esbuild_process_shim();
       var contexts = require_contexts();
       var Parser3 = require_parser();
       var FunctionImporter = require_function_importer();
-      module2.exports = function(environment) {
+      module.exports = function(environment) {
         var ImportManager = function(context, rootFileInfo) {
           this.rootFilename = rootFileInfo.filename;
           this.paths = context.paths || [];
@@ -38871,10 +38872,10 @@ var bircheditor = (() => {
 
   // node_modules/asap/browser-raw.js
   var require_browser_raw = __commonJS({
-    "node_modules/asap/browser-raw.js"(exports2, module2) {
+    "node_modules/asap/browser-raw.js"(exports, module) {
       "use strict";
       init_esbuild_process_shim();
-      module2.exports = rawAsap;
+      module.exports = rawAsap;
       function rawAsap(task) {
         if (!queue.length) {
           requestFlush();
@@ -38939,7 +38940,7 @@ var bircheditor = (() => {
 
   // node_modules/promise/lib/core.js
   var require_core = __commonJS({
-    "node_modules/promise/lib/core.js"(exports2, module2) {
+    "node_modules/promise/lib/core.js"(exports, module) {
       "use strict";
       init_esbuild_process_shim();
       var asap = require_browser_raw();
@@ -38971,7 +38972,7 @@ var bircheditor = (() => {
           return IS_ERROR;
         }
       }
-      module2.exports = Promise2;
+      module.exports = Promise2;
       function Promise2(fn) {
         if (typeof this !== "object") {
           throw new TypeError("Promises must be constructed via new");
@@ -39118,11 +39119,11 @@ var bircheditor = (() => {
 
   // node_modules/promise/lib/done.js
   var require_done = __commonJS({
-    "node_modules/promise/lib/done.js"(exports2, module2) {
+    "node_modules/promise/lib/done.js"(exports, module) {
       "use strict";
       init_esbuild_process_shim();
       var Promise2 = require_core();
-      module2.exports = Promise2;
+      module.exports = Promise2;
       Promise2.prototype.done = function(onFulfilled, onRejected) {
         var self2 = arguments.length ? this.then.apply(this, arguments) : this;
         self2.then(null, function(err) {
@@ -39136,11 +39137,11 @@ var bircheditor = (() => {
 
   // node_modules/promise/lib/finally.js
   var require_finally = __commonJS({
-    "node_modules/promise/lib/finally.js"(exports2, module2) {
+    "node_modules/promise/lib/finally.js"(exports, module) {
       "use strict";
       init_esbuild_process_shim();
       var Promise2 = require_core();
-      module2.exports = Promise2;
+      module.exports = Promise2;
       Promise2.prototype["finally"] = function(f) {
         return this.then(function(value) {
           return Promise2.resolve(f()).then(function() {
@@ -39157,11 +39158,11 @@ var bircheditor = (() => {
 
   // node_modules/promise/lib/es6-extensions.js
   var require_es6_extensions = __commonJS({
-    "node_modules/promise/lib/es6-extensions.js"(exports2, module2) {
+    "node_modules/promise/lib/es6-extensions.js"(exports, module) {
       "use strict";
       init_esbuild_process_shim();
       var Promise2 = require_core();
-      module2.exports = Promise2;
+      module.exports = Promise2;
       var TRUE = valuePromise(true);
       var FALSE = valuePromise(false);
       var NULL = valuePromise(null);
@@ -39254,7 +39255,7 @@ var bircheditor = (() => {
 
   // node_modules/asap/browser-asap.js
   var require_browser_asap = __commonJS({
-    "node_modules/asap/browser-asap.js"(exports2, module2) {
+    "node_modules/asap/browser-asap.js"(exports, module) {
       "use strict";
       init_esbuild_process_shim();
       var rawAsap = require_browser_raw();
@@ -39266,7 +39267,7 @@ var bircheditor = (() => {
           throw pendingErrors.shift();
         }
       }
-      module2.exports = asap;
+      module.exports = asap;
       function asap(task) {
         var rawTask;
         if (freeTasks.length) {
@@ -39300,12 +39301,12 @@ var bircheditor = (() => {
 
   // node_modules/promise/lib/node-extensions.js
   var require_node_extensions = __commonJS({
-    "node_modules/promise/lib/node-extensions.js"(exports2, module2) {
+    "node_modules/promise/lib/node-extensions.js"(exports, module) {
       "use strict";
       init_esbuild_process_shim();
       var Promise2 = require_core();
       var asap = require_browser_asap();
-      module2.exports = Promise2;
+      module.exports = Promise2;
       Promise2.denodeify = function(fn, argumentCount) {
         if (typeof argumentCount === "number" && argumentCount !== Infinity) {
           return denodeifyWithCount(fn, argumentCount);
@@ -39356,7 +39357,7 @@ var bircheditor = (() => {
           "var cb = " + callbackFn + ";",
           "var res;",
           "switch (argLength) {",
-          args.concat(["extra"]).map(function(_8, index) {
+          args.concat(["extra"]).map(function(_9, index) {
             return "case " + index + ":res = fn.call(" + ["self"].concat(args.slice(0, index)).concat("cb").join(",") + ");break;";
           }).join(""),
           "default:",
@@ -39412,11 +39413,11 @@ var bircheditor = (() => {
 
   // node_modules/promise/lib/synchronous.js
   var require_synchronous = __commonJS({
-    "node_modules/promise/lib/synchronous.js"(exports2, module2) {
+    "node_modules/promise/lib/synchronous.js"(exports, module) {
       "use strict";
       init_esbuild_process_shim();
       var Promise2 = require_core();
-      module2.exports = Promise2;
+      module.exports = Promise2;
       Promise2.enableSynchronous = function() {
         Promise2.prototype.isPending = function() {
           return this.getState() == 0;
@@ -39468,10 +39469,10 @@ var bircheditor = (() => {
 
   // node_modules/promise/lib/index.js
   var require_lib4 = __commonJS({
-    "node_modules/promise/lib/index.js"(exports2, module2) {
+    "node_modules/promise/lib/index.js"(exports, module) {
       "use strict";
       init_esbuild_process_shim();
-      module2.exports = require_core();
+      module.exports = require_core();
       require_done();
       require_finally();
       require_es6_extensions();
@@ -39482,19 +39483,19 @@ var bircheditor = (() => {
 
   // node_modules/promise/index.js
   var require_promise = __commonJS({
-    "node_modules/promise/index.js"(exports2, module2) {
+    "node_modules/promise/index.js"(exports, module) {
       "use strict";
       init_esbuild_process_shim();
-      module2.exports = require_lib4();
+      module.exports = require_lib4();
     }
   });
 
   // node_modules/less/lib/less/render.js
   var require_render2 = __commonJS({
-    "node_modules/less/lib/less/render.js"(exports2, module2) {
+    "node_modules/less/lib/less/render.js"(exports, module) {
       init_esbuild_process_shim();
       var PromiseConstructor;
-      module2.exports = function(environment, ParseTree, ImportManager) {
+      module.exports = function(environment, ParseTree, ImportManager) {
         var render = function(input, options2, callback) {
           if (typeof options2 === "function") {
             callback = options2;
@@ -39537,10 +39538,10 @@ var bircheditor = (() => {
 
   // node_modules/less/lib/less/plugin-manager.js
   var require_plugin_manager = __commonJS({
-    "node_modules/less/lib/less/plugin-manager.js"(exports2, module2) {
+    "node_modules/less/lib/less/plugin-manager.js"(exports, module) {
       init_esbuild_process_shim();
-      var PluginManager = function(less) {
-        this.less = less;
+      var PluginManager = function(less2) {
+        this.less = less2;
         this.visitors = [];
         this.preProcessors = [];
         this.postProcessors = [];
@@ -39602,19 +39603,19 @@ var bircheditor = (() => {
       PluginManager.prototype.getFileManagers = function() {
         return this.fileManagers;
       };
-      module2.exports = PluginManager;
+      module.exports = PluginManager;
     }
   });
 
   // node_modules/less/lib/less/parse.js
   var require_parse2 = __commonJS({
-    "node_modules/less/lib/less/parse.js"(exports2, module2) {
+    "node_modules/less/lib/less/parse.js"(exports, module) {
       init_esbuild_process_shim();
       var PromiseConstructor;
       var contexts = require_contexts();
       var Parser3 = require_parser();
       var PluginManager = require_plugin_manager();
-      module2.exports = function(environment, ParseTree, ImportManager) {
+      module.exports = function(environment, ParseTree, ImportManager) {
         var parse3 = function(input, options2, callback) {
           options2 = options2 || {};
           if (typeof options2 === "function") {
@@ -39673,62 +39674,68 @@ var bircheditor = (() => {
 
   // src/less.ts
   var require_less = __commonJS({
-    "src/less.ts"(exports2, module2) {
+    "src/less.ts"(exports, module) {
       "use strict";
       init_esbuild_process_shim();
-      var environment;
-      var Environment;
-      var ImportManager;
-      var ParseTree;
+      var Environment = require_environment();
+      var createFunctions = require_functions();
+      var createParseTree = require_parse_tree();
+      var createImportManager = require_import_manager();
+      var createRender = require_render2();
+      var createParse = require_parse2();
       var fileManagers = [];
       var SourceMapBuilder = null;
-      module2.exports = {
+      var environment = new Environment(void 0, fileManagers);
+      var ParseTree = createParseTree(SourceMapBuilder);
+      var ImportManager = createImportManager(environment);
+      module.exports = {
         version: [2, 7, 1],
         //data: require('less/lib/less/data'),
         //tree: require('less/lib/less/tree'),
-        Environment: Environment = require_environment(),
+        Environment,
         //AbstractFileManager: require("less/lib/less/environment/abstract-file-manager"),
-        environment: environment = new Environment(environment, fileManagers),
+        environment,
         //visitors: require('less/lib/less/visitors'),
         //Parser: require('less/lib/less/parser/parser'),
-        functions: require_functions()(environment),
+        functions: createFunctions(environment),
         //contexts: require("less/lib/less/contexts"),
         //SourceMapOutput: (SourceMapOutput = require('less/lib/less/source-map-output')(environment)),
         //SourceMapBuilder: (SourceMapBuilder = require('less/lib/less/source-map-builder')(SourceMapOutput, environment)),
-        ParseTree: ParseTree = require_parse_tree()(SourceMapBuilder),
-        ImportManager: ImportManager = require_import_manager()(environment),
-        render: require_render2()(environment, ParseTree, ImportManager),
-        parse: require_parse2()(environment, ParseTree, ImportManager)
+        ParseTree,
+        ImportManager,
+        render: createRender(environment, ParseTree, ImportManager),
+        parse: createParse(environment, ParseTree, ImportManager)
       };
     }
   });
 
   // src/style-sheet.ts
-  var require_style_sheet = __commonJS({
-    "src/style-sheet.ts"(exports2, module2) {
+  function __guard__2(value, transform) {
+    return typeof value !== "undefined" && value !== null ? transform(value) : void 0;
+  }
+  var import_css_selector_parser, import_parse_color, specificity, import_parse, StyleSheet, less, selectorParser, parseStringList, parseString, parseColor, propertyParserLookup, parsePropertyValue;
+  var init_style_sheet = __esm({
+    "src/style-sheet.ts"() {
       "use strict";
       init_esbuild_process_shim();
-      var StyleSheet2;
-      var {
-        CssSelectorParser
-      } = require_lib3();
-      var parseColorLib = require_parse_color();
-      var specificity = require_specificity();
-      var { Item: Item3 } = require_src();
-      var cssParse = require_parse();
-      var less = require_less();
-      var selectorParser = new CssSelectorParser();
+      import_css_selector_parser = __toESM(require_lib3());
+      import_parse_color = __toESM(require_parse_color());
+      specificity = __toESM(require_specificity());
+      init_item();
+      import_parse = __toESM(require_parse());
+      less = require_less();
+      selectorParser = new import_css_selector_parser.CssSelectorParser();
       selectorParser.registerNestingOperators(">");
       selectorParser.registerAttrEqualityMods("^", "$", "*");
       selectorParser.enableSubstitutes();
-      var parseStringList = function(string) {
+      parseStringList = function(string) {
         const results = [];
         for (var each3 of Array.from(string.split(","))) {
           results.push(parseString(each3));
         }
         return results;
       };
-      var parseString = function(string) {
+      parseString = function(string) {
         const end = string.length - 1;
         if (string[0] === "'" && string[end] === "'" || string[0] === '"' && string[end] === '"') {
           string = string.substring(1, end);
@@ -39736,11 +39743,11 @@ var bircheditor = (() => {
         }
         return string;
       };
-      var parseColor = function(string) {
-        const parsedColor = parseColorLib(string);
+      parseColor = function(string) {
+        const parsedColor = (0, import_parse_color.default)(string);
         return parsedColor.rgba != null ? parsedColor.rgba : parsedColor.rgb;
       };
-      var propertyParserLookup = {
+      propertyParserLookup = {
         "tint-color": parseColor,
         "backdrop-color": parseColor,
         "color": parseColor,
@@ -39787,7 +39794,7 @@ var bircheditor = (() => {
         "text-baseline-offset": parseFloat,
         "text-expansion": parseFloat
       };
-      var parsePropertyValue = function(property3, value) {
+      parsePropertyValue = function(property3, value) {
         if (value) {
           const parser = propertyParserLookup[property3];
           if (parser) {
@@ -39799,7 +39806,7 @@ var bircheditor = (() => {
           return void 0;
         }
       };
-      module2.exports = StyleSheet2 = class StyleSheet3 {
+      StyleSheet = class StyleSheet2 {
         constructor(lessRules) {
           if (lessRules == null) {
             lessRules = "";
@@ -39816,7 +39823,7 @@ var bircheditor = (() => {
             } else {
               let parsedrules;
               try {
-                parsedrules = cssParse(cssResult.css).stylesheet.rules;
+                parsedrules = (0, import_parse.default)(cssResult.css).stylesheet.rules;
               } catch (error1) {
                 error = error1;
                 console.log(`Error parsing cssRules: ${cssResult.css}`);
@@ -39888,7 +39895,7 @@ var bircheditor = (() => {
           const matches = [];
           try {
             for (var eachSelector of Array.from(this.sortedSelectors)) {
-              if (StyleSheet3.matchesSelector(eachSelector.selectorAST, element)) {
+              if (StyleSheet2.matchesSelector(eachSelector.selectorAST, element)) {
                 matches.push(eachSelector.rule.id);
               }
             }
@@ -40039,25 +40046,25 @@ var bircheditor = (() => {
                 case void 0:
                   break;
                 case "=":
-                  value = Item3.objectToAttributeValueString(value);
+                  value = Item.objectToAttributeValueString(value);
                   if (value !== attr.value) {
                     return false;
                   }
                   break;
                 case "^=":
-                  value = Item3.objectToAttributeValueString(value);
+                  value = Item.objectToAttributeValueString(value);
                   if (value.slice(0, attr.value.length) !== attr.value) {
                     return false;
                   }
                   break;
                 case "*=":
-                  value = Item3.objectToAttributeValueString(value);
+                  value = Item.objectToAttributeValueString(value);
                   if (value.indexOf(attr.value) === -1) {
                     return false;
                   }
                   break;
                 case "$=":
-                  value = Item3.objectToAttributeValueString(value);
+                  value = Item.objectToAttributeValueString(value);
                   if (value.slice(-attr.value.length) !== attr.value) {
                     return false;
                   }
@@ -40070,22 +40077,21 @@ var bircheditor = (() => {
           return true;
         }
       };
-      function __guard__2(value, transform) {
-        return typeof value !== "undefined" && value !== null ? transform(value) : void 0;
-      }
     }
   });
 
   // src/line-buffer/line-span.ts
-  var require_line_span = __commonJS({
-    "src/line-buffer/line-span.ts"(exports2, module2) {
+  var assert4, LineSpan;
+  var init_line_span = __esm({
+    "src/line-buffer/line-span.ts"() {
       "use strict";
       init_esbuild_process_shim();
-      var { Itme, Span: Span2, util: util2 } = require_src();
-      var {
-        assert: assert3
-      } = util2;
-      var LineSpan = class extends Span2 {
+      init_span();
+      init_util();
+      ({
+        assert: assert4
+      } = util_exports);
+      LineSpan = class extends Span {
         constructor(text) {
           super(text);
         }
@@ -40105,33 +40111,34 @@ var bircheditor = (() => {
           if (string == null) {
             string = "";
           }
-          assert3(string.indexOf("\n") === -1);
+          assert4(string.indexOf("\n") === -1);
           return super.setString(string);
         }
         deleteRange(location, length) {
-          assert3(location + length <= this.string.length);
+          assert4(location + length <= this.string.length);
           return super.deleteRange(location, length);
         }
         insertString(location, text) {
-          assert3(text.indexOf("\n") === -1);
+          assert4(text.indexOf("\n") === -1);
           return super.insertString(location, text);
         }
       };
-      module2.exports = LineSpan;
     }
   });
 
   // src/line-buffer/index.ts
-  var require_line_buffer = __commonJS({
-    "src/line-buffer/index.ts"(exports2, module2) {
+  var assert5, LineBuffer;
+  var init_line_buffer = __esm({
+    "src/line-buffer/index.ts"() {
       "use strict";
       init_esbuild_process_shim();
-      var { SpanBuffer: SpanBuffer2, util: util2 } = require_src();
-      var LineSpan = require_line_span();
-      var {
-        assert: assert3
-      } = util2;
-      var LineBuffer = class extends SpanBuffer2 {
+      init_span_buffer();
+      init_util();
+      init_line_span();
+      ({
+        assert: assert5
+      } = util_exports);
+      LineBuffer = class extends SpanBuffer {
         constructor(children) {
           super(children);
         }
@@ -40189,7 +40196,7 @@ var bircheditor = (() => {
           return this.groupChanges(changeEvent, () => {
             const start = this.getSpanInfoAtLocation(location, true);
             if (!start || location === bufferLength) {
-              assert3(length === 0);
+              assert5(length === 0);
               return this.insertSpans(this.getSpanCount(), lineSpans);
             } else {
               end = this.getSpanInfoAtLocation(end, true);
@@ -40218,19 +40225,18 @@ var bircheditor = (() => {
           });
         }
       };
-      module2.exports = LineBuffer;
     }
   });
 
   // src/selection.ts
-  var require_selection = __commonJS({
-    "src/selection.ts"(exports2, module2) {
+  var Selection;
+  var init_selection = __esm({
+    "src/selection.ts"() {
       "use strict";
       init_esbuild_process_shim();
-      var Selection2;
-      var { Item: Item3 } = require_src();
-      module2.exports = Selection2 = (function() {
-        Selection2 = class Selection3 {
+      init_item();
+      Selection = (function() {
+        Selection = class Selection2 {
           static initClass() {
             this.prototype.isCollapsed = null;
             Object.defineProperty(
@@ -40350,7 +40356,7 @@ var bircheditor = (() => {
               this.prototype,
               "selectedItemsCommonAncestors",
               { get() {
-                return Item3.getCommonAncestors(this.selectedItems);
+                return Item.getCommonAncestors(this.selectedItems);
               } }
             );
           }
@@ -40414,7 +40420,7 @@ var bircheditor = (() => {
             }
           }
           forEachItem(callback) {
-            return Selection3.forEachCalculatedSelectedItem(this.editor, this.startItem, this.startOffset, this.endItem, this.endOffset, callback);
+            return Selection2.forEachCalculatedSelectedItem(this.editor, this.startItem, this.startOffset, this.endItem, this.endOffset, callback);
           }
           prepareForMove() {
             if (!this.startItem) {
@@ -40440,7 +40446,7 @@ var bircheditor = (() => {
           }
           selectionByExtendingToItem(editor) {
             if (!this.startItem) {
-              return new Selection3(this.editor, 0, 0);
+              return new Selection2(this.editor, 0, 0);
             }
             let {
               endItem
@@ -40457,39 +40463,40 @@ var bircheditor = (() => {
                 endOffset = 0;
               }
             }
-            return new Selection3(this.editor, null, null, this.startItem, 0, endItem, endOffset);
+            return new Selection2(this.editor, null, null, this.startItem, 0, endItem, endOffset);
           }
           selectionByExtendingToBranch(editor) {
             if (!this.startItem) {
-              return new Selection3(this.editor, 0, 0);
+              return new Selection2(this.editor, 0, 0);
             }
             const commonAncestors = this.selectedItemsCommonAncestors;
             const last3 = commonAncestors[commonAncestors.length - 1].lastBranchItem;
             const next = last3.nextItem;
             if (next) {
-              return new Selection3(this.editor, null, null, commonAncestors[0], 0, next, 0);
+              return new Selection2(this.editor, null, null, commonAncestors[0], 0, next, 0);
             } else {
-              return new Selection3(this.editor, null, null, commonAncestors[0], 0, last3, last3.bodyString.length);
+              return new Selection2(this.editor, null, null, commonAncestors[0], 0, last3, last3.bodyString.length);
             }
           }
           toString() {
             return `${this.start},${this.end}`;
           }
         };
-        Selection2.initClass();
-        return Selection2;
+        Selection.initClass();
+        return Selection;
       })();
     }
   });
 
   // src/item-buffer/item-span.ts
-  var require_item_span = __commonJS({
-    "src/item-buffer/item-span.ts"(exports2, module2) {
+  var ItemSpan;
+  var init_item_span = __esm({
+    "src/item-buffer/item-span.ts"() {
       "use strict";
       init_esbuild_process_shim();
-      var { AttributedString: AttributedString3 } = require_src();
-      var LineSpan = require_line_span();
-      var ItemSpan = class extends LineSpan {
+      init_attributed_string();
+      init_line_span();
+      ItemSpan = class extends LineSpan {
         constructor(item) {
           super(item.bodyString);
           this.item = item;
@@ -40509,7 +40516,7 @@ var bircheditor = (() => {
         }
         replaceRange(location, length, text) {
           let root3, string;
-          if (text instanceof AttributedString3) {
+          if (text instanceof AttributedString) {
             ({
               string
             } = text);
@@ -40535,25 +40542,31 @@ var bircheditor = (() => {
           return super.toString(this.item.id);
         }
       };
-      module2.exports = ItemSpan;
     }
   });
 
   // src/item-buffer/index.ts
-  var require_item_buffer = __commonJS({
-    "src/item-buffer/index.ts"(exports2, module2) {
+  function __guard__3(value, transform) {
+    return typeof value !== "undefined" && value !== null ? transform(value) : void 0;
+  }
+  var import_event_kit8, import_birch4, assert6, ItemBuffer;
+  var init_item_buffer = __esm({
+    "src/item-buffer/index.ts"() {
       "use strict";
       init_esbuild_process_shim();
-      var { Outline: Outline3, Item: Item3, Mutation: Mutation3, ItemSerializer: ItemSerializer3, util: util2 } = require_src();
-      var { CompositeDisposable: CompositeDisposable3 } = require_event_kit2();
-      var LineBuffer = require_line_buffer();
-      var Selection2 = require_selection();
-      var ItemSpan = require_item_span();
-      var Birch3 = require_birch();
-      var {
-        assert: assert3
-      } = util2;
-      var ItemBuffer2 = class _ItemBuffer extends LineBuffer {
+      init_item();
+      init_mutation();
+      init_item_serializer();
+      init_util();
+      import_event_kit8 = __toESM(require_event_kit2());
+      init_line_buffer();
+      init_selection();
+      init_item_span();
+      import_birch4 = __toESM(require_birch());
+      ({
+        assert: assert6
+      } = util_exports);
+      ItemBuffer = class _ItemBuffer extends LineBuffer {
         static initClass() {
           Object.defineProperty(
             this.prototype,
@@ -40614,13 +40627,13 @@ var bircheditor = (() => {
                   }
                 }
                 if (bufferState.hoistedItem) {
-                  if (Birch3.preferences.get("BMaintainItemPathFilterWhenHoisting")) {
+                  if (import_birch4.default.preferences.get("BMaintainItemPathFilterWhenHoisting")) {
                     if (bufferState.itemPathFilter == null) {
                       bufferState.itemPathFilter = prevItemPathFilter;
                     }
                   }
                 } else {
-                  if (Birch3.preferences.get("BMaintainHoistedItemWhenFiltering")) {
+                  if (import_birch4.default.preferences.get("BMaintainHoistedItemWhenFiltering")) {
                     bufferState.hoistedItem = prevHoistedItem != null ? prevHoistedItem : outline.root;
                     bufferState.focusedItem = prevFocusedItem;
                   } else {
@@ -40628,11 +40641,11 @@ var bircheditor = (() => {
                     bufferState.focusedItem = null;
                   }
                 }
-                assert3(bufferState.hoistedItem.outline === this.outline);
-                assert3(bufferState.hoistedItem.isInOutline);
+                assert6(bufferState.hoistedItem.outline === this.outline);
+                assert6(bufferState.hoistedItem.isInOutline);
                 if (bufferState.focusedItem) {
-                  assert3(bufferState.focusedItem.isInOutline);
-                  assert3(bufferState.focusedItem.parent === bufferState.hoistedItem);
+                  assert6(bufferState.focusedItem.isInOutline);
+                  assert6(bufferState.focusedItem.parent === bufferState.hoistedItem);
                 }
                 if (bufferState.hoistedItem == null) {
                   bufferState.hoistedItem = null;
@@ -40729,7 +40742,7 @@ var bircheditor = (() => {
           this._collapsedItems = /* @__PURE__ */ new Set();
           this._itemsToExpansionStateCache = /* @__PURE__ */ new Map();
           this._invalidateItemCalculatedStyles = null;
-          this.subscriptions = new CompositeDisposable3();
+          this.subscriptions = new import_event_kit8.CompositeDisposable();
           this.subscriptions.add(this.outline.onDidBeginChanges(this._outlineDidBeginChanges.bind(this)));
           this.subscriptions.add(this.outline.onDidChange(this._outlineDidChange.bind(this)));
           this.subscriptions.add(this.outline.onDidEndChanges(this._outlineDidEndChanges.bind(this)));
@@ -40919,7 +40932,7 @@ var bircheditor = (() => {
               target
             } = mutation;
             switch (mutation.type) {
-              case Mutation3.BODY_CHANGED:
+              case Mutation.BODY_CHANGED:
                 if (itemSpan = this.getItemSpanForItem(target)) {
                   const localLocation = mutation.insertedTextLocation;
                   const insertedString = target.bodyString.substr(localLocation, mutation.insertedTextLength);
@@ -40927,7 +40940,7 @@ var bircheditor = (() => {
                   this.replaceRange(location, mutation.replacedText.length, insertedString);
                 }
                 break;
-              case Mutation3.CHILDREN_CHANGED:
+              case Mutation.CHILDREN_CHANGED:
                 if (mutation.removedItems.length) {
                   this._outlineDidRemoveItems(target, mutation.getFlattendedRemovedItems());
                 }
@@ -41164,8 +41177,8 @@ var bircheditor = (() => {
             return (() => {
               const result4 = [];
               for (var item of Array.from(items)) {
-                assert3(item.isInOutline, "force displayed item must be in outline.");
-                assert3(this.hoistedItem.contains(item), "force displayed item must descend from hoisted item.");
+                assert6(item.isInOutline, "force displayed item must be in outline.");
+                assert6(this.hoistedItem.contains(item), "force displayed item must descend from hoisted item.");
                 var eachAncestor = item;
                 result4.push((() => {
                   const result1 = [];
@@ -41400,7 +41413,7 @@ var bircheditor = (() => {
           }
           if (lineSpans) {
             for (each3 of Array.from(lineSpans)) {
-              assert3(!each3.isInOutline, "Inserted items must be deteched first");
+              assert6(!each3.isInOutline, "Inserted items must be deteched first");
             }
           }
           return this.groupChanges(null, () => {
@@ -41411,7 +41424,7 @@ var bircheditor = (() => {
               const end = this.getItemOffsetForLocation(location + length);
               let endItem = end != null ? end.item : void 0;
               if (!this.isDisplayed(endItem)) {
-                assert3(location + length === this.getLength(), "can only happen at end of buffer");
+                assert6(location + length === this.getLength(), "can only happen at end of buffer");
                 endItem = this.hoistedItem.nextBranch;
               }
               const previouslySelectedItems = /* @__PURE__ */ new Set();
@@ -41420,7 +41433,7 @@ var bircheditor = (() => {
               while (each3 !== endItem) {
                 if (this.isDisplayed(each3)) {
                   previouslySelectedItems.add(each3);
-                } else if (Selection2.isSelectable(this, each3, previouslySelectedItems)) {
+                } else if (Selection.isSelectable(this, each3, previouslySelectedItems)) {
                   previouslySelectedItems.add(each3);
                   hiddenItems.push(each3);
                 }
@@ -41521,7 +41534,7 @@ var bircheditor = (() => {
             if (options2.onlyDisplayed) {
               return this.isDisplayed(item);
             } else {
-              if (Selection2.isSelectable(this, item, previouslySelectedItems)) {
+              if (Selection.isSelectable(this, item, previouslySelectedItems)) {
                 previouslySelectedItems.add(item);
                 return true;
               } else {
@@ -41542,7 +41555,7 @@ var bircheditor = (() => {
           }
           if (!shouldSerializeItem(endItem)) {
             let left;
-            endOffset = (left = __guard__2(serializeItems[serializeItems.length - 1], (x) => x.bodyString.length)) != null ? left : 0;
+            endOffset = (left = __guard__3(serializeItems[serializeItems.length - 1], (x) => x.bodyString.length)) != null ? left : 0;
           }
           if (options2["startOffset"] == null) {
             options2["startOffset"] = startOffset;
@@ -41561,7 +41574,7 @@ var bircheditor = (() => {
             options2.flattenItemHiearchy = true;
           }
           if (items && options2.flattenItemHiearchy) {
-            items = Item3.flattenItemHiearchy(items, false);
+            items = Item.flattenItemHiearchy(items, false);
           }
           if (items == null) {
             items = this.outline.root.descendants;
@@ -41575,14 +41588,14 @@ var bircheditor = (() => {
             }
             options2.collapsedItems = collapsedItems;
           }
-          return ItemSerializer3.serializeItems(items, options2);
+          return ItemSerializer.serializeItems(items, options2);
         }
         deserializeItems(serializedItems, options2) {
           if (options2 == null) {
             options2 = {};
           }
           try {
-            return ItemSerializer3.deserializeItems(serializedItems, this.outline, options2);
+            return ItemSerializer.deserializeItems(serializedItems, this.outline, options2);
           } catch (e) {
             return null;
           }
@@ -41609,7 +41622,7 @@ var bircheditor = (() => {
           const hoistedDepth = this.hoistedItem.depth;
           for (each3 of Array.from(itemSpans)) {
             var parent;
-            assert3(each3.item.depth > hoistedDepth, "Span item depth must be greater then hoisted item depth");
+            assert6(each3.item.depth > hoistedDepth, "Span item depth must be greater then hoisted item depth");
             this._itemsToItemSpansMap.set(each3.item, each3);
             if (parent = each3.item.parent) {
               this._invalidateItemCalculatedStyles.add(parent);
@@ -41617,7 +41630,7 @@ var bircheditor = (() => {
           }
           if (!this.isUpdatingIndex) {
             let insertBefore;
-            if (!(insertBefore = __guard__2(this.getSpan(spanIndex), (x) => x.item))) {
+            if (!(insertBefore = __guard__3(this.getSpan(spanIndex), (x) => x.item))) {
               let insertAfter;
               if (insertAfter = this.lastDisplayedItem) {
                 insertBefore = insertAfter.nextBranch;
@@ -41666,20 +41679,16 @@ var bircheditor = (() => {
           return super.removeSpans(spanIndex, removeCount);
         }
       };
-      ItemBuffer2.initClass();
-      module2.exports = ItemBuffer2;
-      function __guard__2(value, transform) {
-        return typeof value !== "undefined" && value !== null ? transform(value) : void 0;
-      }
+      ItemBuffer.initClass();
     }
   });
 
   // node_modules/reduce-flatten/lib/reduce-flatten.js
   var require_reduce_flatten = __commonJS({
-    "node_modules/reduce-flatten/lib/reduce-flatten.js"(exports2, module2) {
+    "node_modules/reduce-flatten/lib/reduce-flatten.js"(exports, module) {
       "use strict";
       init_esbuild_process_shim();
-      module2.exports = flatten6;
+      module.exports = flatten6;
       function flatten6(prev, curr) {
         return prev.concat(curr);
       }
@@ -41688,11 +41697,11 @@ var bircheditor = (() => {
 
   // node_modules/moment/moment.js
   var require_moment2 = __commonJS({
-    "node_modules/moment/moment.js"(exports2, module2) {
+    "node_modules/moment/moment.js"(exports, module) {
       init_esbuild_process_shim();
       (function(global2, factory) {
-        typeof exports2 === "object" && typeof module2 !== "undefined" ? module2.exports = factory() : typeof define === "function" && define.amd ? define(factory) : global2.moment = factory();
-      })(exports2, (function() {
+        typeof exports === "object" && typeof module !== "undefined" ? module.exports = factory() : typeof define === "function" && define.amd ? define(factory) : global2.moment = factory();
+      })(exports, (function() {
         "use strict";
         var hookCallback;
         function hooks() {
@@ -43129,7 +43138,7 @@ var bircheditor = (() => {
         }
         function loadLocale(name) {
           var oldLocale = null, aliasedRequire;
-          if (locales[name] === void 0 && typeof module2 !== "undefined" && module2 && module2.exports && isLocaleNameSane(name)) {
+          if (locales[name] === void 0 && typeof module !== "undefined" && module && module.exports && isLocaleNameSane(name)) {
             try {
               oldLocale = globalLocale._abbr;
               aliasedRequire = __require;
@@ -43310,11 +43319,11 @@ var bircheditor = (() => {
           PST: -8 * 60
         };
         function configFromISO(config) {
-          var i, l, string = config._i, match = extendedIsoRegex.exec(string) || basicIsoRegex.exec(string), allowTime, dateFormat, timeFormat, tzFormat, isoDatesLen = isoDates.length, isoTimesLen = isoTimes.length;
-          if (match) {
+          var i, l, string = config._i, match5 = extendedIsoRegex.exec(string) || basicIsoRegex.exec(string), allowTime, dateFormat, timeFormat, tzFormat, isoDatesLen = isoDates.length, isoTimesLen = isoTimes.length;
+          if (match5) {
             getParsingFlags(config).iso = true;
             for (i = 0, l = isoDatesLen; i < l; i++) {
-              if (isoDates[i][1].exec(match[1])) {
+              if (isoDates[i][1].exec(match5[1])) {
                 dateFormat = isoDates[i][0];
                 allowTime = isoDates[i][2] !== false;
                 break;
@@ -43324,10 +43333,10 @@ var bircheditor = (() => {
               config._isValid = false;
               return;
             }
-            if (match[3]) {
+            if (match5[3]) {
               for (i = 0, l = isoTimesLen; i < l; i++) {
-                if (isoTimes[i][1].exec(match[3])) {
-                  timeFormat = (match[2] || " ") + isoTimes[i][0];
+                if (isoTimes[i][1].exec(match5[3])) {
+                  timeFormat = (match5[2] || " ") + isoTimes[i][0];
                   break;
                 }
               }
@@ -43340,8 +43349,8 @@ var bircheditor = (() => {
               config._isValid = false;
               return;
             }
-            if (match[4]) {
-              if (tzRegex.exec(match[4])) {
+            if (match5[4]) {
+              if (tzRegex.exec(match5[4])) {
                 tzFormat = "Z";
               } else {
                 config._isValid = false;
@@ -43405,21 +43414,21 @@ var bircheditor = (() => {
           }
         }
         function configFromRFC2822(config) {
-          var match = rfc2822.exec(preprocessRFC2822(config._i)), parsedArray;
-          if (match) {
+          var match5 = rfc2822.exec(preprocessRFC2822(config._i)), parsedArray;
+          if (match5) {
             parsedArray = extractFromRFC2822Strings(
-              match[4],
-              match[3],
-              match[2],
-              match[5],
-              match[6],
-              match[7]
+              match5[4],
+              match5[3],
+              match5[2],
+              match5[5],
+              match5[6],
+              match5[7]
             );
-            if (!checkWeekday(match[1], parsedArray, config)) {
+            if (!checkWeekday(match5[1], parsedArray, config)) {
               return;
             }
             config._a = parsedArray;
-            config._tzm = calculateOffset(match[8], match[9], match[10]);
+            config._tzm = calculateOffset(match5[8], match5[9], match5[10]);
             config._d = createUTCDate.apply(null, config._a);
             config._d.setUTCMinutes(config._d.getUTCMinutes() - config._tzm);
             getParsingFlags(config).rfc2822 = true;
@@ -44054,7 +44063,7 @@ var bircheditor = (() => {
         }
         var aspNetRegex = /^(-|\+)?(?:(\d*)[. ])?(\d+):(\d+)(?::(\d+)(\.\d*)?)?$/, isoRegex = /^(-|\+)?P(?:([-+]?[0-9,.]*)Y)?(?:([-+]?[0-9,.]*)M)?(?:([-+]?[0-9,.]*)W)?(?:([-+]?[0-9,.]*)D)?(?:T(?:([-+]?[0-9,.]*)H)?(?:([-+]?[0-9,.]*)M)?(?:([-+]?[0-9,.]*)S)?)?$/;
         function createDuration(input, key) {
-          var duration = input, match = null, sign2, ret, diffRes;
+          var duration = input, match5 = null, sign2, ret, diffRes;
           if (isDuration(input)) {
             duration = {
               ms: input._milliseconds,
@@ -44068,27 +44077,27 @@ var bircheditor = (() => {
             } else {
               duration.milliseconds = +input;
             }
-          } else if (match = aspNetRegex.exec(input)) {
-            sign2 = match[1] === "-" ? -1 : 1;
+          } else if (match5 = aspNetRegex.exec(input)) {
+            sign2 = match5[1] === "-" ? -1 : 1;
             duration = {
               y: 0,
-              d: toInt(match[DATE]) * sign2,
-              h: toInt(match[HOUR]) * sign2,
-              m: toInt(match[MINUTE]) * sign2,
-              s: toInt(match[SECOND]) * sign2,
-              ms: toInt(absRound(match[MILLISECOND] * 1e3)) * sign2
+              d: toInt(match5[DATE]) * sign2,
+              h: toInt(match5[HOUR]) * sign2,
+              m: toInt(match5[MINUTE]) * sign2,
+              s: toInt(match5[SECOND]) * sign2,
+              ms: toInt(absRound(match5[MILLISECOND] * 1e3)) * sign2
               // the millisecond decimal point is included in the match
             };
-          } else if (match = isoRegex.exec(input)) {
-            sign2 = match[1] === "-" ? -1 : 1;
+          } else if (match5 = isoRegex.exec(input)) {
+            sign2 = match5[1] === "-" ? -1 : 1;
             duration = {
-              y: parseIso(match[2], sign2),
-              M: parseIso(match[3], sign2),
-              w: parseIso(match[4], sign2),
-              d: parseIso(match[5], sign2),
-              h: parseIso(match[6], sign2),
-              m: parseIso(match[7], sign2),
-              s: parseIso(match[8], sign2)
+              y: parseIso(match5[2], sign2),
+              M: parseIso(match5[3], sign2),
+              w: parseIso(match5[4], sign2),
+              d: parseIso(match5[5], sign2),
+              h: parseIso(match5[6], sign2),
+              m: parseIso(match5[7], sign2),
+              s: parseIso(match5[8], sign2)
             };
           } else if (duration == null) {
             duration = {};
@@ -44693,12 +44702,12 @@ var bircheditor = (() => {
         addRegexToken("yo", matchEraYearOrdinal);
         addParseToken(["y", "yy", "yyy", "yyyy"], YEAR);
         addParseToken(["yo"], function(input, array, config, token2) {
-          var match;
+          var match5;
           if (config._locale._eraYearOrdinalRegex) {
-            match = input.match(config._locale._eraYearOrdinalRegex);
+            match5 = input.match(config._locale._eraYearOrdinalRegex);
           }
           if (config._locale.eraYearOrdinalParse) {
-            array[YEAR] = config._locale.eraYearOrdinalParse(input, match);
+            array[YEAR] = config._locale.eraYearOrdinalParse(input, match5);
           } else {
             array[YEAR] = parseInt(input, 10);
           }
@@ -45623,12 +45632,13 @@ var bircheditor = (() => {
   });
 
   // src/outline-editor-commands.ts
-  var require_outline_editor_commands = __commonJS({
+  var import_birch5;
+  var init_outline_editor_commands = __esm({
     "src/outline-editor-commands.ts"() {
       "use strict";
       init_esbuild_process_shim();
-      var Birch3 = require_birch();
-      Birch3.commands.add(
+      import_birch5 = __toESM(require_birch());
+      import_birch5.default.commands.add(
         "outline-editor",
         {
           /*
@@ -45831,26 +45841,33 @@ var bircheditor = (() => {
   });
 
   // src/outline-editor.ts
-  var require_outline_editor = __commonJS({
-    "src/outline-editor.ts"(exports, module) {
+  function __guard__4(value, transform) {
+    return typeof value !== "undefined" && value !== null ? transform(value) : void 0;
+  }
+  var import_shortid2, import_event_kit9, import_reduce_flatten, import_underscore_plus4, import_moment2, import_birch6, assert7, OutlineEditor;
+  var init_outline_editor = __esm({
+    "src/outline-editor.ts"() {
       "use strict";
       init_esbuild_process_shim();
-      var { Outline, Item, AttributedString, Mutation, ItemSerializer, ItemPath, DateTime, shortid, util } = require_src();
-      var { Emitter, CompositeDisposable, Disposable } = require_event_kit2();
-      var OutlineEditorNative = require_outline_editor_native();
-      var StyleSheet = require_style_sheet();
-      var ItemBuffer = require_item_buffer();
-      var stringHash = require_string_hash2();
-      var flatten = require_reduce_flatten();
-      var Selection = require_selection();
-      var _ = require_underscore_plus2();
-      var moment = require_moment2();
-      var Birch = require_birch();
-      var {
-        assert
-      } = util;
-      require_outline_editor_commands();
-      var OutlineEditor = class _OutlineEditor {
+      init_item();
+      init_attributed_string();
+      init_date_time();
+      import_shortid2 = __toESM(require_shortid2());
+      init_util();
+      import_event_kit9 = __toESM(require_event_kit2());
+      init_outline_editor_native();
+      init_style_sheet();
+      init_item_buffer();
+      import_reduce_flatten = __toESM(require_reduce_flatten());
+      init_selection();
+      import_underscore_plus4 = __toESM(require_underscore_plus2());
+      import_moment2 = __toESM(require_moment2());
+      import_birch6 = __toESM(require_birch());
+      init_outline_editor_commands();
+      ({
+        assert: assert7
+      } = util_exports);
+      OutlineEditor = class _OutlineEditor {
         static initClass() {
           this.outlineEditors = [];
           this.prototype.outline = null;
@@ -46229,11 +46246,11 @@ var bircheditor = (() => {
           }
           this.styleSheet = styleSheet;
           this.nativeEditor = nativeEditor;
-          this.id = shortid();
-          this.emitter = new Emitter();
+          this.id = (0, import_shortid2.default)();
+          this.emitter = new import_event_kit9.Emitter();
           this.isUpdatingNativeBuffer = 0;
           this.isUpdatingItemBuffer = 0;
-          this.subscriptions = new CompositeDisposable();
+          this.subscriptions = new import_event_kit9.CompositeDisposable();
           this.itemBuffer = new ItemBuffer(outline, this);
           if (this.nativeEditor == null) {
             this.nativeEditor = new OutlineEditorNative(this);
@@ -46740,7 +46757,7 @@ var bircheditor = (() => {
           }
           if (completely) {
             items = Item.getCommonAncestors(items).map((each3) => each3.branchItems);
-            items = items.reduce(flatten, []);
+            items = items.reduce(import_reduce_flatten.default, []);
           }
           this.maintainScrollPoint(() => {
             return this.itemBuffer.setExpandedState(items, expand, completely);
@@ -46895,7 +46912,7 @@ var bircheditor = (() => {
           return this.styleSheet.getComputedStyleKeyPathForElement(this.itemStyleElement, this.styleSheetComputedStyleCache);
         }
         getComputedStyleKeyPathForItemRun(item, run) {
-          assert(this.itemStyleElement.item === item);
+          assert7(this.itemStyleElement.item === item);
           this.runStyleElement.attributes = run.attributes != null ? run.attributes : {};
           this.runStyleElement.computedStyleKeyPath = null;
           return this.styleSheet.getComputedStyleKeyPathForElement(this.runStyleElement, this.styleSheetComputedStyleCache);
@@ -47293,7 +47310,7 @@ var bircheditor = (() => {
           } = this;
           this.maintainScrollPoint(() => {
             return outline.groupUndo(() => {
-              let match;
+              let match2;
               if (!selection.isCollapsed) {
                 this.itemBuffer.updateOutline(() => {
                   return this.itemBuffer.replaceRange(selection.location, selection.length, "");
@@ -47314,11 +47331,11 @@ var bircheditor = (() => {
               const {
                 startOffset
               } = selection;
-              if (autoFormat && Birch.preferences.get("BAutoformatListsAsYouType")) {
-                match = startItem.bodyString.match(/(^- )(.*)/);
+              if (autoFormat && import_birch6.default.preferences.get("BAutoformatListsAsYouType")) {
+                match2 = startItem.bodyString.match(/(^- )(.*)/);
               }
-              const prefix = (match != null ? match[1] : void 0) != null ? match != null ? match[1] : void 0 : "";
-              const content = (match != null ? match[2] : void 0) != null ? match != null ? match[2] : void 0 : startItem.bodyString;
+              const prefix = (match2 != null ? match2[1] : void 0) != null ? match2 != null ? match2[1] : void 0 : "";
+              const content = (match2 != null ? match2[2] : void 0) != null ? match2 != null ? match2[2] : void 0 : startItem.bodyString;
               const lead = prefix.length;
               if (startOffset <= lead && (!prefix || content)) {
                 this.insertItem("", true, autoIndent);
@@ -47608,13 +47625,13 @@ var bircheditor = (() => {
                 outline.beginChanges();
                 outline.removeItems(items);
                 return outline.endChanges(() => {
-                  return this.forceDisplayed(_.difference(displayedItems, items));
+                  return this.forceDisplayed(import_underscore_plus4.default.difference(displayedItems, items));
                 });
               });
             });
-            let nextSelectedItem = __guard__(this.itemBuffer.getSpan(spanIndex), (x) => x.item);
+            let nextSelectedItem = __guard__4(this.itemBuffer.getSpan(spanIndex), (x) => x.item);
             if (nextSelectedItem == null) {
-              nextSelectedItem = __guard__(this.itemBuffer.getSpan(spanIndex - 1), (x1) => x1.item);
+              nextSelectedItem = __guard__4(this.itemBuffer.getSpan(spanIndex - 1), (x1) => x1.item);
             }
             if (nextSelectedItem) {
               this.moveSelectionToItems(nextSelectedItem);
@@ -47805,10 +47822,10 @@ var bircheditor = (() => {
             selection
           } = this;
           const itemsOutline = items[0].outline;
-          assert(newParent.outline === outline, "newParent must be in editor outline");
-          assert(!newNextSibling || newNextSibling.outline === outline, "newNextSibling must be in editor outline");
+          assert7(newParent.outline === outline, "newParent must be in editor outline");
+          assert7(!newNextSibling || newNextSibling.outline === outline, "newNextSibling must be in editor outline");
           for (each3 of Array.from(items)) {
-            assert(each3.outline === itemsOutline, "items must all be part of same outline");
+            assert7(each3.outline === itemsOutline, "items must all be part of same outline");
           }
           if (outline !== itemsOutline) {
             itemsOutline.groupUndoAndChanges(() => Item.removeItemsFromParents(items));
@@ -47882,9 +47899,9 @@ var bircheditor = (() => {
             this.maintainScrollPoint(() => {
               return this.outline.groupUndoAndChanges(() => Item.removeItemsFromParents(items));
             });
-            let nextSelection = __guard__(this.itemBuffer.getSpan(spanIndex), (x) => x.item);
+            let nextSelection = __guard__4(this.itemBuffer.getSpan(spanIndex), (x) => x.item);
             if (nextSelection == null) {
-              nextSelection = __guard__(this.itemBuffer.getSpan(spanIndex - 1), (x1) => x1.item);
+              nextSelection = __guard__4(this.itemBuffer.getSpan(spanIndex - 1), (x1) => x1.item);
             }
             if (nextSelection) {
               this.moveSelectionToItems(nextSelection);
@@ -48105,7 +48122,7 @@ var bircheditor = (() => {
                 const commandSetAttributes = [];
                 for (each3 of Array.from(attributeNames)) {
                   var commandName = `outline-editor:toggle-${each3.substring(5)}`;
-                  if (Birch.commands.hasCommand(this, commandName)) {
+                  if (import_birch6.default.commands.hasCommand(this, commandName)) {
                     commandSetAttributes.push({
                       name: commandName
                     });
@@ -48200,7 +48217,7 @@ ${e.stack}
         Section: Commands
         */
         performCommand(commandName, details, completedCallback) {
-          return Birch.commands.dispatch(this, commandName, details, completedCallback);
+          return import_birch6.default.commands.dispatch(this, commandName, details, completedCallback);
         }
         performCommands(commands, completedCallback) {
           const next = commands.shift();
@@ -48251,8 +48268,8 @@ ${e.stack}
         clickedOnItemLink(item, link) {
           if (link === "button://toggledone") {
             let value;
-            if (Birch.preferences.get("BIncludeDateWhenTaggingDone")) {
-              value = moment().format("YYYY-MM-DD");
+            if (import_birch6.default.preferences.get("BIncludeDateWhenTaggingDone")) {
+              value = (0, import_moment2.default)().format("YYYY-MM-DD");
             }
             this.toggleAttribute("data-done", value, [item], false);
             return true;
@@ -48308,7 +48325,7 @@ ${e.stack}
           for (let index = 0; index < itemSpansInRange.length; index++) {
             var eachSpan = itemSpansInRange[index];
             var eachItem = eachSpan.item;
-            var nextItemInBuffer = __guard__(itemSpansInRange[index + 1], (x) => x.item);
+            var nextItemInBuffer = __guard__4(itemSpansInRange[index + 1], (x) => x.item);
             if (nextItemInBuffer || eachItem.firstChild) {
               var nextItem;
               if ((nextItem = eachItem.nextItem) && nextItem !== nextItemInBuffer) {
@@ -48331,22 +48348,17 @@ ${e.stack}
         }
       };
       OutlineEditor.initClass();
-      module.exports = OutlineEditor;
-      function __guard__(value, transform) {
-        return typeof value !== "undefined" && value !== null ? transform(value) : void 0;
-      }
     }
   });
 
   // src/choice-palette.ts
-  var require_choice_palette = __commonJS({
-    "src/choice-palette.ts"(exports2, module2) {
+  var fuzzaldrinPlus2, ChoicePalette;
+  var init_choice_palette = __esm({
+    "src/choice-palette.ts"() {
       "use strict";
       init_esbuild_process_shim();
-      var ChoicePalette;
-      var { Emitter: Emitter6, CompositeDisposable: CompositeDisposable3 } = require_event_kit2();
-      var fuzzaldrinPlus = require_fuzzaldrin();
-      module2.exports = ChoicePalette = (function() {
+      fuzzaldrinPlus2 = __toESM(require_fuzzaldrin());
+      ChoicePalette = (function() {
         ChoicePalette = class ChoicePalette {
           static initClass() {
             Object.defineProperty(
@@ -48432,7 +48444,7 @@ ${e.stack}
                           return result4;
                         })();
                       };
-                      const matches = fuzzaldrinPlus.filter(this.choicePaletteItems, this.filterQuery, { key: this.filterKey });
+                      const matches = fuzzaldrinPlus2.filter(this.choicePaletteItems, this.filterQuery, { key: this.filterKey });
                       for (each3 of Array.from(matches)) {
                         if (each3.isSelectable) {
                           if (topChoiceItem == null) {
@@ -48476,7 +48488,7 @@ ${e.stack}
           }
           matchingChoicePaletteItemAtIndex(index) {
             const choicePaletteItem = this.matchingChoicePaletteItems[index];
-            choicePaletteItem.titleMatchIndexes = fuzzaldrinPlus.match(choicePaletteItem.title, this.filterQuery);
+            choicePaletteItem.titleMatchIndexes = fuzzaldrinPlus2.match(choicePaletteItem.title, this.filterQuery);
             return choicePaletteItem;
           }
         };
@@ -48488,12 +48500,12 @@ ${e.stack}
 
   // src/plugins/taskpaper.ts
   var require_taskpaper = __commonJS({
-    "src/plugins/taskpaper.ts"(exports2, module2) {
+    "src/plugins/taskpaper.ts"(exports, module) {
       "use strict";
       init_esbuild_process_shim();
-      var { Item: Item3 } = require_src();
-      var moment3 = require_moment2();
-      var Birch3 = require_birch();
+      init_item();
+      var import_moment3 = __toESM(require_moment2());
+      var import_birch7 = __toESM(require_birch());
       var archiveDone = function(editor) {
         const {
           outline
@@ -48508,9 +48520,9 @@ ${e.stack}
           endItem
         } = selection;
         let archive = outline.evaluateItemPath("//@text = Archive:")[0];
-        const doneItems = Item3.getCommonAncestors(outline.evaluateItemPath("//@done except //@text = Archive://@done"));
-        const removeExtraTags = Birch3.preferences.get("BRemoveExtraTagsWhenArchivingDone");
-        const addProjectTag = Birch3.preferences.get("BIncludeProjectWhenArchivingDone");
+        const doneItems = Item.getCommonAncestors(outline.evaluateItemPath("//@done except //@text = Archive://@done"));
+        const removeExtraTags = import_birch7.default.preferences.get("BRemoveExtraTagsWhenArchivingDone");
+        const addProjectTag = import_birch7.default.preferences.get("BIncludeProjectWhenArchivingDone");
         outline.groupUndoAndChanges(function() {
           if (!archive) {
             outline.root.appendChildren(archive = outline.createItem("Archive:"));
@@ -48551,7 +48563,7 @@ ${e.stack}
         } else {
           return editor.getDateFromUser(placeholder, `@${tag}(%@)`, function(date) {
             if (date) {
-              editor.toggleAttribute(attributeName, Birch3.DateTime.format(date, false, false), items);
+              editor.toggleAttribute(attributeName, import_birch7.default.DateTime.format(date, false, false), items);
               return typeof completedCallback === "function" ? completedCallback(true) : void 0;
             } else {
               return typeof completedCallback === "function" ? completedCallback(false) : void 0;
@@ -48580,8 +48592,8 @@ ${e.stack}
       var importReminderCopies = (editor, completedCallback) => editor.nativeEditor.importReminderCopiesWithCallback(completedCallback);
       var exportToReminders = (editor, completedCallback) => editor.nativeEditor.exportToRemindersWithCallback(completedCallback);
       var exportCopyToReminders = (editor, completedCallback) => editor.nativeEditor.exportCopyToRemindersWithCallback(completedCallback);
-      module2.exports = function() {
-        Birch3.commands.override(
+      var taskPaperPluginInitFunction = function() {
+        import_birch7.default.commands.override(
           "outline-editor",
           {
             // This doesn't seem right ... insert-Tab command should "insert tab"?
@@ -48603,7 +48615,7 @@ ${e.stack}
             }
           }
         );
-        return Birch3.commands.add(
+        return import_birch7.default.commands.add(
           "outline-editor",
           {
             "outline-editor:format-project"(e) {
@@ -48617,8 +48629,8 @@ ${e.stack}
             },
             "outline-editor:toggle-done"(e) {
               let value;
-              if (Birch3.preferences.get("BIncludeDateWhenTaggingDone")) {
-                value = moment3().format("YYYY-MM-DD");
+              if (import_birch7.default.preferences.get("BIncludeDateWhenTaggingDone")) {
+                value = (0, import_moment3.default)().format("YYYY-MM-DD");
               }
               return this.toggleAttribute("data-done", value);
             },
@@ -48667,17 +48679,18 @@ ${e.stack}
           }
         );
       };
+      module.exports = taskPaperPluginInitFunction;
     }
   });
 
   // src/plugins/writeroom.ts
   var require_writeroom = __commonJS({
-    "src/plugins/writeroom.ts"(exports2, module2) {
+    "src/plugins/writeroom.ts"(exports, module) {
       "use strict";
       init_esbuild_process_shim();
-      var Birch3 = require_birch();
-      module2.exports = function() {
-        return Birch3.commands.add(
+      var import_birch7 = __toESM(require_birch());
+      var writeRoomPluginInitFunction = function() {
+        return import_birch7.default.commands.add(
           "outline-editor",
           {
             "outline-editor:toggle-bold"(e) {
@@ -48689,37 +48702,42 @@ ${e.stack}
           }
         );
       };
+      module.exports = writeRoomPluginInitFunction;
     }
   });
 
   // src/index.ts
   var require_src2 = __commonJS({
-    "src/index.ts"(exports2, module2) {
+    "src/index.ts"(exports, module) {
       init_esbuild_process_shim();
-      var { Outline: Outline3, Item: Item3, Mutation: Mutation3, ItemPath: ItemPath3, DateTime: DateTime3 } = require_src();
-      var configurationOutlines = require_configuration_outlines();
-      var OutlineSidebar = require_outline_sidebar();
-      var OutlineEditor2 = require_outline_editor();
-      var ChoicePalette = require_choice_palette();
-      var StyleSheet2 = require_style_sheet();
-      var Birch3 = require_birch();
-      var taskPaperPluginInitFunction = require_taskpaper();
-      var writeRoomPluginInitFunction = require_writeroom();
-      module2.exports = {
-        Birch: Birch3,
+      init_outline();
+      init_item();
+      init_mutation();
+      init_item_path();
+      init_date_time();
+      init_configuration_outlines();
+      init_outline_sidebar();
+      init_outline_editor();
+      init_choice_palette();
+      init_style_sheet();
+      var import_birch7 = __toESM(require_birch());
+      var import_taskpaper = __toESM(require_taskpaper());
+      var import_writeroom = __toESM(require_writeroom());
+      module.exports = {
+        Birch: import_birch7.default,
         OutlineSidebar,
-        OutlineEditor: OutlineEditor2,
+        OutlineEditor,
         ChoicePalette,
-        StyleSheet: StyleSheet2,
-        ItemPath: ItemPath3,
-        DateTime: DateTime3,
-        Outline: Outline3,
-        Item: Item3,
-        Mutation: Mutation3,
-        searchesConfigurationOutline: configurationOutlines.searches,
-        tagsConfigurationOutline: configurationOutlines.tags,
-        taskPaperPluginInitFunction,
-        writeRoomPluginInitFunction
+        StyleSheet,
+        ItemPath,
+        DateTime,
+        Outline,
+        Item,
+        Mutation,
+        searchesConfigurationOutline: searches,
+        tagsConfigurationOutline: tags,
+        taskPaperPluginInitFunction: import_taskpaper.default,
+        writeRoomPluginInitFunction: import_writeroom.default
       };
     }
   });
