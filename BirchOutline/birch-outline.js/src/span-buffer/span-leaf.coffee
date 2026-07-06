@@ -48,12 +48,13 @@ class SpanLeaf
         spanLocation += childLength
         spanYOffset += each.getHeight()
       else
-        return {} =
+        return {
           span: each
           location: location
           spanIndex: spanIndex
           spanLocation: spanLocation
           spanYOffset: spanYOffset
+        }
 
   ###
   Section: Y-Offset
@@ -82,12 +83,13 @@ class SpanLeaf
         spanLocation += each.getLength()
         spanYOffset += childHeight
       else
-        return {} =
+        return {
           span: each
           yOffset: yOffset + overshoot
           spanIndex: spanIndex
           spanLocation: spanLocation
           spanYOffset: spanYOffset
+        }
 
   ###
   Section: Spans
