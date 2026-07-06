@@ -1,10 +1,5 @@
-// @ts-nocheck
-/*
- * decaffeinate suggestions:
- * DS102: Remove unnecessary code created because of implicit returns
- * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
- */
 import { Outline } from 'birch-outline/src/outline';
+import type { Item } from 'birch-outline/src/item';
 
 // one
 //   two
@@ -13,7 +8,18 @@ import { Outline } from 'birch-outline/src/outline';
 //   five
 //     six @t(23)
 
-const loadOutlineFixture = function(type) {
+export interface OutlineFixture {
+  outline: Outline;
+  root: Item;
+  one: Item;
+  two: Item;
+  three: Item;
+  four: Item;
+  five: Item;
+  six: Item;
+}
+
+const loadOutlineFixture = function(type?: string): OutlineFixture {
 
   const outline = new Outline(type);
 
@@ -46,12 +52,12 @@ const loadOutlineFixture = function(type) {
   return {
       outline,
       root: outline.root,
-      one: outline.getItemForID('1'),
-      two: outline.getItemForID('2'),
-      three: outline.getItemForID('3'),
-      four: outline.getItemForID('4'),
-      five: outline.getItemForID('5'),
-      six: outline.getItemForID('6')
+      one: outline.getItemForID('1')!,
+      two: outline.getItemForID('2')!,
+      three: outline.getItemForID('3')!,
+      four: outline.getItemForID('4')!,
+      five: outline.getItemForID('5')!,
+      six: outline.getItemForID('6')!
   };
 };
 

@@ -1,38 +1,29 @@
-// @ts-nocheck
-/*
- * decaffeinate suggestions:
- * DS101: Remove unnecessary use of Array.from
- * DS102: Remove unnecessary code created because of implicit returns
- * DS103: Rewrite code to no longer use __guard__, or convert again using --optional-chaining
- * DS104: Avoid inline assignments
- * DS205: Consider reworking code to avoid use of IIFEs
- * DS207: Consider shorter variations of null checks
- * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
- */
 // Copyright (c) 2015 Jesse Grosjean. All rights reserved.
 
-let StyleSheet;
 import { CssSelectorParser } from 'css-selector-parser';
+import type { RuleSet, Rule, Selector } from 'css-selector-parser';
+import type { SpecificityResult } from 'specificity';
 import parseColorLib from 'parse-color';
 import * as specificity from 'specificity';
 import { Item } from 'birch-outline/src/item';
 import cssParse from 'css/lib/parse';
 import less = require('./less');
+import type { ComputedStyle, StyledElement } from './types';
 
 const selectorParser = new CssSelectorParser();
 selectorParser.registerNestingOperators('>');
 selectorParser.registerAttrEqualityMods('^', '$', '*');
 selectorParser.enableSubstitutes();
 
-const parseStringList = function(string) {
+const parseStringList = function(string: string): string[] {
   const results = [];
-  for (var each of Array.from(string.split(','))) {
+  for (const each of string.split(',')) {
     results.push(parseString(each));
   }
   return results;
 };
 
-var parseString = function(string) {
+const parseString = function(string: string): string {
   const end = string.length - 1;
   if (((string[0] === "'") && (string[end] === "'")) || ((string[0] === '"') && (string[end] === '"'))) {
     string = string.substring(1, end);
@@ -41,14 +32,12 @@ var parseString = function(string) {
   return string;
 };
 
-const parseColor = function(string) {
+const parseColor = function(string: string): number[] | undefined {
   const parsedColor = parseColorLib(string);
   return parsedColor.rgba != null ? parsedColor.rgba : parsedColor.rgb;
 };
 
-const parseBool = string => (string === 'true') || (string === '');
-
-const propertyParserLookup = {
+const propertyParserLookup: Record<string, ((value: string) => unknown) | null> = {
   'tint-color': parseColor,
   'backdrop-color': parseColor,
 
@@ -101,7 +90,7 @@ const propertyParserLookup = {
   'text-expansion': parseFloat
 };
 
-const parsePropertyValue = function(property, value) {
+const parsePropertyValue = function(property: string, value: string | undefined): unknown {
   if (value) {
     const parser = propertyParserLookup[property];
     if (parser) {
@@ -114,82 +103,88 @@ const parsePropertyValue = function(property, value) {
   }
 };
 
-(StyleSheet = class StyleSheet {
+// A stylesheet rule: selectors carry their specificity plus selectorAST/rule/
+// declarationOrder expandos (see SpecificityResult's index signature).
+interface StyleRule {
+  id: string;
+  selectors: SpecificityResult[];
+  declarations: Record<string, unknown>;
+}
 
-  constructor(lessRules) {
+class StyleSheet {
+  idsToRules: Map<string, StyleRule>;
+  sortedSelectors: SpecificityResult[];
+  computedStylesToKeys: Map<string | null, ComputedStyle>;
+
+  constructor(lessRules?: string | null) {
     if (lessRules == null) { lessRules = ''; }
     this.idsToRules = new Map();
     this.sortedSelectors = [];
     this.computedStylesToKeys = new Map();
 
     let nextID = 0;
-    const rulesList = [];
+    const rulesList: StyleRule[] = [];
 
+    // less.render invokes this callback synchronously for import-free input,
+    // which is why rulesList is populated by the time the constructor
+    // continues below.
     less.render(lessRules, {}, (error, cssResult) => {
       if (error) {
+        // NOTE: The original then called an `errorCallback` that was never
+        // declared anywhere — inside a typeof guard, so it silently no-op'd.
+        // Dropped.
         console.log(`Error parsing lessRules: ${error}`);
-        return (typeof errorCallback === 'function' ? errorCallback(error) : undefined);
       } else {
-        let parsedrules;
+        let parsedrules: ReturnType<typeof cssParse>['stylesheet']['rules'];
         try {
-          parsedrules = cssParse(cssResult.css).stylesheet.rules;
-        } catch (error1) {
-          error = error1;
-          console.log(`Error parsing cssRules: ${cssResult.css}`);
+          parsedrules = cssParse(cssResult!.css).stylesheet.rules;
+        } catch {
+          console.log(`Error parsing cssRules: ${cssResult!.css}`);
           parsedrules = [];
         }
 
-        return (() => {
-          const result = [];
-          for (var eachParsedRule of Array.from(parsedrules)) {
-            if (eachParsedRule.type === 'rule') {
-              var eachRule = {
-                id: `id-${nextID++}`,
-                selectors: [],
-                declarations: {}
-              };
+        for (const eachParsedRule of parsedrules) {
+          if (eachParsedRule.type === 'rule') {
+            const eachRule: StyleRule = {
+              id: `id-${nextID++}`,
+              selectors: [],
+              declarations: {}
+            };
 
-              for (var eachSelector of Array.from(eachParsedRule.selectors)) {
-                try {
-                  var selector = specificity.calculate(eachSelector)[0];
-                  selector.selectorAST = selectorParser.parse(eachSelector);
-                  eachRule.selectors.push(selector);
-                  selector.rule = eachRule;
-                } catch (error2) {
-                  error = error2;
-                  console.log(`Error parsing selector: ${eachSelector}`);
-                }
+            for (const eachSelector of eachParsedRule.selectors!) {
+              try {
+                const selector = specificity.calculate(eachSelector)[0];
+                selector.selectorAST = selectorParser.parse(eachSelector);
+                eachRule.selectors.push(selector);
+                selector.rule = eachRule;
+              } catch {
+                console.log(`Error parsing selector: ${eachSelector}`);
               }
-
-              for (var eachDeclaration of Array.from(eachParsedRule.declarations)) {
-                try {
-                  eachRule.declarations[eachDeclaration.property] = parsePropertyValue(eachDeclaration.property, eachDeclaration.value);
-                } catch (error3) {
-                  error = error3;
-                  console.log(`Error parsing property: ${eachDeclaration.property} value: ${eachDeclaration.value}`);
-                }
-              }
-
-              this.idsToRules.set(eachRule.id, eachRule);
-              result.push(rulesList.push(eachRule));
-            } else {
-              result.push(undefined);
             }
+
+            for (const eachDeclaration of eachParsedRule.declarations!) {
+              try {
+                eachRule.declarations[eachDeclaration.property!] = parsePropertyValue(eachDeclaration.property!, eachDeclaration.value);
+              } catch {
+                console.log(`Error parsing property: ${eachDeclaration.property} value: ${eachDeclaration.value}`);
+              }
+            }
+
+            this.idsToRules.set(eachRule.id, eachRule);
+            rulesList.push(eachRule);
           }
-          return result;
-        })();
+        }
       }
     });
 
     let declarationOrder = 0;
-    for (var eachRule of Array.from(rulesList)) {
-      for (var eachSelector of Array.from(eachRule.selectors)) {
+    for (const eachRule of rulesList) {
+      for (const eachSelector of eachRule.selectors) {
         eachSelector.declarationOrder = declarationOrder++;
         this.sortedSelectors.push(eachSelector);
       }
     }
     this.sortedSelectors.sort(function(a, b) {
-      const sort = a.specificity.localeCompare(b.specificity);
       if (a.specificity === b.specificity) {
         return a.declarationOrder - b.declarationOrder;
       } else if (a.specificity < b.specificity) {
@@ -204,14 +199,14 @@ const parsePropertyValue = function(property, value) {
   Section: Styles
   */
 
-  getStyleForElement(element) {
+  getStyleForElement(element: StyledElement | string): ComputedStyle {
     return this.getStyleForKey(this.getStyleKeyForElement(element));
   }
 
-  getStyleKeyForElement(element) {
-    const matches = [];
+  getStyleKeyForElement(element: StyledElement | string | null | undefined): string | null {
+    const matches: string[] = [];
     try {
-      for (var eachSelector of Array.from(this.sortedSelectors)) {
+      for (const eachSelector of this.sortedSelectors) {
         if (StyleSheet.matchesSelector(eachSelector.selectorAST, element)) {
           matches.push(eachSelector.rule.id);
         }
@@ -227,14 +222,14 @@ const parsePropertyValue = function(property, value) {
     }
   }
 
-  getStyleForKey(key) {
-    let style;
-    if (!(style = this.computedStylesToKeys.get(key))) {
+  getStyleForKey(key: string | null): ComputedStyle {
+    let style = this.computedStylesToKeys.get(key);
+    if (!style) {
       style = {};
       if (key) {
-        for (var eachRuleID of Array.from(key.split(','))) {
-          var declarations;
-          if (declarations = __guard__(this.idsToRules.get(eachRuleID), x => x.declarations)) {
+        for (const eachRuleID of key.split(',')) {
+          const declarations = this.idsToRules.get(eachRuleID)?.declarations;
+          if (declarations) {
             Object.assign(style, declarations);
           }
         }
@@ -248,12 +243,11 @@ const parsePropertyValue = function(property, value) {
   Section: Computed Styles
   */
 
-  getComputedStyleForElement(element, cache) {
-    return this.getComputedStyleForKeyPath(this.getComputedStyleKeyPathForElement(element, cache), cache);
+  getComputedStyleForElement(element: StyledElement | string, cache?: Record<string, ComputedStyle>): ComputedStyle {
+    return this.getComputedStyleForKeyPath(this.getComputedStyleKeyPathForElement(element, cache)!, cache);
   }
 
-  getComputedStyleKeyPathForElement(element, cache) {
-    let left;
+  getComputedStyleKeyPathForElement(element: StyledElement | string | null, cache?: Record<string, ComputedStyle>): string | null {
     if (!element) {
       return null;
     }
@@ -268,7 +262,7 @@ const parsePropertyValue = function(property, value) {
     if (element.computedStyleKeyPath) {
       return element.computedStyleKeyPath;
     }
-    const key = (left = this.getStyleKeyForElement(element)) != null ? left : '*';
+    const key = this.getStyleKeyForElement(element) ?? '*';
     if (element.parentNode) {
       element.computedStyleKeyPath = `${this.getComputedStyleKeyPathForElement(element.parentNode, cache)}>${key}`;
     } else {
@@ -277,12 +271,14 @@ const parsePropertyValue = function(property, value) {
     return element.computedStyleKeyPath;
   }
 
-  getComputedStyleForKeyPath(keyPath, cache) {
+  getComputedStyleForKeyPath(keyPath: string, cache?: Record<string, ComputedStyle>): ComputedStyle {
     let computedStyle = cache != null ? cache[keyPath] : undefined;
     if (!computedStyle) {
       const keyPathItems = keyPath.split('>');
-      computedStyle = Object.assign({}, this.getStyleForKey(keyPathItems.pop()));
+      computedStyle = Object.assign({}, this.getStyleForKey(keyPathItems.pop()!));
       if (keyPathItems.length) {
+        // NOTE: Preserved from the original — the recursive call doesn't
+        // forward `cache`, so ancestor key paths are recomputed uncached.
         const ancestorsComputedStyle = this.getComputedStyleForKeyPath(keyPathItems.join('>'));
         if (ancestorsComputedStyle) {
           if (computedStyle['color'] == null) { computedStyle['color'] = ancestorsComputedStyle['color']; }
@@ -304,7 +300,7 @@ const parsePropertyValue = function(property, value) {
   Section: Private
   */
 
-  static matchesSelector(selector, element) {
+  static matchesSelector(selector: Selector | string, element: StyledElement | string | null | undefined): boolean {
     if (typeof selector === 'string') {
       try {
         selector = selectorParser.parse(selector);
@@ -321,7 +317,7 @@ const parsePropertyValue = function(property, value) {
       };
     }
 
-    const rule1 = selector.rule;
+    const rule1 = (selector as RuleSet).rule;
     const rule2 = rule1.rule;
 
     if (rule2) {
@@ -334,8 +330,10 @@ const parsePropertyValue = function(property, value) {
       }
 
       for (let i = rules.length - 1; i >= 0; i--) {
-        var rule = rules[i];
-        var nesting = rule.nestingOperator;
+        const rule = rules[i];
+        // At runtime the outermost rule's nestingOperator is absent
+        // (undefined), not null as the bundled types claim.
+        const nesting = rule.nestingOperator as string | null | undefined;
         if ((nesting !== undefined) && (nesting !== '>')) {
           throw Error('Invalid nesting operator: #{nestingOperator}. Only ">" nesting is allowed.');
         }
@@ -350,18 +348,18 @@ const parsePropertyValue = function(property, value) {
 
       return true;
     } else {
-      return this.matchesRule(rule1, element);
+      return this.matchesRule(rule1, element!);
     }
   }
 
-  static matchesRule(rule, element) {
+  static matchesRule(rule: Rule, element: StyledElement): boolean {
     if (rule.tagName && (rule.tagName !== '*') && (rule.tagName !== element.tagName)) {
       return false;
     }
 
     if (rule.attrs) {
-      for (var attr of Array.from(rule.attrs)) {
-        var value = (element.attributes != null ? element.attributes[attr.name] : undefined) != null ? (element.attributes != null ? element.attributes[attr.name] : undefined) : element[attr.name];
+      for (const attr of rule.attrs as { name: string; operator?: string; value?: string }[]) {
+        const value = (element.attributes != null ? element.attributes[attr.name] : undefined) != null ? (element.attributes != null ? element.attributes[attr.name] : undefined) : (element as unknown as Record<string, unknown>)[attr.name];
 
         if (value == null) {
           return false;
@@ -370,30 +368,34 @@ const parsePropertyValue = function(property, value) {
         switch (attr.operator) {
           case undefined:
             break;
-          case '=':
-            value = Item.objectToAttributeValueString(value);
-            if (value !== attr.value) {
+          case '=': {
+            const valueString = Item.objectToAttributeValueString(value);
+            if (valueString !== attr.value) {
               return false;
             }
             break;
-          case '^=':
-            value = Item.objectToAttributeValueString(value);
-            if (value.slice(0, attr.value.length) !== attr.value) {
+          }
+          case '^=': {
+            const valueString = Item.objectToAttributeValueString(value);
+            if (valueString.slice(0, attr.value!.length) !== attr.value) {
               return false;
             }
             break;
-          case '*=':
-            value = Item.objectToAttributeValueString(value);
-            if (value.indexOf(attr.value) === -1) {
+          }
+          case '*=': {
+            const valueString = Item.objectToAttributeValueString(value);
+            if (valueString.indexOf(attr.value!) === -1) {
               return false;
             }
             break;
-          case '$=':
-            value = Item.objectToAttributeValueString(value);
-            if (value.slice(-attr.value.length) !== attr.value) {
+          }
+          case '$=': {
+            const valueString = Item.objectToAttributeValueString(value);
+            if (valueString.slice(-attr.value!.length) !== attr.value) {
               return false;
             }
             break;
+          }
           default:
             throw Error('Undefined attribute operator: #{attr.operator}');
         }
@@ -401,10 +403,6 @@ const parsePropertyValue = function(property, value) {
     }
     return true;
   }
-});
-
-function __guard__(value, transform) {
-  return (typeof value !== 'undefined' && value !== null) ? transform(value) : undefined;
 }
 
 export { StyleSheet };
