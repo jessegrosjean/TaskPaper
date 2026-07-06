@@ -1,56 +1,52 @@
-// @ts-nocheck
-/*
- * decaffeinate suggestions:
- * DS102: Remove unnecessary code created because of implicit returns
- * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
- */
 import { shallowObjectEqual } from '../util';
 import { SpanBuffer } from '../span-buffer';
-import { RunSpan } from './run-span';
+import type { SpanNode } from '../span-buffer/span-branch';
+import { RunSpan, RunAttributes } from './run-span';
+import type { Range } from '../types';
 
-class RunBuffer extends SpanBuffer {
+export class RunBuffer extends SpanBuffer {
 
-  constructor(children) {
+  constructor(children?: SpanNode[] | null) {
     super(children);
   }
 
-  getRunCount() {
+  getRunCount(): number {
     return this.spanCount;
   }
 
-  getRun(index) {
-    return this.getSpan(index);
+  getRun(index: number): RunSpan | undefined {
+    return this.getSpan(index) as RunSpan | undefined;
   }
 
-  getRunIndex(child) {
-    return this.getSpanIndex(child);
+  getRunIndex(child: RunSpan): number {
+    return this.getSpanIndex(child as unknown as SpanNode);
   }
 
-  getRuns(start, count) {
-    return this.getSpans(start, count);
+  getRuns(start?: number | null, count?: number | null): RunSpan[] {
+    return this.getSpans(start, count) as RunSpan[];
   }
 
-  iterateRuns(start, count, operation) {
-    return this.iterateSpans(start, count, operation);
+  iterateRuns(start: number, count: number, operation: (run: RunSpan) => boolean | void): false | undefined {
+    return this.iterateSpans(start, count, operation as (span: unknown) => boolean | void);
   }
 
-  insertRuns(start, lines) {
-    return this.insertSpans(start, lines);
+  insertRuns(start: number, lines: RunSpan[]): void {
+    this.insertSpans(start, lines);
   }
 
-  removeRuns(start, removeCount) {
-    return this.removeSpans(start, removeCount);
+  removeRuns(start: number, removeCount: number): void {
+    this.removeSpans(start, removeCount);
   }
 
-  sliceRunsToRange(location, length) {
+  sliceRunsToRange(location: number, length: number): { spanIndex: number; count: number } {
     return this.sliceSpansToRange(location, length);
   }
 
-  createRun(text) {
+  createRun(text?: string): RunSpan {
     return this.createSpan(text);
   }
 
-  createSpan(text) {
+  createSpan(text?: string): RunSpan {
     return new RunSpan(text);
   }
 
@@ -58,9 +54,10 @@ class RunBuffer extends SpanBuffer {
   Reading attributes
   */
 
-  getAttributesAtIndex(characterIndex, effectiveRange, longestEffectiveRange) {
-    const start = this.getSpanInfoAtCharacterIndex(characterIndex);
-    const result = start.span.attributes;
+  getAttributesAtIndex(characterIndex: number, effectiveRange?: Partial<Range> | null, longestEffectiveRange?: Partial<Range> | null): RunAttributes {
+    const start = this.getSpanInfoAtCharacterIndex(characterIndex)!;
+    const startRun = start.span as RunSpan;
+    const result = startRun.attributes;
 
     if (effectiveRange) {
       effectiveRange.location = start.spanLocation;
@@ -68,15 +65,16 @@ class RunBuffer extends SpanBuffer {
     }
 
     if (longestEffectiveRange) {
-      this._longestEffectiveRange(start.spanIndex, start.span, longestEffectiveRange, run => shallowObjectEqual(run.attributes, result));
+      this._longestEffectiveRange(start.spanIndex, startRun, longestEffectiveRange, run => shallowObjectEqual(run.attributes, result));
     }
 
     return result;
   }
 
-  getAttributeAtIndex(attribute, characterIndex, effectiveRange, longestEffectiveRange) {
-    const start = this.getSpanInfoAtCharacterIndex(characterIndex);
-    const result = start.span.attributes[attribute];
+  getAttributeAtIndex(attribute: string, characterIndex: number, effectiveRange?: Partial<Range> | null, longestEffectiveRange?: Partial<Range> | null): unknown {
+    const start = this.getSpanInfoAtCharacterIndex(characterIndex)!;
+    const startRun = start.span as RunSpan;
+    const result = startRun.attributes[attribute];
 
     if (effectiveRange) {
       effectiveRange.location = start.spanLocation;
@@ -84,22 +82,22 @@ class RunBuffer extends SpanBuffer {
     }
 
     if (longestEffectiveRange) {
-      this._longestEffectiveRange(start.spanIndex, start.span, longestEffectiveRange, run => run.attributes[attribute] === result);
+      this._longestEffectiveRange(start.spanIndex, startRun, longestEffectiveRange, run => run.attributes[attribute] === result);
     }
 
     return result;
   }
 
-  _longestEffectiveRange(runIndex, attributeRun, range, shouldExtendRunToInclude) {
-    let nextRun;
+  _longestEffectiveRange(runIndex: number, attributeRun: RunSpan, range: Partial<Range>, shouldExtendRunToInclude: (run: RunSpan) => boolean): Partial<Range> {
+    let nextRun: RunSpan | undefined;
     let nextIndex = runIndex - 1;
     let currentRun = attributeRun;
 
     // scan backwards
     while (nextIndex >= 0) {
       nextRun = this.getRun(nextIndex);
-      if (shouldExtendRunToInclude(nextRun)) {
-        currentRun = nextRun;
+      if (shouldExtendRunToInclude(nextRun!)) {
+        currentRun = nextRun!;
         nextIndex--;
       } else {
         break;
@@ -113,15 +111,15 @@ class RunBuffer extends SpanBuffer {
     // scan forwards
     while (nextIndex < this.getRunCount()) {
       nextRun = this.getRun(nextIndex);
-      if (shouldExtendRunToInclude(nextRun)) {
-        currentRun = nextRun;
+      if (shouldExtendRunToInclude(nextRun!)) {
+        currentRun = nextRun!;
         nextIndex++;
       } else {
         break;
       }
     }
 
-    range.length = (currentRun.getLocation() + currentRun.getLength()) - range.location;
+    range.length = (currentRun.getLocation() + currentRun.getLength()) - range.location!;
     return range;
   }
 
@@ -129,32 +127,30 @@ class RunBuffer extends SpanBuffer {
   Changing attributes
   */
 
-  sliceAndIterateRunsByRange(location, length, operation) {
+  sliceAndIterateRunsByRange(location: number, length: number, operation: (run: RunSpan) => boolean | void): false | undefined {
     const slice = this.sliceRunsToRange(location, length);
-    return this.iterateSpans(slice.spanIndex, slice.count, operation);
+    return this.iterateSpans(slice.spanIndex, slice.count, operation as (span: unknown) => boolean | void);
   }
 
-  setAttributesInRange(attributes, location, length) {
-    return this.sliceAndIterateRunsByRange(location, length, run => run.setAttributes(attributes));
+  setAttributesInRange(attributes: RunAttributes | null | undefined, location: number, length: number): false | undefined {
+    return this.sliceAndIterateRunsByRange(location, length, run => { run.setAttributes(attributes); });
   }
 
-  addAttributeInRange(attribute, value, location, length) {
-    return this.sliceAndIterateRunsByRange(location, length, run => run.addAttribute(attribute, value));
+  addAttributeInRange(attribute: string, value: unknown, location: number, length: number): false | undefined {
+    return this.sliceAndIterateRunsByRange(location, length, run => { run.addAttribute(attribute, value); });
   }
 
-  addAttributesInRange(attributes, location, length) {
-    return this.sliceAndIterateRunsByRange(location, length, run => run.addAttributes(attributes));
+  addAttributesInRange(attributes: RunAttributes, location: number, length: number): false | undefined {
+    return this.sliceAndIterateRunsByRange(location, length, run => { run.addAttributes(attributes); });
   }
 
-  removeAttributeInRange(attribute, location, length) {
-    return this.sliceAndIterateRunsByRange(location, length, run => run.removeAttribute(attribute));
+  removeAttributeInRange(attribute: string, location: number, length: number): false | undefined {
+    return this.sliceAndIterateRunsByRange(location, length, run => { run.removeAttribute(attribute); });
   }
 
   /*
   Changing characters and attributes
   */
 
-  insertRunBuffer(runIndex, index) {}
+  insertRunBuffer(_runIndex: number, _index: unknown): void {}
 }
-
-export { RunBuffer };
