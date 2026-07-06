@@ -2,16 +2,21 @@
   "compilerOptions": {
     "target": "es2020",
     "module": "commonjs",
-    "moduleResolution": "node",
+    "moduleResolution": "node10",
+    "useDefineForClassFields": false,
     "allowJs": true,
     "checkJs": false,
     "esModuleInterop": true,
-    "strict": false,
+    "forceConsistentCasingInFileNames": true,
+    "strict": true,
+    "noUnusedLocals": true,
+    "noFallthroughCasesInSwitch": true,
     "skipLibCheck": true,
     "noEmit": true,
     "types": ["node", "mocha"],
     "paths": {
-      "birch-outline": ["../../BirchOutline/birch-outline.js/src/index.ts"]
+      "birch-outline": ["../../BirchOutline/birch-outline.js/src/index.ts"],
+      "birch-outline/src/*": ["../../BirchOutline/birch-outline.js/src/*"]
     }
   },
   "include": ["src/**/*", "test/**/*"]
