@@ -1,16 +1,21 @@
-// @ts-nocheck
-/*
- * decaffeinate suggestions:
- * DS002: Fix invalid constructor
- * DS102: Remove unnecessary code created because of implicit returns
- * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
- */
 import { AttributedString } from 'birch-outline/src/attributed-string';
+import type { Item } from 'birch-outline/src/item';
+import type { SpanIndexParent } from 'birch-outline/src/span-buffer/span';
 import { LineSpan } from '../line-buffer/line-span';
 
-class ItemSpan extends LineSpan {
+// TODO(types): the root of an item span tree is the ItemBuffer, still
+// @ts-nocheck — typed structurally here until it converts (C4.4).
+type ItemBufferRoot = SpanIndexParent & {
+  isUpdatingIndex?: boolean;
+  beginUpdatingOutline(): void;
+  endUpdatingOutline(): void;
+};
 
-  constructor(item) {
+class ItemSpan extends LineSpan {
+  item: Item;
+  bodyAttributedStringClone: AttributedString;
+
+  constructor(item: Item) {
     // super() first (ES6 requirement); pass the param directly instead of
     // reading it back through this.item.
     super(item.bodyString);
@@ -18,24 +23,29 @@ class ItemSpan extends LineSpan {
     this.bodyAttributedStringClone = this.item.bodyAttributedString.clone();
   }
 
-  clone() {
-    return new this.constructor(this.item.clone(false));
+  clone(): this {
+    return new (this.constructor as new (item: Item) => this)(this.item.clone(false));
   }
 
   /*
   Section: Characters
   */
 
-  getLineContent() {
+  getLineContent(): string {
     return this.string;
   }
 
-  getLineContentSuffix(location) {
+  // TODO(types): really returns AttributedString — LineSpan's string-typed
+  // signature should widen to string | AttributedString when the line/item
+  // buffers convert (C4.4). Callers only pass the result back into
+  // replaceRange, which accepts both.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  getLineContentSuffix(location: number): any {
     return this.bodyAttributedStringClone.attributedSubstringFromRange(location, -1);
   }
 
-  replaceRange(location, length, text) {
-    let root, string;
+  replaceRange(location: number, length: number, text: string | AttributedString): this {
+    let string;
     if (text instanceof AttributedString) {
       ({
         string
@@ -46,7 +56,8 @@ class ItemSpan extends LineSpan {
 
     super.replaceRange(location, length, string);
 
-    if (root = this.getRoot()) {
+    const root = this.getRoot() as ItemBufferRoot | null;
+    if (root) {
       if (!root.isUpdatingIndex) {
         root.beginUpdatingOutline();
         this.item.replaceBodyRange(location, length, text);
@@ -56,14 +67,18 @@ class ItemSpan extends LineSpan {
       this.item.replaceBodyRange(location, length, text);
     }
 
-    return this.bodyAttributedStringClone = this.item.bodyAttributedString.clone();
+    this.bodyAttributedStringClone = this.item.bodyAttributedString.clone();
+    // NOTE: The original returned the fresh bodyAttributedStringClone (a
+    // decaffeinate implicit-return artifact); no caller uses the result, and
+    // Span.replaceRange's contract is to return `this` for chaining.
+    return this;
   }
 
   /*
   Section: Debug
   */
 
-  toString() {
+  toString(): string {
     return super.toString(this.item.id);
   }
 }

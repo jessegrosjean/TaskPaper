@@ -1,24 +1,21 @@
-// @ts-nocheck
-/*
- * decaffeinate suggestions:
- * DS101: Remove unnecessary use of Array.from
- * DS102: Remove unnecessary code created because of implicit returns
- * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
- */
 import { LineBuffer } from '../src/line-buffer';
 import { Outline } from 'birch-outline/src/outline';
+import type { SpanBufferChangeEvent } from 'birch-outline/src/span-buffer';
+import type { Disposable } from 'event-kit';
 import chai from 'chai';
 const should = chai.should();
 
 describe('LineBuffer', function() {
-  let [lineBuffer, bufferSubscription, indexDidChangeExpects] = Array.from([]);
+  let lineBuffer: LineBuffer;
+  let bufferSubscription: Disposable;
+  let indexDidChangeExpects: ((e: SpanBufferChangeEvent) => void)[] | null;
 
   beforeEach(function() {
     lineBuffer = new LineBuffer();
     return bufferSubscription = lineBuffer.onDidChange(function(e) {
       if (indexDidChangeExpects) {
         const exp = indexDidChangeExpects.shift();
-        return exp(e);
+        return exp!(e);
       }
     });
   });
@@ -108,8 +105,8 @@ describe('LineBuffer', function() {
 
     it('removes line when its text is fully deleted', function() {
       lineBuffer.insertString(0, 'one\ntwo\nthree');
-      const spanToDelete = lineBuffer.getSpan(1);
-      const spanNotToDelete = lineBuffer.getSpan(2);
+      const spanToDelete = lineBuffer.getSpan(1)!;
+      const spanNotToDelete = lineBuffer.getSpan(2)!;
       lineBuffer.deleteRange(4, 4);
       should.equal(spanToDelete.indexParent, null);
       spanNotToDelete.should.equal(lineBuffer.getSpan(1));
@@ -118,8 +115,8 @@ describe('LineBuffer', function() {
 
     it('removes line when its text is fully deleted and paritally selected line follows', function() {
       lineBuffer.insertString(0, 'one\ntwo\nthree');
-      const spanNotToDelete = lineBuffer.getSpan(1);
-      const spanToDelete = lineBuffer.getSpan(2);
+      const spanNotToDelete = lineBuffer.getSpan(1)!;
+      const spanToDelete = lineBuffer.getSpan(2)!;
       lineBuffer.deleteRange(4, 6);
       should.equal(spanToDelete.indexParent, null);
       spanNotToDelete.should.equal(lineBuffer.getSpan(1));
@@ -135,7 +132,7 @@ describe('LineBuffer', function() {
           return e.insertedString.should.equal('\n');
         }
       ];
-      lineBuffer.deleteRange(3, 1, '');
+      lineBuffer.deleteRange(3, 1);
       return lineBuffer.toString().should.equal('(one\n)');
     });
 
@@ -148,7 +145,7 @@ describe('LineBuffer', function() {
           return e.insertedString.should.equal('\n');
         }
       ];
-      lineBuffer.deleteRange(0, 4, '');
+      lineBuffer.deleteRange(0, 4);
       return lineBuffer.toString().should.equal('(\n)');
     });
   });
@@ -163,8 +160,8 @@ describe('LineBuffer', function() {
 
     it('replaces text overlapping lines (not fully selected) case 1', function() {
       lineBuffer.insertString(0, 'one\ntwo\nthree');
-      const spanNotToDelete = lineBuffer.getSpan(0);
-      const spanToDelete = lineBuffer.getSpan(1);
+      const spanNotToDelete = lineBuffer.getSpan(0)!;
+      const spanToDelete = lineBuffer.getSpan(1)!;
       lineBuffer.replaceRange(2, 3, 'hello');
       spanNotToDelete.should.equal(lineBuffer.getSpan(0));
       should.equal(spanToDelete.indexParent, null);
@@ -173,8 +170,8 @@ describe('LineBuffer', function() {
 
     it('replaces text overlapping lines (not fully selected) case 2', function() {
       lineBuffer.insertString(0, 'one\ntwo\nthree');
-      const spanNotToDelete = lineBuffer.getSpan(1);
-      const spanToDelete = lineBuffer.getSpan(2);
+      const spanNotToDelete = lineBuffer.getSpan(1)!;
+      const spanToDelete = lineBuffer.getSpan(2)!;
       lineBuffer.replaceRange(4, 6, 'hello');
       spanNotToDelete.should.equal(lineBuffer.getSpan(1));
       should.equal(spanToDelete.indexParent, null);
@@ -183,8 +180,8 @@ describe('LineBuffer', function() {
 
     return it('replaces text fully overlapping lines', function() {
       lineBuffer.insertString(0, 'one\ntwo\nthree');
-      const spanToDelete = lineBuffer.getSpan(1);
-      const spanNotToChange = lineBuffer.getSpan(2);
+      const spanToDelete = lineBuffer.getSpan(1)!;
+      const spanNotToChange = lineBuffer.getSpan(2)!;
       lineBuffer.replaceRange(4, 4, 'hello\n');
       should.equal(spanToDelete.indexParent, null);
       spanNotToChange.should.equal(lineBuffer.getSpan(2));

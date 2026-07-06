@@ -1,64 +1,56 @@
-// @ts-nocheck
-/*
- * decaffeinate suggestions:
- * DS101: Remove unnecessary use of Array.from
- * DS102: Remove unnecessary code created because of implicit returns
- * DS104: Avoid inline assignments
- * DS207: Consider shorter variations of null checks
- * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
- */
 import { SpanBuffer } from 'birch-outline/src/span-buffer';
-import * as util from 'birch-outline/src/util';
+import type { SpanBufferChangeEvent } from 'birch-outline/src/span-buffer';
+import type { Span } from 'birch-outline/src/span-buffer/span';
+import { assert } from 'birch-outline/src/util';
 import { LineSpan } from './line-span';
-const {
-  assert
-} = util;
 
 class LineBuffer extends SpanBuffer {
 
-  constructor(children) {
-    super(children);
-  }
-
-  getLineCount() {
+  getLineCount(): number {
     return this.spanCount;
   }
 
-  getLine(index) {
-    return this.getSpan(index);
+  getLine(index: number): LineSpan | undefined {
+    return this.getSpan(index) as LineSpan | undefined;
   }
 
-  getLineIndex(child) {
-    return this.getSpanIndex(child);
+  getLineIndex(child?: LineSpan): number {
+    // NOTE: The original forwarded the span to SpanBranch.getSpanIndex, whose
+    // parameter is a tree node — a span argument never matched anything and
+    // the method answered the total span count. No callers; asking the span
+    // for its own index is the evident intent.
+    return child ? child.getSpanIndex() : this.getSpanIndex();
   }
 
-  getLines(start, count) {
-    return this.getSpans(start, count);
+  getLines(start?: number | null, count?: number | null): LineSpan[] {
+    return this.getSpans(start, count) as LineSpan[];
   }
 
-  iterateLines(start, count, operation) {
-    return this.iterateSpans(start, count, operation);
+  iterateLines(start: number, count: number, operation: (line: LineSpan) => boolean | void): void {
+    // Every span in a LineBuffer is a LineSpan (see the createSpan override),
+    // so widening the callback for the base iterator is safe.
+    this.iterateSpans(start, count, operation as (span: Span) => boolean | void);
   }
 
-  insertLines(start, lines) {
-    return this.insertSpans(start, lines);
+  insertLines(start: number, lines: LineSpan[]): void {
+    this.insertSpans(start, lines);
   }
 
-  removeLines(start, removeCount) {
-    return this.removeSpans(start, removeCount);
+  removeLines(start: number, removeCount: number): void {
+    this.removeSpans(start, removeCount);
   }
 
-  createLine(text) {
+  createLine(text?: string): LineSpan {
     return this.createSpan(text);
   }
 
-  createSpan(text) {
+  createSpan(text?: string): LineSpan {
     return new LineSpan(text);
   }
 
-  replaceRange(location, length, string, lineSpans) {
-    let changeEvent;
-    let end = location + length;
+  replaceRange(location: number, length: number, string: string, lineSpans?: LineSpan[] | null): void {
+    let changeEvent: SpanBufferChangeEvent | undefined;
+    const end = location + length;
     const bufferLength = this.getLength();
 
     if ((location < 0) || (end > bufferLength)) {
@@ -80,42 +72,42 @@ class LineBuffer extends SpanBuffer {
     }
 
     const lines = string.split('\n');
-    if (lineSpans == null) { lineSpans = (Array.from(lines).map((each) => this.createSpan(each))); }
+    if (lineSpans == null) { lineSpans = lines.map((each) => this.createSpan(each)); }
 
-    return this.groupChanges(changeEvent, () => {
+    this.groupChanges(changeEvent, () => {
       const start = this.getSpanInfoAtLocation(location, true);
       if (!start || (location === bufferLength)) {
         assert(length === 0);
-        return this.insertSpans(this.getSpanCount(), lineSpans);
+        this.insertSpans(this.getSpanCount(), lineSpans!);
       } else {
-        end = this.getSpanInfoAtLocation(end, true);
+        const endInfo = this.getSpanInfoAtLocation(end, true)!;
 
         // Simple replace in single span
-        if ((start.span === end.span) && (lineSpans.length === 1)) {
-          end = start.location + length;
-          if (length && (end === start.span.getLength())) {
-            length--; // Correct for trailing \n, never want to replace that range.
+        if ((start.span === endInfo.span) && (lineSpans!.length === 1)) {
+          const replaceEnd = start.location! + length;
+          let replaceLength = length;
+          if (replaceLength && (replaceEnd === start.span.getLength())) {
+            replaceLength--; // Correct for trailing \n, never want to replace that range.
           }
-          return start.span.replaceRange(start.location, length, lineSpans[0].getLineContentSuffix(0));
+          start.span.replaceRange(start.location!, replaceLength, lineSpans![0].getLineContentSuffix(0));
 
         // Special case. If replaced spans are fully selected just remove them,
         // and insert new.
-        } else if ((start.location === 0) && (start.span !== end.span) && (end.location === 0)) {
-          end.span.replaceRange(0, end.location, lineSpans.pop().getLineContentSuffix(0));
-          this.removeSpans(start.spanIndex, end.spanIndex - start.spanIndex);
-          return this.insertLines(start.spanIndex, lineSpans);
+        } else if ((start.location === 0) && (start.span !== endInfo.span) && (endInfo.location === 0)) {
+          endInfo.span.replaceRange(0, endInfo.location!, lineSpans!.pop()!.getLineContentSuffix(0));
+          this.removeSpans(start.spanIndex, endInfo.spanIndex - start.spanIndex);
+          this.insertLines(start.spanIndex, lineSpans!);
 
         // Full case. Insert into the first selected span, deleting trailing
         // selected spans. Then insert new.
         } else {
-          const endSuffix = end.span.getLineContentSuffix(end.location);
-          start.span.replaceRange(start.location, start.span.getLineContent().length - start.location, lineSpans.shift().getLineContentSuffix(0));
-          this.removeSpans(start.spanIndex + 1, end.spanIndex - start.spanIndex);
-          this.insertLines(start.spanIndex + 1, lineSpans);
+          const endSuffix = (endInfo.span as LineSpan).getLineContentSuffix(endInfo.location!);
+          (start.span as LineSpan).replaceRange(start.location!, (start.span as LineSpan).getLineContent().length - start.location!, lineSpans!.shift()!.getLineContentSuffix(0));
+          this.removeSpans(start.spanIndex + 1, endInfo.spanIndex - start.spanIndex);
+          this.insertLines(start.spanIndex + 1, lineSpans!);
           if (endSuffix.length) {
-            let left;
-            const lastSpan = (left = lineSpans.pop()) != null ? left : start.span;
-            return lastSpan.replaceRange(lastSpan.getLineContent().length, 0, endSuffix);
+            const lastSpan = (lineSpans!.pop() ?? start.span) as LineSpan;
+            lastSpan.replaceRange(lastSpan.getLineContent().length, 0, endSuffix);
           }
         }
       }

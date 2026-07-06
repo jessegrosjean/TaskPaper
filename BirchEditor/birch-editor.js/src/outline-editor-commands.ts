@@ -1,10 +1,9 @@
-// @ts-nocheck
-/*
- * decaffeinate suggestions:
- * DS207: Consider shorter variations of null checks
- * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
- */
+import type { Item } from 'birch-outline/src/item';
 import Birch from './birch';
+
+// Command handlers are invoked with the dispatching OutlineEditor as `this`
+// (contextually any via Commands' CommandCallback).
+// TODO(types): narrow `this` once outline-editor.ts converts (C4.5).
 
 Birch.commands.add('outline-editor', {
 
@@ -23,29 +22,29 @@ Birch.commands.add('outline-editor', {
   */
 
   // Text Commands
-  'outline-editor:undo'(e) { return this.undo(); },
-  'outline-editor:redo'(e) { return this.redo(); },
-  'outline-editor:backspace'(e) { return this.backspace(); },
-  'outline-editor:insert-tab'(e) { return this.insertTab(); },
-  'outline-editor:insert-backtab'(e) { return this.insertBacktab(); },
-  'outline-editor:newline'(e) { return this.insertNewline(); },
-  'outline-editor:newline-above'(e) { return this.insertNewlineAbove(); },
-  'outline-editor:newline-below'(e) { return this.insertNewlineBelow(); },
-  'outline-editor:newline-without-indent'(e) { return this.insertNewlineWithoutIndent(); },
-  'outline-editor:move-lines-right'(e) { return this.moveLinesRight(); },
-  'outline-editor:move-lines-left'(e) { return this.moveLinesLeft(); },
-  'outline-editor:move-lines-up'(e) { return this.moveLinesUp(); },
-  'outline-editor:move-lines-down'(e) { return this.moveLinesDown(); },
-  'outline-editor:group-lines'(e) { return this.groupLines(); },
-  'outline-editor:duplicate-lines'(e) { return this.duplicateLines(); },
-  'outline-editor:delete-lines'(e) { return this.deleteLines(); },
+  'outline-editor:undo'(_e) { return this.undo(); },
+  'outline-editor:redo'(_e) { return this.redo(); },
+  'outline-editor:backspace'(_e) { return this.backspace(); },
+  'outline-editor:insert-tab'(_e) { return this.insertTab(); },
+  'outline-editor:insert-backtab'(_e) { return this.insertBacktab(); },
+  'outline-editor:newline'(_e) { return this.insertNewline(); },
+  'outline-editor:newline-above'(_e) { return this.insertNewlineAbove(); },
+  'outline-editor:newline-below'(_e) { return this.insertNewlineBelow(); },
+  'outline-editor:newline-without-indent'(_e) { return this.insertNewlineWithoutIndent(); },
+  'outline-editor:move-lines-right'(_e) { return this.moveLinesRight(); },
+  'outline-editor:move-lines-left'(_e) { return this.moveLinesLeft(); },
+  'outline-editor:move-lines-up'(_e) { return this.moveLinesUp(); },
+  'outline-editor:move-lines-down'(_e) { return this.moveLinesDown(); },
+  'outline-editor:group-lines'(_e) { return this.groupLines(); },
+  'outline-editor:duplicate-lines'(_e) { return this.duplicateLines(); },
+  'outline-editor:delete-lines'(_e) { return this.deleteLines(); },
 
   // Outline Commands
 
-  'outline-editor:move-branches-left'(e) { return this.moveBranchesLeft(); },
-  'outline-editor:move-branches-right'(e) { return this.moveBranchesRight(); },
-  'outline-editor:move-branches-up'(e) { return this.moveBranchesUp(); },
-  'outline-editor:move-branches-down'(e) { return this.moveBranchesDown(); },
+  'outline-editor:move-branches-left'(_e) { return this.moveBranchesLeft(); },
+  'outline-editor:move-branches-right'(_e) { return this.moveBranchesRight(); },
+  'outline-editor:move-branches-up'(_e) { return this.moveBranchesUp(); },
+  'outline-editor:move-branches-down'(_e) { return this.moveBranchesDown(); },
   /*
   'outline-editor:delete-branches': (e) -> @deleteBranches(e?.items)
   'outline-editor:promote-child-branches': (e) -> @promoteChildBranches()
@@ -56,8 +55,8 @@ Birch.commands.add('outline-editor', {
 
   // Text Insert Commands
 
-  'outline-editor:insert-date'(e, completedCallback) { return this.insertDate(completedCallback); },
-  'outline-editor:tag-with'(e, completedCallback) { return this.toggleUserSelectedAttribute(null, true, completedCallback); },
+  'outline-editor:insert-date'(_e, completedCallback) { return this.insertDate(completedCallback); },
+  'outline-editor:tag-with'(_e, completedCallback) { return this.toggleUserSelectedAttribute(null, true, completedCallback); },
 
   // Text Formatting Commands
 
@@ -82,25 +81,25 @@ Birch.commands.add('outline-editor', {
   'outline-editor:clear-formatting': (e) -> @clearFormatting()
   */
 
-  'outline-editor:upper-case'(e) { return this.upperCase(); },
-  'outline-editor:lower-case'(e) { return this.lowerCase(); },
+  'outline-editor:upper-case'(_e) { return this.upperCase(); },
+  'outline-editor:lower-case'(_e) { return this.lowerCase(); },
 
-  'outline-editor:fold'(e) { return this.fold(e != null ? e.item : undefined, undefined, e != null ? e.allowFoldAncestor : undefined); },
-  'outline-editor:fold-completely'(e) { return this.fold(e != null ? e.item : undefined, true); },
-  'outline-editor:expand'(e) { return this.expand(); },
-  'outline-editor:expand-completely'(e) { return this.expand(null, true); },
-  'outline-editor:expand-all'(e) { return this.setExpanded(this.hoistedItem.descendants); },
-  'outline-editor:collapse'(e) { return this.collapse(); },
-  'outline-editor:collapse-completely'(e) { return this.collapse(null, true); },
-  'outline-editor:collapse-all'(e) { return this.setCollapsed(this.hoistedItem.descendants); },
-  'outline-editor:increase-expansion-level'(e) { return this.increaseExpansionLevel(); },
-  'outline-editor:decrease-expansion-level'(e) { return this.decreaseExpansionLevel(); },
-  'outline-editor:home'(e) { return this.hoistedItem = null; },
-  'outline-editor:hoist'(e) { return this.hoist(); },
-  'outline-editor:unhoist'(e) { return this.unhoist(); },
-  'outline-editor:focus-in'(e) { return this.focusIn(e != null ? e.item : undefined); },
-  'outline-editor:focus-out'(e) { return this.focusOut(); },
-  'outline-editor:refresh-search'(e) { return this.refreshFilter(); },
+  'outline-editor:fold'(e) { const detail = e as { item?: Item; allowFoldAncestor?: boolean } | null | undefined; return this.fold(detail != null ? detail.item : undefined, undefined, detail != null ? detail.allowFoldAncestor : undefined); },
+  'outline-editor:fold-completely'(e) { const detail = e as { item?: Item } | null | undefined; return this.fold(detail != null ? detail.item : undefined, true); },
+  'outline-editor:expand'(_e) { return this.expand(); },
+  'outline-editor:expand-completely'(_e) { return this.expand(null, true); },
+  'outline-editor:expand-all'(_e) { return this.setExpanded(this.hoistedItem.descendants); },
+  'outline-editor:collapse'(_e) { return this.collapse(); },
+  'outline-editor:collapse-completely'(_e) { return this.collapse(null, true); },
+  'outline-editor:collapse-all'(_e) { return this.setCollapsed(this.hoistedItem.descendants); },
+  'outline-editor:increase-expansion-level'(_e) { return this.increaseExpansionLevel(); },
+  'outline-editor:decrease-expansion-level'(_e) { return this.decreaseExpansionLevel(); },
+  'outline-editor:home'(_e) { return this.hoistedItem = null; },
+  'outline-editor:hoist'(_e) { return this.hoist(); },
+  'outline-editor:unhoist'(_e) { return this.unhoist(); },
+  'outline-editor:focus-in'(e) { const detail = e as { item?: Item } | null | undefined; return this.focusIn(detail != null ? detail.item : undefined); },
+  'outline-editor:focus-out'(_e) { return this.focusOut(); },
+  'outline-editor:refresh-search'(_e) { return this.refreshFilter(); },
   /*
   'outline-editor:reveal-item': (e) -> @revealItem()
   'outline-editor:open-link': (e) -> @openLink()
@@ -111,12 +110,12 @@ Birch.commands.add('outline-editor', {
   'outline-editor:open-link-with-file-manager': (e) -> @openLinkWithFileManager()
   */
 
-  'outline-editor:select-word'(e) { return this.selectWord(); },
-  'outline-editor:select-sentence'(e) { return this.selectSentence(); },
-  'outline-editor:select-item'(e) { return this.selectItem(); },
-  'outline-editor:select-branch'(e) { return this.selectBranch(); },
-  'outline-editor:select-all'(e) { return this.selectAll(); },
-  'outline-editor:expand-selection'(e) { return this.expandSelection(); },
-  'outline-editor:contract-selection'(e) { return this.contractSelection(); }
+  'outline-editor:select-word'(_e) { return this.selectWord(); },
+  'outline-editor:select-sentence'(_e) { return this.selectSentence(); },
+  'outline-editor:select-item'(_e) { return this.selectItem(); },
+  'outline-editor:select-branch'(_e) { return this.selectBranch(); },
+  'outline-editor:select-all'(_e) { return this.selectAll(); },
+  'outline-editor:expand-selection'(_e) { return this.expandSelection(); },
+  'outline-editor:contract-selection'(_e) { return this.contractSelection(); }
 }
 );
