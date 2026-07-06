@@ -87,7 +87,7 @@ var birchoutline = (() => {
         return Constructor;
       }
       module.exports = /* @__PURE__ */ (function() {
-        _createClass(Disposable2, null, [{
+        _createClass(Disposable5, null, [{
           key: "isDisposable",
           // Public: Ensure that `object` correctly implements the `Disposable`
           // contract.
@@ -106,12 +106,12 @@ var birchoutline = (() => {
           // * `disposalAction` A {Function} to call when {::dispose} is called for the
           //   first time.
         }]);
-        function Disposable2(disposalAction) {
-          _classCallCheck(this, Disposable2);
+        function Disposable5(disposalAction) {
+          _classCallCheck(this, Disposable5);
           this.disposed = false;
           this.disposalAction = disposalAction;
         }
-        _createClass(Disposable2, [{
+        _createClass(Disposable5, [{
           key: "dispose",
           value: function dispose() {
             if (!this.disposed) {
@@ -123,7 +123,7 @@ var birchoutline = (() => {
             }
           }
         }]);
-        return Disposable2;
+        return Disposable5;
       })();
     }
   });
@@ -152,10 +152,10 @@ var birchoutline = (() => {
         if (staticProps) _defineProperties(Constructor, staticProps);
         return Constructor;
       }
-      var Disposable2;
+      var Disposable5;
       module.exports = /* @__PURE__ */ (function() {
-        function CompositeDisposable4() {
-          _classCallCheck(this, CompositeDisposable4);
+        function CompositeDisposable3() {
+          _classCallCheck(this, CompositeDisposable3);
           this.disposed = false;
           this.disposables = /* @__PURE__ */ new Set();
           var _iteratorNormalCompletion = true;
@@ -181,7 +181,7 @@ var birchoutline = (() => {
             }
           }
         }
-        _createClass(CompositeDisposable4, [{
+        _createClass(CompositeDisposable3, [{
           key: "dispose",
           value: function dispose() {
             if (!this.disposed) {
@@ -257,13 +257,13 @@ var birchoutline = (() => {
             }
           }
         }]);
-        return CompositeDisposable4;
+        return CompositeDisposable3;
       })();
       function assertDisposable(disposable) {
-        if (Disposable2 == null) {
-          Disposable2 = require_disposable();
+        if (Disposable5 == null) {
+          Disposable5 = require_disposable();
         }
-        if (!Disposable2.isDisposable(disposable)) {
+        if (!Disposable5.isDisposable(disposable)) {
           throw new TypeError("Arguments to CompositeDisposable.add must have a .dispose() method");
         }
       }
@@ -294,8 +294,8 @@ var birchoutline = (() => {
         if (staticProps) _defineProperties(Constructor, staticProps);
         return Constructor;
       }
-      var Disposable2 = require_disposable();
-      var CompositeDisposable3 = require_composite_disposable();
+      var Disposable5 = require_disposable();
+      var CompositeDisposable2 = require_composite_disposable();
       var Emitter5 = /* @__PURE__ */ (function() {
         _createClass(Emitter6, null, [{
           key: "onEventHandlerException",
@@ -305,7 +305,7 @@ var birchoutline = (() => {
               this.dispatch = this.exceptionHandlingDispatch;
             }
             this.exceptionHandlers.push(exceptionHandler);
-            return new Disposable2(function() {
+            return new Disposable5(function() {
               _this.exceptionHandlers.splice(_this.exceptionHandlers.indexOf(exceptionHandler), 1);
               if (_this.exceptionHandlers.length === 0) {
                 return _this.dispatch = _this.simpleDispatch;
@@ -348,7 +348,7 @@ var birchoutline = (() => {
             if (this.subscriptions != null) {
               this.subscriptions.dispose();
             }
-            this.subscriptions = new CompositeDisposable3();
+            this.subscriptions = new CompositeDisposable2();
             this.handlersByEventName = {};
           }
           // Public: Unsubscribe all handlers.
@@ -394,7 +394,7 @@ var birchoutline = (() => {
             } else {
               this.handlersByEventName[eventName] = [handler];
             }
-            var cleanup = new Disposable2(function() {
+            var cleanup = new Disposable5(function() {
               _this2.subscriptions.remove(cleanup);
               return _this2.off(eventName, handler);
             });
@@ -576,11 +576,13 @@ var birchoutline = (() => {
     if (!a && b || a && !b) {
       return false;
     }
+    a = a;
+    b = b;
     if (a.length !== b.length) {
       return false;
     }
     for (let index = 0; index < a.length; index++) {
-      var value = a[index];
+      const value = a[index];
       if (b[index] !== value) {
         return false;
       }
@@ -588,22 +590,23 @@ var birchoutline = (() => {
     return true;
   }
   function shallowObjectEqual(a, b) {
-    let key;
     if (!a && !b) {
       return true;
     }
     if (!a && b || a && !b) {
       return false;
     }
+    a = a;
+    b = b;
     let numKeysA = 0;
     let numKeysB = 0;
-    for (key of Array.from(Object.keys(b))) {
+    for (const key of Object.keys(b)) {
       numKeysB++;
       if (!a[key] !== b[key]) {
         return false;
       }
     }
-    for (key of Array.from(a)) {
+    for (const _key of Array.from(a)) {
       numKeysA++;
     }
     return numKeysA === numKeysB;
@@ -627,7 +630,7 @@ var birchoutline = (() => {
           this.indexParent = null;
           let length = 0;
           let height = 0;
-          for (var each2 of Array.from(this.children)) {
+          for (const each2 of this.children) {
             each2.indexParent = this;
             length += each2.getLength();
             height += each2.getHeight();
@@ -637,7 +640,7 @@ var birchoutline = (() => {
         }
         clone() {
           const children = [];
-          for (var each2 of Array.from(this.children)) {
+          for (const each2 of this.children) {
             children.push(each2.clone());
           }
           return new this.constructor(children);
@@ -650,7 +653,7 @@ var birchoutline = (() => {
         }
         getString() {
           const strings = [];
-          for (var each2 of Array.from(this.children)) {
+          for (const each2 of this.children) {
             strings.push(each2.getString());
           }
           return strings.join("");
@@ -658,7 +661,7 @@ var birchoutline = (() => {
         getLocation(child) {
           let length = (this.indexParent != null ? this.indexParent.getLocation(this) : void 0) || 0;
           if (child) {
-            for (var each2 of Array.from(this.children)) {
+            for (const each2 of this.children) {
               if (each2 === child) {
                 break;
               }
@@ -677,8 +680,8 @@ var birchoutline = (() => {
           if (spanYOffset == null) {
             spanYOffset = 0;
           }
-          for (var each2 of Array.from(this.children)) {
-            var childLength = each2.getLength();
+          for (const each2 of this.children) {
+            const childLength = each2.getLength();
             if (location > childLength) {
               location -= childLength;
               spanIndex++;
@@ -694,6 +697,7 @@ var birchoutline = (() => {
               };
             }
           }
+          return void 0;
         }
         /*
         Section: Y-Offset
@@ -704,7 +708,7 @@ var birchoutline = (() => {
         getYOffset(child) {
           let yOffset = (this.indexParent != null ? this.indexParent.getYOffset(this) : void 0) || 0;
           if (child) {
-            for (var each2 of Array.from(this.children)) {
+            for (const each2 of this.children) {
               if (each2 === child) {
                 break;
               }
@@ -725,8 +729,8 @@ var birchoutline = (() => {
           }
           const overshoot = Math.max(0, yOffset - this.height);
           yOffset = Math.min(yOffset, this.height);
-          for (var each2 of Array.from(this.children)) {
-            var childHeight = each2.getHeight();
+          for (const each2 of this.children) {
+            const childHeight = each2.getHeight();
             if (yOffset > childHeight) {
               yOffset -= childHeight;
               spanIndex++;
@@ -742,6 +746,7 @@ var birchoutline = (() => {
               };
             }
           }
+          return void 0;
         }
         /*
         Section: Spans
@@ -765,9 +770,10 @@ var birchoutline = (() => {
               return false;
             }
           }
+          return void 0;
         }
         insertSpans(index, spans) {
-          for (var each2 of Array.from(spans)) {
+          for (const each2 of spans) {
             each2.indexParent = this;
             this.length += each2.getLength();
             this.height += each2.getHeight();
@@ -777,7 +783,7 @@ var birchoutline = (() => {
         removeSpans(start, removeCount) {
           const end = start + removeCount;
           for (let i = start, end1 = end, asc = start <= end1; asc ? i < end1 : i > end1; asc ? i++ : i--) {
-            var each2 = this.children[i];
+            const each2 = this.children[i];
             each2.indexParent = null;
             this.length -= each2.getLength();
             this.height -= each2.getHeight();
@@ -788,7 +794,7 @@ var birchoutline = (() => {
         Section: Util
         */
         collapse(spans) {
-          return Array.from(this.children).map((each2) => spans.push(each2));
+          return this.children.map((each2) => spans.push(each2));
         }
       };
     }
@@ -808,7 +814,7 @@ var birchoutline = (() => {
           let spanCount = 0;
           let length = 0;
           let height = 0;
-          for (var each2 of Array.from(this.children)) {
+          for (const each2 of this.children) {
             each2.indexParent = this;
             spanCount += each2.getSpanCount();
             length += each2.getLength();
@@ -820,7 +826,7 @@ var birchoutline = (() => {
         }
         clone() {
           const children = [];
-          for (var each2 of Array.from(this.children)) {
+          for (const each2 of this.children) {
             children.push(each2.clone());
           }
           return new this.constructor(children);
@@ -833,7 +839,7 @@ var birchoutline = (() => {
         }
         getString() {
           const strings = [];
-          for (var each2 of Array.from(this.children)) {
+          for (const each2 of this.children) {
             strings.push(each2.getString());
           }
           return strings.join("");
@@ -841,7 +847,7 @@ var birchoutline = (() => {
         getLocation(child) {
           let length = (this.indexParent != null ? this.indexParent.getLocation(this) : void 0) || 0;
           if (child) {
-            for (var each2 of Array.from(this.children)) {
+            for (const each2 of this.children) {
               if (each2 === child) {
                 break;
               }
@@ -860,8 +866,8 @@ var birchoutline = (() => {
           if (spanYOffset == null) {
             spanYOffset = 0;
           }
-          for (var each2 of Array.from(this.children)) {
-            var childLength = each2.getLength();
+          for (const each2 of this.children) {
+            const childLength = each2.getLength();
             if (location > childLength) {
               location -= childLength;
               spanIndex += each2.getSpanCount();
@@ -871,6 +877,7 @@ var birchoutline = (() => {
               return each2.getSpanInfoAtLocation(location, spanIndex, spanLocation, spanYOffset);
             }
           }
+          return void 0;
         }
         /*
         Section: Y-Offset
@@ -881,7 +888,7 @@ var birchoutline = (() => {
         getYOffset(child) {
           let yOffset = (this.indexParent != null ? this.indexParent.getYOffset(this) : void 0) || 0;
           if (child) {
-            for (var each2 of Array.from(this.children)) {
+            for (const each2 of this.children) {
               if (each2 === child) {
                 break;
               }
@@ -902,8 +909,8 @@ var birchoutline = (() => {
           }
           const overshoot = Math.max(0, yOffset - this.height);
           yOffset = Math.min(yOffset, this.height);
-          for (var each2 of Array.from(this.children)) {
-            var childHeight = each2.getHeight();
+          for (const each2 of this.children) {
+            const childHeight = each2.getHeight();
             if (yOffset > childHeight) {
               yOffset -= childHeight;
               spanIndex += each2.getSpanCount();
@@ -913,6 +920,7 @@ var birchoutline = (() => {
               return each2.getSpanInfoAtYOffset(yOffset + overshoot, spanIndex, spanLocation, spanYOffset);
             }
           }
+          return void 0;
         }
         /*
         Section: Spans
@@ -921,19 +929,20 @@ var birchoutline = (() => {
           return this.spanCount;
         }
         getSpan(index) {
-          for (var each2 of Array.from(this.children)) {
-            var childSpanCount = each2.getSpanCount();
+          for (const each2 of this.children) {
+            const childSpanCount = each2.getSpanCount();
             if (index >= childSpanCount) {
               index -= childSpanCount;
             } else {
               return each2.getSpan(index);
             }
           }
+          return void 0;
         }
         getSpanIndex(child) {
           let index = (this.indexParent != null ? this.indexParent.getSpanIndex(this) : void 0) || 0;
           if (child) {
-            for (var each2 of Array.from(this.children)) {
+            for (const each2 of this.children) {
               if (each2 === child) {
                 break;
               }
@@ -950,14 +959,16 @@ var birchoutline = (() => {
             count = this.getSpanCount() - start;
           }
           const spans = [];
-          this.iterateSpans(start, count, (span) => spans.push(span));
+          this.iterateSpans(start, count, (span) => {
+            spans.push(span);
+          });
           return spans;
         }
         iterateSpans(spanIndex, count, operation) {
-          for (var child of Array.from(this.children)) {
-            var childSpanCount = child.getSpanCount();
+          for (const child of this.children) {
+            const childSpanCount = child.getSpanCount();
             if (spanIndex < childSpanCount) {
-              var used = Math.min(count, childSpanCount - spanIndex);
+              const used = Math.min(count, childSpanCount - spanIndex);
               if (child.iterateSpans(spanIndex, used, operation) === false) {
                 return false;
               }
@@ -969,48 +980,45 @@ var birchoutline = (() => {
               spanIndex -= childSpanCount;
             }
           }
+          return void 0;
         }
         insertSpans(spanIndex, spans) {
           this.spanCount += spans.length;
-          for (var each2 of Array.from(spans)) {
+          for (const each2 of spans) {
             this.length += each2.getLength();
             this.height += each2.getHeight();
           }
-          return (() => {
-            const result2 = [];
-            for (let i = 0; i < this.children.length; i++) {
-              var child = this.children[i];
-              var childSpanCount = child.getSpanCount();
-              if (spanIndex <= childSpanCount) {
-                child.insertSpans(spanIndex, spans);
-                if (child instanceof SpanLeaf && child.children.length > 50) {
-                  while (child.children.length > 50) {
-                    var spilled = child.children.splice(child.children.length - 25, 25);
-                    var newleaf = new SpanLeaf(spilled);
-                    child.length -= newleaf.length;
-                    child.height -= newleaf.height;
-                    this.children.splice(i + 1, 0, newleaf);
-                    newleaf.indexParent = this;
-                  }
-                  this.maybeSpill();
+          for (let i = 0; i < this.children.length; i++) {
+            const child = this.children[i];
+            const childSpanCount = child.getSpanCount();
+            if (spanIndex <= childSpanCount) {
+              child.insertSpans(spanIndex, spans);
+              if (child instanceof SpanLeaf && child.children.length > 50) {
+                while (child.children.length > 50) {
+                  const spilled = child.children.splice(child.children.length - 25, 25);
+                  const newleaf = new SpanLeaf(spilled);
+                  child.length -= newleaf.length;
+                  child.height -= newleaf.height;
+                  this.children.splice(i + 1, 0, newleaf);
+                  newleaf.indexParent = this;
                 }
-                break;
+                this.maybeSpill();
               }
-              result2.push(spanIndex -= childSpanCount);
+              break;
             }
-            return result2;
-          })();
+            spanIndex -= childSpanCount;
+          }
         }
         removeSpans(spanIndex, removeCount) {
           let child;
           this.spanCount -= removeCount;
           let i = 0;
           while (child = this.children[i]) {
-            var childSpanCount = child.getSpanCount();
+            const childSpanCount = child.getSpanCount();
             if (spanIndex < childSpanCount) {
-              var childDeleteCount = Math.min(removeCount, childSpanCount - spanIndex);
-              var childOldLength = child.getLength();
-              var childOldHeight = child.getHeight();
+              const childDeleteCount = Math.min(removeCount, childSpanCount - spanIndex);
+              const childOldLength = child.getLength();
+              const childOldHeight = child.getHeight();
               child.removeSpans(spanIndex, childDeleteCount);
               this.length -= childOldLength - child.getLength();
               this.height -= childOldHeight - child.getHeight();
@@ -1027,7 +1035,7 @@ var birchoutline = (() => {
             }
             i++;
           }
-          return this.maybeCollapse(removeCount);
+          this.maybeCollapse(removeCount);
         }
         mergeSpans(spanIndex, count) {
           const prev = null;
@@ -1037,22 +1045,18 @@ var birchoutline = (() => {
           this.iterateSpans(spanIndex, count, function(each2) {
             if (prev != null ? prev.mergeWithSpan(each2) : void 0) {
               if (!removeRange) {
-                removeRange = { spanIndex: removeStart({ count: 0 }) };
+                removeRange = { spanIndex: removeStart, count: 0 };
                 removeRanges.push(removeRange);
               }
-              return removeRange.count++;
+              removeRange.count++;
             } else {
               removeRange = null;
-              return removeStart++;
+              removeStart++;
             }
           });
-          return (() => {
-            const result2 = [];
-            for (var each2 of Array.from(removeRanges)) {
-              result2.push(this.removeSpans(each2.spanIndex, each2.count));
-            }
-            return result2;
-          })();
+          for (const each2 of removeRanges) {
+            this.removeSpans(each2.spanIndex, each2.count);
+          }
         }
         /*
         Section: Tree Balance
@@ -1063,23 +1067,24 @@ var birchoutline = (() => {
           }
           let current = this;
           while (current.children.length > 10) {
-            var spilled = current.children.splice(current.children.length - 5, 5);
-            var sibling = new _SpanBranch(spilled);
+            const spilled = current.children.splice(current.children.length - 5, 5);
+            const sibling = new _SpanBranch(spilled);
             if (current.indexParent) {
               current.spanCount -= sibling.spanCount;
               current.length -= sibling.length;
               current.height -= sibling.height;
-              var index = current.indexParent.children.indexOf(current);
-              current.indexParent.children.splice(index + 1, 0, sibling);
+              const parent = current.indexParent;
+              const index = parent.children.indexOf(current);
+              parent.children.splice(index + 1, 0, sibling);
             } else {
-              var copy = new _SpanBranch(current.children);
+              const copy = new _SpanBranch(current.children);
               copy.indexParent = current;
               current.children = [copy, sibling];
               current = copy;
             }
             sibling.indexParent = current.indexParent;
           }
-          return current.indexParent.maybeSpill();
+          current.indexParent.maybeSpill();
         }
         maybeCollapse(removeCount) {
           if (this.spanCount - removeCount > 25) {
@@ -1089,11 +1094,13 @@ var birchoutline = (() => {
             const spans = [];
             this.collapse(spans);
             this.children = [new SpanLeaf(spans)];
-            return this.children[0].indexParent = this;
+            this.children[0].indexParent = this;
           }
         }
         collapse(spans) {
-          return Array.from(this.children).map((each2) => each2.collapse(spans));
+          for (const each2 of this.children) {
+            each2.collapse(spans);
+          }
         }
       };
     }
@@ -1125,7 +1132,7 @@ var birchoutline = (() => {
           this.deleteRange(location, this.getLength() - location);
           return clone2;
         }
-        mergeWithSpan(span) {
+        mergeWithSpan(_span) {
           return false;
         }
         /*
@@ -1147,7 +1154,7 @@ var birchoutline = (() => {
           if (string == null) {
             string = "";
           }
-          return replaceRange(0, this.getLength(), string);
+          return this.replaceRange(0, this.getLength(), string);
         }
         deleteRange(location, length) {
           return this.replaceRange(location, length, "");
@@ -1232,9 +1239,6 @@ var birchoutline = (() => {
   });
 
   // src/span-buffer/index.ts
-  function __guard__(value, transform) {
-    return typeof value !== "undefined" && value !== null ? transform(value) : void 0;
-  }
   var import_event_kit, SpanBuffer;
   var init_span_buffer = __esm({
     "src/span-buffer/index.ts"() {
@@ -1246,16 +1250,6 @@ var birchoutline = (() => {
       init_util();
       init_span();
       SpanBuffer = class extends SpanBranch {
-        static initClass() {
-          this.prototype.isChanging = null;
-          Object.defineProperty(
-            this.prototype,
-            "isChanging",
-            { get() {
-              return this.changing !== 0;
-            } }
-          );
-        }
         constructor(children) {
           if (children == null) {
             children = [new SpanLeaf([])];
@@ -1273,15 +1267,15 @@ var birchoutline = (() => {
         destroy() {
           if (!this.destroyed) {
             this.destroyed = true;
-            return this.emitter != null ? this.emitter.emit("did-destroy") : void 0;
+            this.emitter?.emit("did-destroy");
           }
         }
         /*
         Section: Events
         */
         _getEmitter() {
-          let emitter;
-          if (!(emitter = this.emitter)) {
+          let emitter = this.emitter;
+          if (!emitter) {
             this.emitter = emitter = new import_event_kit.Emitter();
           }
           return emitter;
@@ -1301,23 +1295,27 @@ var birchoutline = (() => {
         onDidDestroy(callback) {
           return this._getEmitter().on("did-destroy", callback);
         }
+        /*
+        Section: Changing
+        */
+        get isChanging() {
+          return this.changing !== 0;
+        }
         groupChanges(changeEvent, callback) {
           this.beginChanges(changeEvent);
           callback();
-          return this.endChanges();
+          this.endChanges();
         }
         beginChanges(changeEvent) {
           this.changing++;
           if (this.changing === 1) {
-            if (this.emitter != null) {
-              this.emitter.emit("did-begin-changes");
-            }
+            this.emitter?.emit("did-begin-changes");
           }
           if (changeEvent) {
             assert(!this.scheduledChangeEvent, "Can not have two scheduled change events");
             this.emitter.emit("will-change", changeEvent);
             this.scheduledChangeEvent = changeEvent;
-            return this.scheduledChangeEventFire = this.changing;
+            this.scheduledChangeEventFire = this.changing;
           }
         }
         endChanges() {
@@ -1328,7 +1326,7 @@ var birchoutline = (() => {
           }
           this.changing--;
           if (this.changing === 0) {
-            return this.emitter != null ? this.emitter.emit("did-end-changes") : void 0;
+            this.emitter?.emit("did-end-changes");
           }
         }
         /*
@@ -1341,13 +1339,13 @@ var birchoutline = (() => {
           if (!length) {
             return;
           }
-          return this.replaceRange(location, length, "");
+          this.replaceRange(location, length, "");
         }
         insertString(location, string) {
           if (!string) {
             return;
           }
-          return this.replaceRange(location, 0, string);
+          this.replaceRange(location, 0, string);
         }
         replaceRange(location, length, string) {
           let changeEvent;
@@ -1385,7 +1383,7 @@ var birchoutline = (() => {
               }
             }
           }
-          return this.endChanges();
+          this.endChanges();
         }
         getSpansInRange(location, length, chooseRight) {
           if (chooseRight == null) {
@@ -1421,6 +1419,9 @@ var birchoutline = (() => {
             throw new Error(`Invalide character index: ${characterIndex}`);
           }
         }
+        // The root override repurposes the base method's second parameter as
+        // chooseRight (the base's spanIndex accumulator is only used in internal
+        // recursion via super). The wider type keeps the override assignable.
         getSpanInfoAtLocation(location, chooseRight) {
           let spanInfo;
           if (chooseRight == null) {
@@ -1441,8 +1442,6 @@ var birchoutline = (() => {
                   spanLocation: location - lastSpan.getLength(),
                   spanYOffset: lastSpan.getYOffset()
                 };
-              } else {
-                null;
               }
             } else {
               spanInfo = super.getSpanInfoAtLocation(location + 1);
@@ -1454,9 +1453,9 @@ var birchoutline = (() => {
           return spanInfo;
         }
         sliceSpanAtLocation(location) {
-          let startSplit;
           const start = this.getSpanInfoAtLocation(location);
-          if (startSplit = start.span.split(start.location)) {
+          const startSplit = start.span.split(start.location);
+          if (startSplit) {
             this.insertSpans(start.spanIndex + 1, [startSplit]);
           }
           return start;
@@ -1475,12 +1474,12 @@ var birchoutline = (() => {
         }
         replaceSpansFromLocation(location, spans) {
           let totalLength = 0;
-          for (var each2 of Array.from(spans)) {
+          for (const each2 of spans) {
             totalLength += each2.getLength();
           }
           const slice2 = this.sliceSpansToRange(location, totalLength);
           this.removeSpans(slice2.spanIndex, slice2.count);
-          return this.insertSpans(slice2.spanIndex, spans);
+          this.insertSpans(slice2.spanIndex, spans);
         }
         /*
         Section: Y-Offset
@@ -1524,10 +1523,9 @@ var birchoutline = (() => {
             if (this.scheduledChangeEvent) {
               this.scheduledChangeEvent.insertedSpans.concat(spans);
             } else {
-              let left;
-              const insertedString = Array.from(spans).map((each2) => each2.getString()).join("");
+              const insertedString = spans.map((each2) => each2.getString()).join("");
               changeEvent = {
-                location: (left = __guard__(this.getSpan(spanIndex), (x) => x.getLocation())) != null ? left : this.getLength(),
+                location: this.getSpan(spanIndex)?.getLocation() ?? this.getLength(),
                 replacedLength: 0,
                 insertedString,
                 insertedSpans: spans.slice(0),
@@ -1537,7 +1535,7 @@ var birchoutline = (() => {
           }
           this.beginChanges(changeEvent);
           super.insertSpans(spanIndex, spans);
-          return this.endChanges();
+          this.endChanges();
         }
         removeSpans(spanIndex, removeCount) {
           let changeEvent;
@@ -1555,7 +1553,7 @@ var birchoutline = (() => {
               const removedSpans = [];
               this.iterateSpans(spanIndex, removeCount, function(span) {
                 replacedLength += span.getLength();
-                return removedSpans.push(span);
+                removedSpans.push(span);
               });
               changeEvent = {
                 location: this.getSpan(spanIndex).getLocation(),
@@ -1568,18 +1566,19 @@ var birchoutline = (() => {
           }
           this.beginChanges(changeEvent);
           super.removeSpans(spanIndex, removeCount);
-          return this.endChanges();
+          this.endChanges();
         }
         /*
         Section: Debug
         */
         toString() {
           const spanStrings = [];
-          this.iterateSpans(0, this.getSpanCount(), (span) => spanStrings.push(span.toString()));
+          this.iterateSpans(0, this.getSpanCount(), (span) => {
+            spanStrings.push(span.toString());
+          });
           return `${spanStrings.join("")}`;
         }
       };
-      SpanBuffer.initClass();
     }
   });
 
@@ -1592,14 +1591,11 @@ var birchoutline = (() => {
       init_util();
       init_span();
       RunSpan = class extends Span {
-        static initClass() {
-          this.attributes = null;
-        }
         constructor(text, attributes) {
           if (attributes == null) {
             attributes = {};
           }
-          super(text);
+          super(text ?? void 0);
           this.attributes = attributes;
         }
         clone() {
@@ -1618,22 +1614,14 @@ var birchoutline = (() => {
           }
           return this.attributes = Object.assign({}, attributes);
         }
-        //validateAttributes(@attributes)
         addAttribute(attribute, value) {
           return this.attributes[attribute] = value;
         }
-        //validateAttributes(@attributes)
         addAttributes(attributes) {
-          return (() => {
-            const result2 = [];
-            for (var k in attributes) {
-              var v = attributes[k];
-              result2.push(this.attributes[k] = v);
-            }
-            return result2;
-          })();
+          for (const k in attributes) {
+            this.attributes[k] = attributes[k];
+          }
         }
-        //validateAttributes(@attributes)
         removeAttribute(attribute) {
           return delete this.attributes[attribute];
         }
@@ -1646,26 +1634,12 @@ var birchoutline = (() => {
           }
         }
         toString() {
-          let name;
-          const sortedNames = (() => {
-            const result2 = [];
-            for (name in this.attributes) {
-              result2.push(name);
-            }
-            return result2;
-          })();
+          const sortedNames = Object.keys(this.attributes);
           sortedNames.sort();
-          const nameValues = (() => {
-            const result1 = [];
-            for (name of Array.from(sortedNames)) {
-              result1.push(`${name}:${JSON.stringify(this.attributes[name])}`);
-            }
-            return result1;
-          })();
+          const nameValues = sortedNames.map((name) => `${name}:${JSON.stringify(this.attributes[name])}`);
           return super.toString(nameValues.join("/"));
         }
       };
-      RunSpan.initClass();
     }
   });
 
@@ -1698,10 +1672,10 @@ var birchoutline = (() => {
           return this.iterateSpans(start, count, operation);
         }
         insertRuns(start, lines) {
-          return this.insertSpans(start, lines);
+          this.insertSpans(start, lines);
         }
         removeRuns(start, removeCount) {
-          return this.removeSpans(start, removeCount);
+          this.removeSpans(start, removeCount);
         }
         sliceRunsToRange(location, length) {
           return this.sliceSpansToRange(location, length);
@@ -1717,25 +1691,27 @@ var birchoutline = (() => {
         */
         getAttributesAtIndex(characterIndex, effectiveRange, longestEffectiveRange) {
           const start = this.getSpanInfoAtCharacterIndex(characterIndex);
-          const result2 = start.span.attributes;
+          const startRun = start.span;
+          const result2 = startRun.attributes;
           if (effectiveRange) {
             effectiveRange.location = start.spanLocation;
             effectiveRange.length = start.span.getLength();
           }
           if (longestEffectiveRange) {
-            this._longestEffectiveRange(start.spanIndex, start.span, longestEffectiveRange, (run) => shallowObjectEqual(run.attributes, result2));
+            this._longestEffectiveRange(start.spanIndex, startRun, longestEffectiveRange, (run) => shallowObjectEqual(run.attributes, result2));
           }
           return result2;
         }
         getAttributeAtIndex(attribute, characterIndex, effectiveRange, longestEffectiveRange) {
           const start = this.getSpanInfoAtCharacterIndex(characterIndex);
-          const result2 = start.span.attributes[attribute];
+          const startRun = start.span;
+          const result2 = startRun.attributes[attribute];
           if (effectiveRange) {
             effectiveRange.location = start.spanLocation;
             effectiveRange.length = start.span.getLength();
           }
           if (longestEffectiveRange) {
-            this._longestEffectiveRange(start.spanIndex, start.span, longestEffectiveRange, (run) => run.attributes[attribute] === result2);
+            this._longestEffectiveRange(start.spanIndex, startRun, longestEffectiveRange, (run) => run.attributes[attribute] === result2);
           }
           return result2;
         }
@@ -1775,21 +1751,29 @@ var birchoutline = (() => {
           return this.iterateSpans(slice2.spanIndex, slice2.count, operation);
         }
         setAttributesInRange(attributes, location, length) {
-          return this.sliceAndIterateRunsByRange(location, length, (run) => run.setAttributes(attributes));
+          return this.sliceAndIterateRunsByRange(location, length, (run) => {
+            run.setAttributes(attributes);
+          });
         }
         addAttributeInRange(attribute, value, location, length) {
-          return this.sliceAndIterateRunsByRange(location, length, (run) => run.addAttribute(attribute, value));
+          return this.sliceAndIterateRunsByRange(location, length, (run) => {
+            run.addAttribute(attribute, value);
+          });
         }
         addAttributesInRange(attributes, location, length) {
-          return this.sliceAndIterateRunsByRange(location, length, (run) => run.addAttributes(attributes));
+          return this.sliceAndIterateRunsByRange(location, length, (run) => {
+            run.addAttributes(attributes);
+          });
         }
         removeAttributeInRange(attribute, location, length) {
-          return this.sliceAndIterateRunsByRange(location, length, (run) => run.removeAttribute(attribute));
+          return this.sliceAndIterateRunsByRange(location, length, (run) => {
+            run.removeAttribute(attribute);
+          });
         }
         /*
         Changing characters and attributes
         */
-        insertRunBuffer(runIndex, index) {
+        insertRunBuffer(_runIndex, _index) {
         }
       };
     }
@@ -3189,7 +3173,7 @@ var birchoutline = (() => {
         title: true
       };
       var re_nameEnd = /\s|\//;
-      function Parser4(cbs, options) {
+      function Parser3(cbs, options) {
         this._options = options || {};
         this._cbs = cbs || {};
         this._tagname = "";
@@ -3208,8 +3192,8 @@ var birchoutline = (() => {
         this._tokenizer = new Tokenizer(this._options, this);
         if (this._cbs.onparserinit) this._cbs.onparserinit(this);
       }
-      require_inherits_browser()(Parser4, require_events().EventEmitter);
-      Parser4.prototype._updatePosition = function(initialOffset) {
+      require_inherits_browser()(Parser3, require_events().EventEmitter);
+      Parser3.prototype._updatePosition = function(initialOffset) {
         if (this.endIndex === null) {
           if (this._tokenizer._sectionStart <= initialOffset) {
             this.startIndex = 0;
@@ -3219,12 +3203,12 @@ var birchoutline = (() => {
         } else this.startIndex = this.endIndex + 1;
         this.endIndex = this._tokenizer.getAbsoluteIndex();
       };
-      Parser4.prototype.ontext = function(data) {
+      Parser3.prototype.ontext = function(data) {
         this._updatePosition(1);
         this.endIndex--;
         if (this._cbs.ontext) this._cbs.ontext(data);
       };
-      Parser4.prototype.onopentagname = function(name) {
+      Parser3.prototype.onopentagname = function(name) {
         if (this._lowerCaseTagNames) {
           name = name.toLowerCase();
         }
@@ -3241,7 +3225,7 @@ var birchoutline = (() => {
         if (this._cbs.onopentagname) this._cbs.onopentagname(name);
         if (this._cbs.onopentag) this._attribs = {};
       };
-      Parser4.prototype.onopentagend = function() {
+      Parser3.prototype.onopentagend = function() {
         this._updatePosition(1);
         if (this._attribs) {
           if (this._cbs.onopentag)
@@ -3253,7 +3237,7 @@ var birchoutline = (() => {
         }
         this._tagname = "";
       };
-      Parser4.prototype.onclosetag = function(name) {
+      Parser3.prototype.onclosetag = function(name) {
         this._updatePosition(1);
         if (this._lowerCaseTagNames) {
           name = name.toLowerCase();
@@ -3277,14 +3261,14 @@ var birchoutline = (() => {
           this._closeCurrentTag();
         }
       };
-      Parser4.prototype.onselfclosingtag = function() {
+      Parser3.prototype.onselfclosingtag = function() {
         if (this._options.xmlMode || this._options.recognizeSelfClosing || this._foreignContext[this._foreignContext.length - 1]) {
           this._closeCurrentTag();
         } else {
           this.onopentagend();
         }
       };
-      Parser4.prototype._closeCurrentTag = function() {
+      Parser3.prototype._closeCurrentTag = function() {
         var name = this._tagname;
         this.onopentagend();
         if (this._stack[this._stack.length - 1] === name) {
@@ -3294,16 +3278,16 @@ var birchoutline = (() => {
           this._stack.pop();
         }
       };
-      Parser4.prototype.onattribname = function(name) {
+      Parser3.prototype.onattribname = function(name) {
         if (this._lowerCaseAttributeNames) {
           name = name.toLowerCase();
         }
         this._attribname = name;
       };
-      Parser4.prototype.onattribdata = function(value) {
+      Parser3.prototype.onattribdata = function(value) {
         this._attribvalue += value;
       };
-      Parser4.prototype.onattribend = function() {
+      Parser3.prototype.onattribend = function() {
         if (this._cbs.onattribute)
           this._cbs.onattribute(this._attribname, this._attribvalue);
         if (this._attribs && !Object.prototype.hasOwnProperty.call(this._attribs, this._attribname)) {
@@ -3312,31 +3296,31 @@ var birchoutline = (() => {
         this._attribname = "";
         this._attribvalue = "";
       };
-      Parser4.prototype._getInstructionName = function(value) {
+      Parser3.prototype._getInstructionName = function(value) {
         var idx = value.search(re_nameEnd), name = idx < 0 ? value : value.substr(0, idx);
         if (this._lowerCaseTagNames) {
           name = name.toLowerCase();
         }
         return name;
       };
-      Parser4.prototype.ondeclaration = function(value) {
+      Parser3.prototype.ondeclaration = function(value) {
         if (this._cbs.onprocessinginstruction) {
           var name = this._getInstructionName(value);
           this._cbs.onprocessinginstruction("!" + name, "!" + value);
         }
       };
-      Parser4.prototype.onprocessinginstruction = function(value) {
+      Parser3.prototype.onprocessinginstruction = function(value) {
         if (this._cbs.onprocessinginstruction) {
           var name = this._getInstructionName(value);
           this._cbs.onprocessinginstruction("?" + name, "?" + value);
         }
       };
-      Parser4.prototype.oncomment = function(value) {
+      Parser3.prototype.oncomment = function(value) {
         this._updatePosition(4);
         if (this._cbs.oncomment) this._cbs.oncomment(value);
         if (this._cbs.oncommentend) this._cbs.oncommentend();
       };
-      Parser4.prototype.oncdata = function(value) {
+      Parser3.prototype.oncdata = function(value) {
         this._updatePosition(1);
         if (this._options.xmlMode || this._options.recognizeCDATA) {
           if (this._cbs.oncdatastart) this._cbs.oncdatastart();
@@ -3346,16 +3330,16 @@ var birchoutline = (() => {
           this.oncomment("[CDATA[" + value + "]]");
         }
       };
-      Parser4.prototype.onerror = function(err) {
+      Parser3.prototype.onerror = function(err) {
         if (this._cbs.onerror) this._cbs.onerror(err);
       };
-      Parser4.prototype.onend = function() {
+      Parser3.prototype.onend = function() {
         if (this._cbs.onclosetag) {
           for (var i = this._stack.length; i > 0; this._cbs.onclosetag(this._stack[--i])) ;
         }
         if (this._cbs.onend) this._cbs.onend();
       };
-      Parser4.prototype.reset = function() {
+      Parser3.prototype.reset = function() {
         if (this._cbs.onreset) this._cbs.onreset();
         this._tokenizer.reset();
         this._tagname = "";
@@ -3364,25 +3348,25 @@ var birchoutline = (() => {
         this._stack = [];
         if (this._cbs.onparserinit) this._cbs.onparserinit(this);
       };
-      Parser4.prototype.parseComplete = function(data) {
+      Parser3.prototype.parseComplete = function(data) {
         this.reset();
         this.end(data);
       };
-      Parser4.prototype.write = function(chunk2) {
+      Parser3.prototype.write = function(chunk2) {
         this._tokenizer.write(chunk2);
       };
-      Parser4.prototype.end = function(chunk2) {
+      Parser3.prototype.end = function(chunk2) {
         this._tokenizer.end(chunk2);
       };
-      Parser4.prototype.pause = function() {
+      Parser3.prototype.pause = function() {
         this._tokenizer.pause();
       };
-      Parser4.prototype.resume = function() {
+      Parser3.prototype.resume = function() {
         this._tokenizer.resume();
       };
-      Parser4.prototype.parseChunk = Parser4.prototype.write;
-      Parser4.prototype.done = Parser4.prototype.end;
-      module.exports = Parser4;
+      Parser3.prototype.parseChunk = Parser3.prototype.write;
+      Parser3.prototype.done = Parser3.prototype.end;
+      module.exports = Parser3;
     }
   });
 
@@ -3464,7 +3448,7 @@ var birchoutline = (() => {
       var re_whitespace = /\s+/g;
       var NodePrototype = require_node();
       var ElementPrototype = require_element();
-      function DomHandler4(callback, options, elementCB) {
+      function DomHandler3(callback, options, elementCB) {
         if (typeof callback === "object") {
           elementCB = options;
           options = callback;
@@ -3489,33 +3473,33 @@ var birchoutline = (() => {
         withEndIndices: false
         //Add endIndex properties to nodes
       };
-      DomHandler4.prototype.onparserinit = function(parser) {
+      DomHandler3.prototype.onparserinit = function(parser) {
         this._parser = parser;
       };
-      DomHandler4.prototype.onreset = function() {
-        DomHandler4.call(this, this._callback, this._options, this._elementCB);
+      DomHandler3.prototype.onreset = function() {
+        DomHandler3.call(this, this._callback, this._options, this._elementCB);
       };
-      DomHandler4.prototype.onend = function() {
+      DomHandler3.prototype.onend = function() {
         if (this._done) return;
         this._done = true;
         this._parser = null;
         this._handleCallback(null);
       };
-      DomHandler4.prototype._handleCallback = DomHandler4.prototype.onerror = function(error) {
+      DomHandler3.prototype._handleCallback = DomHandler3.prototype.onerror = function(error) {
         if (typeof this._callback === "function") {
           this._callback(error, this.dom);
         } else {
           if (error) throw error;
         }
       };
-      DomHandler4.prototype.onclosetag = function() {
+      DomHandler3.prototype.onclosetag = function() {
         var elem = this._tagStack.pop();
         if (this._options.withEndIndices && elem) {
           elem.endIndex = this._parser.endIndex;
         }
         if (this._elementCB) this._elementCB(elem);
       };
-      DomHandler4.prototype._createDomElement = function(properties) {
+      DomHandler3.prototype._createDomElement = function(properties) {
         if (!this._options.withDomLvl1) return properties;
         var element;
         if (properties.type === "tag") {
@@ -3530,7 +3514,7 @@ var birchoutline = (() => {
         }
         return element;
       };
-      DomHandler4.prototype._addDomElement = function(element) {
+      DomHandler3.prototype._addDomElement = function(element) {
         var parent = this._tagStack[this._tagStack.length - 1];
         var siblings = parent ? parent.children : this.dom;
         var previousSibling = siblings[siblings.length - 1];
@@ -3550,7 +3534,7 @@ var birchoutline = (() => {
         siblings.push(element);
         element.parent = parent || null;
       };
-      DomHandler4.prototype.onopentag = function(name, attribs) {
+      DomHandler3.prototype.onopentag = function(name, attribs) {
         var properties = {
           type: name === "script" ? ElementType4.Script : name === "style" ? ElementType4.Style : ElementType4.Tag,
           name,
@@ -3561,7 +3545,7 @@ var birchoutline = (() => {
         this._addDomElement(element);
         this._tagStack.push(element);
       };
-      DomHandler4.prototype.ontext = function(data) {
+      DomHandler3.prototype.ontext = function(data) {
         var normalize = this._options.normalizeWhitespace || this._options.ignoreWhitespace;
         var lastTag;
         if (!this._tagStack.length && this.dom.length && (lastTag = this.dom[this.dom.length - 1]).type === ElementType4.Text) {
@@ -3589,7 +3573,7 @@ var birchoutline = (() => {
           }
         }
       };
-      DomHandler4.prototype.oncomment = function(data) {
+      DomHandler3.prototype.oncomment = function(data) {
         var lastTag = this._tagStack[this._tagStack.length - 1];
         if (lastTag && lastTag.type === ElementType4.Comment) {
           lastTag.data += data;
@@ -3603,7 +3587,7 @@ var birchoutline = (() => {
         this._addDomElement(element);
         this._tagStack.push(element);
       };
-      DomHandler4.prototype.oncdatastart = function() {
+      DomHandler3.prototype.oncdatastart = function() {
         var properties = {
           children: [{
             data: "",
@@ -3615,10 +3599,10 @@ var birchoutline = (() => {
         this._addDomElement(element);
         this._tagStack.push(element);
       };
-      DomHandler4.prototype.oncommentend = DomHandler4.prototype.oncdataend = function() {
+      DomHandler3.prototype.oncommentend = DomHandler3.prototype.oncdataend = function() {
         this._tagStack.pop();
       };
-      DomHandler4.prototype.onprocessinginstruction = function(name, data) {
+      DomHandler3.prototype.onprocessinginstruction = function(name, data) {
         var element = this._createDomElement({
           name,
           data,
@@ -3626,7 +3610,7 @@ var birchoutline = (() => {
         });
         this._addDomElement(element);
       };
-      module.exports = DomHandler4;
+      module.exports = DomHandler3;
     }
   });
 
@@ -4620,7 +4604,131 @@ var birchoutline = (() => {
   });
 
   // src/dom.ts
-  var import_domelementtype, import_Parser, import_domhandler, import_domutils, htmlparser, parseDOM, createElement, createTextNode, cloneNode, appendChild, removeElement, firstChild, lastChild, nextSibling, nextNode, nodeNextBranch, getElementById, getElementsByTagName, normalizeDOM, prettyDOM, getInnerHTML, getOuterHTML;
+  function parseDOM(string, options) {
+    if (!options) {
+      options = {
+        decodeEntities: true,
+        lowerCaseTags: true,
+        xmlMode: true
+      };
+    }
+    let out = null;
+    const handler = new import_domhandler.default(function(error, parsedDOM) {
+      if (error) {
+        throw error;
+      } else {
+        out = parsedDOM;
+      }
+    });
+    const parser = new import_Parser.default(handler, options);
+    parser.write(string);
+    parser.done();
+    return out;
+  }
+  function createElement(tagName, attribs) {
+    if (attribs == null) {
+      attribs = {};
+    }
+    return {
+      type: import_domelementtype.default.Tag,
+      name: tagName.toLowerCase(),
+      attribs,
+      children: []
+    };
+  }
+  function cloneNode(node) {
+    const clone2 = Object.assign({}, node);
+    if (clone2.children) {
+      clone2.children = [];
+      for (const each2 of node.children) {
+        import_domutils.default.appendChild(clone2, cloneNode(each2));
+      }
+    }
+    return clone2;
+  }
+  function lastChild(parent) {
+    const children = parent.children;
+    if (children) {
+      return children[children.length - 1];
+    }
+    return null;
+  }
+  function nextNode(node) {
+    const first2 = firstChild(node);
+    if (first2) {
+      return first2;
+    } else {
+      let next = nextSibling(node);
+      if (next) {
+        return next;
+      } else {
+        let parent = node.parent;
+        while (parent) {
+          next = nextSibling(parent);
+          if (next) {
+            return next;
+          }
+          parent = parent.parent;
+        }
+        return null;
+      }
+    }
+  }
+  function nodeNextBranch(node) {
+    let next = nextSibling(node);
+    if (next) {
+      return next;
+    } else {
+      let p = node.parent;
+      while (p) {
+        if (next = nextSibling(p)) {
+          return next;
+        }
+        p = p.parent;
+      }
+      return null;
+    }
+  }
+  function normalizeDOM(element, skip) {
+    if (skip == null) {
+      skip = {};
+    }
+    if (element.name && skip[element.name]) {
+      return;
+    }
+    if ((element.children != null ? element.children.length : 0) > 0) {
+      for (const each2 of element.children.slice()) {
+        if (each2.type === import_domelementtype.default.Text) {
+          removeElement(each2);
+        } else {
+          normalizeDOM(each2, skip);
+        }
+      }
+    }
+  }
+  function prettyDOM(element, skip, trimEmpty, indent) {
+    if (skip == null) {
+      skip = {};
+    }
+    if (trimEmpty == null) {
+      trimEmpty = {};
+    }
+    if (indent == null) {
+      indent = "\n";
+    }
+    if (element.name && skip[element.name]) {
+      return;
+    }
+    if (element.children.length > 0) {
+      const childIndent = indent + "  ";
+      for (const each2 of element.children.slice()) {
+        import_domutils.default.prepend(each2, createTextNode(childIndent));
+        prettyDOM(each2, skip, trimEmpty, childIndent);
+      }
+      import_domutils.default.append(lastChild(element), createTextNode(indent));
+    }
+  }
+  var import_domelementtype, import_Parser, import_domhandler, import_domutils, createTextNode, appendChild, removeElement, firstChild, nextSibling, getElementById, getElementsByTagName, getInnerHTML, getOuterHTML;
   var init_dom = __esm({
     "src/dom.ts"() {
       "use strict";
@@ -4629,139 +4737,16 @@ var birchoutline = (() => {
       import_Parser = __toESM(require_Parser());
       import_domhandler = __toESM(require_domhandler());
       import_domutils = __toESM(require_domutils());
-      htmlparser = { Parser: import_Parser.default, DomHandler: import_domhandler.default };
-      parseDOM = function(string, options) {
-        if (!options) {
-          options = {
-            decodeEntities: true,
-            lowerCaseTags: true,
-            xmlMode: true
-          };
-        }
-        let out = null;
-        const handler = new htmlparser.DomHandler(function(error, parsedDOM) {
-          if (error) {
-            throw error;
-          } else {
-            return out = parsedDOM;
-          }
-        });
-        const parser = new htmlparser.Parser(handler, options);
-        parser.write(string);
-        parser.done();
-        return out;
-      };
-      createElement = function(tagName, attribs) {
-        if (attribs == null) {
-          attribs = {};
-        }
-        return {
-          type: import_domelementtype.default.Tag,
-          name: tagName.toLowerCase(),
-          attribs,
-          children: []
-        };
-      };
       createTextNode = (text) => ({
         type: import_domelementtype.default.Text,
         data: text
       });
-      cloneNode = function(node) {
-        const clone2 = Object.assign({}, node);
-        if (clone2.children) {
-          clone2.children = [];
-          for (var each2 of Array.from(node.children)) {
-            import_domutils.default.appendChild(clone2, cloneNode(each2));
-          }
-        }
-        return clone2;
-      };
       appendChild = (parent, child) => import_domutils.default.appendChild(parent, child);
       removeElement = (element) => import_domutils.default.removeElement(element);
       firstChild = (parent) => parent.children != null ? parent.children[0] : void 0;
-      lastChild = function(parent) {
-        let children;
-        if (children = parent.children) {
-          return children[children.length - 1];
-        }
-        return null;
-      };
       nextSibling = (node) => node.next;
-      nextNode = function(node) {
-        let first2;
-        if (first2 = firstChild(node)) {
-          return first2;
-        } else {
-          let next = nextSibling(node);
-          if (next) {
-            return next;
-          } else {
-            let {
-              parent
-            } = node;
-            while (parent) {
-              next = nextSibling(parent);
-              if (next) {
-                return next;
-              }
-              ({
-                parent
-              } = parent);
-            }
-            return null;
-          }
-        }
-      };
-      nodeNextBranch = function(node) {
-        let next;
-        if (next = nextSibling(node)) {
-          return next;
-        } else {
-          let p = node.parent;
-          while (p) {
-            if (next = nextSibling(p)) {
-              return next;
-            }
-            p = p.parent;
-          }
-          return null;
-        }
-      };
-      getElementById = (id, element, recurse) => import_domutils.default.getElementById(id, element);
+      getElementById = (id, element, _recurse) => import_domutils.default.getElementById(id, element);
       getElementsByTagName = (name, element, recurse, limit) => import_domutils.default.getElementsByTagName(name, element, recurse, limit);
-      normalizeDOM = function(element, skip) {
-        if (skip == null) {
-          skip = {};
-        }
-        if (skip[element.name]) {
-          return;
-        }
-        if ((element.children != null ? element.children.length : void 0) > 0) {
-          return Array.from(element.children.slice()).map((each2) => each2.type === import_domelementtype.default.Text ? removeElement(each2) : normalizeDOM(each2, skip));
-        }
-      };
-      prettyDOM = function(element, skip, trimEmpty, indent) {
-        if (skip == null) {
-          skip = {};
-        }
-        if (trimEmpty == null) {
-          trimEmpty = {};
-        }
-        if (indent == null) {
-          indent = "\n";
-        }
-        if (skip[element.name]) {
-          return;
-        }
-        if (element.children.length > 0) {
-          const childIndent = indent + "  ";
-          for (var each2 of Array.from(element.children.slice())) {
-            import_domutils.default.prepend(each2, createTextNode(childIndent));
-            prettyDOM(each2, skip, trimEmpty, childIndent);
-          }
-          return import_domutils.default.append(lastChild(element), createTextNode(indent));
-        }
-      };
       getInnerHTML = (node, options) => import_domutils.default.getInnerHTML(node, options);
       getOuterHTML = (node, options) => import_domutils.default.getOuterHTML(node, options);
     }
@@ -4770,14 +4755,14 @@ var birchoutline = (() => {
   // src/attributed-string-from-bml.ts
   function fromInlineBMLString(inlineBMLString) {
     let result2 = null;
-    const handler = new htmlparser2.DomHandler((error, dom) => {
+    const handler = new htmlparser.DomHandler((error, dom) => {
       if (error) {
         return console.log(error);
       } else {
         return result2 = fromInlineBML(dom);
       }
     });
-    const parser = new htmlparser2.Parser(
+    const parser = new htmlparser.Parser(
       handler,
       {
         decodeEntities: true,
@@ -4796,7 +4781,7 @@ var birchoutline = (() => {
       return new AttributedString(domArray[0].data);
     } else {
       const attributedString = new AttributedString();
-      for (var each2 of Array.from(domArray)) {
+      for (const each2 of domArray) {
         addDOMNodeToAttributedString(each2, attributedString);
       }
       return attributedString;
@@ -4805,17 +4790,13 @@ var birchoutline = (() => {
   function validateInlineBML(inlineBMLContainer) {
     const end = nodeNextBranch(inlineBMLContainer);
     let each2 = nextNode(inlineBMLContainer);
-    return (() => {
-      const result2 = [];
-      while (each2 !== end) {
-        var tagName;
-        if (tagName = each2.name) {
-          assert(bmlTags[tagName], `Unexpected tagName '${tagName}' in 'P'`);
-        }
-        result2.push(each2 = nextNode(each2));
+    while (each2 !== end) {
+      const tagName = each2.name;
+      if (tagName) {
+        assert(bmlTags[tagName], `Unexpected tagName '${tagName}' in 'P'`);
       }
-      return result2;
-    })();
+      each2 = nextNode(each2);
+    }
   }
   function inlineBMLToText(inlineBMLContainer) {
     if (inlineBMLContainer) {
@@ -4823,13 +4804,11 @@ var birchoutline = (() => {
       let each2 = nextNode(inlineBMLContainer);
       const text = [];
       while (each2 !== end) {
-        var {
-          type
-        } = each2;
+        const { type } = each2;
         if (type === import_domelementtype2.default.Text) {
           text.push(each2.data);
         } else if (type === import_domelementtype2.default.Tag && !firstChild(each2)) {
-          var tagName = each2.name;
+          const tagName = each2.name;
           if (tagName === "br") {
             text.push(AttributedString.LineSeparatorCharacter);
           } else if (tagName === "img") {
@@ -4843,7 +4822,7 @@ var birchoutline = (() => {
       return "";
     }
   }
-  var import_domelementtype2, import_Parser2, import_domhandler2, htmlparser2, addDOMNodeToAttributedString;
+  var import_domelementtype2, import_Parser2, import_domhandler2, htmlparser, addDOMNodeToAttributedString;
   var init_attributed_string_from_bml = __esm({
     "src/attributed-string-from-bml.ts"() {
       "use strict";
@@ -4856,7 +4835,7 @@ var birchoutline = (() => {
       import_domhandler2 = __toESM(require_domhandler());
       init_util();
       init_dom();
-      htmlparser2 = { Parser: import_Parser2.default, DomHandler: import_domhandler2.default };
+      htmlparser = { Parser: import_Parser2.default, DomHandler: import_domhandler2.default };
       addDOMNodeToAttributedString = function(node, attributedString) {
         const {
           type
@@ -5392,21 +5371,21 @@ var birchoutline = (() => {
   });
 
   // node_modules/underscore/modules/underscore.js
-  function _2(obj) {
-    if (obj instanceof _2) return obj;
-    if (!(this instanceof _2)) return new _2(obj);
+  function _(obj) {
+    if (obj instanceof _) return obj;
+    if (!(this instanceof _)) return new _(obj);
     this._wrapped = obj;
   }
   var init_underscore = __esm({
     "node_modules/underscore/modules/underscore.js"() {
       init_esbuild_process_shim();
       init_setup();
-      _2.VERSION = VERSION;
-      _2.prototype.value = function() {
+      _.VERSION = VERSION;
+      _.prototype.value = function() {
         return this._wrapped;
       };
-      _2.prototype.valueOf = _2.prototype.toJSON = _2.prototype.value;
-      _2.prototype.toString = function() {
+      _.prototype.valueOf = _.prototype.toJSON = _.prototype.value;
+      _.prototype.toString = function() {
         return String(this._wrapped);
       };
     }
@@ -5451,8 +5430,8 @@ var birchoutline = (() => {
       }
       var type = typeof a;
       if (type !== "function" && type !== "object" && typeof b != "object") return false;
-      if (a instanceof _2) a = a._wrapped;
-      if (b instanceof _2) b = b._wrapped;
+      if (a instanceof _) a = a._wrapped;
+      if (b instanceof _) b = b._wrapped;
       var className = toString.call(a);
       if (className !== toString.call(b)) return false;
       if (hasDataViewBug && className == "[object Object]" && isDataView_default(a)) {
@@ -5826,13 +5805,13 @@ var birchoutline = (() => {
       init_esbuild_process_shim();
       init_underscore();
       init_isArray();
-      _2.toPath = toPath;
+      _.toPath = toPath;
     }
   });
 
   // node_modules/underscore/modules/_toPath.js
   function toPath2(path) {
-    return _2.toPath(path);
+    return _.toPath(path);
   }
   var init_toPath2 = __esm({
     "node_modules/underscore/modules/_toPath.js"() {
@@ -5987,13 +5966,13 @@ var birchoutline = (() => {
       init_esbuild_process_shim();
       init_underscore();
       init_baseIteratee();
-      _2.iteratee = iteratee;
+      _.iteratee = iteratee;
     }
   });
 
   // node_modules/underscore/modules/_cb.js
   function cb(value, context, argCount) {
-    if (_2.iteratee !== iteratee) return _2.iteratee(value, context);
+    if (_.iteratee !== iteratee) return _.iteratee(value, context);
     return baseIteratee(value, context, argCount);
   }
   var init_cb = __esm({
@@ -6161,7 +6140,7 @@ var birchoutline = (() => {
     "node_modules/underscore/modules/templateSettings.js"() {
       init_esbuild_process_shim();
       init_underscore();
-      templateSettings_default = _2.templateSettings = {
+      templateSettings_default = _.templateSettings = {
         evaluate: /<%([\s\S]+?)%>/g,
         interpolate: /<%=([\s\S]+?)%>/g,
         escape: /<%-([\s\S]+?)%>/g
@@ -6175,7 +6154,7 @@ var birchoutline = (() => {
   }
   function template(text, settings, oldSettings) {
     if (!settings && oldSettings) settings = oldSettings;
-    settings = defaults_default({}, settings, _2.templateSettings);
+    settings = defaults_default({}, settings, _.templateSettings);
     var matcher2 = RegExp([
       (settings.escape || noMatch).source,
       (settings.interpolate || noMatch).source,
@@ -6214,7 +6193,7 @@ var birchoutline = (() => {
       throw e;
     }
     var template2 = function(data) {
-      return render.call(this, data, _2);
+      return render.call(this, data, _);
     };
     template2.source = "function(" + argument + "){\n" + source + "}";
     return template2;
@@ -6280,7 +6259,7 @@ var birchoutline = (() => {
 
   // node_modules/underscore/modules/chain.js
   function chain(obj) {
-    var instance = _2(obj);
+    var instance = _(obj);
     instance._chain = true;
     return instance;
   }
@@ -6328,7 +6307,7 @@ var birchoutline = (() => {
         };
         return bound;
       });
-      partial.placeholder = _2;
+      partial.placeholder = _;
       partial_default = partial;
     }
   });
@@ -6363,8 +6342,8 @@ var birchoutline = (() => {
   });
 
   // node_modules/underscore/modules/_flatten.js
-  function flatten(input, depth2, strict) {
-    if (!depth2 && depth2 !== 0) depth2 = Infinity;
+  function flatten(input, depth, strict) {
+    if (!depth && depth !== 0) depth = Infinity;
     var output = [], idx = 0, i = 0, length = getLength_default(input) || 0, stack = [];
     while (true) {
       if (i >= length) {
@@ -6376,7 +6355,7 @@ var birchoutline = (() => {
         continue;
       }
       var value = input[i++];
-      if (stack.length >= depth2) {
+      if (stack.length >= depth) {
         output[idx++] = value;
       } else if (isArrayLike_default(value) && (isArray_default(value) || isArguments_default(value))) {
         stack.push({ i, v: input });
@@ -6460,7 +6439,7 @@ var birchoutline = (() => {
       init_partial();
       init_delay();
       init_underscore();
-      defer_default = partial_default(delay_default, _2, 1);
+      defer_default = partial_default(delay_default, _, 1);
     }
   });
 
@@ -7395,8 +7374,8 @@ var birchoutline = (() => {
   });
 
   // node_modules/underscore/modules/flatten.js
-  function flatten2(array, depth2) {
-    return flatten(array, depth2, false);
+  function flatten2(array, depth) {
+    return flatten(array, depth, false);
   }
   var init_flatten2 = __esm({
     "node_modules/underscore/modules/flatten.js"() {
@@ -7598,7 +7577,7 @@ var birchoutline = (() => {
 
   // node_modules/underscore/modules/_chainResult.js
   function chainResult(instance, obj) {
-    return instance._chain ? _2(obj).chain() : obj;
+    return instance._chain ? _(obj).chain() : obj;
   }
   var init_chainResult = __esm({
     "node_modules/underscore/modules/_chainResult.js"() {
@@ -7610,14 +7589,14 @@ var birchoutline = (() => {
   // node_modules/underscore/modules/mixin.js
   function mixin(obj) {
     each(functions(obj), function(name) {
-      var func = _2[name] = obj[name];
-      _2.prototype[name] = function() {
+      var func = _[name] = obj[name];
+      _.prototype[name] = function() {
         var args = [this._wrapped];
         push.apply(args, arguments);
-        return chainResult(this, func.apply(_2, args));
+        return chainResult(this, func.apply(_, args));
       };
     });
-    return _2;
+    return _;
   }
   var init_mixin = __esm({
     "node_modules/underscore/modules/mixin.js"() {
@@ -7641,7 +7620,7 @@ var birchoutline = (() => {
       init_chainResult();
       each(["pop", "push", "reverse", "shift", "sort", "splice", "unshift"], function(name) {
         var method = ArrayProto[name];
-        _2.prototype[name] = function() {
+        _.prototype[name] = function() {
           var obj = this._wrapped;
           if (obj != null) {
             method.apply(obj, arguments);
@@ -7654,13 +7633,13 @@ var birchoutline = (() => {
       });
       each(["concat", "join", "slice"], function(name) {
         var method = ArrayProto[name];
-        _2.prototype[name] = function() {
+        _.prototype[name] = function() {
           var obj = this._wrapped;
           if (obj != null) obj = method.apply(obj, arguments);
           return chainResult(this, obj);
         };
       });
-      underscore_array_methods_default = _2;
+      underscore_array_methods_default = _;
     }
   });
 
@@ -7947,15 +7926,15 @@ var birchoutline = (() => {
   });
 
   // node_modules/underscore/modules/index-default.js
-  var _3, index_default_default;
+  var _2, index_default_default;
   var init_index_default = __esm({
     "node_modules/underscore/modules/index-default.js"() {
       init_esbuild_process_shim();
       init_modules();
       init_modules();
-      _3 = mixin(modules_exports);
-      _3._ = _3;
-      index_default_default = _3;
+      _2 = mixin(modules_exports);
+      _2._ = _2;
+      index_default_default = _2;
     }
   });
 
@@ -8122,8 +8101,8 @@ var birchoutline = (() => {
     "node_modules/underscore-plus/lib/underscore-plus.js"(exports, module) {
       init_esbuild_process_shim();
       (function() {
-        var isEqual2, isPlainObject, macModifierKeyMap, nonMacModifierKeyMap, plus, shiftKeyMap, splitKeyPath, _6, __slice = [].slice;
-        _6 = (init_index_all(), __toCommonJS(index_all_exports));
+        var isEqual2, isPlainObject, macModifierKeyMap, nonMacModifierKeyMap, plus, shiftKeyMap, splitKeyPath, _5, __slice = [].slice;
+        _5 = (init_index_all(), __toCommonJS(index_all_exports));
         macModifierKeyMap = {
           cmd: "\u2318",
           ctrl: "\u2303",
@@ -8179,7 +8158,7 @@ var birchoutline = (() => {
           return keyPathArray;
         };
         isPlainObject = function(value) {
-          return _6.isObject(value) && !_6.isArray(value);
+          return _5.isObject(value) && !_5.isArray(value);
         };
         plus = {
           adviseBefore: function(object2, methodName, advice) {
@@ -8237,11 +8216,11 @@ var birchoutline = (() => {
             });
           },
           deepClone: function(object2) {
-            if (_6.isArray(object2)) {
+            if (_5.isArray(object2)) {
               return object2.map(function(value) {
                 return plus.deepClone(value);
               });
-            } else if (_6.isObject(object2) && !_6.isFunction(object2)) {
+            } else if (_5.isObject(object2) && !_5.isFunction(object2)) {
               return plus.mapObject(object2, /* @__PURE__ */ (function(_this) {
                 return function(key, value) {
                   return [key, plus.deepClone(value)];
@@ -8276,7 +8255,7 @@ var birchoutline = (() => {
             }
             for (_i = 0, _len = array.length; _i < _len; _i++) {
               object2 = array[_i];
-              if (_6.isEqual(object2, target)) {
+              if (_5.isEqual(object2, target)) {
                 return true;
               }
             }
@@ -8366,7 +8345,7 @@ var birchoutline = (() => {
                   keys2.push(plus.humanizeKey(key, platform));
                 }
               }
-              keys2 = _6.uniq(_6.flatten(keys2));
+              keys2 = _5.uniq(_5.flatten(keys2));
               if (platform === "darwin") {
                 keys2 = keys2.join("");
               } else {
@@ -8377,8 +8356,8 @@ var birchoutline = (() => {
             return humanizedKeystrokes.join(" ");
           },
           isSubset: function(potentialSubset, potentialSuperset) {
-            return _6.every(potentialSubset, function(element) {
-              return _6.include(potentialSuperset, element);
+            return _5.every(potentialSubset, function(element) {
+              return _5.include(potentialSuperset, element);
             });
           },
           losslessInvert: function(hash) {
@@ -8533,7 +8512,7 @@ var birchoutline = (() => {
             return object2;
           },
           isEqual: function(a, b, aStack, bStack) {
-            if (_6.isArray(aStack) && _6.isArray(bStack)) {
+            if (_5.isArray(aStack) && _5.isArray(bStack)) {
               return isEqual2(a, b, aStack, bStack);
             } else {
               return isEqual2(a, b);
@@ -8544,7 +8523,7 @@ var birchoutline = (() => {
             a = arguments[0], b = arguments[1], properties = 3 <= arguments.length ? __slice.call(arguments, 2) : [];
             for (_i = 0, _len = properties.length; _i < _len; _i++) {
               property2 = properties[_i];
-              if (!_6.isEqual(a[property2], b[property2])) {
+              if (!_5.isEqual(a[property2], b[property2])) {
                 return false;
               }
             }
@@ -8560,10 +8539,10 @@ var birchoutline = (() => {
             bStack = [];
           }
           if (a === b) {
-            return _6.isEqual(a, b);
+            return _5.isEqual(a, b);
           }
-          if (_6.isFunction(a) || _6.isFunction(b)) {
-            return _6.isEqual(a, b);
+          if (_5.isFunction(a) || _5.isFunction(b)) {
+            return _5.isEqual(a, b);
           }
           stackIndex = aStack.length;
           while (stackIndex--) {
@@ -8574,11 +8553,11 @@ var birchoutline = (() => {
           aStack.push(a);
           bStack.push(b);
           equal = false;
-          if (_6.isFunction(a != null ? a.isEqual : void 0)) {
+          if (_5.isFunction(a != null ? a.isEqual : void 0)) {
             equal = a.isEqual(b, aStack, bStack);
-          } else if (_6.isFunction(b != null ? b.isEqual : void 0)) {
+          } else if (_5.isFunction(b != null ? b.isEqual : void 0)) {
             equal = b.isEqual(a, bStack, aStack);
-          } else if (_6.isArray(a) && _6.isArray(b) && a.length === b.length) {
+          } else if (_5.isArray(a) && _5.isArray(b) && a.length === b.length) {
             equal = true;
             for (i = _i = 0, _len = a.length; _i < _len; i = ++_i) {
               aElement = a[i];
@@ -8587,15 +8566,15 @@ var birchoutline = (() => {
                 break;
               }
             }
-          } else if (_6.isRegExp(a) && _6.isRegExp(b)) {
-            equal = _6.isEqual(a, b);
-          } else if (_6.isElement(a) && _6.isElement(b)) {
+          } else if (_5.isRegExp(a) && _5.isRegExp(b)) {
+            equal = _5.isEqual(a, b);
+          } else if (_5.isElement(a) && _5.isElement(b)) {
             equal = a === b;
-          } else if (_6.isObject(a) && _6.isObject(b)) {
+          } else if (_5.isObject(a) && _5.isObject(b)) {
             aCtor = a.constructor;
             bCtor = b.constructor;
-            aCtorValid = _6.isFunction(aCtor) && aCtor instanceof aCtor;
-            bCtorValid = _6.isFunction(bCtor) && bCtor instanceof bCtor;
+            aCtorValid = _5.isFunction(aCtor) && aCtor instanceof aCtor;
+            bCtorValid = _5.isFunction(bCtor) && bCtor instanceof bCtor;
             if (aCtor !== bCtor && !(aCtorValid && bCtorValid)) {
               equal = false;
             } else {
@@ -8603,11 +8582,11 @@ var birchoutline = (() => {
               equal = true;
               for (key in a) {
                 aValue = a[key];
-                if (!_6.has(a, key)) {
+                if (!_5.has(a, key)) {
                   continue;
                 }
                 aKeyCount++;
-                if (!(_6.has(b, key) && isEqual2(aValue, b[key], aStack, bStack))) {
+                if (!(_5.has(b, key) && isEqual2(aValue, b[key], aStack, bStack))) {
                   equal = false;
                   break;
                 }
@@ -8616,7 +8595,7 @@ var birchoutline = (() => {
                 bKeyCount = 0;
                 for (key in b) {
                   bValue = b[key];
-                  if (_6.has(b, key)) {
+                  if (_5.has(b, key)) {
                     bKeyCount++;
                   }
                 }
@@ -8624,13 +8603,13 @@ var birchoutline = (() => {
               }
             }
           } else {
-            equal = _6.isEqual(a, b);
+            equal = _5.isEqual(a, b);
           }
           aStack.pop();
           bStack.pop();
           return equal;
         };
-        module.exports = _6.extend({}, _6, plus);
+        module.exports = _5.extend({}, _5, plus);
       }).call(exports);
     }
   });
@@ -8675,25 +8654,25 @@ var birchoutline = (() => {
           const tagsToRanges = {};
           let runLocation = 0;
           let runBuffer = 0;
-          for (var run of Array.from(attributedString.getRuns())) {
-            for (var attributeName in run.attributes) {
-              var attributeValue = run.attributes[attributeName];
-              var nodeRange = tagsToRanges[attributeName];
+          for (const run of attributedString.getRuns()) {
+            for (const attributeName in run.attributes) {
+              const attributeValue = run.attributes[attributeName];
+              let nodeRange = tagsToRanges[attributeName];
               if (!nodeRange || nodeRange.end <= runLocation) {
-                var element;
+                let element;
                 if (bmlTags[attributeName]) {
                   element = createElement(attributeName);
                   if (typeof attributeValue === "string") {
                     element.attribs["value"] = attributeValue;
                   } else if (import_underscore_plus.default.isObject(attributeValue)) {
-                    for (var attrName in attributeValue) {
-                      var attrValue = attributeValue[attrName];
-                      element.attribs[attrName] = attrValue.toString();
+                    const attributeRecord = attributeValue;
+                    for (const attrName in attributeRecord) {
+                      element.attribs[attrName] = attributeRecord[attrName].toString();
                     }
                   }
                 } else {
                   element = createElement("span");
-                  element.attribs[attributeName] = attributeValue.toString();
+                  element.attribs[attributeName] = String(attributeValue);
                 }
                 nodeRange = {
                   node: element,
@@ -8704,7 +8683,7 @@ var birchoutline = (() => {
                 nodeRanges.push(nodeRange);
               }
             }
-            var text = run.getString();
+            const text = run.getString();
             if (text !== AttributedString.ObjectReplacementCharacter && text !== AttributedString.LineSeparatorCharacter) {
               nodeRanges.push({
                 start: runLocation,
@@ -8729,10 +8708,10 @@ var birchoutline = (() => {
       seekTagRangeEnd = function(tagName, seekTagAttributes, runBuffer, runLocation, attributedString) {
         const attributeRuns = attributedString.getRuns();
         const end = attributeRuns.length;
-        while (true) {
-          var run = attributeRuns[runBuffer++];
-          var runTagAttributes = run.attributes[tagName];
-          var equalAttributes = runTagAttributes === seekTagAttributes || import_underscore_plus.default.isEqual(runTagAttributes, seekTagAttributes);
+        for (; ; ) {
+          const run = attributeRuns[runBuffer++];
+          const runTagAttributes = run.attributes[tagName];
+          const equalAttributes = runTagAttributes === seekTagAttributes || import_underscore_plus.default.isEqual(runTagAttributes, seekTagAttributes);
           if (!equalAttributes) {
             return runLocation;
           } else if (runBuffer === end) {
@@ -8775,20 +8754,20 @@ var birchoutline = (() => {
       buildFragmentFromNodeRanges = function(nodeRanges, nodeRangeStack) {
         let i = 0;
         while (i < nodeRanges.length) {
-          var range2 = nodeRanges[i++];
-          var parentRange = nodeRangeStack.pop();
+          const range2 = nodeRanges[i++];
+          let parentRange = nodeRangeStack.pop();
           while (nodeRangeStack.length && parentRange.end <= range2.start) {
             parentRange = nodeRangeStack.pop();
           }
           if (range2.end > parentRange.end) {
-            var splitStart = range2;
-            var splitEnd = {
+            const splitStart = range2;
+            const splitEnd = {
               end: splitStart.end,
               start: parentRange.end,
               node: cloneNode(splitStart.node)
             };
             splitStart.end = parentRange.end;
-            var j = nodeRanges.indexOf(parentRange);
+            let j = nodeRanges.indexOf(parentRange);
             while (compareNodeRanges(nodeRanges[j], splitEnd) < 0) {
               j++;
             }
@@ -8804,7 +8783,7 @@ var birchoutline = (() => {
   });
 
   // src/attributed-string.ts
-  var AttributedString;
+  var _AttributedString, AttributedString;
   var init_attributed_string = __esm({
     "src/attributed-string.ts"() {
       "use strict";
@@ -8812,18 +8791,7 @@ var birchoutline = (() => {
       init_run_buffer();
       init_attributed_string_from_bml();
       init_attributed_string_to_bml();
-      AttributedString = class _AttributedString {
-        static initClass() {
-          this.prototype.string = null;
-          this.prototype.length = null;
-          Object.defineProperty(
-            this.prototype,
-            "length",
-            { get() {
-              return this.string.length;
-            } }
-          );
-        }
+      _AttributedString = class _AttributedString {
         /*
         Section: Creating
         */
@@ -8840,6 +8808,9 @@ var birchoutline = (() => {
           } else {
             this.string = text;
           }
+        }
+        get length() {
+          return this.string.length;
         }
         // Public: Return a clone of this AttributedString. The attributes are
         // shallow copied.
@@ -8860,7 +8831,9 @@ var birchoutline = (() => {
             if (this.runBuffer) {
               const slice2 = this.runBuffer.sliceSpansToRange(location, length);
               const insertRuns = [];
-              this.runBuffer.iterateRuns(slice2.spanIndex, slice2.count, (run) => insertRuns.push(run.clone()));
+              this.runBuffer.iterateRuns(slice2.spanIndex, slice2.count, (run) => {
+                insertRuns.push(run.clone());
+              });
               clone2._getRunIndex().replaceSpansFromLocation(0, insertRuns);
             }
             return clone2;
@@ -8892,7 +8865,7 @@ var birchoutline = (() => {
           if (!length) {
             return;
           }
-          return this.replaceRange(location, length, "");
+          this.replaceRange(location, length, "");
         }
         // Public: Insert text into the string.
         //
@@ -8902,13 +8875,13 @@ var birchoutline = (() => {
           if (!text.length) {
             return;
           }
-          return this.replaceRange(location, 0, text);
+          this.replaceRange(location, 0, text);
         }
         // Public: Append text to the end of the string.
         //
         // - `text` text to insert.
         appendText(text) {
-          return this.insertText(this.string.length, text);
+          this.insertText(this.string.length, text);
         }
         // Public: Replace existing text range with new text.
         //
@@ -8916,7 +8889,8 @@ var birchoutline = (() => {
         // - `length` Replace range length.
         // - `text` text to insert.
         replaceRange(location, length, text) {
-          let insertString, textRunBuffer;
+          let insertString;
+          let textRunBuffer;
           if (length === -1) {
             length = this.getLength() - location;
           }
@@ -8939,16 +8913,18 @@ var birchoutline = (() => {
               this.setAttributesInRange({}, location, text.length);
             }
             const insertRuns = [];
-            textRunBuffer.iterateRuns(0, textRunBuffer.getRunCount(), (run) => insertRuns.push(run.clone()));
-            return this._getRunIndex().replaceSpansFromLocation(location, insertRuns);
+            textRunBuffer.iterateRuns(0, textRunBuffer.getRunCount(), (run) => {
+              insertRuns.push(run.clone());
+            });
+            this._getRunIndex().replaceSpansFromLocation(location, insertRuns);
           }
         }
         /*
         Section: Attributes
         */
         _getRunIndex() {
-          let runBuffer;
-          if (!(runBuffer = this.runBuffer)) {
+          let runBuffer = this.runBuffer;
+          if (!runBuffer) {
             this.runBuffer = runBuffer = new RunBuffer();
             this.runBuffer.insertString(0, this.string.toString());
           }
@@ -8962,7 +8938,7 @@ var birchoutline = (() => {
           }
         }
         getFirstOccuranceOfAttribute(attribute, effectiveRange, longestEffectiveRange) {
-          for (var eachRun of Array.from(this.getRuns())) {
+          for (const eachRun of this.getRuns()) {
             if (eachRun.attributes[attribute] != null) {
               return this.getAttributeAtIndex(attribute, eachRun.getLocation(), effectiveRange, longestEffectiveRange);
             }
@@ -9031,7 +9007,7 @@ var birchoutline = (() => {
         // - `index` Start character index.
         // - `length` Range length.
         setAttributesInRange(attributes, index, length) {
-          return this._getRunIndex().setAttributesInRange(attributes, index, length);
+          this._getRunIndex().setAttributesInRange(attributes, index, length);
         }
         // Public: Adds an attribute to the characters in the given range.
         //
@@ -9040,7 +9016,7 @@ var birchoutline = (() => {
         // - `index` Start character index.
         // - `length` Range length.
         addAttributeInRange(attribute, value, index, length) {
-          return this._getRunIndex().addAttributeInRange(attribute, value, index, length);
+          this._getRunIndex().addAttributeInRange(attribute, value, index, length);
         }
         // Public: Adds attributes to the characters in the given range.
         //
@@ -9048,7 +9024,7 @@ var birchoutline = (() => {
         // - `index` Start index.
         // - `length` Range length.
         addAttributesInRange(attributes, index, length) {
-          return this._getRunIndex().addAttributesInRange(attributes, index, length);
+          this._getRunIndex().addAttributesInRange(attributes, index, length);
         }
         // Public: Removes the attribute from the given range.
         //
@@ -9057,7 +9033,7 @@ var birchoutline = (() => {
         // - `length` Range length.
         removeAttributeInRange(attribute, index, length) {
           if (this.runBuffer) {
-            return this.runBuffer.removeAttributeInRange(attribute, index, length);
+            this.runBuffer.removeAttributeInRange(attribute, index, length);
           }
         }
         /*
@@ -9078,6 +9054,27 @@ var birchoutline = (() => {
           return this.clone(location, length);
         }
         /*
+        Section: Inline BML (delegates to the sibling conversion modules)
+        */
+        toInlineBMLString() {
+          return toInlineBMLString(this);
+        }
+        toInlineBMLInContainer(container) {
+          return toInlineBMLInContainer(this, container);
+        }
+        static fromInlineBMLString(inlineBMLString) {
+          return fromInlineBMLString(inlineBMLString);
+        }
+        static fromInlineBML(domArray) {
+          return fromInlineBML(domArray);
+        }
+        static validateInlineBML(inlineBMLContainer) {
+          validateInlineBML(inlineBMLContainer);
+        }
+        static inlineBMLToText(inlineBMLContainer) {
+          return inlineBMLToText(inlineBMLContainer);
+        }
+        /*
         Section: Debug
         */
         // Public: Returns debug string for this item.
@@ -9091,19 +9088,9 @@ var birchoutline = (() => {
           }
         }
       };
-      AttributedString.initClass();
-      AttributedString.ObjectReplacementCharacter = "\uFFFC";
-      AttributedString.LineSeparatorCharacter = "\u2028";
-      AttributedString.prototype.toInlineBMLString = function() {
-        return toInlineBMLString(this);
-      };
-      AttributedString.prototype.toInlineBMLInContainer = function(container) {
-        return toInlineBMLInContainer(this, container);
-      };
-      AttributedString.fromInlineBMLString = fromInlineBMLString;
-      AttributedString.fromInlineBML = fromInlineBML;
-      AttributedString.validateInlineBML = validateInlineBML;
-      AttributedString.inlineBMLToText = inlineBMLToText;
+      _AttributedString.ObjectReplacementCharacter = "\uFFFC";
+      _AttributedString.LineSeparatorCharacter = "\u2028";
+      AttributedString = _AttributedString;
     }
   });
 
@@ -15620,7 +15607,7 @@ var birchoutline = (() => {
       init_esbuild_process_shim();
       DateTimeParser = __toESM(require_date_time_parser());
       import_moment = __toESM(require_moment());
-      DateTime = class DateTime2 {
+      DateTime = class {
         // Public: Parse the given string and return associated {Date}.
         //
         // - `string` The date/time {String}.
@@ -15629,7 +15616,7 @@ var birchoutline = (() => {
         static parse(string) {
           try {
             return DateTimeParser.parse(string, { moment: import_moment.default }).toDate();
-          } catch (e) {
+          } catch {
             const m = (0, import_moment.default)(string, import_moment.default.ISO_8601, true);
             if (m.isValid()) {
               return m.toDate();
@@ -15653,7 +15640,7 @@ var birchoutline = (() => {
           }
           try {
             m = DateTimeParser.parse(dateOrString, { moment: import_moment.default });
-          } catch (e) {
+          } catch {
             m = (0, import_moment.default)(dateOrString, import_moment.default.ISO_8601, true);
             if (!m.isValid()) {
               return "invalid date";
@@ -15674,175 +15661,187 @@ var birchoutline = (() => {
   });
 
   // src/mutation.ts
-  var Mutation;
+  var _Mutation, Mutation;
   var init_mutation = __esm({
     "src/mutation.ts"() {
       "use strict";
       init_esbuild_process_shim();
       init_util();
-      Mutation = (function() {
-        Mutation = class Mutation2 {
-          static initClass() {
-            this.ATTRIBUTE_CHANGED = "attribute";
-            this.BODY_CHANGED = "body";
-            this.CHILDREN_CHANGED = "children";
-            this.prototype.target = null;
-            this.prototype.type = null;
-            this.prototype.attributeName = null;
-            this.prototype.attributeOldValue = null;
-            this.prototype.insertedTextLocation = null;
-            this.prototype.insertedTextLength = null;
-            this.prototype.replacedTextLength = null;
-            Object.defineProperty(
-              this.prototype,
-              "replacedTextLength",
-              { get() {
-                return this.replacedText.length;
-              } }
-            );
-            this.prototype.replacedText = null;
-            this.prototype.addedItems = null;
-            this.prototype.removedItems = null;
-            this.prototype.previousSibling = null;
-            this.prototype.nextSibling = null;
-          }
-          static createAttributeMutation(target, attributeName, attributeOldValue) {
-            assert(attributeName, "Expect valid attribute name");
-            const mutation = new Mutation2(target, Mutation2.ATTRIBUTE_CHANGED);
-            mutation.attributeName = attributeName;
-            mutation.attributeOldValue = attributeOldValue;
-            return mutation;
-          }
-          static createBodyMutation(target, insertedTextLocation, insertedTextLength, replacedText) {
-            assert(insertedTextLocation != null, "Expect valid insertedTextLocation");
-            assert(insertedTextLength != null, "Expect valid insertedTextLength");
-            const mutation = new Mutation2(target, Mutation2.BODY_CHANGED);
-            mutation.insertedTextLocation = insertedTextLocation;
-            mutation.insertedTextLength = insertedTextLength;
-            mutation.replacedText = replacedText;
-            return mutation;
-          }
-          static createChildrenMutation(target, addedItems, removedItems, previousSibling, nextSibling2) {
-            assert(addedItems.length > 0 || removedItems.length > 0, "Children added or removed");
-            const mutation = new Mutation2(target, Mutation2.CHILDREN_CHANGED);
-            mutation.addedItems = (addedItems != null ? addedItems.slice() : void 0) || [];
-            mutation.removedItems = (removedItems != null ? removedItems.slice() : void 0) || [];
-            mutation.previousSibling = previousSibling;
-            mutation.nextSibling = nextSibling2;
-            return mutation;
-          }
-          constructor(target, type) {
-            this.target = target;
-            this.type = type;
-            this.flattendedAddedItems = null;
-            this.flattenedRemovedItems = null;
-          }
-          copy() {
-            const mutation = new Mutation2(this.target, this.type);
-            mutation.attributeName = this.attributeName;
-            mutation.attributeNewValue = this.attributeNewValue;
-            mutation.attributeOldValue = this.attributeOldValue;
-            mutation.insertedTextLocation = this.insertedTextLocation;
-            mutation.insertedTextLength = this.insertedTextLength;
-            mutation.replacedText = this.replacedText != null ? this.replacedText.copy() : void 0;
-            mutation.addedItems = this.addedItems;
-            mutation.removedItems = this.removedItems;
-            mutation.previousSibling = this.previousSibling;
-            mutation.nextSibling = this.nextSibling;
-            return mutation;
-          }
-          getFlattendedAddedItems() {
-            if (!this.flattendedAddedItems) {
-              this.flattendedAddedItems = [];
-              for (var each2 of Array.from(this.addedItems)) {
-                this.flattendedAddedItems.push(each2);
-                if (each2.hasChildren) {
-                  for (var eachDescendant of Array.from(each2.descendants)) {
-                    this.flattendedAddedItems.push(eachDescendant);
-                  }
+      _Mutation = class _Mutation {
+        constructor(target, type) {
+          // Public: Read-only name of changed attribute in the target {Item}, or null.
+          this.attributeName = null;
+          // Public: Read-only previous value of changed attribute in the target
+          // {Item}, or null.
+          this.attributeOldValue = null;
+          // Preserved expando from the original code: only ever copied, never set.
+          this.attributeNewValue = void 0;
+          // Public: Read-only value of the body text location where the insert started
+          // in the target {Item}, or null.
+          this.insertedTextLocation = null;
+          // Public: Read-only {Number} length of the inserted body text in the target
+          // {Item}, or null.
+          this.insertedTextLength = null;
+          // Public: Read-only {AttributedString} of replaced body text in the target
+          // {Item}, or null.
+          this.replacedText = null;
+          // Public: Read-only {Array} of child {Item}s added to the target.
+          this.addedItems = null;
+          // Public: Read-only {Array} of child {Item}s removed from the target.
+          this.removedItems = null;
+          // Public: Read-only previous sibling {Item} of the added or removed Items,
+          // or null.
+          this.previousSibling = null;
+          // Public: Read-only next sibling {Item} of the added or removed Items, or
+          // null.
+          this.nextSibling = null;
+          this.target = target;
+          this.type = type;
+          this.flattendedAddedItems = null;
+          this.flattenedRemovedItems = null;
+        }
+        // Public: Read-only {Number} length of replaced body text in the target
+        // {Item}, or null.
+        get replacedTextLength() {
+          return this.replacedText.length;
+        }
+        static createAttributeMutation(target, attributeName, attributeOldValue) {
+          assert(attributeName, "Expect valid attribute name");
+          const mutation = new _Mutation(target, _Mutation.ATTRIBUTE_CHANGED);
+          mutation.attributeName = attributeName;
+          mutation.attributeOldValue = attributeOldValue;
+          return mutation;
+        }
+        static createBodyMutation(target, insertedTextLocation, insertedTextLength, replacedText) {
+          assert(insertedTextLocation != null, "Expect valid insertedTextLocation");
+          assert(insertedTextLength != null, "Expect valid insertedTextLength");
+          const mutation = new _Mutation(target, _Mutation.BODY_CHANGED);
+          mutation.insertedTextLocation = insertedTextLocation;
+          mutation.insertedTextLength = insertedTextLength;
+          mutation.replacedText = replacedText;
+          return mutation;
+        }
+        static createChildrenMutation(target, addedItems, removedItems, previousSibling, nextSibling2) {
+          assert(addedItems.length > 0 || removedItems.length > 0, "Children added or removed");
+          const mutation = new _Mutation(target, _Mutation.CHILDREN_CHANGED);
+          mutation.addedItems = (addedItems != null ? addedItems.slice() : void 0) || [];
+          mutation.removedItems = (removedItems != null ? removedItems.slice() : void 0) || [];
+          mutation.previousSibling = previousSibling;
+          mutation.nextSibling = nextSibling2;
+          return mutation;
+        }
+        copy() {
+          const mutation = new _Mutation(this.target, this.type);
+          mutation.attributeName = this.attributeName;
+          mutation.attributeNewValue = this.attributeNewValue;
+          mutation.attributeOldValue = this.attributeOldValue;
+          mutation.insertedTextLocation = this.insertedTextLocation;
+          mutation.insertedTextLength = this.insertedTextLength;
+          mutation.replacedText = this.replacedText != null ? this.replacedText.clone() : null;
+          mutation.addedItems = this.addedItems;
+          mutation.removedItems = this.removedItems;
+          mutation.previousSibling = this.previousSibling;
+          mutation.nextSibling = this.nextSibling;
+          return mutation;
+        }
+        getFlattendedAddedItems() {
+          if (!this.flattendedAddedItems) {
+            this.flattendedAddedItems = [];
+            for (const each2 of this.addedItems) {
+              this.flattendedAddedItems.push(each2);
+              if (each2.hasChildren) {
+                for (const eachDescendant of each2.descendants) {
+                  this.flattendedAddedItems.push(eachDescendant);
                 }
               }
             }
-            return this.flattendedAddedItems;
           }
-          getFlattendedAddedItemIDs() {
-            return Array.from(this.getFlattendedAddedItems()).map((each2) => each2.id);
-          }
-          getFlattendedRemovedItems() {
-            if (!this.flattenedRemovedItems) {
-              this.flattenedRemovedItems = [];
-              for (var each2 of Array.from(this.removedItems)) {
-                this.flattenedRemovedItems.push(each2);
-                if (each2.hasChildren) {
-                  for (var eachDescendant of Array.from(each2.descendants)) {
-                    this.flattenedRemovedItems.push(eachDescendant);
-                  }
+          return this.flattendedAddedItems;
+        }
+        getFlattendedAddedItemIDs() {
+          return this.getFlattendedAddedItems().map((each2) => each2.id);
+        }
+        getFlattendedRemovedItems() {
+          if (!this.flattenedRemovedItems) {
+            this.flattenedRemovedItems = [];
+            for (const each2 of this.removedItems) {
+              this.flattenedRemovedItems.push(each2);
+              if (each2.hasChildren) {
+                for (const eachDescendant of each2.descendants) {
+                  this.flattenedRemovedItems.push(eachDescendant);
                 }
               }
             }
-            return this.flattenedRemovedItems;
           }
-          getFlattendedRemovedItemIDs() {
-            return Array.from(this.getFlattendedRemovedItems()).map((each2) => each2.id);
-          }
-          performUndoOperation() {
-            switch (this.type) {
-              case Mutation2.ATTRIBUTE_CHANGED:
-                return this.target.setAttribute(this.attributeName, this.attributeOldValue);
-              case Mutation2.BODY_CHANGED:
-                return this.target.replaceBodyRange(this.insertedTextLocation, this.insertedTextLength, this.replacedText);
-              case Mutation2.CHILDREN_CHANGED:
-                if (this.addedItems.length) {
-                  this.target.removeChildren(this.addedItems);
-                }
-                if (this.removedItems.length) {
-                  return this.target.insertChildrenBefore(this.removedItems, this.nextSibling, true);
-                }
-                break;
-            }
-          }
-          coalesce(operation) {
-            if (!(operation instanceof Mutation2)) {
-              return false;
-            }
-            if (this.target !== operation.target) {
-              return false;
-            }
-            if (this.type !== operation.type) {
-              return false;
-            }
-            if (this.type !== Mutation2.BODY_CHANGED) {
-              return false;
-            }
-            const thisInsertedTextLocation = this.insertedTextLocation;
-            const thisInsertLength = this.insertedTextLength;
-            let thisInsertEnd = thisInsertedTextLocation + thisInsertLength;
-            thisInsertEnd = thisInsertedTextLocation + thisInsertLength;
-            const newInsertedTextLocation = operation.insertedTextLocation;
-            const newInsertedTextLength = operation.insertedTextLength;
-            const newReplaceLength = operation.replacedText.length;
-            const newReplaceEnd = newInsertedTextLocation + newReplaceLength;
-            const singleInsertAtEnd = newInsertedTextLocation === thisInsertEnd && newInsertedTextLength === 1 && newReplaceLength === 0;
-            const singleDeleteFromEnd = newReplaceEnd === thisInsertEnd && newInsertedTextLength === 0 && newReplaceLength === 1;
-            if (singleInsertAtEnd) {
-              this.insertedTextLength++;
-              return true;
-            } else if (singleDeleteFromEnd) {
-              if (newInsertedTextLocation < thisInsertedTextLocation) {
-                this.replacedText.insertText(0, operation.replacedText);
-                this.insertedTextLocation--;
-              } else {
-                this.insertedTextLength--;
+          return this.flattenedRemovedItems;
+        }
+        getFlattendedRemovedItemIDs() {
+          return this.getFlattendedRemovedItems().map((each2) => each2.id);
+        }
+        performUndoOperation() {
+          switch (this.type) {
+            case _Mutation.ATTRIBUTE_CHANGED:
+              return this.target.setAttribute(this.attributeName, this.attributeOldValue);
+            case _Mutation.BODY_CHANGED:
+              return this.target.replaceBodyRange(this.insertedTextLocation, this.insertedTextLength, this.replacedText);
+            case _Mutation.CHILDREN_CHANGED:
+              if (this.addedItems.length) {
+                this.target.removeChildren(this.addedItems);
               }
-              return true;
+              if (this.removedItems.length) {
+                return this.target.insertChildrenBefore(this.removedItems, this.nextSibling, true);
+              }
+              break;
+          }
+        }
+        coalesce(operation) {
+          if (!(operation instanceof _Mutation)) {
+            return false;
+          }
+          if (this.target !== operation.target) {
+            return false;
+          }
+          if (this.type !== operation.type) {
+            return false;
+          }
+          if (this.type !== _Mutation.BODY_CHANGED) {
+            return false;
+          }
+          const thisInsertedTextLocation = this.insertedTextLocation;
+          const thisInsertLength = this.insertedTextLength;
+          const thisInsertEnd = thisInsertedTextLocation + thisInsertLength;
+          const newInsertedTextLocation = operation.insertedTextLocation;
+          const newInsertedTextLength = operation.insertedTextLength;
+          const newReplaceLength = operation.replacedText.length;
+          const newReplaceEnd = newInsertedTextLocation + newReplaceLength;
+          const singleInsertAtEnd = newInsertedTextLocation === thisInsertEnd && newInsertedTextLength === 1 && newReplaceLength === 0;
+          const singleDeleteFromEnd = newReplaceEnd === thisInsertEnd && newInsertedTextLength === 0 && newReplaceLength === 1;
+          if (singleInsertAtEnd) {
+            this.insertedTextLength++;
+            return true;
+          } else if (singleDeleteFromEnd) {
+            if (newInsertedTextLocation < thisInsertedTextLocation) {
+              this.replacedText.insertText(0, operation.replacedText);
+              this.insertedTextLocation--;
             } else {
-              return false;
+              this.insertedTextLength--;
             }
+            return true;
+          } else {
+            return false;
           }
-        };
-        Mutation.initClass();
-        return Mutation;
-      })();
+        }
+      };
+      /*
+      Section: Constants
+      */
+      // Public: ATTRIBUTE_CHANGED Mutation type constant.
+      _Mutation.ATTRIBUTE_CHANGED = "attribute";
+      // Public: BODY_CHANGED Mutation type constant.
+      _Mutation.BODY_CHANGED = "body";
+      // Public: CHILDREN_CHANGED Mutation type constant.
+      _Mutation.CHILDREN_CHANGED = "children";
+      Mutation = _Mutation;
     }
   });
 
@@ -15857,1121 +15856,981 @@ var birchoutline = (() => {
       init_date_time();
       init_mutation();
       init_util();
-      Item = (function() {
-        Item = class Item2 {
-          static initClass() {
-            this.prototype.id = null;
-            this.prototype.contentID = null;
-            Object.defineProperty(
-              this.prototype,
-              "contentID",
-              {
-                get() {
-                  return (0, import_string_hash.default)(this.bodyString);
-                }
-              }
-            );
-            this.prototype.branchContentID = null;
-            Object.defineProperty(
-              this.prototype,
-              "branchContentID",
-              {
-                get() {
-                  if (!this.cachedBranchContentID) {
-                    const childBranchContentIDs = [this.contentID];
-                    let each2 = this.firstChild;
-                    while (each2) {
-                      childBranchContentIDs.push(each2.branchContentID);
-                      each2 = each2.nextSibling;
-                    }
-                    this.cachedBranchContentID = `${(0, import_string_hash.default)(childBranchContentIDs.join(""))}`;
-                  }
-                  return this.cachedBranchContentID;
-                }
-              }
-            );
-            this.prototype.outline = null;
-            this.prototype.isInOutline = false;
-            Object.defineProperty(
-              this.prototype,
-              "isInOutline",
-              {
-                get() {
-                  return this.inOutline;
-                },
-                set(isInOutline) {
-                  if (this.inOutline !== isInOutline) {
-                    if (isInOutline) {
-                      this.hasBeenInOutline = true;
-                      this.outline.idsToItems.set(this.id, this);
-                    } else {
-                      this.outline.idsToItems.delete(this.id);
-                    }
-                    this.inOutline = isInOutline;
-                    let each2 = this.firstChild;
-                    while (each2) {
-                      each2.isInOutline = isInOutline;
-                      each2 = each2.nextSibling;
-                    }
-                  }
-                  return this;
-                }
-              }
-            );
-            this.prototype.isOutlineRoot = null;
-            Object.defineProperty(
-              this.prototype,
-              "isOutlineRoot",
-              { get() {
-                return this === this.outline.root;
-              } }
-            );
-            this.prototype.localRoot = null;
-            Object.defineProperty(
-              this.prototype,
-              "localRoot",
-              {
-                get() {
-                  if (this.isInOutline) {
-                    return this.outline.root;
-                  } else {
-                    let each2 = this;
-                    while (each2.parent) {
-                      each2 = each2.parent;
-                    }
-                    return each2;
-                  }
-                }
-              }
-            );
-            this.prototype.depth = null;
-            Object.defineProperty(
-              this.prototype,
-              "depth",
-              {
-                get() {
-                  let depth2 = this.indent;
-                  let ancestor = this.parent;
-                  while (ancestor) {
-                    depth2 += ancestor.indent;
-                    ancestor = ancestor.parent;
-                  }
-                  return depth2;
-                }
-              }
-            );
-            this.prototype.row = null;
-            Object.defineProperty(
-              this.prototype,
-              "row",
-              {
-                get() {
-                  if (this.isOutlineRoot) {
-                    return -1;
-                  }
-                  let row = 0;
-                  let each2 = this.previousItem;
-                  while (each2) {
-                    row++;
-                    each2 = each2.previousItem;
-                  }
-                  return row;
-                }
-              }
-            );
-            this.prototype.parent = null;
-            this.prototype.firstChild = null;
-            this.prototype.lastChild = null;
-            this.prototype.previousSibling = null;
-            this.prototype.nextSibling = null;
-            this.prototype.previousBranch = null;
-            Object.defineProperty(
-              this.prototype,
-              "previousBranch",
-              { get() {
-                return this.previousSibling || this.previousItem;
-              } }
-            );
-            this.prototype.nextBranch = null;
-            Object.defineProperty(
-              this.prototype,
-              "nextBranch",
-              { get() {
-                return this.lastBranchItem.nextItem;
-              } }
-            );
-            this.prototype.ancestors = null;
-            Object.defineProperty(
-              this.prototype,
-              "ancestors",
-              {
-                get() {
-                  const ancestors = [];
-                  let each2 = this.parent;
-                  while (each2) {
-                    ancestors.unshift(each2);
-                    each2 = each2.parent;
-                  }
-                  return ancestors;
-                }
-              }
-            );
-            this.prototype.descendants = null;
-            Object.defineProperty(
-              this.prototype,
-              "descendants",
-              {
-                get() {
-                  const descendants = [];
-                  const end = this.nextBranch;
-                  let each2 = this.nextItem;
-                  while (each2 !== end) {
-                    descendants.push(each2);
-                    each2 = each2.nextItem;
-                  }
-                  return descendants;
-                }
-              }
-            );
-            this.prototype.lastDescendant = null;
-            Object.defineProperty(
-              this.prototype,
-              "lastDescendant",
-              {
-                get() {
-                  let each2 = this.lastChild;
-                  while (each2 != null ? each2.lastChild : void 0) {
-                    each2 = each2.lastChild;
-                  }
-                  return each2;
-                }
-              }
-            );
-            this.prototype.branchItems = null;
-            Object.defineProperty(
-              this.prototype,
-              "branchItems",
-              {
-                get() {
-                  const {
-                    descendants
-                  } = this;
-                  descendants.unshift(this);
-                  return descendants;
-                }
-              }
-            );
-            this.prototype.lastBranchItem = null;
-            Object.defineProperty(
-              this.prototype,
-              "lastBranchItem",
-              { get() {
-                return this.lastDescendant || this;
-              } }
-            );
-            this.prototype.previousItem = null;
-            Object.defineProperty(
-              this.prototype,
-              "previousItem",
-              {
-                get() {
-                  const {
-                    previousSibling
-                  } = this;
-                  if (previousSibling) {
-                    return previousSibling.lastBranchItem;
-                  } else {
-                    const {
-                      parent
-                    } = this;
-                    if (!parent || parent.isOutlineRoot) {
-                      return null;
-                    } else {
-                      return parent;
-                    }
-                  }
-                }
-              }
-            );
-            Object.defineProperty(
-              this.prototype,
-              "previousItemOrRoot",
-              { get() {
-                return this.previousItem || this.parent;
-              } }
-            );
-            this.prototype.nextItem = null;
-            Object.defineProperty(
-              this.prototype,
-              "nextItem",
-              {
-                get() {
-                  const {
-                    firstChild: firstChild2
-                  } = this;
-                  if (firstChild2) {
-                    return firstChild2;
-                  }
-                  let {
-                    nextSibling: nextSibling2
-                  } = this;
-                  if (nextSibling2) {
-                    return nextSibling2;
-                  }
-                  let {
-                    parent
-                  } = this;
-                  while (parent) {
-                    ({
-                      nextSibling: nextSibling2
-                    } = parent);
-                    if (nextSibling2) {
-                      return nextSibling2;
-                    }
-                    ({
-                      parent
-                    } = parent);
-                  }
-                  return null;
-                }
-              }
-            );
-            this.prototype.hasChildren = null;
-            Object.defineProperty(
-              this.prototype,
-              "hasChildren",
-              { get() {
-                return !!this.firstChild;
-              } }
-            );
-            this.prototype.children = null;
-            Object.defineProperty(
-              this.prototype,
-              "children",
-              {
-                get() {
-                  const children = [];
-                  let each2 = this.firstChild;
-                  while (each2) {
-                    children.push(each2);
-                    each2 = each2.nextSibling;
-                  }
-                  return children;
-                }
-              }
-            );
-            this.prototype.indent = null;
-            Object.defineProperty(
-              this.prototype,
-              "indent",
-              {
-                get() {
-                  let indent;
-                  if (indent = this.getAttribute("indent")) {
-                    return parseInt(indent, 10);
-                  } else if (this.parent) {
-                    return 1;
-                  } else {
-                    return 0;
-                  }
-                },
-                set(indent) {
-                  let nextSibling2, previousSibling;
-                  if (indent < 1) {
-                    indent = 1;
-                  }
-                  if (previousSibling = this.previousSibling) {
-                    assert(indent <= previousSibling.indent, "item indent must be less then or equal to previousSibling indent");
-                  }
-                  if (nextSibling2 = this.nextSibling) {
-                    assert(indent >= nextSibling2.indent, "item indent must be greater then or equal to nextSibling indent");
-                  }
-                  if (this.parent && indent === 1) {
-                    indent = null;
-                  } else if (indent < 1) {
-                    indent = null;
-                  }
-                  return this.setAttribute("indent", indent);
-                }
-              }
-            );
-            this.prototype.tagName = null;
-            Object.defineProperty(
-              this.prototype,
-              "tagName",
-              { get() {
-                return "item";
-              } }
-            );
-            this.prototype.attributes = null;
-            this.prototype.attributeNames = null;
-            Object.defineProperty(this.prototype, "attributeNames", {
-              get() {
-                if (this.attributes) {
-                  return Object.keys(this.attributes).sort();
-                } else {
-                  return [];
-                }
-              }
-            });
-            this.prototype.bodyString = null;
-            Object.defineProperty(
-              this.prototype,
-              "bodyString",
-              {
-                get() {
-                  return this.body.string.toString();
-                },
-                set(text) {
-                  if (text == null) {
-                    text = "";
-                  }
-                  return this.replaceBodyRange(0, -1, text);
-                }
-              }
-            );
-            this.prototype.bodyContentString = null;
-            Object.defineProperty(
-              this.prototype,
-              "bodyContentString",
-              {
-                get() {
-                  const range2 = {};
-                  if (this.bodyHighlightedAttributedString.getFirstOccuranceOfAttribute("content", null, range2) != null) {
-                    return this.bodyString.substr(range2.location, range2.length);
-                  } else {
-                    return this.bodyString;
-                  }
-                },
-                set(text) {
-                  if (text == null) {
-                    text = "";
-                  }
-                  const range2 = {};
-                  if (this.bodyHighlightedAttributedString.getFirstOccuranceOfAttribute("content", null, range2) != null) {
-                    return this.replaceBodyRange(range2.location, range2.length, text);
-                  } else {
-                    return this.bodyString = text;
-                  }
-                }
-              }
-            );
-            this.prototype.bodyHTMLString = null;
-            Object.defineProperty(
-              this.prototype,
-              "bodyHTMLString",
-              {
-                get() {
-                  return this.bodyAttributedString.toInlineBMLString();
-                },
-                set(html) {
-                  return this.bodyAttributedString = AttributedString.fromInlineBMLString(html);
-                }
-              }
-            );
-            this.prototype.bodyAttributedString = null;
-            Object.defineProperty(
-              this.prototype,
-              "bodyAttributedString",
-              {
-                get() {
-                  if (this.isOutlineRoot) {
-                    return new AttributedString();
-                  }
-                  return this.body;
-                },
-                set(attributedText) {
-                  return this.replaceBodyRange(0, -1, attributedText);
-                }
-              }
-            );
-            this.prototype.bodyHighlightedAttributedString = null;
-            Object.defineProperty(
-              this.prototype,
-              "bodyHighlightedAttributedString",
-              {
-                get() {
-                  return this.bodyHighlighted != null ? this.bodyHighlighted : this.body;
-                }
-              }
-            );
-          }
-          constructor(outline, text, id, remappedIDCallback) {
-            this.id = outline.nextOutlineUniqueItemID(id);
-            this.cachedBranchContentID = null;
-            this.outline = outline;
-            this.inOutline = false;
-            this.hasBeenInOutline = false;
-            this.bodyHighlighted = null;
-            if (text instanceof AttributedString) {
-              this.body = text;
-            } else {
-              this.body = new AttributedString(text);
-            }
-            outline.itemDidChangeBody(this, "");
-            if (id !== this.id) {
-              if (remappedIDCallback && id) {
-                remappedIDCallback(id, this.id, this);
-              }
-            }
-          }
-          clearCachedBranchContentID() {
-            let each2 = this;
-            return (() => {
-              const result2 = [];
-              while (each2) {
-                each2.cachedBranchContentID = null;
-                result2.push(each2 = each2.parent);
-              }
-              return result2;
-            })();
-          }
+      Item = class _Item {
+        constructor(outline, text, id, remappedIDCallback) {
+          // Public: Read-only parent {Item}.
+          this.parent = null;
+          // Public: Read-only first child {Item}.
+          this.firstChild = null;
+          // Public: Read-only last child {Item}.
+          this.lastChild = null;
+          // Public: Read-only previous sibling {Item}.
+          this.previousSibling = null;
+          // Public: Read-only next sibling {Item}.
+          this.nextSibling = null;
           /*
-          Section: Clone
+          Not going to support nested elements for styling, makes invalidating to hard for now.
+          parentNode: null
+          Object.defineProperty @::, 'parentNode',
+            get: -> @parent
           */
-          // Public: Clones this item.
-          //
-          // - `deep` (optional) defaults to true.
-          //
-          // Returns a duplicate {Item} with a new {::id}.
-          clone(deep, remappedIDCallback) {
-            return this.outline.cloneItem(this, deep, remappedIDCallback);
+          // Public: Read-only key/value object of the attributes associated with this
+          // {Item}.
+          this.attributes = null;
+          this.id = outline.nextOutlineUniqueItemID(id);
+          this.cachedBranchContentID = null;
+          this.outline = outline;
+          this.inOutline = false;
+          this.hasBeenInOutline = false;
+          this.bodyHighlighted = null;
+          if (text instanceof AttributedString) {
+            this.body = text;
+          } else {
+            this.body = new AttributedString(text);
           }
-          // Public: Determines if this item contains the given item.
-          //
-          // - `item` The {Item} to check for containment.
-          //
-          // Returns {Boolean}.
-          contains(item) {
-            let ancestor = item != null ? item.parent : void 0;
-            while (ancestor) {
-              if (ancestor === this) {
-                return true;
-              }
-              ancestor = ancestor.parent;
+          outline.itemDidChangeBody(this, "");
+          if (id !== this.id) {
+            if (remappedIDCallback && id) {
+              remappedIDCallback(id, this.id, this);
             }
-            return false;
           }
-          // Public: Given an array of items determines and returns the common
-          // ancestors of those items.
-          //
-          // - `items` {Array} of {Item}s.
-          //
-          // Returns a {Array} of common ancestor {Item}s.
-          static getCommonAncestors(items) {
-            let each2;
-            const commonAncestors = [];
-            const itemIDs = {};
-            for (each2 of Array.from(items)) {
-              itemIDs[each2.id] = true;
+        }
+        get contentID() {
+          return (0, import_string_hash.default)(this.bodyString);
+        }
+        get branchContentID() {
+          if (!this.cachedBranchContentID) {
+            const childBranchContentIDs = [this.contentID];
+            let each2 = this.firstChild;
+            while (each2) {
+              childBranchContentIDs.push(each2.branchContentID);
+              each2 = each2.nextSibling;
             }
-            for (each2 of Array.from(items)) {
-              var p = each2.parent;
-              while (p && !itemIDs[p.id]) {
-                p = p.parent;
-              }
-              if (!p) {
-                commonAncestors.push(each2);
-              }
-            }
-            return commonAncestors;
+            this.cachedBranchContentID = `${(0, import_string_hash.default)(childBranchContentIDs.join(""))}`;
           }
-          // Build tree by processing items in order and builing structure based on
-          // item depth. Build efficiently, single call to insertChildrenBefore for
-          // each parent.
-          static buildItemHiearchy(items, parentStack) {
-            let siblings;
-            if (parentStack == null) {
-              parentStack = [];
+          return this.cachedBranchContentID;
+        }
+        /*
+        Section: Structure
+        */
+        // Public: Read-only true if item is contained by root of owning {Outline}.
+        get isInOutline() {
+          return this.inOutline;
+        }
+        set isInOutline(isInOutline) {
+          if (this.inOutline !== isInOutline) {
+            if (isInOutline) {
+              this.hasBeenInOutline = true;
+              this.outline.idsToItems.set(this.id, this);
+            } else {
+              this.outline.idsToItems.delete(this.id);
             }
-            Item2.removeItemsFromParents(items);
-            let roots = [];
-            const siblingsStack = [];
-            const insertSiblings = function(siblings2) {
-              if (siblings2.parent) {
-                const parentDepth = siblings2.parent.depth;
-                const siblingsDepth = siblings2.depth;
-                const siblingsIndent = siblingsDepth - parentDepth;
-                for (var each3 of Array.from(siblings2)) {
-                  each3.indent = siblingsIndent;
-                }
-                return siblings2.parent.insertChildrenBefore(siblings2, null, true);
-              } else {
-                return roots = roots.concat(siblings2);
-              }
-            };
-            for (var each2 of Array.from(items)) {
-              var eachDepth = each2.depth;
-              while ((siblings = siblingsStack[siblingsStack.length - 1]) && siblings.depth > eachDepth) {
-                insertSiblings(siblings);
-                siblingsStack.pop();
-              }
-              if (siblings && siblings.depth === eachDepth) {
-                siblings.push(each2);
-              } else {
-                var parent;
-                while ((parent = parentStack[parentStack.length - 1]) && parent.depth >= eachDepth) {
-                  parentStack.pop();
-                }
-                var newGroup = [each2];
-                newGroup.parent = parent;
-                newGroup.depth = eachDepth;
-                siblingsStack.push(newGroup);
-              }
-              parentStack.push(each2);
+            this.inOutline = isInOutline;
+            let each2 = this.firstChild;
+            while (each2) {
+              each2.isInOutline = isInOutline;
+              each2 = each2.nextSibling;
             }
-            while (siblingsStack.length) {
-              siblings = siblingsStack[siblingsStack.length - 1];
+          }
+        }
+        // Public: Read-only true if is {::outline} root {Item}.
+        get isOutlineRoot() {
+          return this === this.outline.root;
+        }
+        get localRoot() {
+          if (this.isInOutline) {
+            return this.outline.root;
+          } else {
+            let each2 = this;
+            while (each2.parent) {
+              each2 = each2.parent;
+            }
+            return each2;
+          }
+        }
+        // Public: Read-only depth of {Item} in outline structure. Calculated by
+        // summing the {Item::indent} of this item and it's ancestors.
+        get depth() {
+          let depth = this.indent;
+          let ancestor = this.parent;
+          while (ancestor) {
+            depth += ancestor.indent;
+            ancestor = ancestor.parent;
+          }
+          return depth;
+        }
+        get row() {
+          if (this.isOutlineRoot) {
+            return -1;
+          }
+          let row = 0;
+          let each2 = this.previousItem;
+          while (each2) {
+            row++;
+            each2 = each2.previousItem;
+          }
+          return row;
+        }
+        // Public: Read-only previous branch {Item}.
+        get previousBranch() {
+          return this.previousSibling || this.previousItem;
+        }
+        // Public: Read-only next branch {Item}.
+        get nextBranch() {
+          return this.lastBranchItem.nextItem;
+        }
+        // Public: Read-only {Array} of ancestor {Item}s.
+        get ancestors() {
+          const ancestors = [];
+          let each2 = this.parent;
+          while (each2) {
+            ancestors.unshift(each2);
+            each2 = each2.parent;
+          }
+          return ancestors;
+        }
+        // Public: Read-only {Array} of descendant {Item}s.
+        get descendants() {
+          const descendants = [];
+          const end = this.nextBranch;
+          let each2 = this.nextItem;
+          while (each2 !== end) {
+            descendants.push(each2);
+            each2 = each2.nextItem;
+          }
+          return descendants;
+        }
+        // Public: Read-only last descendant {Item}.
+        get lastDescendant() {
+          let each2 = this.lastChild;
+          while (each2 != null ? each2.lastChild : void 0) {
+            each2 = each2.lastChild;
+          }
+          return each2;
+        }
+        // Public: Read-only {Array} of this {Item} and its descendants.
+        get branchItems() {
+          const { descendants } = this;
+          descendants.unshift(this);
+          return descendants;
+        }
+        // Public: Last {Item} in branch rooted at this item.
+        get lastBranchItem() {
+          return this.lastDescendant || this;
+        }
+        // Public: Read-only previous {Item} in the outline.
+        get previousItem() {
+          const {
+            previousSibling
+          } = this;
+          if (previousSibling) {
+            return previousSibling.lastBranchItem;
+          } else {
+            const {
+              parent
+            } = this;
+            if (!parent || parent.isOutlineRoot) {
+              return null;
+            } else {
+              return parent;
+            }
+          }
+        }
+        get previousItemOrRoot() {
+          return this.previousItem || this.parent;
+        }
+        // Public: Read-only next {Item} in the outline.
+        get nextItem() {
+          const {
+            firstChild: firstChild2
+          } = this;
+          if (firstChild2) {
+            return firstChild2;
+          }
+          let {
+            nextSibling: nextSibling2
+          } = this;
+          if (nextSibling2) {
+            return nextSibling2;
+          }
+          let {
+            parent
+          } = this;
+          while (parent) {
+            ({
+              nextSibling: nextSibling2
+            } = parent);
+            if (nextSibling2) {
+              return nextSibling2;
+            }
+            ({
+              parent
+            } = parent);
+          }
+          return null;
+        }
+        // Public: Read-only has children {Boolean}.
+        get hasChildren() {
+          return !!this.firstChild;
+        }
+        // Public: Read-only {Array} of child {Item}s.
+        get children() {
+          const children = [];
+          let each2 = this.firstChild;
+          while (each2) {
+            children.push(each2);
+            each2 = each2.nextSibling;
+          }
+          return children;
+        }
+        /*
+        Section: Mutate Structure
+        */
+        // Public: Visual indent of {Item} relative to parent. Normally this will be
+        // 1 for children with a parent as they are indented one level beyond there
+        // parent. But items can be visually over-indented in which case this value
+        // would be greater then 1.
+        get indent() {
+          const indent = this.getAttribute("indent");
+          if (indent) {
+            return parseInt(indent, 10);
+          } else if (this.parent) {
+            return 1;
+          } else {
+            return 0;
+          }
+        }
+        set indent(indent) {
+          if (indent < 1) {
+            indent = 1;
+          }
+          const { previousSibling, nextSibling: nextSibling2 } = this;
+          if (previousSibling) {
+            assert(indent <= previousSibling.indent, "item indent must be less then or equal to previousSibling indent");
+          }
+          if (nextSibling2) {
+            assert(indent >= nextSibling2.indent, "item indent must be greater then or equal to nextSibling indent");
+          }
+          this.setAttribute("indent", this.parent && indent === 1 ? null : indent);
+        }
+        /*
+        Section: Item Attributes
+        */
+        // Not used, except for in stylesheet-spec right now.
+        get tagName() {
+          return "item";
+        }
+        // Public: Read-only {Array} of this {Item}'s attribute names.
+        get attributeNames() {
+          if (this.attributes) {
+            return Object.keys(this.attributes).sort();
+          } else {
+            return [];
+          }
+        }
+        /*
+        Section: Item Body Text
+        */
+        // Public: Body text as plain text {String}.
+        get bodyString() {
+          return this.body.string.toString();
+        }
+        set bodyString(text) {
+          if (text == null) {
+            text = "";
+          }
+          this.replaceBodyRange(0, -1, text);
+        }
+        // Public: Body "content" text as plain text {String}. Excludes trailing tags
+        // and leading syntax. For example used when displaying items to user's in
+        // menus.
+        get bodyContentString() {
+          const range2 = {};
+          if (this.bodyHighlightedAttributedString.getFirstOccuranceOfAttribute("content", null, range2) != null) {
+            return this.bodyString.substr(range2.location, range2.length);
+          } else {
+            return this.bodyString;
+          }
+        }
+        set bodyContentString(text) {
+          if (text == null) {
+            text = "";
+          }
+          const range2 = {};
+          if (this.bodyHighlightedAttributedString.getFirstOccuranceOfAttribute("content", null, range2) != null) {
+            this.replaceBodyRange(range2.location, range2.length, text);
+          } else {
+            this.bodyString = text;
+          }
+        }
+        get bodyHTMLString() {
+          return this.bodyAttributedString.toInlineBMLString();
+        }
+        set bodyHTMLString(html) {
+          this.bodyAttributedString = AttributedString.fromInlineBMLString(html);
+        }
+        // Public: Body text as immutable {AttributedString}. Do not modify this
+        // AttributedString, instead use the other methods in this "Body Text"
+        // section. They will both modify the string and create the appropriate
+        // {Mutation} events needed to keep the outline valid.
+        get bodyAttributedString() {
+          if (this.isOutlineRoot) {
+            return new AttributedString();
+          }
+          return this.body;
+        }
+        set bodyAttributedString(attributedText) {
+          this.replaceBodyRange(0, -1, attributedText);
+        }
+        // Public: Syntax highlighted body text as immutable {AttributedString}.
+        // Unlike `bodyAttributedString` this string contains attributes created by
+        // syntax highlighting such as tag name and value ranges.
+        //
+        // Do not modify this AttributedString, instead use the other methods in this
+        // "Body Text" section. They will both modify the string and create the
+        // appropriate {Mutation} events needed to keep the outline valid.
+        get bodyHighlightedAttributedString() {
+          return this.bodyHighlighted != null ? this.bodyHighlighted : this.body;
+        }
+        clearCachedBranchContentID() {
+          let each2 = this;
+          while (each2) {
+            each2.cachedBranchContentID = null;
+            each2 = each2.parent;
+          }
+        }
+        /*
+        Section: Clone
+        */
+        // Public: Clones this item.
+        //
+        // - `deep` (optional) defaults to true.
+        //
+        // Returns a duplicate {Item} with a new {::id}.
+        clone(deep, remappedIDCallback) {
+          return this.outline.cloneItem(this, deep, remappedIDCallback);
+        }
+        // Public: Determines if this item contains the given item.
+        //
+        // - `item` The {Item} to check for containment.
+        //
+        // Returns {Boolean}.
+        contains(item) {
+          let ancestor = item != null ? item.parent : void 0;
+          while (ancestor) {
+            if (ancestor === this) {
+              return true;
+            }
+            ancestor = ancestor.parent;
+          }
+          return false;
+        }
+        // Public: Given an array of items determines and returns the common
+        // ancestors of those items.
+        //
+        // - `items` {Array} of {Item}s.
+        //
+        // Returns a {Array} of common ancestor {Item}s.
+        static getCommonAncestors(items) {
+          const commonAncestors = [];
+          const itemIDs = {};
+          for (const each2 of items) {
+            itemIDs[each2.id] = true;
+          }
+          for (const each2 of items) {
+            let p = each2.parent;
+            while (p && !itemIDs[p.id]) {
+              p = p.parent;
+            }
+            if (!p) {
+              commonAncestors.push(each2);
+            }
+          }
+          return commonAncestors;
+        }
+        // Build tree by processing items in order and builing structure based on
+        // item depth. Build efficiently, single call to insertChildrenBefore for
+        // each parent.
+        static buildItemHiearchy(items, parentStack) {
+          if (parentStack == null) {
+            parentStack = [];
+          }
+          _Item.removeItemsFromParents(items);
+          let roots = [];
+          const siblingsStack = [];
+          const insertSiblings = function(siblings2) {
+            if (siblings2.parent) {
+              const parentDepth = siblings2.parent.depth;
+              const siblingsDepth = siblings2.depth;
+              const siblingsIndent = siblingsDepth - parentDepth;
+              for (const each2 of siblings2) {
+                each2.indent = siblingsIndent;
+              }
+              siblings2.parent.insertChildrenBefore(siblings2, null, true);
+            } else {
+              roots = roots.concat(siblings2);
+            }
+          };
+          let siblings;
+          for (const each2 of items) {
+            const eachDepth = each2.depth;
+            while ((siblings = siblingsStack[siblingsStack.length - 1]) && siblings.depth > eachDepth) {
               insertSiblings(siblings);
               siblingsStack.pop();
             }
-            return roots;
-          }
-          static flattenItemHiearchy(items, removeFromParents) {
-            if (removeFromParents == null) {
-              removeFromParents = true;
+            if (siblings && siblings.depth === eachDepth) {
+              siblings.push(each2);
+            } else {
+              let parent;
+              while ((parent = parentStack[parentStack.length - 1]) && parent.depth >= eachDepth) {
+                parentStack.pop();
+              }
+              const newGroup = [each2];
+              newGroup.parent = parent;
+              newGroup.depth = eachDepth;
+              siblingsStack.push(newGroup);
             }
-            const flattenedItems = [];
-            for (var each2 of Array.from(items)) {
-              flattenedItems.push(each2);
-              if (each2.hasChildren) {
-                for (var eachDescendant of Array.from(each2.descendants)) {
-                  flattenedItems.push(eachDescendant);
-                }
+            parentStack.push(each2);
+          }
+          while (siblingsStack.length) {
+            siblings = siblingsStack[siblingsStack.length - 1];
+            insertSiblings(siblings);
+            siblingsStack.pop();
+          }
+          return roots;
+        }
+        static flattenItemHiearchy(items, removeFromParents) {
+          if (removeFromParents == null) {
+            removeFromParents = true;
+          }
+          const flattenedItems = [];
+          for (const each2 of items) {
+            flattenedItems.push(each2);
+            if (each2.hasChildren) {
+              for (const eachDescendant of each2.descendants) {
+                flattenedItems.push(eachDescendant);
               }
             }
-            if (removeFromParents) {
-              this.removeItemsFromParents(flattenedItems);
-            }
-            return flattenedItems;
           }
-          // Removes items efficiently in minimal number of mutations. Assumes that
-          // items are in continiguous outline order.
-          static removeItemsFromParents(items) {
-            let siblings = [];
-            let previous = null;
-            for (var each2 of Array.from(items)) {
-              if (each2.parent != null) {
-                if (!previous || previous.nextSibling === each2) {
-                  siblings.push(each2);
+          if (removeFromParents) {
+            this.removeItemsFromParents(flattenedItems);
+          }
+          return flattenedItems;
+        }
+        // Removes items efficiently in minimal number of mutations. Assumes that
+        // items are in continiguous outline order.
+        static removeItemsFromParents(items) {
+          let siblings = [];
+          let previous = null;
+          for (const each2 of items) {
+            if (each2.parent != null) {
+              if (!previous || previous.nextSibling === each2) {
+                siblings.push(each2);
+              } else {
+                if (siblings[0].parent != null) {
+                  siblings[0].parent.removeChildren(siblings);
+                }
+                siblings = [each2];
+              }
+              previous = each2;
+            }
+          }
+          if (siblings.length) {
+            if (siblings[0].parent != null) {
+              siblings[0].parent.removeChildren(siblings);
+            }
+          }
+        }
+        static itemsWithAncestors(items) {
+          const ancestorsAndItems = [];
+          const addedIDs = {};
+          for (const item of items) {
+            const index = ancestorsAndItems.length;
+            let each2 = item;
+            while (each2) {
+              if (addedIDs[each2.id]) {
+                break;
+              } else {
+                ancestorsAndItems.splice(index, 0, each2);
+                addedIDs[each2.id] = true;
+              }
+              each2 = each2.parent;
+            }
+          }
+          return ancestorsAndItems;
+        }
+        // Public: Insert the new children before the referenced sibling in this
+        // item's list of children. If referenceSibling isn't defined the new children are
+        // inserted at the end. This method resets the indent of children to match
+        // referenceSibling's indent or to 1.
+        //
+        // - `children` {Item} or {Array} of {Item}s to insert.
+        // - `referenceSibling` (optional) The referenced sibling {Item} to insert before.
+        insertChildrenBefore(children, referenceSibling, maintainIndentHack) {
+          let mutation;
+          if (maintainIndentHack == null) {
+            maintainIndentHack = false;
+          }
+          if (!Array.isArray(children)) {
+            children = [children];
+          }
+          if (!children.length) {
+            return;
+          }
+          const {
+            isInOutline
+          } = this;
+          const {
+            outline
+          } = this;
+          const generateMutation = this.hasBeenInOutline && !outline.disableMutationEvents;
+          if (generateMutation) {
+            outline.undoManager.beginUndoGrouping();
+            outline.beginChanges();
+          }
+          _Item.removeItemsFromParents(children);
+          let previousSibling;
+          if (referenceSibling) {
+            assert(referenceSibling.parent === this, "referenceSibling must be child of this item");
+            ({ previousSibling } = referenceSibling);
+          } else {
+            previousSibling = this.lastChild;
+          }
+          if (generateMutation) {
+            mutation = Mutation.createChildrenMutation(this, children, [], previousSibling, referenceSibling ?? null);
+            outline.willChange(mutation);
+            outline.recordChange(mutation);
+          }
+          const childIndent = previousSibling?.indent ?? referenceSibling?.indent ?? 1;
+          for (let i = 0; i < children.length; i++) {
+            const each2 = children[i];
+            assert(each2.parent !== this, "insert items must not already be children");
+            assert(each2.outline === this.outline, "children must share same outline as parent");
+            if (!maintainIndentHack) {
+              if (childIndent !== 1) {
+                each2.indent = childIndent;
+              } else if (each2.indent !== 0) {
+                each2.removeAttribute("indent");
+              }
+            }
+            each2.previousSibling = children[i - 1] ?? null;
+            each2.nextSibling = children[i + 1] ?? null;
+            each2.parent = this;
+          }
+          const firstChild2 = children[0];
+          const lastChild2 = children[children.length - 1];
+          firstChild2.previousSibling = previousSibling;
+          if (previousSibling != null) {
+            previousSibling.nextSibling = firstChild2;
+          }
+          lastChild2.nextSibling = referenceSibling ?? null;
+          if (referenceSibling != null) {
+            referenceSibling.previousSibling = lastChild2;
+          }
+          if (!firstChild2.previousSibling) {
+            this.firstChild = firstChild2;
+          }
+          if (!lastChild2.nextSibling) {
+            this.lastChild = lastChild2;
+          }
+          this.clearCachedBranchContentID();
+          if (isInOutline) {
+            for (const each2 of children) {
+              each2.isInOutline = true;
+            }
+          }
+          if (generateMutation) {
+            outline.didChange(mutation);
+            outline.endChanges();
+            outline.undoManager.endUndoGrouping();
+          }
+        }
+        // Public: Append the new children to this item's list of children.
+        //
+        // - `children` {Item} or {Array} of {Item}s to append.
+        appendChildren(children) {
+          this.insertChildrenBefore(children, null);
+        }
+        // Public: Remove the children from this item's list of children. When an
+        // item is removed its the parent's {::depth} is added to the removed item's
+        // {::indent}, preserving the removed items depth if needed later.
+        //
+        // - `children` {Item} or {Array} of child {Item}s to remove.
+        removeChildren(children) {
+          let mutation;
+          if (!Array.isArray(children)) {
+            children = [children];
+          }
+          if (!children.length) {
+            return;
+          }
+          const {
+            outline
+          } = this;
+          const {
+            undoManager
+          } = outline;
+          const generateMutation = this.hasBeenInOutline && !outline.disableMutationEvents;
+          const firstChild2 = children[0];
+          const lastChild2 = children[children.length - 1];
+          const {
+            previousSibling
+          } = firstChild2;
+          const {
+            nextSibling: nextSibling2
+          } = lastChild2;
+          if (generateMutation) {
+            outline.beginChanges();
+            outline.undoManager.beginUndoGrouping();
+            mutation = Mutation.createChildrenMutation(this, [], children, previousSibling, nextSibling2);
+            outline.willChange(mutation);
+            outline.recordChange(mutation);
+          }
+          if (previousSibling != null) {
+            previousSibling.nextSibling = nextSibling2;
+          }
+          if (nextSibling2 != null) {
+            nextSibling2.previousSibling = previousSibling;
+          }
+          if (firstChild2 === this.firstChild) {
+            this.firstChild = nextSibling2;
+          }
+          if (lastChild2 === this.lastChild) {
+            this.lastChild = previousSibling;
+          }
+          const {
+            depth
+          } = this;
+          for (const each2 of children) {
+            assert(each2.parent === this, "removed items must be children of this item");
+            const eachIndent = each2.indent;
+            each2.isInOutline = false;
+            each2.nextSibling = null;
+            each2.previousSibling = null;
+            each2.parent = null;
+            if (!undoManager.isUndoing && !undoManager.isRedoing) {
+              each2.indent = eachIndent + depth;
+            }
+          }
+          this.clearCachedBranchContentID();
+          if (generateMutation) {
+            outline.didChange(mutation);
+            outline.endChanges();
+            outline.undoManager.endUndoGrouping();
+          }
+        }
+        // Public: Remove this item from it's parent item if it has a parent.
+        removeFromParent() {
+          if (this.parent != null) {
+            this.parent.removeChildren(this);
+          }
+        }
+        // Public: Return {Boolean} `true` if this item has the given attribute.
+        //
+        // - `name` The {String} attribute name.
+        hasAttribute(name) {
+          return (this.attributes != null ? this.attributes[name] : void 0) != null;
+        }
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        getAttribute(name, clazz, array) {
+          const value = this.attributes != null ? this.attributes[name] : void 0;
+          if (value) {
+            return _Item.attributeValueStringToObject(value, clazz, array);
+          }
+          return value;
+        }
+        // Public: Adds a new attribute or changes the value of an existing
+        // attribute. `id` is reserved and an exception is thrown if you try to set
+        // it. Setting an attribute to `null` or `undefined` removes the attribute.
+        // Generally all item attribute names should start with `data-` to avoid
+        // conflict with built in attribute names.
+        //
+        // Attribute values are always stored as {String}s so they will stay
+        // consistent through any serialization process. For example if you set an
+        // attribute to the Number `1.0` when you {::getAttribute} the value is the
+        // {String} `"1.0"`. See {::getAttribute} for options to automatically
+        // convert the stored {String} back to a {Number} or {Date}.
+        //
+        // - `name` The {String} attribute name.
+        // - `value` The new attribute value.
+        setAttribute(name, value) {
+          let mutation;
+          assert(name !== "id", "id is reserved attribute name");
+          let valueString = value;
+          if (value) {
+            valueString = _Item.objectToAttributeValueString(value);
+          }
+          const oldValue = this.getAttribute(name);
+          if (valueString === oldValue) {
+            return;
+          }
+          const {
+            outline
+          } = this;
+          const {
+            undoManager
+          } = outline;
+          const generateMutation = this.hasBeenInOutline && !outline.disableMutationEvents;
+          if (generateMutation) {
+            outline.undoManager.beginUndoGrouping();
+            outline.beginChanges();
+            mutation = Mutation.createAttributeMutation(this, name, oldValue);
+            outline.willChange(mutation);
+            outline.recordChange(mutation);
+          }
+          if (valueString != null) {
+            if (!this.attributes) {
+              this.attributes = {};
+            }
+            this.attributes[name] = valueString;
+          } else {
+            if (this.attributes) {
+              delete this.attributes[name];
+            }
+          }
+          undoManager.disableUndoRegistration();
+          outline.itemDidChangeAttribute(this, name, valueString, oldValue);
+          undoManager.enableUndoRegistration();
+          if (generateMutation) {
+            outline.didChange(mutation);
+            outline.endChanges();
+            outline.undoManager.endUndoGrouping();
+          }
+        }
+        // Public: Removes an item attribute.
+        //
+        // - `name` The {String} attribute name.
+        removeAttribute(name) {
+          if (this.hasAttribute(name)) {
+            this.setAttribute(name, null);
+          }
+        }
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        static attributeValueStringToObject(value, clazz, array) {
+          if (array) {
+            const values2 = value.split(/\s*,\s*/);
+            if (clazz) {
+              return values2.map((each2) => _Item.attributeValueStringToObject(each2, clazz));
+            }
+            return values2;
+          } else {
+            switch (clazz) {
+              case Number:
+              case "Number":
+                return parseFloat(value);
+              case Boolean:
+              case "Boolean":
+                if (value === "true") {
+                  return true;
                 } else {
-                  if (siblings[0].parent != null) {
-                    siblings[0].parent.removeChildren(siblings);
-                  }
-                  siblings = [each2];
+                  return false;
                 }
-                previous = each2;
-              }
-            }
-            if (siblings.length) {
-              if (siblings[0].parent != null) {
-                siblings[0].parent.removeChildren(siblings);
-              }
-            }
-          }
-          static itemsWithAncestors(items) {
-            const ancestorsAndItems = [];
-            const addedIDs = {};
-            for (var each2 of Array.from(items)) {
-              var index = ancestorsAndItems.length;
-              while (each2) {
-                if (addedIDs[each2.id]) {
-                  continue;
-                } else {
-                  ancestorsAndItems.splice(index, 0, each2);
-                  addedIDs[each2.id] = true;
-                }
-                each2 = each2.parent;
-              }
-            }
-            return ancestorsAndItems;
-          }
-          // Public: Insert the new children before the referenced sibling in this
-          // item's list of children. If referenceSibling isn't defined the new children are
-          // inserted at the end. This method resets the indent of children to match
-          // referenceSibling's indent or to 1.
-          //
-          // - `children` {Item} or {Array} of {Item}s to insert.
-          // - `referenceSibling` (optional) The referenced sibling {Item} to insert before.
-          insertChildrenBefore(children, referenceSibling, maintainIndentHack) {
-            let each2, left, mutation, previousSibling;
-            if (maintainIndentHack == null) {
-              maintainIndentHack = false;
-            }
-            if (!Array.isArray(children)) {
-              children = [children];
-            }
-            if (!children.length) {
-              return;
-            }
-            const {
-              isInOutline
-            } = this;
-            const {
-              outline
-            } = this;
-            const generateMutation = this.hasBeenInOutline && !outline.disableMutationEvents;
-            if (generateMutation) {
-              outline.undoManager.beginUndoGrouping();
-              outline.beginChanges();
-            }
-            Item2.removeItemsFromParents(children);
-            if (referenceSibling) {
-              assert(referenceSibling.parent === this, "referenceSibling must be child of this item");
-              ({
-                previousSibling
-              } = referenceSibling);
-            } else {
-              previousSibling = this.lastChild;
-            }
-            if (generateMutation) {
-              mutation = Mutation.createChildrenMutation(this, children, [], previousSibling, referenceSibling);
-              outline.willChange(mutation);
-              outline.recordChange(mutation);
-            }
-            const childIndent = (left = (previousSibling != null ? previousSibling.indent : void 0) != null ? previousSibling != null ? previousSibling.indent : void 0 : referenceSibling != null ? referenceSibling.indent : void 0) != null ? left : 1;
-            for (let i = 0; i < children.length; i++) {
-              each2 = children[i];
-              assert(each2.parent !== this, "insert items must not already be children");
-              assert(each2.outline === this.outline, "children must share same outline as parent");
-              if (!maintainIndentHack) {
-                if (childIndent !== 1) {
-                  each2.indent = childIndent;
-                } else if (each2.indent !== 0) {
-                  each2.removeAttribute("indent");
-                }
-              }
-              each2.previousSibling = children[i - 1];
-              each2.nextSibling = children[i + 1];
-              each2.parent = this;
-            }
-            const firstChild2 = children[0];
-            const lastChild2 = children[children.length - 1];
-            firstChild2.previousSibling = previousSibling;
-            if (previousSibling != null) {
-              previousSibling.nextSibling = firstChild2;
-            }
-            lastChild2.nextSibling = referenceSibling;
-            if (referenceSibling != null) {
-              referenceSibling.previousSibling = lastChild2;
-            }
-            if (!firstChild2.previousSibling) {
-              this.firstChild = firstChild2;
-            }
-            if (!lastChild2.nextSibling) {
-              this.lastChild = lastChild2;
-            }
-            this.clearCachedBranchContentID();
-            if (isInOutline) {
-              for (each2 of Array.from(children)) {
-                each2.isInOutline = true;
-              }
-            }
-            if (generateMutation) {
-              outline.didChange(mutation);
-              outline.endChanges();
-              outline.undoManager.endUndoGrouping();
-            }
-          }
-          // Public: Append the new children to this item's list of children.
-          //
-          // - `children` {Item} or {Array} of {Item}s to append.
-          appendChildren(children) {
-            this.insertChildrenBefore(children, null);
-          }
-          // Public: Remove the children from this item's list of children. When an
-          // item is removed its the parent's {::depth} is added to the removed item's
-          // {::indent}, preserving the removed items depth if needed later.
-          //
-          // - `children` {Item} or {Array} of child {Item}s to remove.
-          removeChildren(children) {
-            let mutation;
-            if (!Array.isArray(children)) {
-              children = [children];
-            }
-            if (!children.length) {
-              return;
-            }
-            const {
-              outline
-            } = this;
-            const {
-              undoManager
-            } = outline;
-            const generateMutation = this.hasBeenInOutline && !outline.disableMutationEvents;
-            const firstChild2 = children[0];
-            const lastChild2 = children[children.length - 1];
-            const {
-              previousSibling
-            } = firstChild2;
-            const {
-              nextSibling: nextSibling2
-            } = lastChild2;
-            if (generateMutation) {
-              outline.beginChanges();
-              outline.undoManager.beginUndoGrouping();
-              mutation = Mutation.createChildrenMutation(this, [], children, previousSibling, nextSibling2);
-              outline.willChange(mutation);
-              outline.recordChange(mutation);
-            }
-            if (previousSibling != null) {
-              previousSibling.nextSibling = nextSibling2;
-            }
-            if (nextSibling2 != null) {
-              nextSibling2.previousSibling = previousSibling;
-            }
-            if (firstChild2 === this.firstChild) {
-              this.firstChild = nextSibling2;
-            }
-            if (lastChild2 === this.lastChild) {
-              this.lastChild = previousSibling;
-            }
-            const {
-              depth: depth2
-            } = this;
-            for (var each2 of Array.from(children)) {
-              assert(each2.parent === this, "removed items must be children of this item");
-              var eachIndent = each2.indent;
-              each2.isInOutline = false;
-              each2.nextSibling = null;
-              each2.previousSibling = null;
-              each2.parent = null;
-              if (!undoManager.isUndoing && !undoManager.isRedoing) {
-                each2.indent = eachIndent + depth2;
-              }
-            }
-            this.clearCachedBranchContentID();
-            if (generateMutation) {
-              outline.didChange(mutation);
-              outline.endChanges();
-              outline.undoManager.endUndoGrouping();
-            }
-          }
-          // Public: Remove this item from it's parent item if it has a parent.
-          removeFromParent() {
-            if (this.parent != null) {
-              this.parent.removeChildren(this);
-            }
-          }
-          // Public: Return {Boolean} `true` if this item has the given attribute.
-          //
-          // - `name` The {String} attribute name.
-          hasAttribute(name) {
-            return (this.attributes != null ? this.attributes[name] : void 0) != null;
-          }
-          // Public: Return the value of the given attribute. If the attribute does not
-          // exist will return `null`. Attribute values are always stored as {String}s.
-          // Use the `class` and `array` parameters to parse the string values to other
-          // types before returning.
-          //
-          // - `name` The {String} attribute name.
-          // - `clazz` (optional) Class ({Number} or {Date}) to parse string values to objects of given class.
-          // - `array` (optional) {Boolean} true if should split comma separated string value to create an array.
-          //
-          // Returns attribute value.
-          getAttribute(name, clazz, array) {
-            let value;
-            if (value = this.attributes != null ? this.attributes[name] : void 0) {
-              value = Item2.attributeValueStringToObject(value, clazz, array);
-            }
-            return value;
-          }
-          // Public: Adds a new attribute or changes the value of an existing
-          // attribute. `id` is reserved and an exception is thrown if you try to set
-          // it. Setting an attribute to `null` or `undefined` removes the attribute.
-          // Generally all item attribute names should start with `data-` to avoid
-          // conflict with built in attribute names.
-          //
-          // Attribute values are always stored as {String}s so they will stay
-          // consistent through any serialization process. For example if you set an
-          // attribute to the Number `1.0` when you {::getAttribute} the value is the
-          // {String} `"1.0"`. See {::getAttribute} for options to automatically
-          // convert the stored {String} back to a {Number} or {Date}.
-          //
-          // - `name` The {String} attribute name.
-          // - `value` The new attribute value.
-          setAttribute(name, value) {
-            let mutation;
-            assert(name !== "id", "id is reserved attribute name");
-            if (value) {
-              value = Item2.objectToAttributeValueString(value);
-            }
-            const oldValue = this.getAttribute(name);
-            if (value === oldValue) {
-              return;
-            }
-            const {
-              outline
-            } = this;
-            const {
-              undoManager
-            } = outline;
-            const generateMutation = this.hasBeenInOutline && !outline.disableMutationEvents;
-            if (generateMutation) {
-              outline.undoManager.beginUndoGrouping();
-              outline.beginChanges();
-              mutation = Mutation.createAttributeMutation(this, name, oldValue);
-              outline.willChange(mutation);
-              outline.recordChange(mutation);
-            }
-            if (value != null) {
-              if (!this.attributes) {
-                this.attributes = {};
-              }
-              this.attributes[name] = value;
-            } else {
-              if (this.attributes) {
-                delete this.attributes[name];
-              }
-            }
-            undoManager.disableUndoRegistration();
-            outline.itemDidChangeAttribute(this, name, value, oldValue);
-            undoManager.enableUndoRegistration();
-            if (generateMutation) {
-              outline.didChange(mutation);
-              outline.endChanges();
-              outline.undoManager.endUndoGrouping();
-            }
-          }
-          // Public: Removes an item attribute.
-          //
-          // - `name` The {String} attribute name.
-          removeAttribute(name) {
-            if (this.hasAttribute(name)) {
-              return this.setAttribute(name, null);
-            }
-          }
-          static attributeValueStringToObject(value, clazz, array) {
-            if (array) {
-              value = value.split(/\s*,\s*/);
-              if (clazz) {
-                value = Array.from(value).map((each2) => Item2.attributeValueStringToObject(each2, clazz));
-              }
-              return value;
-            } else {
-              let left;
-              switch (clazz) {
-                case Number:
-                case "Number":
-                  return parseFloat(value);
-                case Boolean:
-                case "Boolean":
-                  if (value === "true") {
-                    return true;
-                  } else {
-                    return false;
-                  }
-                case Date:
-                case "Date":
-                  return (left = DateTime.parse(value)) != null ? left : "";
-                default:
-                  return value;
-              }
-            }
-          }
-          static objectToAttributeValueString(object2) {
-            switch (typeof object2) {
-              case "string":
-                return object2;
-              case "number":
-              case "boolean":
-                return object2.toString();
+              case Date:
+              case "Date":
+                return DateTime.parse(value) ?? "";
               default:
-                if (object2 instanceof Date) {
-                  return object2.toISOString();
-                } else if (Array.isArray(object2)) {
-                  return Array.from(object2).map((each2) => Item2.objectToAttributeValueString(each2)).join(",");
-                } else if (object2) {
-                  return object2.toString();
-                } else {
-                  return object2;
-                }
+                return value;
             }
           }
-          bodyAttributedSubstringFromRange(location, length) {
-            return this.bodyAttributedString.attributedSubstringFromRange(location, length);
-          }
-          // Public: Returns an {Object} with keys for each attribute at the given
-          // character characterIndex, and by reference the range over which the
-          // attributes apply.
-          //
-          // - `characterIndex` The character index.
-          // - `effectiveRange` (optional) {Object} whose `location` and `length`
-          //    properties are set to effective range of the attributes.
-          // - `longestEffectiveRange` (optional) {Object} whose `location` and `length`
-          //    properties are set to longest effective range of the attributes.
-          getBodyAttributesAtIndex(characterIndex, effectiveRange, longestEffectiveRange) {
-            return this.bodyAttributedString.getAttributesAtIndex(characterIndex, effectiveRange, longestEffectiveRange);
-          }
-          // Public: Returns the value for an attribute with a given name of the
-          // character at a given characterIndex, and by reference the range over which
-          // the attribute applies.
-          //
-          // - `attribute` Attribute {String} name.
-          // - `characterIndex` The character index.
-          // - `effectiveRange` (optional) {Object} whose `location` and `length`
-          //    properties are set to effective range of the attribute.
-          // - `longestEffectiveRange` (optional) {Object} whose `location` and `length`
-          //    properties are set to longest effective range of the attribute.
-          getBodyAttributeAtIndex(attribute, characterIndex, effectiveRange, longestEffectiveRange) {
-            return this.bodyAttributedString.getAttributeAtIndex(attribute, characterIndex, effectiveRange, longestEffectiveRange);
-          }
-          // Sets the attributes for the characters in the given range to the
-          // given attributes. Replacing any existing attributes in the range.
-          //
-          // - `attributes` {Object} with keys and values for each attribute
-          // - `location` Start character index.
-          // - `length` Range length.
-          setBodyAttributesInRange(attributes, location, length) {
-            this.bodyAttributedString.setAttributesInRange(attributes, location, length);
-            const changedText = this.bodyAttributedSubstringFromRange(location, length);
-            changedText.setAttributesInRange(attributes, location, length);
-            this.replaceBodyRange(location, length, changedText);
-          }
-          // Public: Adds an attribute to the characters in the given range.
-          //
-          // - `attribute` The {String} attribute name.
-          // - `value` The attribute value.
-          // - `location` Start character index.
-          // - `length` Range length.
-          addBodyAttributeInRange(attribute, value, location, length) {
-            const attributes = {};
-            attributes[attribute] = value;
-            this.addBodyAttributesInRange(attributes, location, length);
-          }
-          // Public: Adds attributes to the characters in the given range.
-          //
-          // - `attributes` {Object} with keys and values for each attribute
-          // - `location` Start index.
-          // - `length` Range length.
-          addBodyAttributesInRange(attributes, location, length) {
-            for (var eachTagName in attributes) {
-              assert(eachTagName === eachTagName.toLowerCase(), "Tag Names Must be Lowercase");
-            }
-            const changedText = this.bodyAttributedSubstringFromRange(location, length);
-            changedText.addAttributesInRange(attributes, 0, length);
-            this.replaceBodyRange(location, length, changedText);
-          }
-          // Public: Removes the attribute from the given range.
-          //
-          // - `attribute` The {String} attribute name
-          // - `location` Start character index.
-          // - `length` Range length.
-          removeBodyAttributeInRange(attribute, location, length) {
-            this.removeBodyAttributesInRange([attribute], location, length);
-          }
-          removeBodyAttributesInRange(attributes, location, length) {
-            const changedText = this.bodyAttributedSubstringFromRange(location, length);
-            for (var each2 of Array.from(attributes)) {
-              changedText.removeAttributeInRange(each2, 0, length);
-            }
-            this.replaceBodyRange(location, length, changedText);
-          }
-          insertLineBreakInBody(index) {
-          }
-          insertImageInBody(index, image) {
-          }
-          // Public: Replace body text in the given range.
-          //
-          // - `location` Start character index.
-          // - `length` Range length.
-          // - `insertedText` {String} or {AttributedString}
-          replaceBodyRange(location, length, insertedText) {
-            let insertedString, mutation;
-            if (this.isOutlineRoot) {
-              return;
-            }
-            if (insertedText instanceof AttributedString) {
-              insertedString = insertedText.string;
-            } else {
-              insertedString = insertedText;
-            }
-            if (length === 0 && insertedString.length === 0) {
-              return;
-            }
-            const {
-              outline
-            } = this;
-            const {
-              undoManager
-            } = outline;
-            const {
-              bodyAttributedString
-            } = this;
-            const oldBody = bodyAttributedString.getString();
-            const generateMutation = this.hasBeenInOutline && !outline.disableMutationEvents;
-            assert(insertedString.indexOf("\n") === -1, "Item body text cannot contain newlines");
-            assert(location + length <= oldBody.length, "Replace range end must not be greater then body text");
-            if (generateMutation) {
-              const replacedText = bodyAttributedString.attributedSubstringFromRange(location, length);
-              if (replacedText.length === 0 && insertedText.length === 0) {
-                return;
+        }
+        static objectToAttributeValueString(object2) {
+          switch (typeof object2) {
+            case "string":
+              return object2;
+            case "number":
+            case "boolean":
+              return object2.toString();
+            default:
+              if (object2 instanceof Date) {
+                return object2.toISOString();
+              } else if (Array.isArray(object2)) {
+                return object2.map((each2) => _Item.objectToAttributeValueString(each2)).join(",");
+              } else if (object2) {
+                return String(object2);
+              } else {
+                return object2;
               }
-              outline.undoManager.beginUndoGrouping();
-              mutation = Mutation.createBodyMutation(this, location, insertedString.length, replacedText);
-              outline.beginChanges();
-              outline.willChange(mutation);
-              outline.recordChange(mutation);
-            }
-            bodyAttributedString.replaceRange(location, length, insertedText);
-            this.bodyHighlighted = null;
-            undoManager.disableUndoRegistration();
-            outline.itemDidChangeBody(this, oldBody);
-            undoManager.enableUndoRegistration();
-            this.clearCachedBranchContentID();
-            if (generateMutation) {
-              outline.didChange(mutation);
-              outline.endChanges();
-              undoManager.endUndoGrouping();
-            }
           }
-          // Public: Append body text.
-          //
-          // - `text` {String} or {AttributedString}
-          appendBody(text) {
-            this.replaceBodyRange(this.bodyString.length, 0, text);
+        }
+        bodyAttributedSubstringFromRange(location, length) {
+          return this.bodyAttributedString.attributedSubstringFromRange(location, length);
+        }
+        // Public: Returns an {Object} with keys for each attribute at the given
+        // character characterIndex, and by reference the range over which the
+        // attributes apply.
+        //
+        // - `characterIndex` The character index.
+        // - `effectiveRange` (optional) {Object} whose `location` and `length`
+        //    properties are set to effective range of the attributes.
+        // - `longestEffectiveRange` (optional) {Object} whose `location` and `length`
+        //    properties are set to longest effective range of the attributes.
+        getBodyAttributesAtIndex(characterIndex, effectiveRange, longestEffectiveRange) {
+          return this.bodyAttributedString.getAttributesAtIndex(characterIndex, effectiveRange, longestEffectiveRange);
+        }
+        // Public: Returns the value for an attribute with a given name of the
+        // character at a given characterIndex, and by reference the range over which
+        // the attribute applies.
+        //
+        // - `attribute` Attribute {String} name.
+        // - `characterIndex` The character index.
+        // - `effectiveRange` (optional) {Object} whose `location` and `length`
+        //    properties are set to effective range of the attribute.
+        // - `longestEffectiveRange` (optional) {Object} whose `location` and `length`
+        //    properties are set to longest effective range of the attribute.
+        getBodyAttributeAtIndex(attribute, characterIndex, effectiveRange, longestEffectiveRange) {
+          return this.bodyAttributedString.getAttributeAtIndex(attribute, characterIndex, effectiveRange, longestEffectiveRange);
+        }
+        // Sets the attributes for the characters in the given range to the
+        // given attributes. Replacing any existing attributes in the range.
+        //
+        // - `attributes` {Object} with keys and values for each attribute
+        // - `location` Start character index.
+        // - `length` Range length.
+        setBodyAttributesInRange(attributes, location, length) {
+          this.bodyAttributedString.setAttributesInRange(attributes, location, length);
+          const changedText = this.bodyAttributedSubstringFromRange(location, length);
+          changedText.setAttributesInRange(attributes, location, length);
+          this.replaceBodyRange(location, length, changedText);
+        }
+        // Public: Adds an attribute to the characters in the given range.
+        //
+        // - `attribute` The {String} attribute name.
+        // - `value` The attribute value.
+        // - `location` Start character index.
+        // - `length` Range length.
+        addBodyAttributeInRange(attribute, value, location, length) {
+          const attributes = {};
+          attributes[attribute] = value;
+          this.addBodyAttributesInRange(attributes, location, length);
+        }
+        // Public: Adds attributes to the characters in the given range.
+        //
+        // - `attributes` {Object} with keys and values for each attribute
+        // - `location` Start index.
+        // - `length` Range length.
+        addBodyAttributesInRange(attributes, location, length) {
+          for (const eachTagName in attributes) {
+            assert(eachTagName === eachTagName.toLowerCase(), "Tag Names Must be Lowercase");
           }
-          addBodyHighlightAttributeInRange(attribute, value, index, length) {
-            if (!this.bodyHighlighted) {
-              this.bodyHighlighted = this.bodyAttributedString.clone();
-            }
-            this.bodyHighlighted.addAttributeInRange(attribute, value, index, length);
+          const changedText = this.bodyAttributedSubstringFromRange(location, length);
+          changedText.addAttributesInRange(attributes, 0, length);
+          this.replaceBodyRange(location, length, changedText);
+        }
+        // Public: Removes the attribute from the given range.
+        //
+        // - `attribute` The {String} attribute name
+        // - `location` Start character index.
+        // - `length` Range length.
+        removeBodyAttributeInRange(attribute, location, length) {
+          this.removeBodyAttributesInRange([attribute], location, length);
+        }
+        removeBodyAttributesInRange(attributes, location, length) {
+          const changedText = this.bodyAttributedSubstringFromRange(location, length);
+          for (const each2 of attributes) {
+            changedText.removeAttributeInRange(each2, 0, length);
           }
-          addBodyHighlightAttributesInRange(attributes, index, length) {
-            if (!this.bodyHighlighted) {
-              this.bodyHighlighted = this.bodyAttributedString.clone();
-            }
-            this.bodyHighlighted.addAttributesInRange(attributes, index, length);
+          this.replaceBodyRange(location, length, changedText);
+        }
+        insertLineBreakInBody(_index) {
+        }
+        insertImageInBody(_index, _image) {
+        }
+        // Public: Replace body text in the given range.
+        //
+        // - `location` Start character index.
+        // - `length` Range length.
+        // - `insertedText` {String} or {AttributedString}
+        replaceBodyRange(location, length, insertedText) {
+          let insertedString, mutation;
+          if (this.isOutlineRoot) {
+            return;
           }
-          /*
-          Section: Debug
-          */
-          // Extended: Returns debug string for this item and it's descendants.
-          branchToString(depthString) {
-            if (depthString == null) {
-              depthString = "";
-            }
-            let {
-              indent
-            } = this;
-            while (indent) {
-              depthString += "  ";
-              indent--;
-            }
-            const results = [this.toString(depthString)];
-            for (var each2 of Array.from(this.children)) {
-              results.push(each2.branchToString(depthString));
-            }
-            return results.join("\n");
+          if (insertedText instanceof AttributedString) {
+            insertedString = insertedText.string;
+          } else {
+            insertedString = insertedText;
           }
-          // Extended: Returns debug string for this item.
-          toString(depthString) {
-            return (depthString || "") + "(" + this.id + ") " + this.body.toString();
+          if (length === 0 && insertedString.length === 0) {
+            return;
           }
-        };
-        Item.initClass();
-        return Item;
-      })();
+          const {
+            outline
+          } = this;
+          const {
+            undoManager
+          } = outline;
+          const {
+            bodyAttributedString
+          } = this;
+          const oldBody = bodyAttributedString.getString();
+          const generateMutation = this.hasBeenInOutline && !outline.disableMutationEvents;
+          assert(insertedString.indexOf("\n") === -1, "Item body text cannot contain newlines");
+          assert(location + length <= oldBody.length, "Replace range end must not be greater then body text");
+          if (generateMutation) {
+            const replacedText = bodyAttributedString.attributedSubstringFromRange(location, length);
+            if (replacedText.length === 0 && insertedText.length === 0) {
+              return;
+            }
+            outline.undoManager.beginUndoGrouping();
+            mutation = Mutation.createBodyMutation(this, location, insertedString.length, replacedText);
+            outline.beginChanges();
+            outline.willChange(mutation);
+            outline.recordChange(mutation);
+          }
+          bodyAttributedString.replaceRange(location, length, insertedText);
+          this.bodyHighlighted = null;
+          undoManager.disableUndoRegistration();
+          outline.itemDidChangeBody(this, oldBody);
+          undoManager.enableUndoRegistration();
+          this.clearCachedBranchContentID();
+          if (generateMutation) {
+            outline.didChange(mutation);
+            outline.endChanges();
+            undoManager.endUndoGrouping();
+          }
+        }
+        // Public: Append body text.
+        //
+        // - `text` {String} or {AttributedString}
+        appendBody(text) {
+          this.replaceBodyRange(this.bodyString.length, 0, text);
+        }
+        addBodyHighlightAttributeInRange(attribute, value, index, length) {
+          if (!this.bodyHighlighted) {
+            this.bodyHighlighted = this.bodyAttributedString.clone();
+          }
+          this.bodyHighlighted.addAttributeInRange(attribute, value, index, length);
+        }
+        addBodyHighlightAttributesInRange(attributes, index, length) {
+          if (!this.bodyHighlighted) {
+            this.bodyHighlighted = this.bodyAttributedString.clone();
+          }
+          this.bodyHighlighted.addAttributesInRange(attributes, index, length);
+        }
+        /*
+        Section: Debug
+        */
+        // Extended: Returns debug string for this item and it's descendants.
+        branchToString(depthString) {
+          if (depthString == null) {
+            depthString = "";
+          }
+          let { indent } = this;
+          while (indent) {
+            depthString += "  ";
+            indent--;
+          }
+          const results = [this.toString(depthString)];
+          for (const each2 of this.children) {
+            results.push(each2.branchToString(depthString));
+          }
+          return results.join("\n");
+        }
+        // Extended: Returns debug string for this item.
+        toString(depthString) {
+          return (depthString || "") + "(" + this.id + ") " + this.body.toString();
+        }
+      };
     }
   });
 
@@ -16993,17 +16852,16 @@ var birchoutline = (() => {
       init_outline();
       init_item();
       beginSerialization = function(items, options, context) {
-        let each2, expandedItemIDs;
-        const coverItems = Item.getCommonAncestors(items);
         const expandedItemIDsSet = /* @__PURE__ */ new Set();
         const serializedItems = [];
-        if (expandedItemIDs = options != null ? options.expandedItemIDs : void 0) {
-          for (each2 of Array.from(expandedItemIDs)) {
+        const expandedItemIDs = options != null ? options.expandedItemIDs : void 0;
+        if (expandedItemIDs) {
+          for (const each2 of expandedItemIDs) {
             expandedItemIDsSet.add(each2);
           }
         }
         let outline = null;
-        for (each2 of Array.from(items)) {
+        for (const each2 of items) {
           if (outline == null) {
             ({
               outline
@@ -17014,28 +16872,28 @@ var birchoutline = (() => {
             expanded: expandedItemIDsSet.has(each2.id)
           });
         }
-        return context.json = JSON.stringify({
+        context.json = JSON.stringify({
           outlineID: outline.id,
           items: serializedItems
         });
       };
-      beginSerializeItem = function(item, options, context) {
+      beginSerializeItem = function(_item, _options, _context) {
       };
-      serializeItemBody = function(item, bodyAttributedString, options, context) {
+      serializeItemBody = function(_item, _bodyAttributedString, _options, _context) {
       };
-      endSerializeItem = function(item, options, context) {
+      endSerializeItem = function(_item, _options, _context) {
       };
-      endSerialization = (options, context) => context.json;
-      deserializeItems = function(json, outline, options) {
-        json = JSON.parse(json);
+      endSerialization = (_options, context) => context.json;
+      deserializeItems = function(json, _outline, _options) {
+        const parsed = JSON.parse(json);
         const items = [];
         const expandedItemIDs = [];
         items.loadOptions = { expanded: expandedItemIDs };
-        const sourceOutline = Outline.getOutlineForID(json.outlineID);
+        const sourceOutline = Outline.getOutlineForID(parsed.outlineID);
         if (sourceOutline) {
-          for (var each2 of Array.from(json.items)) {
-            var item;
-            if (item = sourceOutline.getItemForID(each2.id)) {
+          for (const each2 of parsed.items) {
+            const item = sourceOutline.getItemForID(each2.id);
+            if (item) {
               items.push(item);
               if (each2.expanded) {
                 expandedItemIDs.push(each2.id);
@@ -17078,7 +16936,7 @@ var birchoutline = (() => {
           return this.elementStack.pop();
         };
         context.pushElement = function(element) {
-          return this.elementStack.push(element);
+          this.elementStack.push(element);
         };
         const head = createElement("head");
         appendChild(context.html, head);
@@ -17099,7 +16957,7 @@ var birchoutline = (() => {
         appendChild(context.html, body);
         const rootUL = createElement("ul", { id: Birch.RootID });
         appendChild(body, rootUL);
-        return context.pushElement(rootUL);
+        context.pushElement(rootUL);
       };
       beginSerializeItem2 = function(item, options, context) {
         let parentElement = context.topElement();
@@ -17111,24 +16969,26 @@ var birchoutline = (() => {
           context.pushElement(ulElement);
         }
         const liElement = createElement("li", { id: item.id });
-        for (var eachName of Array.from(item.attributeNames)) {
-          var eachValue = item.getAttribute(eachName);
+        for (const eachName of item.attributeNames) {
+          const eachValue = item.getAttribute(eachName);
           if (eachName !== "indent" || eachValue !== "1") {
             liElement.attribs[eachName] = eachValue;
           }
         }
         appendChild(parentElement, liElement);
-        return context.pushElement(liElement);
+        context.pushElement(liElement);
       };
       serializeItemBody2 = function(item, bodyAttributedString, options, context) {
         const liElement = context.topElement();
         const pElement = createElement("p");
         bodyAttributedString.toInlineBMLInContainer(pElement);
         context.lastSerializedLI = liElement;
-        return appendChild(liElement, pElement);
+        appendChild(liElement, pElement);
       };
-      endSerializeItem2 = (item, options, context) => context.popElement();
-      endSerialization2 = function(options, context) {
+      endSerializeItem2 = function(_item, _options, context) {
+        context.popElement();
+      };
+      endSerialization2 = function(_options, context) {
         prettyDOM(context.html, { p: true });
         const result2 = getOuterHTML(
           context.html,
@@ -17140,11 +17000,9 @@ var birchoutline = (() => {
         );
         return "<!DOCTYPE html>\n" + result2;
       };
-      deserializeItems2 = function(bmlString, outline, options) {
-        let left, left1, left2;
+      deserializeItems2 = function(bmlString, outline, _options) {
         const parsedDOM = parseDOM(bmlString);
-        const htmlElement = getElementsByTagName("html", parsedDOM, false)[0];
-        const rootUL = (left = (left1 = (left2 = getElementById(Birch.RootID, parsedDOM)) != null ? left2 : getElementById("Birch.Root", parsedDOM)) != null ? left1 : getElementById("Birch", parsedDOM)) != null ? left : getElementById("Root", parsedDOM);
+        const rootUL = getElementById(Birch.RootID, parsedDOM) ?? getElementById("Birch.Root", parsedDOM) ?? getElementById("Birch", parsedDOM) ?? getElementById("Root", parsedDOM);
         if (rootUL) {
           rootUL.attribs["id"] = Birch.RootID;
           normalizeDOM(rootUL, { "p": true });
@@ -17156,7 +17014,7 @@ var birchoutline = (() => {
               if (expandedItemIDs[oldID]) {
                 delete expandedItemIDs[oldID];
               }
-              return expandedItemIDs[newID] = true;
+              expandedItemIDs[newID] = true;
             });
             eachLI = eachLI.next;
           }
@@ -17166,7 +17024,7 @@ var birchoutline = (() => {
           throw new Error('Could not find <ul id="Birch"> element.');
         }
       };
-      createItem = function(outline, liOrRootUL, depth2, flatItems, remapIDCallback) {
+      createItem = function(outline, liOrRootUL, depth, flatItems, remapIDCallback) {
         const tagName = liOrRootUL.name;
         if (tagName === "li") {
           const p = firstChild(liOrRootUL);
@@ -17192,19 +17050,19 @@ var birchoutline = (() => {
         const item = outline.createItem(text, liOrRootUL.attribs["id"], remapIDCallback);
         flatItems.push(item);
         if (liOrRootUL.attribs) {
-          for (var attributeName of Array.from(Object.keys(liOrRootUL.attribs))) {
+          for (const attributeName of Object.keys(liOrRootUL.attribs)) {
             if (attributeName !== "id") {
               item.setAttribute(attributeName, liOrRootUL.attribs[attributeName]);
             }
           }
         }
         const itemIndent = item.indent || 1;
-        depth2 = depth2 + itemIndent;
-        item.indent = depth2;
+        depth = depth + itemIndent;
+        item.indent = depth;
         if (P !== UL) {
           let eachLI = firstChild(UL);
           while (eachLI) {
-            createItem(outline, eachLI, depth2, flatItems, remapIDCallback);
+            createItem(outline, eachLI, depth, flatItems, remapIDCallback);
             eachLI = eachLI.next;
           }
         }
@@ -17223,13 +17081,11 @@ var birchoutline = (() => {
     endSerializeItem: () => endSerializeItem3,
     serializeItemBody: () => serializeItemBody3
   });
-  var import_Parser3, import_domhandler3, beginSerialization3, beginSerializeItem3, serializeItemBody3, endSerializeItem3, endSerialization3, deserializeItems3, createItem2;
+  var beginSerialization3, beginSerializeItem3, serializeItemBody3, endSerializeItem3, endSerialization3, deserializeItems3, createItem2;
   var init_opml = __esm({
     "src/serializations/opml.ts"() {
       "use strict";
       init_esbuild_process_shim();
-      import_Parser3 = __toESM(require_Parser());
-      import_domhandler3 = __toESM(require_domhandler());
       init_util();
       init_item();
       init_dom();
@@ -17243,34 +17099,36 @@ var birchoutline = (() => {
           return this.elementStack.pop();
         };
         context.pushElement = function(element) {
-          return this.elementStack.push(element);
+          this.elementStack.push(element);
         };
         const headElement = createElement("head");
         const bodyElement = createElement("body");
         appendChild(context.opml, headElement);
         appendChild(context.opml, bodyElement);
-        return context.pushElement(bodyElement);
+        context.pushElement(bodyElement);
       };
       beginSerializeItem3 = function(item, options, context) {
         const parentElement = context.topElement();
         const outlineElement = createElement("outline", { id: item.id });
-        for (var eachName of Array.from(item.attributeNames)) {
+        for (const eachName of item.attributeNames) {
           if (eachName !== "id" && eachName !== "text") {
-            var eachValue = item.getAttribute(eachName);
+            const eachValue = item.getAttribute(eachName);
             if (eachName !== "indent" || eachValue !== "1") {
               outlineElement.attribs[eachName] = eachValue;
             }
           }
         }
         appendChild(parentElement, outlineElement);
-        return context.pushElement(outlineElement);
+        context.pushElement(outlineElement);
       };
       serializeItemBody3 = function(item, bodyAttributedString, options, context) {
         const outlineElement = context.topElement();
-        return outlineElement.attribs["text"] = bodyAttributedString.toInlineBMLString();
+        outlineElement.attribs["text"] = bodyAttributedString.toInlineBMLString();
       };
-      endSerializeItem3 = (item, options, context) => context.popElement();
-      endSerialization3 = function(options, context) {
+      endSerializeItem3 = function(_item, _options, context) {
+        context.popElement();
+      };
+      endSerialization3 = function(_options, context) {
         prettyDOM(context.opml, { p: true });
         return getOuterHTML(
           context.opml,
@@ -17281,13 +17139,12 @@ var birchoutline = (() => {
           }
         );
       };
-      deserializeItems3 = function(opmlString, outline, options) {
+      deserializeItems3 = function(opmlString, outline, _options) {
         const parsedDOM = parseDOM(opmlString);
         const opmlElement = getElementsByTagName("opml", parsedDOM, false)[0];
         if (!opmlElement) {
           throw new Error("Could not find <opml> element.");
         }
-        const headElement = getElementsByTagName("head", opmlElement.children, false)[0];
         const bodyElement = getElementsByTagName("body", opmlElement.children, false)[0];
         if (bodyElement) {
           normalizeDOM(bodyElement);
@@ -17303,34 +17160,30 @@ var birchoutline = (() => {
           throw new Error("Could not find <body> element.");
         }
       };
-      createItem2 = function(outline, outlineElement, depth2, flatItems, remapIDCallback) {
-        assert(outlineElement.name === "outline", `Expected OUTLINE element but got ${outlineElement.tagName}`);
+      createItem2 = function(outline, outlineElement, depth, flatItems, remapIDCallback) {
+        assert(outlineElement.name === "outline", `Expected OUTLINE element but got ${outlineElement.name}`);
         const item = outline.createItem("", outlineElement.attribs["id"]);
         item.bodyHTMLString = outlineElement.attribs["text"] || "";
-        for (var each2 of Array.from(Object.keys(outlineElement.attribs))) {
+        for (const each2 of Object.keys(outlineElement.attribs)) {
           if (each2 !== "id") {
             item.setAttribute(each2, outlineElement.attribs[each2]);
           }
         }
         const itemIndent = item.indent || 1;
-        depth2 = depth2 + itemIndent;
-        item.indent = depth2;
+        depth = depth + itemIndent;
+        item.indent = depth;
         flatItems.push(item);
         let eachOutline = firstChild(outlineElement);
-        return (() => {
-          const result2 = [];
-          while (eachOutline) {
-            createItem2(outline, eachOutline, depth2, flatItems, remapIDCallback);
-            result2.push(eachOutline = eachOutline.next);
-          }
-          return result2;
-        })();
+        while (eachOutline) {
+          createItem2(outline, eachOutline, depth, flatItems, remapIDCallback);
+          eachOutline = eachOutline.next;
+        }
       };
     }
   });
 
   // src/serializations/taskpaper/tags.ts
-  var tagWordStartCharsRegex, tagWordCharsRegex, tagWordRegexString, tagValueRegex, tagValueRegexString, tagRegexString, tagRegex, trailingTagsRegex, reservedTags, tagRange, encodeTag, addTag, removeTag, parseTags, syncTagAttributeToItemBody, encodesAttributeName, encodeNameForAttributeName;
+  var tagWordStartCharsRegex, tagWordCharsRegex, tagWordRegexString, tagValueRegex, tagValueRegexString, tagRegexString, tagRegex, trailingTagsRegex, reservedTags, encodesAttributeName, parseTags, tagRange, encodeTag, addTag, removeTag, syncTagAttributeToItemBody, encodeNameForAttributeName;
   var init_tags = __esm({
     "src/serializations/taskpaper/tags.ts"() {
       "use strict";
@@ -17349,49 +17202,7 @@ var birchoutline = (() => {
         "data-text": true,
         "data-type": true
       };
-      tagRange = function(text, tag) {
-        let result2 = void 0;
-        tag = "data-" + tag;
-        parseTags(text, function(eachTag, eachValue, eachMatch) {
-          if (tag === eachTag) {
-            return result2 = {
-              location: eachMatch.index,
-              length: eachMatch[0].length
-            };
-          }
-        });
-        return result2;
-      };
-      encodeTag = function(tag, value) {
-        if (value) {
-          value = Item.objectToAttributeValueString(value);
-          value = value.replace(/\)/g, "\\)");
-          value = value.replace(/\(/g, "\\(");
-          return `@${tag}(${value})`;
-        } else {
-          return `@${tag}`;
-        }
-      };
-      addTag = function(item, tag, value) {
-        let tagString = encodeTag(tag, value);
-        let range2 = tagRange(item.bodyString, tag);
-        if (!range2) {
-          range2 = {
-            location: item.bodyString.length,
-            length: 0
-          };
-        }
-        if (range2.location > 0 && !/\s+$/.test(item.bodyString)) {
-          tagString = " " + tagString;
-        }
-        return item.replaceBodyRange(range2.location, range2.length, tagString);
-      };
-      removeTag = function(item, tag) {
-        let range2;
-        if (range2 = tagRange(item.bodyString, tag)) {
-          return item.replaceBodyRange(range2.location, range2.length, "");
-        }
-      };
+      encodesAttributeName = (attributeName) => !reservedTags[attributeName] && attributeName.indexOf("data-") === 0;
       parseTags = function(text, callback) {
         let trailingMatch;
         const tags = {};
@@ -17400,9 +17211,8 @@ var birchoutline = (() => {
           let foundTag = false;
           while (match = tagRegex.exec(text)) {
             foundTag = true;
-            var leadingSpace = match[1];
-            var tag = "data-" + match[2];
-            var value = match[3] != null ? match[3] : "";
+            const tag = "data-" + match[2];
+            let value = match[3] != null ? match[3] : "";
             if (tags[tag] == null && encodesAttributeName(tag)) {
               value = value.replace(/\\\)/g, ")");
               value = value.replace(/\\\(/g, "(");
@@ -17421,17 +17231,59 @@ var birchoutline = (() => {
           trailingMatch
         };
       };
+      tagRange = function(text, tag) {
+        let result2 = void 0;
+        tag = "data-" + tag;
+        parseTags(text, function(eachTag, _eachValue, eachMatch) {
+          if (tag === eachTag) {
+            result2 = {
+              location: eachMatch.index,
+              length: eachMatch[0].length
+            };
+          }
+        });
+        return result2;
+      };
+      encodeTag = function(tag, value) {
+        if (value) {
+          let valueString = Item.objectToAttributeValueString(value);
+          valueString = valueString.replace(/\)/g, "\\)");
+          valueString = valueString.replace(/\(/g, "\\(");
+          return `@${tag}(${valueString})`;
+        } else {
+          return `@${tag}`;
+        }
+      };
+      addTag = function(item, tag, value) {
+        let tagString = encodeTag(tag, value);
+        let range2 = tagRange(item.bodyString, tag);
+        if (!range2) {
+          range2 = {
+            location: item.bodyString.length,
+            length: 0
+          };
+        }
+        if (range2.location > 0 && !/\s+$/.test(item.bodyString)) {
+          tagString = " " + tagString;
+        }
+        item.replaceBodyRange(range2.location, range2.length, tagString);
+      };
+      removeTag = function(item, tag) {
+        const range2 = tagRange(item.bodyString, tag);
+        if (range2) {
+          item.replaceBodyRange(range2.location, range2.length, "");
+        }
+      };
       syncTagAttributeToItemBody = function(item, attributeName, value) {
-        let tagName;
-        if (tagName = encodeNameForAttributeName(attributeName)) {
+        const tagName = encodeNameForAttributeName(attributeName);
+        if (tagName) {
           if (value != null) {
-            return addTag(item, tagName, value);
+            addTag(item, tagName, value);
           } else {
-            return removeTag(item, tagName);
+            removeTag(item, tagName);
           }
         }
       };
-      encodesAttributeName = (attributeName) => !reservedTags[attributeName] && attributeName.indexOf("data-") === 0;
       encodeNameForAttributeName = function(attributeName) {
         if (encodesAttributeName(attributeName)) {
           return attributeName.substr(5);
@@ -17473,34 +17325,27 @@ var birchoutline = (() => {
             item.addBodyHighlightAttributesInRange({ link: "path:" + linkText.replace(/\\ /g, " ") }, linkIndex, linkText.length);
           }
         }
-        return (() => {
-          const result2 = [];
-          while (match = webRegex.exec(bodyString)) {
-            linkIndex = match.index;
-            linkText = bodyString.substring(linkIndex, linkIndex + match[0].length);
-            var linkTarget = linkText;
-            if (linkText.indexOf("www") === 0) {
-              linkTarget = "http://" + linkText;
-            }
-            result2.push(item.addBodyHighlightAttributesInRange({ link: linkTarget }, linkIndex, linkText.length));
+        while (match = webRegex.exec(bodyString)) {
+          linkIndex = match.index;
+          linkText = bodyString.substring(linkIndex, linkIndex + match[0].length);
+          let linkTarget = linkText;
+          if (linkText.indexOf("www") === 0) {
+            linkTarget = "http://" + linkText;
           }
-          return result2;
-        })();
+          item.addBodyHighlightAttributesInRange({ link: linkTarget }, linkIndex, linkText.length);
+        }
       };
     }
   });
 
   // src/serializations/taskpaper/types.ts
-  function __guard__2(value, transform) {
-    return typeof value !== "undefined" && value !== null ? transform(value) : void 0;
-  }
   var taskRegex, projectRegex, parseType, syncTypeAttributeToItemBody;
   var init_types = __esm({
     "src/serializations/taskpaper/types.ts"() {
       "use strict";
       init_esbuild_process_shim();
       init_tags();
-      taskRegex = /^\-\s/;
+      taskRegex = /^-\s/;
       projectRegex = /:$/;
       parseType = function(contentString) {
         if (contentString.match(taskRegex)) {
@@ -17513,11 +17358,9 @@ var birchoutline = (() => {
       };
       syncTypeAttributeToItemBody = function(item, newType, oldType) {
         let trailingTagsLength;
-        let left;
-        let left1;
         switch (oldType) {
           case "project":
-            trailingTagsLength = (left = __guard__2(parseTags(item.bodyString).trailingMatch, (x) => x[0].length)) != null ? left : 0;
+            trailingTagsLength = parseTags(item.bodyString).trailingMatch?.[0].length ?? 0;
             item.replaceBodyRange(item.bodyString.length - (1 + trailingTagsLength), 1, "");
             break;
           case "task":
@@ -17526,10 +17369,12 @@ var birchoutline = (() => {
         }
         switch (newType) {
           case "project":
-            trailingTagsLength = (left1 = __guard__2(parseTags(item.bodyString).trailingMatch, (x1) => x1[0].length)) != null ? left1 : 0;
-            return item.replaceBodyRange(item.bodyString.length - trailingTagsLength, 0, ":");
+            trailingTagsLength = parseTags(item.bodyString).trailingMatch?.[0].length ?? 0;
+            item.replaceBodyRange(item.bodyString.length - trailingTagsLength, 0, ":");
+            break;
           case "task":
-            return item.replaceBodyRange(0, 0, "- ");
+            item.replaceBodyRange(0, 0, "- ");
+            break;
         }
       };
     }
@@ -17557,18 +17402,16 @@ var birchoutline = (() => {
           syncTagAttributeToItemBody(item, attribute, value);
         }
         if (startBodyString !== item.bodyString) {
-          return highlightItemBody(item);
+          highlightItemBody(item);
         }
       };
       processItemDidChangeBody = function(item, oldBody) {
-        let contentString, tag;
+        let contentString;
         const oldTags = parseTags(oldBody).tags;
         const newTagMatches = [];
-        const parseResults = parseTags(item.bodyString, (tag2, value, match) => newTagMatches.push({
-          tag: tag2,
-          value,
-          match
-        }));
+        const parseResults = parseTags(item.bodyString, (tag, value, match) => {
+          newTagMatches.push({ tag, value, match });
+        });
         const newTags = parseResults.tags;
         const {
           bodyString
@@ -17581,22 +17424,16 @@ var birchoutline = (() => {
         const type = parseType(contentString);
         item.setAttribute("data-type", type);
         highlightItemBody(item, type, newTags, newTagMatches, contentString);
-        for (tag in oldTags) {
+        for (const tag in oldTags) {
           if (newTags[tag] == null) {
             item.removeAttribute(tag);
           }
         }
-        return (() => {
-          const result2 = [];
-          for (tag in newTags) {
-            if (newTags[tag] !== oldTags[tag]) {
-              result2.push(item.setAttribute(tag, newTags[tag]));
-            } else {
-              result2.push(void 0);
-            }
+        for (const tag in newTags) {
+          if (newTags[tag] !== oldTags[tag]) {
+            item.setAttribute(tag, newTags[tag]);
           }
-          return result2;
-        })();
+        }
       };
       highlightItemBody = function(item, type, tags, tagMatches, contentString) {
         let length;
@@ -17604,12 +17441,11 @@ var birchoutline = (() => {
           bodyString
         } = item;
         if (!tags) {
-          tagMatches = [];
-          const parseResults = parseTags(bodyString, (tag2, value2, match2) => tagMatches.push({
-            tag: tag2,
-            value: value2,
-            match: match2
-          }));
+          const parsedTagMatches = [];
+          const parseResults = parseTags(bodyString, (tag, value, match) => {
+            parsedTagMatches.push({ tag, value, match });
+          });
+          tagMatches = parsedTagMatches;
           ({
             tags
           } = parseResults);
@@ -17619,29 +17455,21 @@ var birchoutline = (() => {
             contentString = bodyString;
           }
         }
-        for (var each2 of Array.from(tagMatches)) {
-          var {
-            tag
-          } = each2;
-          var {
-            value
-          } = each2;
-          var {
-            match
-          } = each2;
-          var leadingSpace = match[1];
-          var start = match.index + leadingSpace.length;
+        for (const each2 of tagMatches) {
+          const { tag, value, match } = each2;
+          const leadingSpace = match[1];
+          const start = match.index + leadingSpace.length;
           length = match[0].length - leadingSpace.length;
           item.addBodyHighlightAttributeInRange("tag", tag, start, length);
-          var encodedTagName = encodeNameForAttributeName(tag);
-          var attributes = { tagname: tag, link: `filter://@${encodedTagName}` };
+          const encodedTagName = encodeNameForAttributeName(tag);
+          let attributes = { tagname: tag, link: `filter://@${encodedTagName}` };
           item.addBodyHighlightAttributesInRange(attributes, start, match[2].length + 1);
           if (value != null ? value.length : void 0) {
             if (value.indexOf(",") !== -1) {
-              var tagValueItemOffset = 0;
-              for (var eachTagValue of Array.from(value.split(","))) {
+              let tagValueItemOffset = 0;
+              for (const eachTagValue of value.split(",")) {
                 if (eachTagValue.length > 0) {
-                  var eachTagQuotedValue = `"${eachTagValue.trim()}"`;
+                  const eachTagQuotedValue = `"${eachTagValue.trim()}"`;
                   attributes = { tagvalue: eachTagValue, link: `filter://@${encodedTagName} contains[l] ${eachTagQuotedValue}` };
                   item.addBodyHighlightAttributesInRange(attributes, start + 1 + match[2].length + 1 + tagValueItemOffset, eachTagValue.length);
                 }
@@ -17670,7 +17498,7 @@ var birchoutline = (() => {
             item.addBodyHighlightAttributeInRange("content", "", 0, contentString.length);
           }
         }
-        return highlightLinks(item);
+        highlightLinks(item);
       };
     }
   });
@@ -17693,14 +17521,20 @@ var birchoutline = (() => {
       init_esbuild_process_shim();
       init_util();
       init_item();
-      beginSerialization4 = (items, options, context) => context.lines = [];
-      beginSerializeItem4 = function(item, options, context) {
+      beginSerialization4 = function(items, options, context) {
+        context.lines = [];
       };
-      serializeItemBody4 = (item, bodyAttributedString, options, context) => context.lines.push(repeat("	", item.depth - options.baseDepth) + bodyAttributedString.string);
-      endSerializeItem4 = function(item, options, context) {
+      beginSerializeItem4 = function(_item, _options, _context) {
       };
-      emptyEncodeLastItem = (options, context) => context.lines.push("");
-      endSerialization4 = (options, context) => context.lines.join("\n");
+      serializeItemBody4 = function(item, bodyAttributedString, options, context) {
+        context.lines.push(repeat("	", item.depth - options.baseDepth) + bodyAttributedString.string);
+      };
+      endSerializeItem4 = function(_item, _options, _context) {
+      };
+      emptyEncodeLastItem = function(_options, context) {
+        context.lines.push("");
+      };
+      endSerialization4 = (_options, context) => context.lines.join("\n");
       deserializeItem = function(text, outline) {
         const item = outline.createItem();
         const indent = text.match(/^\t*/)[0].length + 1;
@@ -17712,16 +17546,13 @@ var birchoutline = (() => {
       _parseLinesAndNormalizeIndentation = function(text) {
         let lines = text.split("\n");
         if (lines.length > 1) {
-          let length;
           let spacesPerTab = Number.MAX_VALUE;
-          for (var each2 of Array.from(lines)) {
-            ({
-              length
-            } = each2);
-            var count = 0;
-            var i = 0;
+          for (const each2 of lines) {
+            const { length } = each2;
+            let count = 0;
+            let i = 0;
             while (i < length) {
-              var char = each2[i];
+              const char = each2[i];
               if (char === " ") {
                 count++;
               } else if (char === "	") {
@@ -17756,7 +17587,6 @@ var birchoutline = (() => {
         return lines;
       };
       deserializeItems4 = function(text, outline, options, deserializeItemCallback) {
-        let eachEmpty;
         if (options == null) {
           options = {};
         }
@@ -17766,15 +17596,15 @@ var birchoutline = (() => {
         const lines = _parseLinesAndNormalizeIndentation(text);
         const flatItems = [];
         let emptyLines = [];
-        for (var eachLine of Array.from(lines)) {
-          var eachItem = deserializeItemCallback(eachLine, outline);
+        for (const eachLine of lines) {
+          const eachItem = deserializeItemCallback(eachLine, outline);
           flatItems.push(eachItem);
           if (/^\s*$/.test(eachLine)) {
             emptyLines.push(eachItem);
           } else {
             if (emptyLines.length) {
-              var eachItemIndent = eachItem.indent;
-              for (eachEmpty of Array.from(emptyLines)) {
+              const eachItemIndent = eachItem.indent;
+              for (const eachEmpty of emptyLines) {
                 if (eachEmpty.indent < eachItemIndent) {
                   eachEmpty.indent = eachItemIndent;
                 }
@@ -17784,7 +17614,7 @@ var birchoutline = (() => {
           }
         }
         if (emptyLines.length) {
-          for (eachEmpty of Array.from(emptyLines)) {
+          for (const eachEmpty of emptyLines) {
             eachEmpty.indent = 1;
           }
         }
@@ -17821,9 +17651,9 @@ var birchoutline = (() => {
         if (item.outline.changeDelegate !== change_delegate_exports) {
           const itemClone = item.clone();
           let encodedAttributes = [];
-          for (var attributeName of Array.from(item.attributeNames)) {
+          for (const attributeName of item.attributeNames) {
             if (encodesAttributeName(attributeName)) {
-              (void 0)(itemClone, attributeName, itemClone.getAttribute(attributeName));
+              addTag(itemClone, attributeName, itemClone.getAttribute(attributeName));
             }
           }
           if (encodedAttributes.length) {
@@ -17834,7 +17664,7 @@ var birchoutline = (() => {
             bodyString += encodedAttributes;
           }
         }
-        return context.lines.push(repeat("	", item.depth - options.baseDepth) + bodyString);
+        context.lines.push(repeat("	", item.depth - options.baseDepth) + bodyString);
       };
       deserializeItem2 = function(itemString, outline) {
         const item = outline.createItem();
@@ -17848,7 +17678,7 @@ var birchoutline = (() => {
             item.setAttribute(tag, value);
             const index = match.index - removedLength;
             body = body.substring(0, index) + body.substring(index + match[0].length);
-            return removedLength += match[0].length;
+            removedLength += match[0].length;
           });
         }
         return item;
@@ -17873,27 +17703,26 @@ var birchoutline = (() => {
   __export(writeroom_exports, {
     beginSerialization: () => beginSerialization6,
     beginSerializeItem: () => beginSerializeItem6,
-    deserializeItems: () => textDeserializeItems,
+    deserializeItems: () => deserializeItems6,
     emptyEncodeLastItem: () => emptyEncodeLastItem3,
     endSerialization: () => endSerialization6,
     endSerializeItem: () => endSerializeItem6,
     itemPathTypes: () => itemPathTypes2,
-    serializeItemBody: () => textSerializeItemBody
+    serializeItemBody: () => serializeItemBody6
   });
-  var beginSerialization6, beginSerializeItem6, textSerializeItemBody, endSerializeItem6, endSerialization6, emptyEncodeLastItem3, textDeserializeItems, itemPathTypes2;
+  var beginSerialization6, beginSerializeItem6, serializeItemBody6, endSerializeItem6, endSerialization6, emptyEncodeLastItem3, deserializeItems6, itemPathTypes2;
   var init_writeroom = __esm({
     "src/serializations/writeroom/index.ts"() {
       "use strict";
       init_esbuild_process_shim();
-      init_util();
       init_text();
       beginSerialization6 = beginSerialization4;
       beginSerializeItem6 = beginSerializeItem4;
-      textSerializeItemBody = serializeItemBody4;
+      serializeItemBody6 = serializeItemBody4;
       endSerializeItem6 = endSerializeItem4;
       endSerialization6 = endSerialization4;
       emptyEncodeLastItem3 = emptyEncodeLastItem;
-      textDeserializeItems = deserializeItems4;
+      deserializeItems6 = deserializeItems4;
       itemPathTypes2 = {};
     }
   });
@@ -17901,21 +17730,21 @@ var birchoutline = (() => {
   // src/serializations/paths.ts
   var paths_exports = {};
   __export(paths_exports, {
-    deserializeItems: () => deserializeItems6
+    deserializeItems: () => deserializeItems7
   });
-  var deserializeItems6;
+  var deserializeItems7;
   var init_paths = __esm({
     "src/serializations/paths.ts"() {
       "use strict";
       init_esbuild_process_shim();
-      deserializeItems6 = function(pathList, outline, options) {
+      deserializeItems7 = function(pathList, outline, options) {
         let filenames = pathList.split("\n");
         if (options.type === "public.file-url") {
-          filenames = filenames.map((each3) => each3.replace("file://", ""));
+          filenames = filenames.map((each2) => each2.replace("file://", ""));
         }
         const items = [];
-        for (var each2 of Array.from(filenames)) {
-          var item = outline.createItem();
+        for (const each2 of filenames) {
+          const item = outline.createItem();
           item.bodyString = decodeURI(each2).trim().replace(/[ ]/g, "\\ ");
           items.push(item);
         }
@@ -17925,53 +17754,34 @@ var birchoutline = (() => {
   });
 
   // src/item-serializer.ts
-  function __guard__3(value, transform) {
-    return typeof value !== "undefined" && value !== null ? transform(value) : void 0;
-  }
-  var ItemSerializer;
+  var _ItemSerializer, ItemSerializer;
   var init_item_serializer = __esm({
     "src/item-serializer.ts"() {
       "use strict";
       init_esbuild_process_shim();
-      ItemSerializer = class _ItemSerializer {
-        static initClass() {
-          this.ItemReferencesType = "application/json+item-ids";
-          this.BMLType = "text/bml+html";
-          this.BMLMimeType = this.BMLType;
-          this.OPMLType = "text/opml+xml";
-          this.OPMLMimeType = this.OPMLType;
-          this.TaskPaperType = "text/taskpaper";
-          this.TaskPaperMimeType = this.TaskPaperType;
-          this.WriteRoomType = "text/writeroom";
-          this.WriteRoomMimeType = this.WriteRoomType;
-          this.TEXTType = "text/plain";
-          this.TEXTMimeType = this.TEXTType;
-          this.UTIToTypeMap = {
-            "public.plain-text": this.TEXTType,
-            "public.utf8-plain-text": this.TEXTType,
-            "com.taskpaper.text": this.TaskPaperType,
-            "com.writeroom.text": this.WriteRoomType,
-            "com.hogbaysoftware.ItemReferencePboardType": this.ItemReferencesType,
-            "com.hogbaysoftware.BirchMarkupLanguagePboardType": this.BMLType
-          };
-          this.serializations = [];
-          this.paragraphBreakRegex = /\r\n?|[\n\f\u2B7F\u2029]/g;
-        }
+      init_item_references();
+      init_bml();
+      init_opml();
+      init_taskpaper();
+      init_writeroom();
+      init_paths();
+      init_text();
+      _ItemSerializer = class _ItemSerializer {
         constructor() {
           throw new Error("This is a static class");
         }
         static registerSerialization(serialization) {
           if (serialization.priority == null) {
-            serialization.priority = Number.Infinity;
+            serialization.priority = Infinity;
           }
           this.serializations.push(serialization);
-          return this.serializations.sort((a, b) => a.priority - b.priority);
+          this.serializations.sort((a, b) => a.priority - b.priority);
         }
         static getSerializationsForType(type) {
           if (this.UTIToTypeMap[type]) {
             type = this.UTIToTypeMap[type];
           }
-          let results = Array.from(this.serializations).filter((each2) => Array.from(each2.types).includes(type)).map((each2) => each2.serialization);
+          let results = this.serializations.filter((each2) => each2.types.includes(type)).map((each2) => each2.serialization);
           if (results.length === 0) {
             results = this.getSerializationsForType(_ItemSerializer.TEXTType);
           }
@@ -17982,7 +17792,7 @@ var birchoutline = (() => {
             extension = "";
           }
           extension = extension.toLowerCase();
-          let results = Array.from(this.serializations).filter((each2) => Array.from(each2.extensions).includes(extension)).map((each2) => each2.serialization);
+          let results = this.serializations.filter((each2) => each2.extensions.includes(extension)).map((each2) => each2.serialization);
           if (results.length === 0) {
             results = this.getSerializationsForType(_ItemSerializer.TEXTType);
           }
@@ -18000,7 +17810,6 @@ var birchoutline = (() => {
         //   * `endOffset` (optional) {Number} (default: lastItem.bodyString.length) Offset from end of last item to end at.
         //   * `expandedItems` (optional) {Item} {Array} of expanded items
         static serializeItems(items, options, legacyOptions) {
-          let each2;
           if (options == null) {
             options = {};
           }
@@ -18024,15 +17833,7 @@ var birchoutline = (() => {
           if (options.baseDepth == null) {
             options.baseDepth = Number.MAX_VALUE;
           }
-          const serialization = (() => {
-            const result2 = [];
-            for (each2 of Array.from(this.getSerializationsForType(options["type"]))) {
-              if (each2.beginSerialization) {
-                result2.push(each2);
-              }
-            }
-            return result2;
-          })()[0];
+          const serialization = this.getSerializationsForType(options.type).filter((each2) => each2.beginSerialization)[0];
           const {
             startOffset
           } = options;
@@ -18047,7 +17848,7 @@ var birchoutline = (() => {
             endOffset = lastItem.bodyString.length;
             emptyEncodeLastItem4 = true;
           }
-          for (each2 of Array.from(items)) {
+          for (const each2 of items) {
             if (each2.depth < options.baseDepth) {
               options.baseDepth = each2.depth;
             }
@@ -18059,13 +17860,13 @@ var birchoutline = (() => {
             serialization.endSerializeItem(items[0], options, context);
           } else {
             const itemStack = [];
-            for (each2 of Array.from(items)) {
-              while (__guard__3(itemStack[itemStack.length - 1], (x) => x.depth) >= each2.depth) {
+            for (const each2 of items) {
+              while (itemStack.length && itemStack[itemStack.length - 1].depth >= each2.depth) {
                 serialization.endSerializeItem(itemStack.pop(), options, context);
               }
               itemStack.push(each2);
               serialization.beginSerializeItem(each2, options, context);
-              var itemBody = each2.bodyAttributedString;
+              let itemBody = each2.bodyAttributedString;
               if (each2 === firstItem) {
                 itemBody = itemBody.attributedSubstringFromRange(startOffset, itemBody.length - startOffset);
               } else if (each2 === lastItem) {
@@ -18102,7 +17903,7 @@ var birchoutline = (() => {
           if (options["type"] == null) {
             options["type"] = outline.type != null ? outline.type : _ItemSerializer.BMLType;
           }
-          const serialization = Array.from(this.getSerializationsForType(options["type"])).filter((each2) => each2.deserializeItems)[0];
+          const serialization = this.getSerializationsForType(options["type"]).filter((each2) => each2.deserializeItems)[0];
           return serialization.deserializeItems(this.replaceParagraphBreaks(serializedItems, "\n"), outline, options);
         }
         static replaceParagraphBreaks(text, replacement) {
@@ -18112,56 +17913,96 @@ var birchoutline = (() => {
           return text.replace(this.paragraphBreakRegex, replacement);
         }
       };
-      ItemSerializer.initClass();
+      /*
+      Section: Format Constants
+      */
+      // Public: Outline and item ID JSON for the pasteboard.
+      _ItemSerializer.ItemReferencesType = "application/json+item-ids";
+      // Public: BML type constant.
+      //
+      // - HTML subset for representing outlines in HTML.
+      _ItemSerializer.BMLType = "text/bml+html";
+      _ItemSerializer.BMLMimeType = _ItemSerializer.BMLType;
+      // Public: OPML type constant.
+      //
+      // - See https://en.wikipedia.org/wiki/OPML
+      _ItemSerializer.OPMLType = "text/opml+xml";
+      _ItemSerializer.OPMLMimeType = _ItemSerializer.OPMLType;
+      // Public: TaskPaper text type constant.
+      //
+      // - Encode item structure with tabs.
+      // - Encode item `data-*` attributes with `tag(value)` pattern.
+      _ItemSerializer.TaskPaperType = "text/taskpaper";
+      _ItemSerializer.TaskPaperMimeType = _ItemSerializer.TaskPaperType;
+      _ItemSerializer.WriteRoomType = "text/writeroom";
+      _ItemSerializer.WriteRoomMimeType = _ItemSerializer.WriteRoomType;
+      // Public: Plain text type constant.
+      //
+      // - Encode item structure with tabs.
+      _ItemSerializer.TEXTType = "text/plain";
+      _ItemSerializer.TEXTMimeType = _ItemSerializer.TEXTType;
+      _ItemSerializer.UTIToTypeMap = {
+        "public.plain-text": _ItemSerializer.TEXTType,
+        "public.utf8-plain-text": _ItemSerializer.TEXTType,
+        "com.taskpaper.text": _ItemSerializer.TaskPaperType,
+        "com.writeroom.text": _ItemSerializer.WriteRoomType,
+        "com.hogbaysoftware.ItemReferencePboardType": _ItemSerializer.ItemReferencesType,
+        "com.hogbaysoftware.BirchMarkupLanguagePboardType": _ItemSerializer.BMLType
+      };
+      _ItemSerializer.serializations = [];
+      /*
+      Section: Paragraph Breaks - https://en.wikipedia.org/wiki/Newline
+      */
+      // Do not include line separator (u2028), that is reserved for when people
+      // want a break in an item, but want text to be part of same item.
+      _ItemSerializer.paragraphBreakRegex = /\r\n?|[\n\f\u2B7F\u2029]/g;
+      ItemSerializer = _ItemSerializer;
       ItemSerializer.registerSerialization({
         priority: 0,
         extensions: [],
         types: [ItemSerializer.ItemReferencesType],
-        serialization: (init_item_references(), __toCommonJS(item_references_exports))
+        serialization: item_references_exports
       });
       ItemSerializer.registerSerialization({
         priority: 1,
         extensions: ["bml"],
         types: [ItemSerializer.BMLType],
-        serialization: (init_bml(), __toCommonJS(bml_exports))
+        serialization: bml_exports
       });
       ItemSerializer.registerSerialization({
         priority: 2,
         extensions: ["opml"],
         types: [ItemSerializer.OPMLType],
-        serialization: (init_opml(), __toCommonJS(opml_exports))
+        serialization: opml_exports
       });
       ItemSerializer.registerSerialization({
         priority: 3,
         extensions: ["taskpaper"],
         types: [ItemSerializer.TaskPaperType],
-        serialization: (init_taskpaper(), __toCommonJS(taskpaper_exports))
+        serialization: taskpaper_exports
       });
       ItemSerializer.registerSerialization({
         priority: 3,
         extensions: ["writeroom"],
         types: [ItemSerializer.WriteRoomType],
-        serialization: (init_writeroom(), __toCommonJS(writeroom_exports))
+        serialization: writeroom_exports
       });
       ItemSerializer.registerSerialization({
         priority: 4,
         extensions: [],
         types: ["public.file-url", "NSFilenamesPboardType"],
-        serialization: (init_paths(), __toCommonJS(paths_exports))
+        serialization: paths_exports
       });
       ItemSerializer.registerSerialization({
         priority: 5,
         extensions: [],
         types: [ItemSerializer.TEXTType],
-        serialization: (init_text(), __toCommonJS(text_exports))
+        serialization: text_exports
       });
     }
   });
 
   // src/undo-manager.ts
-  function __guard__4(value, transform) {
-    return typeof value !== "undefined" && value !== null ? transform(value) : void 0;
-  }
   var import_event_kit2, UndoManager;
   var init_undo_manager = __esm({
     "src/undo-manager.ts"() {
@@ -18169,7 +18010,7 @@ var birchoutline = (() => {
       init_esbuild_process_shim();
       import_event_kit2 = __toESM(require_event_kit());
       init_util();
-      UndoManager = class UndoManager2 {
+      UndoManager = class {
         constructor() {
           this.groupingLevel = 0;
           this.disabledLevel = 0;
@@ -18210,7 +18051,7 @@ var birchoutline = (() => {
           if (this.groupingLevel === 1) {
             this.currentGroup = [];
             this.currentGroup.metadata = metadata || {};
-            return this.emitter.emit("did-open-undo-group", this.currentGroup);
+            this.emitter.emit("did-open-undo-group", this.currentGroup);
           }
         }
         endUndoGrouping() {
@@ -18228,7 +18069,7 @@ var birchoutline = (() => {
                 }
               }
               this.emitter.emit("did-close-undo-group", this.currentGroup);
-              return this.currentGroup = null;
+              this.currentGroup = null;
             }
           }
         }
@@ -18250,17 +18091,17 @@ var birchoutline = (() => {
           }
           this.beginUndoGrouping();
           this.currentGroup.unshift(operation);
-          return this.endUndoGrouping();
+          this.endUndoGrouping();
         }
         setActionName(actionName) {
-          return this.setUndoGroupMetadata("actionName", actionName.toLocaleString());
+          this.setUndoGroupMetadata("actionName", actionName.toLocaleString());
         }
         setUndoGroupMetadata(key, value) {
-          const {
-            undoStack
-          } = this;
+          const { undoStack } = this;
           const lastOrCurrentGoup = this.currentGroup || undoStack[undoStack.length - 1];
-          return lastOrCurrentGoup != null ? lastOrCurrentGoup.metadata[key] = value : void 0;
+          if (lastOrCurrentGoup != null) {
+            lastOrCurrentGoup.metadata[key] = value;
+          }
         }
         /*
         Section: Undo / Redo
@@ -18282,15 +18123,15 @@ var birchoutline = (() => {
           this.isUndoing = true;
           this.beginUndoGrouping(this.getUndoGroupMetadata());
           this.undoStack.pop().forEach(function(each2) {
-            if (each2.performUndoOperation) {
-              return each2.performUndoOperation(context);
+            if ("performUndoOperation" in each2) {
+              each2.performUndoOperation(context);
             } else {
-              return each2(context);
+              each2(context);
             }
           });
           this.endUndoGrouping();
           this.isUndoing = false;
-          return this.emitter.emit("did-undo", this.getRedoGroupMetadata());
+          this.emitter.emit("did-undo", this.getRedoGroupMetadata());
         }
         redo(context) {
           assert(this.groupingLevel === 0, "Unclosed grouping");
@@ -18302,27 +18143,27 @@ var birchoutline = (() => {
           this.isRedoing = true;
           this.beginUndoGrouping(this.getRedoGroupMetadata());
           this.redoStack.pop().forEach(function(each2) {
-            if (each2.performUndoOperation) {
-              return each2.performUndoOperation(context);
+            if ("performUndoOperation" in each2) {
+              each2.performUndoOperation(context);
             } else {
-              return each2(context);
+              each2(context);
             }
           });
           this.endUndoGrouping();
           this.isRedoing = false;
-          return this.emitter.emit("did-redo", this.getUndoGroupMetadata());
+          this.emitter.emit("did-redo", this.getUndoGroupMetadata());
         }
         getUndoGroupMetadata() {
-          return __guard__4(this.undoStack[this.undoStack.length - 1], (x) => x.metadata);
+          return this.undoStack[this.undoStack.length - 1]?.metadata;
         }
         getRedoGroupMetadata() {
-          return __guard__4(this.redoStack[this.redoStack.length - 1], (x) => x.metadata);
+          return this.redoStack[this.redoStack.length - 1]?.metadata;
         }
         removeAllActions() {
           assert(this.groupingLevel === 0, "Unclosed grouping");
           assert(this.disabledLevel === 0, "Unclosed disable");
           this.undoStack = [];
-          return this.redoStack = [];
+          this.redoStack = [];
         }
       };
     }
@@ -21035,14 +20876,7 @@ var birchoutline = (() => {
   });
 
   // src/item-path.ts
-  function __guardMethod__(obj, methodName, transform) {
-    if (typeof obj !== "undefined" && obj !== null && typeof obj[methodName] === "function") {
-      return transform(obj, methodName);
-    } else {
-      return void 0;
-    }
-  }
-  var ItemPathParser, ItemPath, shallowArrayEqual2;
+  var ItemPathParser, ItemPath;
   var init_item_path = __esm({
     "src/item-path.ts"() {
       "use strict";
@@ -21050,10 +20884,17 @@ var birchoutline = (() => {
       init_item();
       ItemPathParser = __toESM(require_item_path_parser());
       init_util();
-      ({
-        shallowArrayEqual: shallowArrayEqual2
-      } = util_exports);
-      ItemPath = class ItemPath2 {
+      ItemPath = class _ItemPath {
+        constructor(pathExpressionString, options) {
+          this.now = null;
+          this.pathExpressionString = pathExpressionString;
+          this.options = options != null ? options : {};
+          this.itemToRowMap = /* @__PURE__ */ new Map();
+          const parsed = _ItemPath.parse(this.pathExpressionString, void 0, this.options.types);
+          this.pathExpressionAST = parsed.parsedPath;
+          this.pathExpressionKeywords = parsed.keywords;
+          this.pathExpressionError = parsed.error;
+        }
         static parse(path, startRule, types) {
           let parsedPath;
           if (startRule == null) {
@@ -21091,24 +20932,12 @@ var birchoutline = (() => {
             options = {};
           }
           if (typeof itemPath === "string") {
-            itemPath = new ItemPath2(itemPath, options);
+            itemPath = new _ItemPath(itemPath, options);
           }
           itemPath.options = options;
           const results = itemPath.evaluate(contextItem);
           itemPath.options = options;
           return results;
-        }
-        constructor(pathExpressionString, options) {
-          this.pathExpressionString = pathExpressionString;
-          this.options = options;
-          if (this.options == null) {
-            this.options = {};
-          }
-          this.itemToRowMap = /* @__PURE__ */ new Map();
-          const parsed = this.constructor.parse(this.pathExpressionString, void 0, this.options.types);
-          this.pathExpressionAST = parsed.parsedPath;
-          this.pathExpressionKeywords = parsed.keywords;
-          this.pathExpressionError = parsed.error;
         }
         /*
         Section: Evaluation
@@ -21127,16 +20956,7 @@ var birchoutline = (() => {
         }
         evaluatePathExpression(pathExpressionAST, item) {
           let results;
-          const {
-            union
-          } = pathExpressionAST;
-          const {
-            intersect
-          } = pathExpressionAST;
-          const {
-            except
-          } = pathExpressionAST;
-          results;
+          const { union, intersect, except } = pathExpressionAST;
           if (union) {
             results = this.evaluateUnion(union, item);
           } else if (intersect) {
@@ -21165,24 +20985,23 @@ var birchoutline = (() => {
           }
           return this.itemToRowMap.get(item.id);
         }
-        unionOutlineOrderedResults(results1, results2, outline) {
+        unionOutlineOrderedResults(results1, results2, _outline) {
           const results = [];
           let i = 0;
           let j = 0;
-          while (true) {
-            var each2;
-            var r1 = results1[i];
-            var r2 = results2[j];
+          for (; ; ) {
+            const r1 = results1[i];
+            const r2 = results2[j];
             if (!r1) {
               if (r2) {
-                for (each2 of Array.from(results2.slice(j))) {
+                for (const each2 of results2.slice(j)) {
                   results.push(each2);
                 }
               }
               return results;
             } else if (!r2) {
               if (r1) {
-                for (each2 of Array.from(results1.slice(i))) {
+                for (const each2 of results1.slice(i)) {
                   results.push(each2);
                 }
               }
@@ -21213,9 +21032,9 @@ var birchoutline = (() => {
           const results = [];
           let i = 0;
           let j = 0;
-          while (true) {
-            var r1 = results1[i];
-            var r2 = results2[j];
+          for (; ; ) {
+            const r1 = results1[i];
+            const r2 = results2[j];
             if (!r1) {
               return results;
             } else if (!r2) {
@@ -21239,12 +21058,11 @@ var birchoutline = (() => {
           const results = [];
           let i = 0;
           let j = 0;
-          while (true) {
-            var r1Index;
-            var r1 = results1[i];
-            var r2 = results2[j];
+          for (; ; ) {
+            const r1 = results1[i];
+            let r2 = results2[j];
             if (r1 && r2) {
-              var r1Row = this.rowForItem(r1);
+              const r1Row = this.rowForItem(r1);
               while (r2 && r1Row > this.rowForItem(r2)) {
                 j++;
                 r2 = results2[j];
@@ -21253,38 +21071,31 @@ var birchoutline = (() => {
             if (!r1) {
               return results;
             } else if (!r2) {
-              for (var each2 of Array.from(results1.slice(i))) {
+              for (const each2 of results1.slice(i)) {
                 results.push(each2);
               }
               return results;
             } else if (r1 === r2) {
-              r1Index = -1;
-              var r2Index = -1;
               i++;
               j++;
             } else {
               results.push(r1);
-              r1Index = -1;
               i++;
             }
           }
         }
         evaluatePath(pathAST, item) {
-          let results;
-          const {
-            outline
-          } = item;
-          let contexts = [];
-          results;
+          let results = [];
+          const { outline } = item;
           if (pathAST.absolute) {
             item = this.options.root || item.localRoot;
           }
-          contexts.push(item);
-          for (var step of Array.from(pathAST.steps)) {
+          let contexts = [item];
+          for (const step of pathAST.steps) {
             results = [];
-            for (var context of Array.from(contexts)) {
+            for (const context of contexts) {
               if (results.length) {
-                var contextResults = [];
+                const contextResults = [];
                 this.evaluateStep(step, context, contextResults);
                 results = this.unionOutlineOrderedResults(results, contextResults, outline);
               } else {
@@ -21296,16 +21107,13 @@ var birchoutline = (() => {
           return results;
         }
         evaluateStep(step, item, results) {
-          const {
-            predicate
-          } = step;
+          const { predicate, type } = step;
           const from = results.length;
-          const {
-            type
-          } = step;
+          let each2;
+          let end;
           switch (step.axis) {
             case "ancestor-or-self":
-              var each2 = item;
+              each2 = item;
               while (each2) {
                 if (this.evaluatePredicate(type, predicate, each2)) {
                   results.splice(from, 0, each2);
@@ -21332,7 +21140,7 @@ var birchoutline = (() => {
               }
               break;
             case "descendant-or-self":
-              var end = item.nextBranch;
+              end = item.nextBranch;
               each2 = item;
               while (each2 && each2 !== end) {
                 if (this.evaluatePredicate(type, predicate, each2)) {
@@ -21399,7 +21207,7 @@ var birchoutline = (() => {
               }
               break;
           }
-          return this.sliceResultsFrom(step.slice, results, from);
+          this.sliceResultsFrom(step.slice, results, from);
         }
         evaluatePredicate(type, predicate, item) {
           let andP, notP, orP;
@@ -21426,9 +21234,10 @@ var birchoutline = (() => {
               relation
             } = predicate;
             const rightValue = this.evaluateValue(predicate, "rightValue", item);
-            return this.evaluateRelation(leftValue, relation, rightValue, predicate);
+            return !!this.evaluateRelation(leftValue, relation, rightValue, predicate);
           }
         }
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         evaluateValue(predicate, name, item) {
           let cacheName;
           const value = predicate[name];
@@ -21457,6 +21266,7 @@ var birchoutline = (() => {
           }
           return evaluatedValue;
         }
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         evaluateFunction(valueFunction, item) {
           const functionName = valueFunction[0];
           switch (functionName) {
@@ -21486,16 +21296,11 @@ var birchoutline = (() => {
         evaluateCountFunction(pathExpressionAST, item) {
           return "" + this.evaluatePathExpression(pathExpressionAST, item).length;
         }
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         convertValueForModifier(value, modifier) {
           if (modifier.element === "i") {
             if (modifier.list) {
-              return (() => {
-                const result2 = [];
-                for (var each2 of Array.from(Item.attributeValueStringToObject(value, String, true))) {
-                  result2.push(each2.toLowerCase());
-                }
-                return result2;
-              })();
+              return Item.attributeValueStringToObject(value, String, true).map((each2) => each2.toLowerCase());
             } else {
               return value.toLowerCase();
             }
@@ -21503,15 +21308,9 @@ var birchoutline = (() => {
             return Item.attributeValueStringToObject(value, Number, modifier.list);
           } else if (modifier.element === "d") {
             if (modifier.list) {
-              return (() => {
-                const result1 = [];
-                for (var each2 of Array.from(Item.attributeValueStringToObject(value, Date, true))) {
-                  result1.push(__guardMethod__(each2, "getTime", (o) => o.getTime()));
-                }
-                return result1;
-              })();
+              return Item.attributeValueStringToObject(value, Date, true).map((each2) => each2.getTime?.());
             } else {
-              return __guardMethod__(Item.attributeValueStringToObject(value, Date), "getTime", (o1) => o1.getTime());
+              return Item.attributeValueStringToObject(value, Date).getTime?.();
             }
           } else if (modifier.element === "b") {
             return Item.attributeValueStringToObject(value, Boolean, modifier.list);
@@ -21521,18 +21320,21 @@ var birchoutline = (() => {
             throw new Error("Unexpected Modifier: " + modifier);
           }
         }
+        // Left/right are attribute values already coerced by modifier ([s]/[n]/[d]/[b])
+        // conversion — strings, numbers, booleans, or lists of those.
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         evaluateRelation(left, relation, right, predicate) {
-          let each2, eachLeft, eachRight, pass;
+          let eachLeft, pass;
           switch (relation) {
             case "=":
               if (Array.isArray(left)) {
-                return shallowArrayEqual2(left, right);
+                return shallowArrayEqual(left, right);
               } else {
                 return left === right;
               }
             case "!=":
               if (Array.isArray(left)) {
-                return !shallowArrayEqual2(left, right);
+                return !shallowArrayEqual(left, right);
               } else {
                 return left !== right;
               }
@@ -21541,9 +21343,9 @@ var birchoutline = (() => {
                 if (left.length === 0 || right.length === 0) {
                   return false;
                 }
-                for (eachRight of Array.from(right)) {
+                for (const eachRight of right) {
                   pass = false;
-                  for (eachLeft of Array.from(left)) {
+                  for (eachLeft of left) {
                     if (eachLeft < eachRight) {
                       pass = true;
                       break;
@@ -21564,9 +21366,9 @@ var birchoutline = (() => {
                 if (left.length === 0 || right.length === 0) {
                   return false;
                 }
-                for (eachRight of Array.from(right)) {
+                for (const eachRight of right) {
                   pass = false;
-                  for (eachLeft of Array.from(left)) {
+                  for (eachLeft of left) {
                     if (eachLeft > eachRight) {
                       pass = true;
                       break;
@@ -21587,9 +21389,9 @@ var birchoutline = (() => {
                 if (left.length === 0 || right.length === 0) {
                   return false;
                 }
-                for (eachRight of Array.from(right)) {
+                for (const eachRight of right) {
                   pass = false;
-                  for (eachLeft of Array.from(left)) {
+                  for (eachLeft of left) {
                     if (eachLeft <= eachRight) {
                       pass = true;
                       break;
@@ -21610,9 +21412,9 @@ var birchoutline = (() => {
                 if (left.length === 0 || right.length === 0) {
                   return false;
                 }
-                for (eachRight of Array.from(right)) {
+                for (const eachRight of right) {
                   pass = false;
-                  for (eachLeft of Array.from(left)) {
+                  for (eachLeft of left) {
                     if (eachLeft >= eachRight) {
                       pass = true;
                       break;
@@ -21634,7 +21436,6 @@ var birchoutline = (() => {
                   return false;
                 }
                 for (let index = 0; index < right.length; index++) {
-                  each2 = right[index];
                   if (left[index] !== right[index]) {
                     return false;
                   }
@@ -21650,7 +21451,7 @@ var birchoutline = (() => {
                 if (left.length === 0 || right.length === 0) {
                   return false;
                 }
-                for (each2 of Array.from(right)) {
+                for (const each2 of right) {
                   if (left.indexOf(each2) === -1) {
                     return false;
                   }
@@ -21681,33 +21482,31 @@ var birchoutline = (() => {
               } else {
                 return false;
               }
-            case "matches":
-              var {
-                joinedValueRegexCache
-              } = predicate;
+            case "matches": {
+              let joinedValueRegexCache = predicate.joinedValueRegexCache;
               if (joinedValueRegexCache === void 0) {
                 try {
                   joinedValueRegexCache = [];
                   if (Array.isArray(right)) {
-                    for (each2 of Array.from(right)) {
+                    for (const each2 of right) {
                       joinedValueRegexCache.push(new RegExp(each2.toString()));
                     }
                   } else {
                     joinedValueRegexCache.push(new RegExp(right.toString()));
                   }
-                } catch (error) {
+                } catch {
                   joinedValueRegexCache = null;
                 }
                 predicate.joinedValueRegexCache = joinedValueRegexCache;
               }
-              if ((joinedValueRegexCache != null ? joinedValueRegexCache.length : void 0) > 0) {
+              if (joinedValueRegexCache != null && joinedValueRegexCache.length > 0) {
                 if (Array.isArray(left)) {
                   if (left.length === 0 || joinedValueRegexCache.length === 0) {
                     return false;
                   }
-                  for (var eachRightRegex of Array.from(joinedValueRegexCache)) {
+                  for (const eachRightRegex of joinedValueRegexCache) {
                     pass = false;
-                    for (eachLeft of Array.from(left)) {
+                    for (eachLeft of left) {
                       if (eachLeft.toString().match(eachRightRegex)) {
                         pass = true;
                         break;
@@ -21719,33 +21518,29 @@ var birchoutline = (() => {
                   }
                   return true;
                 } else if (left != null) {
-                  return left.toString().match(joinedValueRegexCache[0]);
+                  return left.toString().match(joinedValueRegexCache[0]) != null;
                 } else {
                   return false;
                 }
               } else {
                 return false;
               }
+            }
           }
+          return false;
         }
         sliceResultsFrom(slice2, results, from) {
           if (slice2) {
             const length = results.length - from;
-            let {
-              start
-            } = slice2;
-            let {
-              end
-            } = slice2;
+            let { start, end } = slice2;
             if (length === 0) {
               return;
             }
-            if (end > length) {
+            if (end != null && end > length) {
               end = length;
             }
             if (start !== 0 || end !== length) {
               let sliced;
-              sliced;
               if (start < 0) {
                 start += length;
                 if (start < 0) {
@@ -21766,7 +21561,7 @@ var birchoutline = (() => {
                 }
                 sliced = results.slice(from).slice(start, end);
               }
-              Array.prototype.splice.apply(results, [from, results.length - from].concat(sliced));
+              results.splice(from, results.length - from, ...Array.isArray(sliced) ? sliced : [sliced]);
             }
           }
         }
@@ -21774,13 +21569,13 @@ var birchoutline = (() => {
         Section: Path to Item
         */
         static lastSegmentToItem(item) {
-          let candidateSegment;
+          let candidateSegment = null;
           const targetBodyString = item.bodyString.replace(/^\s+|\s+$/g, "");
           let nextCandidateSegmentLength = Math.min(4, targetBodyString.length);
           while (nextCandidateSegmentLength <= targetBodyString.length) {
             candidateSegment = targetBodyString.substr(0, nextCandidateSegmentLength).replace(/^\s+|\s+$/g, "");
-            var candidateSegmentLower = candidateSegment.toLowerCase();
-            var each2 = item.parent.firstChild;
+            const candidateSegmentLower = candidateSegment.toLowerCase();
+            let each2 = item.parent.firstChild;
             while (each2) {
               if (each2 !== item && each2.bodyString.toLowerCase().indexOf(candidateSegmentLower) !== -1) {
                 nextCandidateSegmentLength++;
@@ -21794,10 +21589,10 @@ var birchoutline = (() => {
             }
           }
           if (candidateSegment) {
-            candidateSegment = candidateSegment.replace(/\"/g, '\\"');
+            candidateSegment = candidateSegment.replace(/"/g, '\\"');
             try {
               ItemPathParser.parse(candidateSegment, { startRule: "StringValue" });
-            } catch (e) {
+            } catch {
               candidateSegment = `"${candidateSegment}"`;
             }
             return candidateSegment;
@@ -21885,7 +21680,7 @@ var birchoutline = (() => {
                 value,
                 { startRule: "StringValue" }
               );
-            } catch (error) {
+            } catch {
               value = '"' + value + '"';
             }
             return value;
@@ -21913,8 +21708,7 @@ var birchoutline = (() => {
         pathToString(pathAST) {
           const stepStrings = [];
           let firstStep = null;
-          const first2 = true;
-          for (var step of Array.from(pathAST.steps)) {
+          for (const step of pathAST.steps) {
             if (!firstStep) {
               firstStep = step;
               stepStrings.push(this.stepToString(step, true));
@@ -22135,10 +21929,7 @@ var birchoutline = (() => {
   });
 
   // src/outline.ts
-  function __guard__5(value, transform) {
-    return typeof value !== "undefined" && value !== null ? transform(value) : void 0;
-  }
-  var import_event_kit3, import_shortid, Outline;
+  var import_event_kit3, import_shortid, _Outline, Outline;
   var init_outline = __esm({
     "src/outline.ts"() {
       "use strict";
@@ -22152,72 +21943,7 @@ var birchoutline = (() => {
       init_util();
       init_birch();
       init_item();
-      Outline = class _Outline {
-        static initClass() {
-          this.prototype.type = null;
-          this.prototype.metadata = null;
-          this.prototype.idsToItems = null;
-          this.prototype.retainCount = 0;
-          this.prototype.changes = null;
-          this.prototype.changeCount = 0;
-          this.prototype.undoSubscriptions = null;
-          this.prototype.changingCount = 0;
-          this.prototype.changesCallbacks = null;
-          this.prototype.coalescingMutation = null;
-          this.prototype.stoppedChangingDelay = 300;
-          this.prototype.stoppedChangingTimeout = null;
-          this.prototype.id = null;
-          this.outlines = [];
-          this.prototype.serializedMetadata = null;
-          Object.defineProperty(
-            this.prototype,
-            "serializedMetadata",
-            {
-              get() {
-                const metadata = {};
-                this.metadata.forEach((value, key) => metadata[key] = value);
-                return JSON.stringify(metadata);
-              },
-              set(jsonMetadata) {
-                let metadata;
-                if (metadata = JSON.parse(jsonMetadata)) {
-                  this.metadata = /* @__PURE__ */ new Map();
-                  return Array.from(Object.keys(metadata)).map((each2) => this.setMetadata(each2, metadata[each2]));
-                }
-              }
-            }
-          );
-          this.prototype.root = null;
-          this.prototype.isEmpty = null;
-          Object.defineProperty(
-            this.prototype,
-            "isEmpty",
-            {
-              get() {
-                const {
-                  firstChild: firstChild2
-                } = this.root;
-                return !firstChild2 || !firstChild2.nextItem && firstChild2.bodyString.length === 0;
-              }
-            }
-          );
-          this.prototype.items = null;
-          Object.defineProperty(
-            this.prototype,
-            "items",
-            { get() {
-              return this.root.descendants;
-            } }
-          );
-          this.prototype.isChanging = null;
-          Object.defineProperty(
-            this.prototype,
-            "isChanging",
-            { get() {
-              return this.startItem === this.endItem && this.startOffset === this.endOffset;
-            } }
-          );
-        }
+      _Outline = class _Outline {
         /*
         Section: Construction
         */
@@ -22226,7 +21952,14 @@ var birchoutline = (() => {
         // - `type` (optional) {String} outline type. Default to {ItemSerializer.TEXTType}.
         // - `serialization` (optional) {String} Serialized outline content of `type` to load.
         constructor(type, serialization) {
-          let undoManager;
+          this.retainCount = 0;
+          this.changes = null;
+          this.changeCount = 0;
+          this.changingCount = 0;
+          this.changesCallbacks = null;
+          this.coalescingMutation = null;
+          this.stoppedChangingDelay = 300;
+          this.stoppedChangingTimeout = null;
           this.id = (0, import_shortid.default)();
           this.metadata = /* @__PURE__ */ new Map();
           this.idsToItems = /* @__PURE__ */ new Map();
@@ -22235,43 +21968,74 @@ var birchoutline = (() => {
           this.root = this.createItem("", Birch.RootID);
           this.root.isInOutline = true;
           this.changeDelegateProcessing = 0;
-          this.changeDelegate = __guard__5(ItemSerializer.getSerializationsForType(this.type)[0], (x) => x.changeDelegate);
-          this.undoManager = undoManager = new UndoManager();
+          this.changeDelegate = ItemSerializer.getSerializationsForType(this.type)[0]?.changeDelegate;
+          const undoManager = new UndoManager();
+          this.undoManager = undoManager;
           this.emitter = new import_event_kit3.Emitter();
           this.undoSubscriptions = new import_event_kit3.CompositeDisposable();
           this.undoSubscriptions.add(
             undoManager.onDidCloseUndoGroup((group2) => {
               if (!undoManager.isUndoing && !undoManager.isRedoing && group2.length > 0) {
-                return this.updateChangeCount(_Outline.ChangeDone);
+                this.updateChangeCount(_Outline.ChangeDone);
               }
             })
           );
           this.undoSubscriptions.add(
             undoManager.onWillUndo(() => {
-              return this.breakUndoCoalescing();
+              this.breakUndoCoalescing();
             })
           );
           this.undoSubscriptions.add(
             undoManager.onDidUndo(() => {
               this.updateChangeCount(_Outline.ChangeUndone);
-              return this.breakUndoCoalescing();
+              this.breakUndoCoalescing();
             })
           );
           this.undoSubscriptions.add(
             undoManager.onWillRedo(() => {
-              return this.breakUndoCoalescing();
+              this.breakUndoCoalescing();
             })
           );
           this.undoSubscriptions.add(
             undoManager.onDidRedo(() => {
               this.updateChangeCount(_Outline.ChangeRedone);
-              return this.breakUndoCoalescing();
+              this.breakUndoCoalescing();
             })
           );
           this.getTagAttributeNamesToValues();
           if (serialization) {
             this.reloadSerialization(serialization);
           }
+        }
+        get serializedMetadata() {
+          const metadata = {};
+          this.metadata.forEach((value, key) => {
+            metadata[key] = value;
+          });
+          return JSON.stringify(metadata);
+        }
+        set serializedMetadata(jsonMetadata) {
+          const metadata = JSON.parse(jsonMetadata);
+          if (metadata) {
+            this.metadata = /* @__PURE__ */ new Map();
+            for (const each2 of Object.keys(metadata)) {
+              this.setMetadata(each2, metadata[each2]);
+            }
+          }
+        }
+        get isEmpty() {
+          const {
+            firstChild: firstChild2
+          } = this.root;
+          return !firstChild2 || !firstChild2.nextItem && firstChild2.bodyString.length === 0;
+        }
+        // Public: Read-only {Array} {Item}s in the outline (except the root).
+        get items() {
+          return this.root.descendants;
+        }
+        // Public: Read-only {Boolean} true if outline is changing.
+        get isChanging() {
+          return this.changingCount > 0;
         }
         // Public: Returns a TaskPaper {Outline}.
         //
@@ -22297,9 +22061,12 @@ var birchoutline = (() => {
             }
             this.undoManager.disableUndoRegistration();
             this.destroyed = true;
-            return this.emitter.emit("did-destroy");
+            this.emitter.emit("did-destroy");
           }
         }
+        /*
+        Section: Finding Outlines
+        */
         // Public: Retrieves all open {Outline}s.
         //
         // Returns an {Array} of {Outline}s.
@@ -22310,7 +22077,7 @@ var birchoutline = (() => {
         //
         // - `id` {String} outline id.
         static getOutlineForID(id) {
-          for (var each2 of Array.from(this.outlines)) {
+          for (const each2 of this.outlines) {
             if (each2.id === id) {
               return each2;
             }
@@ -22323,19 +22090,21 @@ var birchoutline = (() => {
           assert(!this.getOutlineForID(outline.id));
           this.outlines.splice(index, 0, outline);
           outline.onDidDestroy(() => {
-            return this.removeOutline(outline);
+            this.removeOutline(outline);
           });
           return outline;
         }
         static removeOutline(outline) {
           const index = this.outlines.indexOf(outline);
           if (index !== -1) {
-            return this.removeOutlineAtIndex(index);
+            this.removeOutlineAtIndex(index);
           }
         }
         static removeOutlineAtIndex(index) {
-          const [outline] = Array.from(this.outlines.splice(index, 1));
-          return outline != null ? outline.destroy() : void 0;
+          const [outline] = this.outlines.splice(index, 1);
+          if (outline != null) {
+            outline.destroy();
+          }
         }
         /*
         Section: Lifecycle
@@ -22375,7 +22144,7 @@ var birchoutline = (() => {
           } else {
             this.metadata.delete(key);
           }
-          return this.updateChangeCount(_Outline.ChangeDone);
+          this.updateChangeCount(_Outline.ChangeDone);
         }
         /*
         Section: Events
@@ -22446,6 +22215,9 @@ var birchoutline = (() => {
         getStoppedChangingDelay() {
           return this.stoppedChangingDelay;
         }
+        /*
+        Section: Reading Items
+        */
         // Public: Returns {Item} for given id.
         //
         // - `id` {String} id.
@@ -22457,8 +22229,8 @@ var birchoutline = (() => {
             return [];
           }
           const items = [];
-          for (var each2 of Array.from(ids)) {
-            each2 = this.getItemForID(each2);
+          for (const eachID of ids) {
+            const each2 = this.getItemForID(eachID);
             if (each2) {
               items.push(each2);
             }
@@ -22468,16 +22240,15 @@ var birchoutline = (() => {
         getItemForBranchContentID(contentID) {
           if (!this.branchContentIDsToItems) {
             this.branchContentIDsToItems = /* @__PURE__ */ new Map();
-            for (var each2 of Array.from(this.root.descendants)) {
+            for (const each2 of this.root.descendants) {
               this.branchContentIDsToItems.set(each2.branchContentID, each2);
             }
           }
           return this.branchContentIDsToItems.get(contentID);
         }
-        getItemForFuzzyContentID(fuzzyContentID) {
+        getItemForFuzzyContentID(_fuzzyContentID) {
         }
         getAttributeNamesToValues(autoIncludeAttributes, excludeAttributes) {
-          let each2;
           if (autoIncludeAttributes == null) {
             autoIncludeAttributes = [];
           }
@@ -22485,15 +22256,14 @@ var birchoutline = (() => {
             excludeAttributes = [];
           }
           const namesToValues = /* @__PURE__ */ new Map();
-          for (each2 of Array.from(autoIncludeAttributes)) {
+          for (const each2 of autoIncludeAttributes) {
             namesToValues.set(each2, /* @__PURE__ */ new Set());
           }
-          for (each2 of Array.from(this.root.descendants)) {
-            for (var eachAttributeName of Array.from(Object.keys(each2.attributes))) {
+          for (const each2 of this.root.descendants) {
+            for (const eachAttributeName of Object.keys(each2.attributes)) {
               if (excludeAttributes.indexOf(eachAttributeName) === -1) {
-                var left;
-                var valuesSet = (left = namesToValues.get(eachAttributeName)) != null ? left : /* @__PURE__ */ new Set();
-                for (var eachValue of Array.from(each2.getAttribute(eachAttributeName, void 0, true))) {
+                const valuesSet = namesToValues.get(eachAttributeName) ?? /* @__PURE__ */ new Set();
+                for (const eachValue of each2.getAttribute(eachAttributeName, void 0, true)) {
                   valuesSet.add(eachValue);
                 }
                 namesToValues.set(eachAttributeName, valuesSet);
@@ -22555,7 +22325,6 @@ var birchoutline = (() => {
         //
         // Returns Clone of the given {Item}.
         cloneItem(item, deep, remapIDCallback) {
-          let eachChild;
           if (deep == null) {
             deep = true;
           }
@@ -22566,10 +22335,11 @@ var birchoutline = (() => {
             clonedItem.attributes = Object.assign({}, item.attributes);
           }
           clonedItem.indent = item.depth;
-          if (deep && (eachChild = item.firstChild)) {
+          let eachChild = deep ? item.firstChild : null;
+          if (eachChild) {
             const clonedChildren = [];
             while (eachChild) {
-              var clonedChild = this.cloneItem(eachChild, deep);
+              const clonedChild = this.cloneItem(eachChild, deep);
               clonedChild.indent = eachChild.indent;
               clonedChildren.push(clonedChild);
               eachChild = eachChild.nextSibling;
@@ -22586,7 +22356,7 @@ var birchoutline = (() => {
             deep = true;
           }
           const clones = [];
-          for (var each2 of Array.from(items)) {
+          for (const each2 of items) {
             clones.push(this.cloneItem(each2, deep, remapIDCallback));
           }
           return clones;
@@ -22599,7 +22369,6 @@ var birchoutline = (() => {
         //
         // Returns {Item} clone.
         importItem(item, deep, remapIDCallback) {
-          let eachChild;
           if (deep == null) {
             deep = true;
           }
@@ -22609,7 +22378,8 @@ var birchoutline = (() => {
           if (item.attributes) {
             importedItem.attributes = Object.assign({}, item.attributes);
           }
-          if (deep && (eachChild = item.firstChild)) {
+          let eachChild = deep ? item.firstChild : null;
+          if (eachChild) {
             const children = [];
             while (eachChild) {
               children.push(this.importItem(eachChild, deep));
@@ -22639,52 +22409,47 @@ var birchoutline = (() => {
           if (!items.length) {
             return;
           }
-          return this.groupUndoAndChanges(() => {
-            let each2, nextBranch;
+          this.groupUndoAndChanges(() => {
             const roots = Item.buildItemHiearchy(items);
             if (referenceItem) {
               assert(referenceItem.isInOutline, "reference item must be in outline if defined");
               assert(referenceItem.outline === this, "reference item outline must be this outline if defined");
             }
-            for (each2 of Array.from(roots)) {
-              if (each2.indent < 1) {
-                each2.indent = 1;
+            for (const each3 of roots) {
+              if (each3.indent < 1) {
+                each3.indent = 1;
               }
             }
             const rootGroups = [];
             let currentDepth = void 0;
-            for (each2 of Array.from(roots)) {
-              if (each2.depth === currentDepth) {
-                current.push(each2);
+            let current;
+            for (const each3 of roots) {
+              if (each3.depth === currentDepth) {
+                current.push(each3);
               } else {
-                var current = [each2];
+                current = [each3];
                 rootGroups.push(current);
-                currentDepth = each2.depth;
+                currentDepth = each3.depth;
               }
             }
-            for (var eachGroup of Array.from(rootGroups)) {
-              var eachGroupDepth = eachGroup[0].depth;
-              var parent = (referenceItem != null ? referenceItem.previousItemOrRoot : void 0) || this.root.lastBranchItem;
-              var nextSibling2 = parent.firstChild;
-              var parentDepth = parent.depth;
-              nextBranch = referenceItem;
+            for (const eachGroup of rootGroups) {
+              const eachGroupDepth = eachGroup[0].depth;
+              let parent = (referenceItem != null ? referenceItem.previousItemOrRoot : void 0) || this.root.lastBranchItem;
+              let nextSibling2 = parent.firstChild;
+              let parentDepth = parent.depth;
               while (parentDepth >= eachGroupDepth) {
-                ({
-                  nextSibling: nextSibling2
-                } = parent);
-                ({
-                  parent
-                } = parent);
+                nextSibling2 = parent.nextSibling;
+                parent = parent.parent;
                 parentDepth = parent.depth;
               }
-              for (each2 of Array.from(eachGroup)) {
-                each2.indent = eachGroupDepth - parent.depth;
+              for (const each3 of eachGroup) {
+                each3.indent = eachGroupDepth - parent.depth;
               }
               parent.insertChildrenBefore(eachGroup, nextSibling2, true);
             }
             const lastRoot = roots[roots.length - 1];
             const ancestorStack = [];
-            each2 = lastRoot;
+            let each2 = lastRoot;
             while (each2) {
               ancestorStack.push(each2);
               each2 = each2.lastChild;
@@ -22694,7 +22459,7 @@ var birchoutline = (() => {
               trailingBranches.push(referenceItem);
               referenceItem = referenceItem.nextBranch;
             }
-            return Item.buildItemHiearchy(trailingBranches, ancestorStack);
+            Item.buildItemHiearchy(trailingBranches, ancestorStack);
           });
         }
         // Public: Remove the items but leave their child items in the outline and
@@ -22702,7 +22467,6 @@ var birchoutline = (() => {
         //
         // - `items` {Item} or {Item} {Array} to remove.
         removeItems(items) {
-          let each2;
           if (!Array.isArray(items)) {
             items = [items];
           }
@@ -22711,23 +22475,20 @@ var birchoutline = (() => {
           }
           const contiguousItemRanges = [];
           let previousItem = void 0;
-          for (each2 of Array.from(items)) {
+          let currentRange;
+          for (const each2 of items) {
             if (previousItem && previousItem === each2.previousItem) {
               currentRange.push(each2);
             } else {
-              var currentRange = [each2];
+              currentRange = [each2];
               contiguousItemRanges.push(currentRange);
             }
             previousItem = each2;
           }
-          return this.groupUndoAndChanges(() => {
-            return (() => {
-              const result2 = [];
-              for (each2 of Array.from(contiguousItemRanges)) {
-                result2.push(this._removeContiguousItems(each2));
-              }
-              return result2;
-            })();
+          this.groupUndoAndChanges(() => {
+            for (const each2 of contiguousItemRanges) {
+              this._removeContiguousItems(each2);
+            }
           });
         }
         _removeContiguousItems(items) {
@@ -22741,17 +22502,17 @@ var birchoutline = (() => {
           }
           const insertBefore = coveredItems[coveredItems.length - 1].nextBranch;
           const removeItemsSet = /* @__PURE__ */ new Set();
-          for (each2 of Array.from(items)) {
-            removeItemsSet.add(each2);
+          for (const eachItem of items) {
+            removeItemsSet.add(eachItem);
           }
           const reinsertChildren = [];
-          for (each2 of Array.from(coveredItems)) {
-            if (!removeItemsSet.has(each2)) {
-              reinsertChildren.push(each2);
+          for (const eachCovered of coveredItems) {
+            if (!removeItemsSet.has(eachCovered)) {
+              reinsertChildren.push(eachCovered);
             }
           }
           Item.removeItemsFromParents(items);
-          return this.insertItemsBefore(reinsertChildren, insertBefore);
+          this.insertItemsBefore(reinsertChildren, insertBefore);
         }
         /*
         Section: Changes
@@ -22779,7 +22540,7 @@ var birchoutline = (() => {
               this.changeCount++;
               break;
           }
-          return this.emitter.emit("did-update-change-count", changeType);
+          this.emitter.emit("did-update-change-count", changeType);
         }
         // Public: Group changes to the outline for better performance.
         //
@@ -22787,17 +22548,17 @@ var birchoutline = (() => {
         groupChanges(callback) {
           this.beginChanges();
           callback();
-          return this.endChanges();
+          this.endChanges();
         }
         willChange(mutation) {
-          return this.emitter.emit("will-change", mutation);
+          this.emitter.emit("will-change", mutation);
         }
         beginChanges() {
           this.changingCount++;
           if (this.changingCount === 1) {
             this.changes = [];
             this.changesCallbacks = [];
-            return this.emitter.emit("did-begin-changes");
+            this.emitter.emit("did-begin-changes");
           }
         }
         itemDidChangeBody(item, oldBody) {
@@ -22806,11 +22567,11 @@ var birchoutline = (() => {
           }
           this.changeDelegateProcessing++;
           this.changeDelegate.processItemDidChangeBody(item, oldBody);
-          return this.changeDelegateProcessing--;
+          this.changeDelegateProcessing--;
         }
         itemDidChangeAttribute(item, name, value, oldValue) {
           if (!this.changeDelegateProcessing && this.changeDelegate) {
-            return this.changeDelegate.processItemDidChangeAttribute(item, name, value, oldValue);
+            this.changeDelegate.processItemDidChangeAttribute(item, name, value, oldValue);
           }
         }
         recordChange(mutation) {
@@ -22822,23 +22583,21 @@ var birchoutline = (() => {
           }
           if (this.coalescingMutation && this.coalescingMutation.coalesce(mutation)) {
             const metadata = this.undoManager.getUndoGroupMetadata();
-            const {
-              undoSelection
-            } = metadata;
+            const undoSelection = metadata?.undoSelection;
             if (undoSelection && this.coalescingMutation.type === Mutation.BODY_CHANGED) {
               undoSelection.anchorOffset = this.coalescingMutation.insertedTextLocation;
               undoSelection.startOffset = this.coalescingMutation.insertedTextLocation;
               undoSelection.headOffset = this.coalescingMutation.insertedTextLocation + this.coalescingMutation.replacedTextLength;
-              return undoSelection.endOffset = this.coalescingMutation.insertedTextLocation + this.coalescingMutation.replacedTextLength;
+              undoSelection.endOffset = this.coalescingMutation.insertedTextLocation + this.coalescingMutation.replacedTextLength;
             }
           } else {
             this.undoManager.registerUndoOperation(mutation);
-            return this.coalescingMutation = mutation;
+            this.coalescingMutation = mutation;
           }
         }
         didChange(mutation) {
           this.changes.push(mutation);
-          return this.emitter.emit("did-change", mutation);
+          this.emitter.emit("did-change", mutation);
         }
         endChanges(callback) {
           if (callback) {
@@ -22848,14 +22607,12 @@ var birchoutline = (() => {
           if (this.changingCount === 0) {
             this.branchContentIDsToItems = null;
             this.emitter.emit("did-end-changes", this.changes);
-            const {
-              changesCallbacks
-            } = this;
+            const changesCallbacks = this.changesCallbacks;
             this.changesCallbacks = null;
-            for (var each2 of Array.from(changesCallbacks)) {
+            for (const each2 of changesCallbacks) {
               each2(this.changes);
             }
-            return this.changes = null;
+            this.changes = null;
           }
         }
         /*
@@ -22867,7 +22624,7 @@ var birchoutline = (() => {
         groupUndo(callback) {
           this.beginUndoGrouping();
           callback();
-          return this.endUndoGrouping();
+          this.endUndoGrouping();
         }
         // Public: Group multiple changes into a single undo and change
         // group. This is a shortcut for:
@@ -22886,24 +22643,24 @@ var birchoutline = (() => {
           this.beginChanges();
           callback();
           this.endChanges();
-          return this.endUndoGrouping();
+          this.endUndoGrouping();
         }
         beginUndoGrouping(metadata) {
-          return this.undoManager.beginUndoGrouping(metadata);
+          this.undoManager.beginUndoGrouping(metadata);
         }
         endUndoGrouping() {
-          return this.undoManager.endUndoGrouping();
+          this.undoManager.endUndoGrouping();
         }
         breakUndoCoalescing() {
-          return this.coalescingMutation = null;
+          this.coalescingMutation = null;
         }
         // Public: Undo the last undo group.
         undo() {
-          return this.undoManager.undo();
+          this.undoManager.undo();
         }
         // Public: Redo the last undo group.
         redo() {
-          return this.undoManager.redo();
+          this.undoManager.redo();
         }
         /*
         Section: Serialization
@@ -22920,7 +22677,7 @@ var birchoutline = (() => {
           }
           try {
             return ItemSerializer.deserializeItems(serializedItems, this, options);
-          } catch (e) {
+          } catch {
             return null;
           }
         }
@@ -22957,13 +22714,13 @@ var birchoutline = (() => {
               try {
                 const items = ItemSerializer.deserializeItems(serialization, this, options);
                 this.root.removeChildren(this.root.children);
-                return this.root.appendChildren(items);
-              } catch (e) {
+                this.root.appendChildren(items);
+              } catch {
               }
             });
             this.undoManager.enableUndoRegistration();
             this.updateChangeCount(_Outline.ChangeCleared);
-            return this.emitter.emit("did-reload");
+            this.emitter.emit("did-reload");
           }
         }
         /*
@@ -22980,8 +22737,8 @@ var birchoutline = (() => {
           const {
             loadingLIUsedIDs
           } = this;
-          while (true) {
-            var id = candidateID || (0, import_shortid.default)();
+          for (; ; ) {
+            const id = candidateID || (0, import_shortid.default)();
             if (loadingLIUsedIDs && !loadingLIUsedIDs[id]) {
               loadingLIUsedIDs[id] = true;
               return id;
@@ -22993,70 +22750,66 @@ var birchoutline = (() => {
           }
         }
       };
-      Outline.initClass();
-      Outline.ChangeDone = "Done";
-      Outline.ChangeUndone = "Undone";
-      Outline.ChangeRedone = "Redone";
-      Outline.ChangeCleared = "Cleared";
+      _Outline.ChangeDone = "Done";
+      _Outline.ChangeUndone = "Undone";
+      _Outline.ChangeRedone = "Redone";
+      _Outline.ChangeCleared = "Cleared";
+      _Outline.outlines = [];
+      Outline = _Outline;
     }
   });
 
   // src/extensions.ts
-  function __guard__6(value, transform) {
-    return typeof value !== "undefined" && value !== null ? transform(value) : void 0;
-  }
-  var Extensions;
+  var _Extensions, Extensions;
   var init_extensions = __esm({
     "src/extensions.ts"() {
       "use strict";
       init_esbuild_process_shim();
-      Extensions = (function() {
-        Extensions = class Extensions2 {
-          static initClass() {
-            this.PRIORITY_NORMAL = 0;
-            this.PRIORITY_FIRST = -1;
-            this.PRIORITY_LAST = 1;
+      _Extensions = class _Extensions {
+        constructor() {
+          this.extensionPointsToExtensions = /* @__PURE__ */ new Map();
+        }
+        add(extensionPoint, extension, priority) {
+          if (priority == null) {
+            priority = _Extensions.PRIORITY_NORMAL;
           }
-          constructor() {
-            this.extensionPointsToExtensions = /* @__PURE__ */ new Map();
+          let extensions = this.extensionPointsToExtensions.get(extensionPoint);
+          if (!extensions) {
+            extensions = [];
+            this.extensionPointsToExtensions.set(extensionPoint, extensions);
           }
-          add(extensionPoint, extension, priority) {
-            if (priority == null) {
-              priority = Extensions2.PRIORITY_NORMAL;
+          extensions.needsSort = true;
+          return extensions.push({
+            extension,
+            priority
+          });
+        }
+        // NOTE: preserved quirk from the original CoffeeScript — this returns the
+        // extension array's (uncalled) filter function, so nothing is actually
+        // removed. Kept byte-equivalent; fix separately if removal is ever needed.
+        remove(extensionPoint, _extension) {
+          return this.extensionPointsToExtensions.get(extensionPoint)?.filter;
+        }
+        processExtensions(extensionPoint, callback, returnFirst) {
+          const extensions = this.extensionPointsToExtensions.get(extensionPoint);
+          if (extensions) {
+            if (extensions.needsSort) {
+              extensions.sort((a, b) => a.priority - b.priority);
             }
-            let extensions = this.extensionPointsToExtensions.get(extensionPoint);
-            if (!extensions) {
-              extensions = [];
-              this.extensionPointsToExtensions.set(extensionPoint, extensions);
-            }
-            extensions.needsSort = true;
-            return extensions.push({
-              extension,
-              priority
-            });
-          }
-          remove(extensionPoint, extension) {
-            let result2;
-            return result2 = __guard__6(this.extensionPointsToExtensions.get(extensionPoint), (x) => x.filter);
-          }
-          processExtensions(extensionPoint, callback, returnFirst) {
-            const extensions = this.extensionPointsToExtensions.get(extensionPoint);
-            if (extensions) {
-              if (extensions.needsSort) {
-                extensions.sort((a, b) => a.priority - b.priority);
-              }
-              for (var each2 of Array.from(extensions)) {
-                var result2 = callback(each2);
-                if (result2 !== void 0 && returnFirst) {
-                  return result2;
-                }
+            for (const each2 of extensions) {
+              const result2 = callback(each2);
+              if (result2 !== void 0 && returnFirst) {
+                return result2;
               }
             }
           }
-        };
-        Extensions.initClass();
-        return Extensions;
-      })();
+          return void 0;
+        }
+      };
+      _Extensions.PRIORITY_NORMAL = 0;
+      _Extensions.PRIORITY_FIRST = -1;
+      _Extensions.PRIORITY_LAST = 1;
+      Extensions = _Extensions;
     }
   });
 
@@ -23069,153 +22822,131 @@ var birchoutline = (() => {
       import_event_kit4 = __toESM(require_event_kit());
       init_util();
       import_underscore_plus2 = __toESM(require_underscore_plus());
-      ItemPathQuery = (function() {
-        ItemPathQuery = class ItemPathQuery {
-          static initClass() {
-            this.prototype.outline = null;
-            this.prototype.outlineSubscription = null;
-            this.prototype.outlineDestroyedSubscription = null;
-            this.prototype.debouncedRun = null;
-            this.prototype.contextItem = null;
-            Object.defineProperty(
-              this.prototype,
-              "contextItem",
-              {
-                get() {
-                  return this._contextItem;
-                },
-                set(_contextItem) {
-                  this._contextItem = _contextItem;
-                  return this.scheduleRun();
-                }
-              }
-            );
-            this.prototype.itemPath = null;
-            Object.defineProperty(
-              this.prototype,
-              "itemPath",
-              {
-                get() {
-                  return this._itemPath;
-                },
-                set(_itemPath) {
-                  this._itemPath = _itemPath;
-                  return this.scheduleRun();
-                }
-              }
-            );
-            this.prototype.options = null;
-            Object.defineProperty(
-              this.prototype,
-              "options",
-              {
-                get() {
-                  return this._options;
-                },
-                set(_options) {
-                  this._options = _options;
-                  if (this._options != null ? this._options.debounce : void 0) {
-                    this.debouncedRun = import_underscore_plus2.default.debounce(this.run.bind(this), this._options.debounce);
-                  } else {
-                    this.debouncedRun = this.run.bind(this);
-                  }
-                  return this.scheduleRun();
-                }
-              }
-            );
-            this.prototype.queryFunction = null;
-            Object.defineProperty(
-              this.prototype,
-              "queryFunction",
-              {
-                get() {
-                  return this._queryFunction;
-                },
-                set(_queryFunction) {
-                  this._queryFunction = _queryFunction;
-                  return this.scheduleRun();
-                }
-              }
-            );
-            this.prototype.started = false;
-            this.prototype.results = [];
+      ItemPathQuery = class {
+        constructor(outline, itemPath) {
+          this.outlineSubscription = null;
+          // Public: Read-only is query started.
+          this.started = false;
+          // Public: Read-only {Array} of matching {Item}s.
+          this.results = [];
+          this._contextItem = null;
+          this._itemPath = null;
+          this._options = null;
+          this._queryFunction = null;
+          this.outline = outline;
+          this.itemPath = itemPath ?? null;
+          this.emitter = new import_event_kit4.Emitter();
+          this.debouncedRun = this.run.bind(this);
+          this.outlineDestroyedSubscription = this.outline.onDidDestroy(() => this.destroy());
+          this.queryFunction = (outline2, contextItem, itemPath2, options) => outline2.evaluateItemPath(itemPath2, contextItem, options);
+        }
+        destroy() {
+          if (!this.destroyed) {
+            this.stop();
+            this.outlineDestroyedSubscription.dispose();
+            this.emitter.emit("did-destroy");
+            this.outline = null;
+            this.destroyed = true;
           }
-          constructor(outline, itemPath) {
-            this.outline = outline;
-            this.itemPath = itemPath;
-            this.emitter = new import_event_kit4.Emitter();
+        }
+        /*
+        Section: Configuring Queries
+        */
+        // Public: Read-write item path context item.
+        get contextItem() {
+          return this._contextItem;
+        }
+        set contextItem(_contextItem) {
+          this._contextItem = _contextItem;
+          this.scheduleRun();
+        }
+        // Public: Read-write Item path.
+        get itemPath() {
+          return this._itemPath;
+        }
+        set itemPath(_itemPath) {
+          this._itemPath = _itemPath;
+          this.scheduleRun();
+        }
+        // Public: Read-write item path options.
+        get options() {
+          return this._options;
+        }
+        set options(_options) {
+          this._options = _options;
+          if (this._options != null ? this._options.debounce : void 0) {
+            this.debouncedRun = import_underscore_plus2.default.debounce(this.run.bind(this), this._options.debounce);
+          } else {
             this.debouncedRun = this.run.bind(this);
-            this.outlineDestroyedSubscription = this.outline.onDidDestroy(() => this.destroy());
-            this.queryFunction = (outline2, contextItem, itemPath2, options) => outline2.evaluateItemPath(itemPath2, contextItem, options);
           }
-          destroy() {
-            if (!this.destroyed) {
-              this.stop();
-              this.outlineDestroyedSubscription.dispose();
-              this.emitter.emit("did-destroy");
-              this.outline = null;
-              return this.destroyed = true;
+          this.scheduleRun();
+        }
+        get queryFunction() {
+          return this._queryFunction;
+        }
+        set queryFunction(_queryFunction) {
+          this._queryFunction = _queryFunction;
+          this.scheduleRun();
+        }
+        /*
+        Section: Events
+        */
+        // Public: Invoke the given callback when the value of {::results} changes.
+        //
+        // - `callback` {Function} to be called when the path changes.
+        //   - `results` {Array} of matches.
+        //
+        // Returns a {Disposable} on which `.dispose()` can be called to unsubscribe.
+        onDidChange(callback) {
+          return this.emitter.on("did-change", callback);
+        }
+        // Public: Invoke the given callback when the query is destroyed.
+        //
+        // - `callback` {Function} to be called when the query is destroyed.
+        //
+        // Returns a {Disposable} on which `.dispose()` can be called to unsubscribe.
+        onDidDestroy(callback) {
+          return this.emitter.on("did-destroy", callback);
+        }
+        /*
+        Section: Running Queries
+        */
+        // Public: Start the query.
+        start() {
+          if (this.started) {
+            return;
+          }
+          this.started = true;
+          this.outlineSubscription = this.outline.onDidEndChanges((changes) => {
+            if (changes.length > 0) {
+              this.scheduleRun();
+            }
+          });
+          this.run();
+        }
+        // Public: Stop the query.
+        stop() {
+          if (!this.started) {
+            return;
+          }
+          this.started = false;
+          this.outlineSubscription.dispose();
+        }
+        scheduleRun() {
+          if (this.started) {
+            this.debouncedRun();
+          }
+        }
+        run() {
+          if (this.started) {
+            const nextResults = this.queryFunction(this.outline, this.contextItem, this.itemPath, this.options ?? void 0);
+            if (!shallowArrayEqual(this.results, nextResults)) {
+              this.results = nextResults;
+              this.emitter.emit("did-change", this.results);
             }
           }
-          /*
-          Section: Events
-          */
-          // Public: Invoke the given callback when the value of {::results} changes.
-          //
-          // - `callback` {Function} to be called when the path changes.
-          //   - `results` {Array} of matches.
-          //
-          // Returns a {Disposable} on which `.dispose()` can be called to unsubscribe.
-          onDidChange(callback) {
-            return this.emitter.on("did-change", callback);
-          }
-          // Public: Invoke the given callback when the query is destroyed.
-          //
-          // - `callback` {Function} to be called when the query is destroyed.
-          //
-          // Returns a {Disposable} on which `.dispose()` can be called to unsubscribe.
-          onDidDestroy(callback) {
-            return this.emitter.on("did-destroy", callback);
-          }
-          // Public: Start the query.
-          start() {
-            if (this.started) {
-              return;
-            }
-            this.started = true;
-            this.outlineSubscription = this.outline.onDidEndChanges((changes) => {
-              if (changes.length > 0) {
-                return this.scheduleRun();
-              }
-            });
-            return this.run();
-          }
-          // Public: Stop the query.
-          stop() {
-            if (!this.started) {
-              return;
-            }
-            this.started = false;
-            return this.outlineSubscription.dispose();
-          }
-          scheduleRun() {
-            if (this.started) {
-              return this.debouncedRun();
-            }
-          }
-          run() {
-            if (this.started) {
-              const nextResults = this.queryFunction(this.outline, this.contextItem, this.itemPath, this.options);
-              if (!shallowArrayEqual(this.results, nextResults)) {
-                this.results = nextResults;
-                return this.emitter.emit("did-change", this.results);
-              }
-            }
-          }
-        };
-        ItemPathQuery.initClass();
-        return ItemPathQuery;
-      })();
+        }
+      };
     }
   });
 
