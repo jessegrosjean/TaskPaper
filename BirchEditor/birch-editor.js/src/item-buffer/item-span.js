@@ -1,48 +1,70 @@
-{ AttributedString }  = require 'birch-outline'
-LineSpan = require '../line-buffer/line-span'
+/*
+ * decaffeinate suggestions:
+ * DS002: Fix invalid constructor
+ * DS102: Remove unnecessary code created because of implicit returns
+ * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
+ */
+const { AttributedString }  = require('birch-outline');
+const LineSpan = require('../line-buffer/line-span');
 
-class ItemSpan extends LineSpan
+class ItemSpan extends LineSpan {
 
-  constructor: (@item) ->
-    super(@item.bodyString)
-    @bodyAttributedStringClone = @item.bodyAttributedString.clone()
+  constructor(item) {
+    // super() first (ES6 requirement); pass the param directly instead of
+    // reading it back through this.item.
+    super(item.bodyString);
+    this.item = item;
+    this.bodyAttributedStringClone = this.item.bodyAttributedString.clone();
+  }
 
-  clone: ->
-    new @constructor(@item.clone(false))
+  clone() {
+    return new this.constructor(this.item.clone(false));
+  }
 
-  ###
+  /*
   Section: Characters
-  ###
+  */
 
-  getLineContent: ->
-    @string
+  getLineContent() {
+    return this.string;
+  }
 
-  getLineContentSuffix: (location) ->
-    @bodyAttributedStringClone.attributedSubstringFromRange(location, -1)
+  getLineContentSuffix(location) {
+    return this.bodyAttributedStringClone.attributedSubstringFromRange(location, -1);
+  }
 
-  replaceRange: (location, length, text) ->
-    if text instanceof AttributedString
-      string = text.string
-    else
-      string = text
+  replaceRange(location, length, text) {
+    let root, string;
+    if (text instanceof AttributedString) {
+      ({
+        string
+      } = text);
+    } else {
+      string = text;
+    }
 
-    super(location, length, string)
+    super.replaceRange(location, length, string);
 
-    if root = @getRoot()
-      unless root.isUpdatingIndex
-        root.beginUpdatingOutline()
-        @item.replaceBodyRange(location, length, text)
-        root.endUpdatingOutline()
-    else
-      @item.replaceBodyRange(location, length, text)
+    if (root = this.getRoot()) {
+      if (!root.isUpdatingIndex) {
+        root.beginUpdatingOutline();
+        this.item.replaceBodyRange(location, length, text);
+        root.endUpdatingOutline();
+      }
+    } else {
+      this.item.replaceBodyRange(location, length, text);
+    }
 
-    @bodyAttributedStringClone = @item.bodyAttributedString.clone()
+    return this.bodyAttributedStringClone = this.item.bodyAttributedString.clone();
+  }
 
-  ###
+  /*
   Section: Debug
-  ###
+  */
 
-  toString: ->
-    super(@item.id)
+  toString() {
+    return super.toString(this.item.id);
+  }
+}
 
-module.exports = ItemSpan
+module.exports = ItemSpan;

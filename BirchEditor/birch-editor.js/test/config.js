@@ -1,11 +1,21 @@
+/*
+ * decaffeinate suggestions:
+ * DS102: Remove unnecessary code created because of implicit returns
+ * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
+ */
+let Config;
 module.exports =
-class Config
+(Config = class Config {
 
-  constructor: ->
-    @map = new Map()
+  constructor() {
+    this.map = new Map();
+  }
 
-  get: (key) ->
-    @map.get(key)
+  get(key) {
+    return this.map.get(key);
+  }
 
-  set: (key, value) ->
-    @map.set(key, value)
+  set(key, value) {
+    return this.map.set(key, value);
+  }
+});

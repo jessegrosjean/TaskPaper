@@ -1,33 +1,51 @@
-{ Itme, Span, util } = require 'birch-outline'
-assert = util.assert
+/*
+ * decaffeinate suggestions:
+ * DS102: Remove unnecessary code created because of implicit returns
+ * DS207: Consider shorter variations of null checks
+ * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
+ */
+const { Itme, Span, util } = require('birch-outline');
+const {
+  assert
+} = util;
 
-class LineSpan extends Span
+class LineSpan extends Span {
 
-  constructor: (text) ->
-    super(text)
+  constructor(text) {
+    super(text);
+  }
 
-  getLineContent: ->
-    @string
+  getLineContent() {
+    return this.string;
+  }
 
-  getLineContentSuffix: (location) ->
-    @getLineContent().substr(location)
+  getLineContentSuffix(location) {
+    return this.getLineContent().substr(location);
+  }
 
-  getLength: ->
-    @string.length + 1
+  getLength() {
+    return this.string.length + 1;
+  }
 
-  getString: ->
-    @getLineContent() + '\n'
+  getString() {
+    return this.getLineContent() + '\n';
+  }
 
-  setString: (string='') ->
-    assert(string.indexOf('\n') is -1)
-    super(string)
+  setString(string) {
+    if (string == null) { string = ''; }
+    assert(string.indexOf('\n') === -1);
+    return super.setString(string);
+  }
 
-  deleteRange: (location, length) ->
-    assert(location + length <= @string.length)
-    super(location, length)
+  deleteRange(location, length) {
+    assert((location + length) <= this.string.length);
+    return super.deleteRange(location, length);
+  }
 
-  insertString: (location, text) ->
-    assert(text.indexOf('\n') is -1)
-    super(location, text)
+  insertString(location, text) {
+    assert(text.indexOf('\n') === -1);
+    return super.insertString(location, text);
+  }
+}
 
-module.exports = LineSpan
+module.exports = LineSpan;

@@ -1,26 +1,27 @@
-{ Outline, Item, Mutation, ItemPath, DateTime } = require 'birch-outline'
-configurationOutlines = require './configuration-outlines'
-OutlineSidebar = require './outline-sidebar'
-OutlineEditor = require './outline-editor'
-ChoicePalette = require './choice-palette'
-StyleSheet = require './style-sheet'
-Birch = require './birch'
+const { Outline, Item, Mutation, ItemPath, DateTime } = require('birch-outline');
+const configurationOutlines = require('./configuration-outlines');
+const OutlineSidebar = require('./outline-sidebar');
+const OutlineEditor = require('./outline-editor');
+const ChoicePalette = require('./choice-palette');
+const StyleSheet = require('./style-sheet');
+const Birch = require('./birch');
 
-taskPaperPluginInitFunction = require './plugins/taskpaper'
-writeRoomPluginInitFunction = require './plugins/writeroom'
+const taskPaperPluginInitFunction = require('./plugins/taskpaper');
+const writeRoomPluginInitFunction = require('./plugins/writeroom');
 
-module.exports =
-  Birch: Birch
-  OutlineSidebar: OutlineSidebar
-  OutlineEditor: OutlineEditor
-  ChoicePalette: ChoicePalette
-  StyleSheet: StyleSheet
-  ItemPath: ItemPath
-  DateTime: DateTime
-  Outline: Outline
-  Item: Item
-  Mutation: Mutation
-  searchesConfigurationOutline: configurationOutlines.searches
-  tagsConfigurationOutline: configurationOutlines.tags
-  taskPaperPluginInitFunction: taskPaperPluginInitFunction
-  writeRoomPluginInitFunction: writeRoomPluginInitFunction
+module.exports = {
+  Birch,
+  OutlineSidebar,
+  OutlineEditor,
+  ChoicePalette,
+  StyleSheet,
+  ItemPath,
+  DateTime,
+  Outline,
+  Item,
+  Mutation,
+  searchesConfigurationOutline: configurationOutlines.searches,
+  tagsConfigurationOutline: configurationOutlines.tags,
+  taskPaperPluginInitFunction,
+  writeRoomPluginInitFunction
+};

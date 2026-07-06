@@ -1,87 +1,139 @@
-# Copyright (c) 2015 Jesse Grosjean. All rights reserved.
+/*
+ * decaffeinate suggestions:
+ * DS101: Remove unnecessary use of Array.from
+ * DS102: Remove unnecessary code created because of implicit returns
+ * DS205: Consider reworking code to avoid use of IIFEs
+ * DS206: Consider reworking classes to avoid initClass
+ * DS207: Consider shorter variations of null checks
+ * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
+ */
+// Copyright (c) 2015 Jesse Grosjean. All rights reserved.
 
-{Emitter, CompositeDisposable} = require 'event-kit'
-fuzzaldrinPlus = require 'fuzzaldrin-plus'
+let ChoicePalette;
+const {Emitter, CompositeDisposable} = require('event-kit');
+const fuzzaldrinPlus = require('fuzzaldrin-plus');
 
 module.exports =
-class ChoicePalette
+(ChoicePalette = (function() {
+  ChoicePalette = class ChoicePalette {
+    static initClass() {
+  
+      Object.defineProperty(this.prototype, 'choicePaletteItems', {
+        get() { return this._choicePaletteItems; },
+        set(choicePaletteItems) {
+          this._choicePaletteItems = choicePaletteItems != null ? choicePaletteItems : [];
+          this._matchingChoicePaletteItems = null;
+          return this._topChoicePaletteItemIndex = null;
+        }
+      }
+      );
+  
+      Object.defineProperty(this.prototype, 'filterQuery', {
+        get() { return this._filterQuery; },
+        set(filterQuery) {
+          this._filterQuery = filterQuery != null ? filterQuery : '';
+          this._matchingChoicePaletteItems = null;
+          return this._topChoicePaletteItemIndex = null;
+        }
+      }
+      );
+  
+      Object.defineProperty(this.prototype, 'topChoicePaletteItemIndex', {
+        get() {
+          if (!this._topChoicePaletteItemIndex) {
+            this.matchingChoicePaletteItems;
+          }
+          return this._topChoicePaletteItemIndex;
+        }
+      }
+      );
+  
+      Object.defineProperty(this.prototype, 'matchingChoicePaletteItems', {
+        get() {
+          if (!this._matchingChoicePaletteItems) {
+            let each;
+            if (this._filterQuery.length > 0) {
+              this._topChoicePaletteItemIndex = -1;
+              const parentsToChildren = new Map;
+              let topChoiceItem = null;
+              const inserted = new Set;
+  
+              var insertIntoTree = function(item) {
+                let childrenList;
+                if (inserted.has(item)) {
+                  return;
+                }
+                if (!item) {
+                  inserted.add(null);
+                  return;
+                }
+                const parent = item.parent != null ? item.parent : null;
+                insertIntoTree(parent);
+                if (!(childrenList = parentsToChildren.get(parent))) {
+                  childrenList = [];
+                  parentsToChildren.set(parent, childrenList);
+                }
+                childrenList.push(item);
+                return inserted.add(item);
+              };
+  
+              var flattenTree = function(children, results) {
+                if (!children) { return; }
+                return (() => {
+                  const result = [];
+                  for (var each of Array.from(children)) {
+                    results.push(each);
+                    result.push(flattenTree(parentsToChildren.get(each), results));
+                  }
+                  return result;
+                })();
+              };
+  
+              const matches = fuzzaldrinPlus.filter(this.choicePaletteItems, this.filterQuery, {key: this.filterKey});
+              for (each of Array.from(matches)) {
+                if (each.isSelectable) {
+                  if (topChoiceItem == null) { topChoiceItem = each; }
+                  insertIntoTree(each);
+                }
+              }
+  
+              this._matchingChoicePaletteItems = [];
+              flattenTree(parentsToChildren.get(null), this._matchingChoicePaletteItems);
+              this._topChoicePaletteItemIndex = this._matchingChoicePaletteItems.indexOf(topChoiceItem);
+            } else {
+              this._matchingChoicePaletteItems = this.choicePaletteItems;
+              this._topChoicePaletteItemIndex = -1;
+              for (let index = 0; index < this._matchingChoicePaletteItems.length; index++) {
+                each = this._matchingChoicePaletteItems[index];
+                if (each.isSelectable && (this._topChoicePaletteItemIndex === -1)) {
+                  this._topChoicePaletteItemIndex = index;
+                }
+              }
+            }
+          }
+          return this._matchingChoicePaletteItems;
+        }
+      }
+      );
+  
+      Object.defineProperty(this.prototype, 'numberOfMatchingChoicePaletteItems',
+        {get() { return this.matchingChoicePaletteItems.length; }});
+    }
 
-  constructor: (@filterKey) ->
-    @_filterQuery = ''
-    @_choicePaletteItems = []
-    @_matchingChoicePaletteItems = []
-    @_topChoicePaletteItemIndex = null
+    constructor(filterKey) {
+      this.filterKey = filterKey;
+      this._filterQuery = '';
+      this._choicePaletteItems = [];
+      this._matchingChoicePaletteItems = [];
+      this._topChoicePaletteItemIndex = null;
+    }
 
-  Object.defineProperty @::, 'choicePaletteItems',
-    get: -> @_choicePaletteItems
-    set: (choicePaletteItems) ->
-      @_choicePaletteItems = choicePaletteItems ? []
-      @_matchingChoicePaletteItems = null
-      @_topChoicePaletteItemIndex = null
-
-  Object.defineProperty @::, 'filterQuery',
-    get: -> @_filterQuery
-    set: (filterQuery) ->
-      @_filterQuery = filterQuery ? ''
-      @_matchingChoicePaletteItems = null
-      @_topChoicePaletteItemIndex = null
-
-  Object.defineProperty @::, 'topChoicePaletteItemIndex',
-    get: ->
-      unless @_topChoicePaletteItemIndex
-        @matchingChoicePaletteItems
-      @_topChoicePaletteItemIndex
-
-  Object.defineProperty @::, 'matchingChoicePaletteItems',
-    get: ->
-      unless @_matchingChoicePaletteItems
-        if @_filterQuery.length > 0
-          @_topChoicePaletteItemIndex = -1
-          parentsToChildren = new Map
-          topChoiceItem = null
-          inserted = new Set
-
-          insertIntoTree = (item) ->
-            if inserted.has(item)
-              return
-            if not item
-              inserted.add(null)
-              return
-            parent = item.parent ? null
-            insertIntoTree(parent)
-            unless childrenList = parentsToChildren.get(parent)
-              childrenList = []
-              parentsToChildren.set(parent, childrenList)
-            childrenList.push(item)
-            inserted.add(item)
-
-          flattenTree = (children, results) ->
-            return unless children
-            for each in children
-              results.push(each)
-              flattenTree(parentsToChildren.get(each), results)
-
-          matches = fuzzaldrinPlus.filter(@choicePaletteItems, @filterQuery, key: @filterKey)
-          for each in matches
-            if each.isSelectable
-              topChoiceItem ?= each
-              insertIntoTree(each)
-
-          @_matchingChoicePaletteItems = []
-          flattenTree(parentsToChildren.get(null), @_matchingChoicePaletteItems)
-          @_topChoicePaletteItemIndex = @_matchingChoicePaletteItems.indexOf(topChoiceItem)
-        else
-          @_matchingChoicePaletteItems = @choicePaletteItems
-          @_topChoicePaletteItemIndex = -1
-          for each, index in @_matchingChoicePaletteItems
-            if each.isSelectable and @_topChoicePaletteItemIndex is -1
-              @_topChoicePaletteItemIndex = index
-      @_matchingChoicePaletteItems
-
-  Object.defineProperty @::, 'numberOfMatchingChoicePaletteItems',
-    get: -> @matchingChoicePaletteItems.length
-
-  matchingChoicePaletteItemAtIndex: (index) ->
-    choicePaletteItem = @matchingChoicePaletteItems[index]
-    choicePaletteItem.titleMatchIndexes = fuzzaldrinPlus.match(choicePaletteItem.title, @filterQuery)
-    choicePaletteItem
+    matchingChoicePaletteItemAtIndex(index) {
+      const choicePaletteItem = this.matchingChoicePaletteItems[index];
+      choicePaletteItem.titleMatchIndexes = fuzzaldrinPlus.match(choicePaletteItem.title, this.filterQuery);
+      return choicePaletteItem;
+    }
+  };
+  ChoicePalette.initClass();
+  return ChoicePalette;
+})());

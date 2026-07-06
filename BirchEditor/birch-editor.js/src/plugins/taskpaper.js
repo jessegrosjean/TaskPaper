@@ -1,116 +1,175 @@
-{ Item }  = require 'birch-outline'
-moment = require 'moment'
-Birch = require '../birch'
+/*
+ * decaffeinate suggestions:
+ * DS101: Remove unnecessary use of Array.from
+ * DS102: Remove unnecessary code created because of implicit returns
+ * DS205: Consider reworking code to avoid use of IIFEs
+ * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
+ */
+const { Item }  = require('birch-outline');
+const moment = require('moment');
+const Birch = require('../birch');
 
-archiveDone = (editor) ->
-  outline = editor.outline
-  selection = editor.selection
-  startItem = selection.startItem
-  endItem = selection.endItem
-  archive = outline.evaluateItemPath("//@text = Archive:")[0]
-  doneItems = Item.getCommonAncestors(outline.evaluateItemPath("//@done except //@text = Archive://@done"))
-  removeExtraTags = Birch.preferences.get('BRemoveExtraTagsWhenArchivingDone')
-  addProjectTag = Birch.preferences.get('BIncludeProjectWhenArchivingDone')
+const archiveDone = function(editor) {
+  const {
+    outline
+  } = editor;
+  let {
+    selection
+  } = editor;
+  const {
+    startItem
+  } = selection;
+  const {
+    endItem
+  } = selection;
+  let archive = outline.evaluateItemPath("//@text = Archive:")[0];
+  const doneItems = Item.getCommonAncestors(outline.evaluateItemPath("//@done except //@text = Archive://@done"));
+  const removeExtraTags = Birch.preferences.get('BRemoveExtraTagsWhenArchivingDone');
+  const addProjectTag = Birch.preferences.get('BIncludeProjectWhenArchivingDone');
 
-  outline.groupUndoAndChanges ->
-    unless archive
-      outline.root.appendChildren(archive = outline.createItem('Archive:'))
-    for each in doneItems
-      if removeExtraTags
-        for eachName in each.attributeNames
-          if eachName.indexOf('data-') is 0 and eachName isnt 'data-type' and eachName isnt 'data-done'
-            each.removeAttribute(eachName)
-      if addProjectTag
-        if projects = (eachProject.bodyContentString for eachProject in outline.evaluateItemPath('ancestor::@type=project', each)).join(' / ')
-          each.setAttribute('data-project', projects)
-      if (each is startItem or each.contains(startItem)) or (each is endItem or each.contains(endItem))
-        if previousItem = editor.getPreviousDisplayedItem(startItem)
-          selection = startItem: previousItem, startOffset: -1
-        else
-          selection = start: 0
-    archive.insertChildrenBefore(doneItems, archive.firstChild)
-  editor.moveSelectionToItems(selection)
+  outline.groupUndoAndChanges(function() {
+    if (!archive) {
+      outline.root.appendChildren(archive = outline.createItem('Archive:'));
+    }
+    for (var each of Array.from(doneItems)) {
+      if (removeExtraTags) {
+        for (var eachName of Array.from(each.attributeNames)) {
+          if ((eachName.indexOf('data-') === 0) && (eachName !== 'data-type') && (eachName !== 'data-done')) {
+            each.removeAttribute(eachName);
+          }
+        }
+      }
+      if (addProjectTag) {
+        var projects;
+        if (projects = (Array.from(outline.evaluateItemPath('ancestor::@type=project', each)).map((eachProject) => eachProject.bodyContentString)).join(' / ')) {
+          each.setAttribute('data-project', projects);
+        }
+      }
+      if (((each === startItem) || each.contains(startItem)) || ((each === endItem) || each.contains(endItem))) {
+        var previousItem;
+        if ((previousItem = editor.getPreviousDisplayedItem(startItem))) {
+          selection = {startItem: previousItem, startOffset: -1};
+        } else {
+          selection = {start: 0};
+        }
+      }
+    }
+    return archive.insertChildrenBefore(doneItems, archive.firstChild);
+  });
+  return editor.moveSelectionToItems(selection);
+};
 
-toggleDateAttribute = (editor, placeholder, tag, completedCallback) ->
-  attributeName = "data-#{tag}"
-  items = editor.selection.displayedSelectedItems
-  if editor.hasAttribute(attributeName, items)
-    editor.setAttribute(items, attributeName, null)
-    completedCallback?(true)
-  else
-    editor.getDateFromUser placeholder, "@#{tag}(%@)", (date) ->
-      if date
-        editor.toggleAttribute(attributeName, Birch.DateTime.format(date, false, false), items)
-        completedCallback?(true)
-      else
-        completedCallback?(false)
+const toggleDateAttribute = function(editor, placeholder, tag, completedCallback) {
+  const attributeName = `data-${tag}`;
+  const items = editor.selection.displayedSelectedItems;
+  if (editor.hasAttribute(attributeName, items)) {
+    editor.setAttribute(items, attributeName, null);
+    return (typeof completedCallback === 'function' ? completedCallback(true) : undefined);
+  } else {
+    return editor.getDateFromUser(placeholder, `@${tag}(%@)`, function(date) {
+      if (date) {
+        editor.toggleAttribute(attributeName, Birch.DateTime.format(date, false, false), items);
+        return (typeof completedCallback === 'function' ? completedCallback(true) : undefined);
+      } else {
+        return (typeof completedCallback === 'function' ? completedCallback(false) : undefined);
+      }
+    });
+  }
+};
 
-clearTags = (editor) ->
-  selection = editor.selection
-  editor.outline.groupUndoAndChanges ->
-    for each in selection.displayedSelectedItems
-      for eachName in each.attributeNames
-        if eachName.indexOf('data-') is 0 and eachName isnt 'data-type'
-          each.removeAttribute(eachName)
-  editor.moveSelectionToItems(selection)
+const clearTags = function(editor) {
+  const {
+    selection
+  } = editor;
+  editor.outline.groupUndoAndChanges(() => Array.from(selection.displayedSelectedItems).map((each) =>
+    (() => {
+      const result = [];
+      for (var eachName of Array.from(each.attributeNames)) {
+        if ((eachName.indexOf('data-') === 0) && (eachName !== 'data-type')) {
+          result.push(each.removeAttribute(eachName));
+        } else {
+          result.push(undefined);
+        }
+      }
+      return result;
+    })()));
+  return editor.moveSelectionToItems(selection);
+};
 
-importReminders = (editor, completedCallback) ->
-  editor.nativeEditor.importRemindersWithCallback(completedCallback)
+const importReminders = (editor, completedCallback) => editor.nativeEditor.importRemindersWithCallback(completedCallback);
 
-importReminderCopies = (editor, completedCallback) ->
-  editor.nativeEditor.importReminderCopiesWithCallback(completedCallback)
+const importReminderCopies = (editor, completedCallback) => editor.nativeEditor.importReminderCopiesWithCallback(completedCallback);
 
-exportToReminders = (editor, completedCallback) ->
-  editor.nativeEditor.exportToRemindersWithCallback(completedCallback)
+const exportToReminders = (editor, completedCallback) => editor.nativeEditor.exportToRemindersWithCallback(completedCallback);
 
-exportCopyToReminders = (editor, completedCallback) ->
-  editor.nativeEditor.exportCopyToRemindersWithCallback(completedCallback)
+const exportCopyToReminders = (editor, completedCallback) => editor.nativeEditor.exportCopyToRemindersWithCallback(completedCallback);
 
-module.exports = () ->
+module.exports = function() {
 
-  Birch.commands.override 'outline-editor',
-    # This doesn't seem right ... insert-Tab command should "insert tab"?
-    'outline-editor:insert-tab': (e) -> @moveLinesRight()
-    'outline-editor:insert-backtab': (e) -> @moveLinesLeft()
-    'outline-editor:backspace': (e) ->
-      selection = @selection
-      if selection.length is 0 and selection.startOffset is 0 and selection.startItem.depth > @hoistedItem.depth + 1
-        @moveLinesLeft()
-      else
-        @backspace(e)
+  Birch.commands.override('outline-editor', {
+    // This doesn't seem right ... insert-Tab command should "insert tab"?
+    'outline-editor:insert-tab'(e) { return this.moveLinesRight(); },
+    'outline-editor:insert-backtab'(e) { return this.moveLinesLeft(); },
+    'outline-editor:backspace'(e) {
+      const {
+        selection
+      } = this;
+      if ((selection.length === 0) && (selection.startOffset === 0) && (selection.startItem.depth > (this.hoistedItem.depth + 1))) {
+        return this.moveLinesLeft();
+      } else {
+        return this.backspace(e);
+      }
+    }
+  }
+  );
 
-  Birch.commands.add 'outline-editor',
-    'outline-editor:format-project': (e) -> @setAttribute(null, 'data-type', 'project')
-    'outline-editor:format-task': (e) -> @setAttribute(null, 'data-type', 'task')
-    'outline-editor:format-note': (e) -> @setAttribute(null, 'data-type', 'note')
-    'outline-editor:toggle-done': (e) ->
-      if Birch.preferences.get('BIncludeDateWhenTaggingDone')
-        value = moment().format('YYYY-MM-DD')
-      @toggleAttribute('data-done', value)
-    'outline-editor:toggle-today': (e) -> @toggleAttribute('data-today')
-    'outline-editor:toggle-start': (e, completedCallback) ->
-      toggleDateAttribute(@, 'Start Date', 'start', completedCallback)
-    'outline-editor:toggle-due': (e, completedCallback) ->
-      toggleDateAttribute(@, 'Due Date', 'due', completedCallback)
-    'outline-editor:remove-tags': (e) -> clearTags(@)
-    'outline-editor:archive-done': (e) -> archiveDone(@)
-    'outline-editor:new-task': (e) ->
-      @focus()
-      task = @insertItem('- New Task')
-      @moveSelectionToItems(task, 2, task, task.bodyString.length)
-    'outline-editor:new-note': (e) ->
-      @focus()
-      note = @insertItem('New Note')
-      @moveSelectionToItems(note, 0, note, note.bodyString.length)
-    'outline-editor:new-project': (e) ->
-      @focus()
-      project = @insertItem('New Project:')
-      @moveSelectionToItems(project, 0, project, project.bodyString.length - 1)
-    'outline-editor:import-reminders': (e, completedCallback) ->
-      importReminders(@, completedCallback)
-    'outline-editor:import-reminder-copies': (e, completedCallback) ->
-      importReminderCopies(@, completedCallback)
-    'outline-editor:export-to-reminders': (e, completedCallback) ->
-      exportToReminders(@, completedCallback)
-    'outline-editor:export-copy-to-reminders': (e, completedCallback) ->
-      exportCopyToReminders(@, completedCallback)
+  return Birch.commands.add('outline-editor', {
+    'outline-editor:format-project'(e) { return this.setAttribute(null, 'data-type', 'project'); },
+    'outline-editor:format-task'(e) { return this.setAttribute(null, 'data-type', 'task'); },
+    'outline-editor:format-note'(e) { return this.setAttribute(null, 'data-type', 'note'); },
+    'outline-editor:toggle-done'(e) {
+      let value;
+      if (Birch.preferences.get('BIncludeDateWhenTaggingDone')) {
+        value = moment().format('YYYY-MM-DD');
+      }
+      return this.toggleAttribute('data-done', value);
+    },
+    'outline-editor:toggle-today'(e) { return this.toggleAttribute('data-today'); },
+    'outline-editor:toggle-start'(e, completedCallback) {
+      return toggleDateAttribute(this, 'Start Date', 'start', completedCallback);
+    },
+    'outline-editor:toggle-due'(e, completedCallback) {
+      return toggleDateAttribute(this, 'Due Date', 'due', completedCallback);
+    },
+    'outline-editor:remove-tags'(e) { return clearTags(this); },
+    'outline-editor:archive-done'(e) { return archiveDone(this); },
+    'outline-editor:new-task'(e) {
+      this.focus();
+      const task = this.insertItem('- New Task');
+      return this.moveSelectionToItems(task, 2, task, task.bodyString.length);
+    },
+    'outline-editor:new-note'(e) {
+      this.focus();
+      const note = this.insertItem('New Note');
+      return this.moveSelectionToItems(note, 0, note, note.bodyString.length);
+    },
+    'outline-editor:new-project'(e) {
+      this.focus();
+      const project = this.insertItem('New Project:');
+      return this.moveSelectionToItems(project, 0, project, project.bodyString.length - 1);
+    },
+    'outline-editor:import-reminders'(e, completedCallback) {
+      return importReminders(this, completedCallback);
+    },
+    'outline-editor:import-reminder-copies'(e, completedCallback) {
+      return importReminderCopies(this, completedCallback);
+    },
+    'outline-editor:export-to-reminders'(e, completedCallback) {
+      return exportToReminders(this, completedCallback);
+    },
+    'outline-editor:export-copy-to-reminders'(e, completedCallback) {
+      return exportCopyToReminders(this, completedCallback);
+    }
+  }
+  );
+};

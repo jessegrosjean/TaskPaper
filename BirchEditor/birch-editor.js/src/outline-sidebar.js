@@ -1,329 +1,445 @@
-# Copyright (c) 2015 Jesse Grosjean. All rights reserved.
+/*
+ * decaffeinate suggestions:
+ * DS101: Remove unnecessary use of Array.from
+ * DS102: Remove unnecessary code created because of implicit returns
+ * DS103: Rewrite code to no longer use __guard__, or convert again using --optional-chaining
+ * DS104: Avoid inline assignments
+ * DS206: Consider reworking classes to avoid initClass
+ * DS207: Consider shorter variations of null checks
+ * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
+ */
+// Copyright (c) 2015 Jesse Grosjean. All rights reserved.
 
-{ Mutation, ItemPath, ItemPathQuery, util }  = require 'birch-outline'
-configurationOutlines = require './configuration-outlines'
-OutlineSidebarItem = require './outline-sidebar-item'
-{Emitter, CompositeDisposable} = require 'event-kit'
-fuzzaldrinPlus = require 'fuzzaldrin-plus'
+let OutlineSidebar;
+const { Mutation, ItemPath, ItemPathQuery, util }  = require('birch-outline');
+const configurationOutlines = require('./configuration-outlines');
+const OutlineSidebarItem = require('./outline-sidebar-item');
+const {Emitter, CompositeDisposable} = require('event-kit');
+const fuzzaldrinPlus = require('fuzzaldrin-plus');
 
-Birch = require './birch'
+const Birch = require('./birch');
 
 module.exports =
-class OutlineSidebar
+(OutlineSidebar = (function() {
+  OutlineSidebar = class OutlineSidebar {
+    static initClass() {
+  
+      Object.defineProperty(this.prototype, 'selectedItem', {
+        get() { return this._selectedItem; },
+        set(sidebarItem) {
+          if (typeof sidebarItem === 'string') {
+            sidebarItem = this.idsToSidebarItemsMap.get(sidebarItem);
+          }
+  
+          if (this._selectedItem !== sidebarItem) {
+            this._selectedItem = sidebarItem;
+            this.emitter.emit('did-change-selection', this.selectedItem);
+          }
+  
+          if ((this._selectedItem.type === 'home') || (this._selectedItem.type === 'project')) {
+            return this.outlineEditor.focusedItem = this.outlineEditor.outline.getItemForID(this._selectedItem.representedObject);
+          } else {
+            switch (this._selectedItem.type) {
+              case 'search': case 'tag': case 'tag-value':
+                return this.outlineEditor.itemPathFilter = this._selectedItem.representedObject;
+            }
+          }
+        }
+      }
+      );
+  
+      Object.defineProperty(this.prototype, 'validatedSelectedItem', {
+        get() {
+          let selectedItem;
+          let {
+            hoistedItem
+          } = this.outlineEditor;
+          let {
+            focusedItem
+          } = this.outlineEditor;
+          const {
+            itemPathFilter
+          } = this.outlineEditor;
+          const maintainHoistedItemWhenFilter = Birch.preferences.get('BMaintainHoistedItemWhenFiltering');
+          const maintainItemPathWhenHoisting = Birch.preferences.get('BMaintainItemPathFilterWhenHoisting');
+  
+          // Maintain selection if still valid
+          if (selectedItem = this.attachedSidebarItemForID(this.selectedItem != null ? this.selectedItem.id : undefined)) {
+            if (selectedItem.representedObject === (focusedItem != null ? focusedItem.id : undefined)) {
+              return selectedItem;
+            }
+            if (selectedItem.representedObject === itemPathFilter) {
+              return selectedItem;
+            }
+          }
+  
+          // Find new selection, matching focused items
+          if (focusedItem) {
+            while (focusedItem && !this.attachedSidebarItemForID(focusedItem.id)) {
+              focusedItem = focusedItem.parent;
+            }
+            if (focusedItem) {
+              return this.idsToSidebarItemsMap.get(focusedItem.id);
+            }
+          }
+  
+          // Find new selection, matching search items
+          if (itemPathFilter) {
+            let searchItem;
+            if (searchItem = this.rootItem.find(null, null, null, itemPathFilter)) {
+              return this.idsToSidebarItemsMap.get(searchItem.id);
+            }
+          }
+  
+          while (hoistedItem && !this.attachedSidebarItemForID(hoistedItem.id)) {
+            hoistedItem = hoistedItem.parent;
+          }
+  
+          return this.idsToSidebarItemsMap.get(hoistedItem.id);
+        }
+      }
+      );
+  
+      /*
+      Section: Items
+      */
+  
+      Object.defineProperty(this.prototype, 'rootItem', {
+        get() {
+          return this.query.results[0];
+        }
+      });
+    }
 
-  constructor: (@outlineEditor) ->
-    @emitter = new Emitter()
+    constructor(outlineEditor) {
+      this.outlineEditor = outlineEditor;
+      this.emitter = new Emitter();
 
-    @idsToSidebarItemsMap = new Map()
-    @query = new ItemPathQuery(@outlineEditor.outline)
-    @query.options = debounce: 300
+      this.idsToSidebarItemsMap = new Map();
+      this.query = new ItemPathQuery(this.outlineEditor.outline);
+      this.query.options = {debounce: 300};
 
-    @query.queryFunction = (outline, contextItem) =>
-      root = @vendSidebarItem('root')
+      this.query.queryFunction = (outline, contextItem) => {
+        const root = this.vendSidebarItem('root');
 
-      @homeItem = @vendSidebarItem(outline.root.id, 'home', 'Home', outline.root.id)
-      root.appendChild(@homeItem)
+        this.homeItem = this.vendSidebarItem(outline.root.id, 'home', 'Home', outline.root.id);
+        root.appendChild(this.homeItem);
 
-      @projectsGroup = @vendSidebarItem('projects', 'group', 'Projects')
-      root.appendChild(@projectsGroup)
+        this.projectsGroup = this.vendSidebarItem('projects', 'group', 'Projects');
+        root.appendChild(this.projectsGroup);
 
-      gatherProjectDescendants = (item, projects=[]) ->
-        child = item.firstChild
-        while child
-          if child.getAttribute('data-type') is 'project'
-            projects.push(child)
-            gatherProjectDescendants(child, projects)
-          child = child.nextSibling
-        return projects
+        var gatherProjectDescendants = function(item, projects) {
+          if (projects == null) { projects = []; }
+          let child = item.firstChild;
+          while (child) {
+            if (child.getAttribute('data-type') === 'project') {
+              projects.push(child);
+              gatherProjectDescendants(child, projects);
+            }
+            child = child.nextSibling;
+          }
+          return projects;
+        };
 
-      projects = gatherProjectDescendants(outline.root).map (each) =>
-        projectSidebarItem = @vendSidebarItem(each.id, 'project', each.bodyContentString, each.id)
-        projectSidebarItem.depth = each.depth
-        projectSidebarItem
-      if projects.length > 0
-        @projectsGroup.depth = -1
-        projectAncestorStack = [@projectsGroup]
-        for eachProject in projects
-          while (parentProject = projectAncestorStack[projectAncestorStack.length - 1]) and (eachProject.depth <= parentProject.depth)
-            projectAncestorStack.pop()
-          parentProject.appendChild(eachProject)
-          projectAncestorStack.push(eachProject)
+        const projects = gatherProjectDescendants(outline.root).map(each => {
+          const projectSidebarItem = this.vendSidebarItem(each.id, 'project', each.bodyContentString, each.id);
+          projectSidebarItem.depth = each.depth;
+          return projectSidebarItem;
+        });
+        if (projects.length > 0) {
+          this.projectsGroup.depth = -1;
+          const projectAncestorStack = [this.projectsGroup];
+          for (var eachProject of Array.from(projects)) {
+            var parentProject;
+            while ((parentProject = projectAncestorStack[projectAncestorStack.length - 1]) && (eachProject.depth <= parentProject.depth)) {
+              projectAncestorStack.pop();
+            }
+            parentProject.appendChild(eachProject);
+            projectAncestorStack.push(eachProject);
+          }
+        }
 
-      @searchesGroup = @vendSidebarItem('searches', 'group', 'Searches')
-      root.appendChild(@searchesGroup)
+        this.searchesGroup = this.vendSidebarItem('searches', 'group', 'Searches');
+        root.appendChild(this.searchesGroup);
 
-      embeddedSearches = outline.evaluateItemPath('//@search')
-      searchesOutline = configurationOutlines.searches
-      sharedSearches = searchesOutline.evaluateItemPath('//@search')
-      searches = embeddedSearches.concat(sharedSearches)
+        const embeddedSearches = outline.evaluateItemPath('//@search');
+        const searchesOutline = configurationOutlines.searches;
+        const sharedSearches = searchesOutline.evaluateItemPath('//@search');
+        const searches = embeddedSearches.concat(sharedSearches);
 
-      if searches.length > 0
-        for eachSearchItem in searches
-          eachItemPathFilter = eachSearchItem.getAttribute('data-search')
-          if eachItemPathFilter
-            @searchesGroup.appendChild(@vendSidebarItem("search-#{eachSearchItem.id}", 'search', eachSearchItem.bodyContentString, eachItemPathFilter))
+        if (searches.length > 0) {
+          for (var eachSearchItem of Array.from(searches)) {
+            var eachItemPathFilter = eachSearchItem.getAttribute('data-search');
+            if (eachItemPathFilter) {
+              this.searchesGroup.appendChild(this.vendSidebarItem(`search-${eachSearchItem.id}`, 'search', eachSearchItem.bodyContentString, eachItemPathFilter));
+            }
+          }
+        }
 
-      @tagsGroup = @vendSidebarItem('tags', 'group', 'Tags')
-      root.appendChild(@tagsGroup)
-      for eachEntry in @getTagAttributeNamesToValues()
-        eachTagLabel = "@#{eachEntry[0].substring(5)}"
-        eachTagSidebarItem = @vendSidebarItem("tag-#{eachEntry[0]}", 'tag', eachTagLabel, eachTagLabel)
-        @tagsGroup.appendChild(eachTagSidebarItem)
+        this.tagsGroup = this.vendSidebarItem('tags', 'group', 'Tags');
+        root.appendChild(this.tagsGroup);
+        for (var eachEntry of Array.from(this.getTagAttributeNamesToValues())) {
+          var eachTagLabel = `@${eachEntry[0].substring(5)}`;
+          var eachTagSidebarItem = this.vendSidebarItem(`tag-${eachEntry[0]}`, 'tag', eachTagLabel, eachTagLabel);
+          this.tagsGroup.appendChild(eachTagSidebarItem);
 
-        tagValues = Array.from(eachEntry[1])
-        tagValues.sort (a, b) ->
-          a.localeCompare(b)
+          var tagValues = Array.from(eachEntry[1]);
+          tagValues.sort((a, b) => a.localeCompare(b));
 
-        for eachTagValue in tagValues
-          if eachTagValue
-            eachTagRepresentedObject = "#{eachTagLabel} contains[l] \"#{eachTagValue}\""
-            eachTagSidebarItem.appendChild(@vendSidebarItem("tag-#{eachEntry[0]}+#{eachTagValue}", 'tag-value', eachTagValue, eachTagRepresentedObject))
+          for (var eachTagValue of Array.from(tagValues)) {
+            if (eachTagValue) {
+              var eachTagRepresentedObject = `${eachTagLabel} contains[l] \"${eachTagValue}\"`;
+              eachTagSidebarItem.appendChild(this.vendSidebarItem(`tag-${eachEntry[0]}+${eachTagValue}`, 'tag-value', eachTagValue, eachTagRepresentedObject));
+            }
+          }
+        }
 
-      [root, root.branchHash]
+        return [root, root.branchHash];
+      };
 
-    @query.start()
+      this.query.start();
 
-    @_selectedItem = @homeItem
+      this._selectedItem = this.homeItem;
 
-    @subscriptions = new CompositeDisposable
+      this.subscriptions = new CompositeDisposable;
 
-    @subscriptions.add @outlineEditor.onDidChangeHoistedItem => @updateSelectionIfNeeded()
-    @subscriptions.add @outlineEditor.onDidChangeFocusedItem => @updateSelectionIfNeeded()
-    @subscriptions.add @outlineEditor.onDidChangeItemPathFilter => @updateSelectionIfNeeded()
-    @subscriptions.add @outlineEditor.onDidDestroy => @destroy()
+      this.subscriptions.add(this.outlineEditor.onDidChangeHoistedItem(() => this.updateSelectionIfNeeded()));
+      this.subscriptions.add(this.outlineEditor.onDidChangeFocusedItem(() => this.updateSelectionIfNeeded()));
+      this.subscriptions.add(this.outlineEditor.onDidChangeItemPathFilter(() => this.updateSelectionIfNeeded()));
+      this.subscriptions.add(this.outlineEditor.onDidDestroy(() => this.destroy()));
 
-    @subscriptions.add configurationOutlines.searches.onDidChange => @query.run()
-    @subscriptions.add configurationOutlines.tags.onDidChange => @query.run()
+      this.subscriptions.add(configurationOutlines.searches.onDidChange(() => this.query.run()));
+      this.subscriptions.add(configurationOutlines.tags.onDidChange(() => this.query.run()));
 
-    @subscriptions.add @query.onDidDestroy => @destroy()
-    @subscriptions.add @query.onDidChange =>
-      @_selectedItem = @validatedSelectedItem
-      @emitter.emit 'did-change-items'
+      this.subscriptions.add(this.query.onDidDestroy(() => this.destroy()));
+      this.subscriptions.add(this.query.onDidChange(() => {
+        this._selectedItem = this.validatedSelectedItem;
+        return this.emitter.emit('did-change-items');
+      })
+      );
+    }
 
-  destroy: ->
-    unless @destroyed
-      @subscriptions.dispose()
-      @emitter.emit 'did-destroy'
-      @query.destroy()
-      @destroyed = true
+    destroy() {
+      if (!this.destroyed) {
+        this.subscriptions.dispose();
+        this.emitter.emit('did-destroy');
+        this.query.destroy();
+        return this.destroyed = true;
+      }
+    }
 
-  ###
-  Section: Events
-  ###
+    /*
+    Section: Events
+    */
 
-  # Public: Invoke the given callback when the value (or descendent value) of
-  # {::rootItem} changes.
-  #
-  # - `callback` {Function} to be called when there is a change.
-  #   - `root` Root {SidebarItem}.
-  #
-  # Returns a {Disposable} on which `.dispose()` can be called to unsubscribe.
-  onDidChangeItems: (callback) ->
-    @emitter.on 'did-change-items', callback
+    // Public: Invoke the given callback when the value (or descendent value) of
+    // {::rootItem} changes.
+    //
+    // - `callback` {Function} to be called when there is a change.
+    //   - `root` Root {SidebarItem}.
+    //
+    // Returns a {Disposable} on which `.dispose()` can be called to unsubscribe.
+    onDidChangeItems(callback) {
+      return this.emitter.on('did-change-items', callback);
+    }
 
-  # Public: Invoke the given callback when the value of {::selectedItem}
-  # changes.
-  #
-  # - `callback` {Function} to be called when the selection changes.
-  #   - `item` Selected {SidebarItem}.
-  #
-  # Returns a {Disposable} on which `.dispose()` can be called to unsubscribe.
-  onDidChangeSelection: (callback) ->
-    @emitter.on 'did-change-selection', callback
+    // Public: Invoke the given callback when the value of {::selectedItem}
+    // changes.
+    //
+    // - `callback` {Function} to be called when the selection changes.
+    //   - `item` Selected {SidebarItem}.
+    //
+    // Returns a {Disposable} on which `.dispose()` can be called to unsubscribe.
+    onDidChangeSelection(callback) {
+      return this.emitter.on('did-change-selection', callback);
+    }
 
-  # Public: Invoke the given callback when the sidebar is destroyed.
-  #
-  # - `callback` {Function} to be called when the sidebar is destroyed.
-  #
-  # Returns a {Disposable} on which `.dispose()` can be called to unsubscribe.
-  onDidDestroy: (callback) ->
-    @emitter.on 'did-destroy', callback
+    // Public: Invoke the given callback when the sidebar is destroyed.
+    //
+    // - `callback` {Function} to be called when the sidebar is destroyed.
+    //
+    // Returns a {Disposable} on which `.dispose()` can be called to unsubscribe.
+    onDidDestroy(callback) {
+      return this.emitter.on('did-destroy', callback);
+    }
 
-  ###
-  Section: Selection
-  ###
+    /*
+    Section: Selection
+    */
 
-  shouldSelectItem: (item) ->
-    return item.isSelectable
+    shouldSelectItem(item) {
+      return item.isSelectable;
+    }
 
-  Object.defineProperty @::, 'selectedItem',
-    get: -> @_selectedItem
-    set: (sidebarItem) ->
-      if typeof sidebarItem is 'string'
-        sidebarItem = @idsToSidebarItemsMap.get(sidebarItem)
+    singleAction() {}
 
-      if @_selectedItem isnt sidebarItem
-        @_selectedItem = sidebarItem
-        @emitter.emit 'did-change-selection', @selectedItem
+    doubleAction() {
+      if (this.selectedItem) {
+        if (this.selectedItem.type === 'project') {
+          const item = this.outlineEditor.outline.getItemForID(this.selectedItem.representedObject);
+          if (this.outlineEditor.focusedItem) {
+            return this.outlineEditor.hoistedItem = item;
+          } else {
+            return this.outlineEditor.focusedItem = item;
+          }
+        } else {
+          switch (this.selectedItem.type) {
+            case 'search': case 'tag': case 'tag-value':
+              return this.outlineEditor.itemPathFilter = this._selectedItem.representedObject;
+          }
+        }
+      }
+    }
 
-      if @_selectedItem.type is 'home' or @_selectedItem.type is 'project'
-        @outlineEditor.focusedItem = @outlineEditor.outline.getItemForID(@_selectedItem.representedObject)
-      else
-        switch @_selectedItem.type
-          when 'search', 'tag', 'tag-value'
-            @outlineEditor.itemPathFilter = @_selectedItem.representedObject
+    updateSelectionIfNeeded() {
+      const {
+        validatedSelectedItem
+      } = this;
+      if (this.selectedItem !== validatedSelectedItem) {
+        this._selectedItem = validatedSelectedItem;
+        return this.emitter.emit('did-change-selection', this.selectedItem);
+      }
+    }
 
-  Object.defineProperty @::, 'validatedSelectedItem',
-    get: ->
-      hoistedItem = @outlineEditor.hoistedItem
-      focusedItem = @outlineEditor.focusedItem
-      itemPathFilter = @outlineEditor.itemPathFilter
-      maintainHoistedItemWhenFilter = Birch.preferences.get('BMaintainHoistedItemWhenFiltering')
-      maintainItemPathWhenHoisting = Birch.preferences.get('BMaintainItemPathFilterWhenHoisting')
+    persistentIDForItemID(id) {
+      let item;
+      if (id == null) {
+        return;
+      }
 
-      # Maintain selection if still valid
-      if selectedItem = @attachedSidebarItemForID(@selectedItem?.id)
-        if selectedItem.representedObject is focusedItem?.id
-          return selectedItem
-        if selectedItem.representedObject is itemPathFilter
-          return selectedItem
+      if ((item = this.outlineEditor.outline.getItemForID(id))) {
+        return item.branchContentID;
+      } else {
+        return id;
+      }
+    }
 
-      # Find new selection, matching focused items
-      if focusedItem
-        while focusedItem and not @attachedSidebarItemForID(focusedItem.id)
-          focusedItem = focusedItem.parent
-        if focusedItem
-          return @idsToSidebarItemsMap.get(focusedItem.id)
+    itemIDForPersistentID(id) {
+      let item;
+      if ((item = this.outlineEditor.outline.getItemForBranchContentID(id))) {
+        return item.id;
+      } else {
+        return id;
+      }
+    }
 
-      # Find new selection, matching search items
-      if itemPathFilter
-        if searchItem = @rootItem.find(null, null, null, itemPathFilter)
-          return @idsToSidebarItemsMap.get(searchItem.id)
+    reloadImmediate() {
+      return this.query.run();
+    }
 
-      while hoistedItem and not @attachedSidebarItemForID(hoistedItem.id)
-        hoistedItem = hoistedItem.parent
+    matchItemFromIDs(itemIDs, searchString) {
+      let matchScore = 0;
+      let matchItem = null;
+      for (var eachID of Array.from(itemIDs)) {
+        var each = this.idsToSidebarItemsMap.get(eachID);
+        var eachScore = fuzzaldrinPlus.score(each.title, searchString);
+        if (eachScore > matchScore) {
+          matchScore = eachScore;
+          matchItem = each;
+        }
+      }
+      return matchItem;
+    }
 
-      @idsToSidebarItemsMap.get(hoistedItem.id)
+    attachedSidebarItemForID(id) {
+      if (!id) {
+        return null;
+      } else {
+        const item = this.idsToSidebarItemsMap.get(id);
+        if ((item != null ? item.root : undefined) === this.rootItem) {
+          return item;
+        } else {
+          return null;
+        }
+      }
+    }
 
-  singleAction: ->
+    vendSidebarItem(id, type, title, representedObject) {
+      let item;
+      if (item = this.idsToSidebarItemsMap.get(id)) {
+        util.assert(item.type === type, 'type for id should never change');
+        item.reInit(title, representedObject);
+      } else {
+        item = new OutlineSidebarItem(id, type, title, representedObject);
+        this.idsToSidebarItemsMap.set(id, item);
+      }
 
-  doubleAction: ->
-    if @selectedItem
-      if @selectedItem.type is 'project'
-        item = @outlineEditor.outline.getItemForID(@selectedItem.representedObject)
-        if @outlineEditor.focusedItem
-          @outlineEditor.hoistedItem = item
-        else
-          @outlineEditor.focusedItem = item
-      else
-        switch @selectedItem.type
-          when 'search', 'tag', 'tag-value'
-            @outlineEditor.itemPathFilter = @_selectedItem.representedObject
+      return item;
+    }
 
-  updateSelectionIfNeeded: ->
-    validatedSelectedItem = @validatedSelectedItem
-    if @selectedItem isnt validatedSelectedItem
-      @_selectedItem = validatedSelectedItem
-      @emitter.emit 'did-change-selection', @selectedItem
+    /*
+    Section: Search Items
+    */
 
-  ###
-  Section: Items
-  ###
+    searchItemForID(id) {
+      let left;
+      const itemID = id.substring(7);
+      return (left = this.outlineEditor.outline.getItemForID(itemID)) != null ? left : configurationOutlines.searches.getItemForID(itemID);
+    }
 
-  Object.defineProperty @::, 'rootItem',
-    get: ->
-      @query.results[0]
+    updateSearchItem(id, label, search, embedded) {
+      let left;
+      const documentOutline = this.outlineEditor.outline;
+      const itemID = id.substring(7);
+      let item = (left = documentOutline.getItemForID(itemID)) != null ? left : configurationOutlines.searches.getItemForID(itemID);
+      item.outline.groupUndoAndChanges(function() {
+        item.bodyContentString = label;
+        item.setAttribute('data-search', search);
+        if (embedded && (item.outline !== documentOutline)) {
+          return item.removeFromParent();
+        } else if (!embedded && (item.outline !== configurationOutlines.searches)) {
+          return item.removeFromParent();
+        }
+      });
+      if (!item.parent) {
+        const outline = embedded ? documentOutline : configurationOutlines.searches;
+        item = outline.importItem(item, true);
+        return this.insertSearchItem(outline, item);
+      }
+    }
 
-  persistentIDForItemID: (id) ->
-    unless id?
-      return
+    createSearchItem(label, search, embedded, referenceID) {
+      if (referenceID == null) { referenceID = ''; }
+      const outline = embedded ? this.outlineEditor.outline : configurationOutlines.searches;
+      const item = outline.createItem(label);
+      item.setAttribute('data-search', search);
+      const referenceItemID = referenceID.substring(7);
+      return this.insertSearchItem(outline, item, outline.getItemForID(referenceItemID));
+    }
 
-    if item = @outlineEditor.outline.getItemForID(id)
-      item.branchContentID
-    else
-      id
+    insertSearchItem(outline, item, referenceItem) {
+      if (referenceItem) {
+        return referenceItem.parent.insertChildrenBefore(item, referenceItem);
+      } else {
+        let last;
+        const embeddedSearches = outline.evaluateItemPath('//@search');
+        if (last = embeddedSearches.pop()) {
+          return last.parent.insertChildrenBefore(item, last.nextSibling);
+        } else {
+          const searchesProject = outline.createItem('Searches:');
+          searchesProject.appendChildren(item);
+          return outline.root.appendChildren(searchesProject);
+        }
+      }
+    }
 
-  itemIDForPersistentID: (id) ->
-    if item = @outlineEditor.outline.getItemForBranchContentID(id)
-      item.id
-    else
-      id
+    /*
+    Section: Tag Items
+    */
 
-  reloadImmediate: ->
-    @query.run()
+    getTagAttributeNamesToValues() {
+      let left, left1;
+      const tagsOutline = configurationOutlines.tags;
+      const includeTags = (left = __guard__(tagsOutline.evaluateItemPath('/project Include Tags')[0], x => x.attributeNames)) != null ? left : [];
+      const excludeTags = (left1 = __guard__(tagsOutline.evaluateItemPath('/project Exclude Tags')[0], x1 => x1.attributeNames)) != null ? left1 : [];
+      const tagsToValues = this.outlineEditor.outline.getTagAttributeNamesToValues(includeTags, excludeTags);
+      return tagsToValues.filter(entry => entry[0] !== 'data-type');
+    }
+  };
+  OutlineSidebar.initClass();
+  return OutlineSidebar;
+})());
 
-  matchItemFromIDs: (itemIDs, searchString) ->
-    matchScore = 0
-    matchItem = null
-    for eachID in itemIDs
-      each = @idsToSidebarItemsMap.get(eachID)
-      eachScore = fuzzaldrinPlus.score(each.title, searchString)
-      if eachScore > matchScore
-        matchScore = eachScore
-        matchItem = each
-    matchItem
-
-  attachedSidebarItemForID: (id) ->
-    unless id
-      null
-    else
-      item = @idsToSidebarItemsMap.get(id)
-      if item?.root is @rootItem
-        item
-      else
-        null
-
-  vendSidebarItem: (id, type, title, representedObject) ->
-    if item = @idsToSidebarItemsMap.get(id)
-      util.assert(item.type == type, 'type for id should never change')
-      item.reInit(title, representedObject)
-    else
-      item = new OutlineSidebarItem(id, type, title, representedObject)
-      @idsToSidebarItemsMap.set(id, item)
-
-    item
-
-  ###
-  Section: Search Items
-  ###
-
-  searchItemForID: (id) ->
-    itemID = id.substring(7)
-    @outlineEditor.outline.getItemForID(itemID) ? configurationOutlines.searches.getItemForID(itemID)
-
-  updateSearchItem: (id, label, search, embedded) ->
-    documentOutline = @outlineEditor.outline
-    itemID = id.substring(7)
-    item = documentOutline.getItemForID(itemID) ? configurationOutlines.searches.getItemForID(itemID)
-    item.outline.groupUndoAndChanges ->
-      item.bodyContentString = label
-      item.setAttribute('data-search', search)
-      if embedded and item.outline isnt documentOutline
-        item.removeFromParent()
-      else if not embedded and item.outline isnt configurationOutlines.searches
-        item.removeFromParent()
-    if not item.parent
-      outline = if embedded then documentOutline else configurationOutlines.searches
-      item = outline.importItem(item, true)
-      @insertSearchItem(outline, item)
-
-  createSearchItem: (label, search, embedded, referenceID='') ->
-    outline = if embedded then @outlineEditor.outline else configurationOutlines.searches
-    item = outline.createItem(label)
-    item.setAttribute('data-search', search)
-    referenceItemID = referenceID.substring(7)
-    @insertSearchItem(outline, item, outline.getItemForID(referenceItemID))
-
-  insertSearchItem: (outline, item, referenceItem) ->
-    if referenceItem
-      referenceItem.parent.insertChildrenBefore(item, referenceItem)
-    else
-      embeddedSearches = outline.evaluateItemPath('//@search')
-      if last = embeddedSearches.pop()
-        last.parent.insertChildrenBefore(item, last.nextSibling)
-      else
-        searchesProject = outline.createItem('Searches:')
-        searchesProject.appendChildren(item)
-        outline.root.appendChildren(searchesProject)
-
-  ###
-  Section: Tag Items
-  ###
-
-  getTagAttributeNamesToValues: ->
-    tagsOutline = configurationOutlines.tags
-    includeTags = tagsOutline.evaluateItemPath('/project Include Tags')[0]?.attributeNames ? []
-    excludeTags = tagsOutline.evaluateItemPath('/project Exclude Tags')[0]?.attributeNames ? []
-    tagsToValues = @outlineEditor.outline.getTagAttributeNamesToValues(includeTags, excludeTags)
-    tagsToValues.filter (entry) ->
-      entry[0] isnt 'data-type'
+function __guard__(value, transform) {
+  return (typeof value !== 'undefined' && value !== null) ? transform(value) : undefined;
+}

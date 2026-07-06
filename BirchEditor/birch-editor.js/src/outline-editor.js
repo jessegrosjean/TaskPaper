@@ -1,707 +1,1179 @@
-{ Outline, Item, AttributedString, Mutation, ItemSerializer, ItemPath, DateTime, shortid, util }  = require 'birch-outline'
-{Emitter, CompositeDisposable, Disposable} = require 'event-kit'
-OutlineEditorNative = require './outline-editor-native'
-StyleSheet = require './style-sheet'
-ItemBuffer = require './item-buffer'
-stringHash = require 'string-hash'
-flatten = require 'reduce-flatten'
-Selection = require './selection'
-_ = require 'underscore-plus'
-moment = require 'moment'
-Birch = require './birch'
-assert = util.assert
+/*
+ * decaffeinate suggestions:
+ * DS101: Remove unnecessary use of Array.from
+ * DS102: Remove unnecessary code created because of implicit returns
+ * DS103: Rewrite code to no longer use __guard__, or convert again using --optional-chaining
+ * DS104: Avoid inline assignments
+ * DS205: Consider reworking code to avoid use of IIFEs
+ * DS206: Consider reworking classes to avoid initClass
+ * DS207: Consider shorter variations of null checks
+ * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
+ */
+const { Outline, Item, AttributedString, Mutation, ItemSerializer, ItemPath, DateTime, shortid, util }  = require('birch-outline');
+const {Emitter, CompositeDisposable, Disposable} = require('event-kit');
+const OutlineEditorNative = require('./outline-editor-native');
+const StyleSheet = require('./style-sheet');
+const ItemBuffer = require('./item-buffer');
+const stringHash = require('string-hash');
+const flatten = require('reduce-flatten');
+const Selection = require('./selection');
+const _ = require('underscore-plus');
+const moment = require('moment');
+const Birch = require('./birch');
+const {
+  assert
+} = util;
 
-require './outline-editor-commands'
+require('./outline-editor-commands');
 
-# Public: Maps an {Outline} into an editable text buffer.
-#
-# The outline editor maintains the hoisted item, folded items, filter path,
-# and selected items. It uses this state to determine which items are
-# displayed and selected in the text buffer.
-class OutlineEditor
+// Public: Maps an {Outline} into an editable text buffer.
+//
+// The outline editor maintains the hoisted item, folded items, filter path,
+// and selected items. It uses this state to determine which items are
+// displayed and selected in the text buffer.
+class OutlineEditor {
+  static initClass() {
+  
+    /*
+    Section: Finding Outline Editors
+    */
+  
+    this.outlineEditors = [];
+  
+    /*
+    Section: Outline
+    */
+  
+    // Public: {Outline} that is edited.
+    this.prototype.outline = null;
+    Object.defineProperty(this.prototype, 'outline',
+      {get() { return this.itemBuffer.outline; }});
+  
+    // Public: Root of all items displayed in the text buffer.
+    this.prototype.hoistedItem = null;
+    Object.defineProperty(this.prototype, 'hoistedItem', {
+      get() { return this.itemBuffer.hoistedItem; },
+      set(item) { return this.editorState = {hoistedItem: item}; }
+    }
+    );
+  
+    // Public: Focused item in the text buffer. Similar to {::hoistedItem}, but
+    // the hoisted item is never displayed in the text buffer, while
+    // {::focusedItem} is displayed (and temporarily expanded) to show any
+    // children.
+    this.prototype.focusedItem = null;
+    Object.defineProperty(this.prototype, 'focusedItem', {
+      get() { return this.itemBuffer.focusedItem; },
+      set(item) { return this.editorState = {focusedItem: item}; }
+    }
+    );
+  
+    // Public: Item path formatted {String}. When set only matching items display in the text buffer.
+    this.prototype.itemPathFilter = null;
+    Object.defineProperty(this.prototype, 'itemPathFilter', {
+      get() { return this.itemBuffer.itemPathFilter; },
+      set(itemPathFilter) { return this.editorState = {itemPathFilter}; }
+    }
+    );
+  
+    Object.defineProperty(this.prototype, 'editorState', {
+      get() { return this.itemBuffer.bufferState; },
+      set(editorState) {
+        if (this.itemPathFilter) {
+          this.editorStyleElement.attributes['searching'] = null;
+        } else {
+          this.editorStyleElement.attributes['searching'] = 'true';
+        }
+        this.maintainScrollPoint(() => {
+          return this.itemBuffer.bufferState = editorState;
+        });
+        this.moveSelectionToRange(0, 0);
+        return this.scrollRangeToVisible();
+      }
+    }
+    );
+  
+    // Public: {Array} of visible {Item}s in editor (readonly).
+    this.prototype.displayedItems = null;
+    Object.defineProperty(this.prototype, 'displayedItems',
+      {get() { return this.itemBuffer.displayedItems; }});
+  
+    // Public: First displayed {Item} in editor (readonly).
+    this.prototype.firstDisplayedItem = null;
+    Object.defineProperty(this.prototype, 'firstDisplayedItem',
+      {get() { return this.itemBuffer.firstDisplayedItem; }});
+  
+    // Public: Last displayed {Item} in editor (readonly).
+    this.prototype.lastDisplayedItem = null;
+    Object.defineProperty(this.prototype, 'lastDisplayedItem',
+      {get() { return this.itemBuffer.lastDisplayedItem; }});
+  
+    this.prototype.numberOfDisplayedItems = null;
+    Object.defineProperty(this.prototype, 'numberOfDisplayedItems',
+      {get() { return this.itemBuffer.getLineCount(); }});
+  
+    this.prototype.heightOfDisplayedItems = null;
+    Object.defineProperty(this.prototype, 'heightOfDisplayedItems',
+      {get() { return this.itemBuffer.getHeight(); }});
+  
+    Object.defineProperty(this.prototype, 'mouseOverItem', {
+      get() {
+        return this._mouseOverItem;
+      },
+      set(newItem) {
+        const oldItem = this._mouseOverItem;
+  
+        if (newItem === oldItem) {
+          return;
+        } else {
+          this._mouseOverItem = newItem;
+        }
+  
+        if (this.nativeEditor != null) {
+          this.nativeEditor.beginEditing();
+        }
+        if (oldItem) {
+          this.invalidateItem(oldItem);
+        }
+        if (newItem) {
+          this.invalidateItem(newItem);
+        }
+        return (this.nativeEditor != null ? this.nativeEditor.endEditing() : undefined);
+      }
+    }
+    );
+  
+    Object.defineProperty(this.prototype, 'mouseOverItemHandle', {
+      get() {
+        return this._mouseOverItemHandle;
+      },
+      set(newItem) {
+        const oldItem = this._mouseOverItemHandle;
+  
+        if (newItem === oldItem) {
+          return;
+        } else {
+          this._mouseOverItemHandle = newItem;
+        }
+  
+        if (this.nativeEditor != null) {
+          this.nativeEditor.beginEditing();
+        }
+        if (oldItem) {
+          this.invalidateItem(oldItem);
+        }
+        if (newItem) {
+          this.invalidateItem(newItem);
+        }
+        return (this.nativeEditor != null ? this.nativeEditor.endEditing() : undefined);
+      }
+    }
+    );
+  
+    this.prototype.styleSheet = null;
+    Object.defineProperty(this.prototype, 'styleSheet', {
+      get() { return this._styleSheet; },
+      set(newStyleSheet) {
+        if (this._styleSheet !== newStyleSheet) {
+          this._styleSheet = newStyleSheet != null ? newStyleSheet : new StyleSheet;
+          this.styleSheetComputedStyleCache = {};
+          if (this.editorStyleElement != null) {
+            this.editorStyleElement.computedStyle = null;
+          }
+          if (this.editorStyleElement != null) {
+            this.editorStyleElement.computedStyleKeyPath = null;
+          }
+          if (this.itemStyleElement != null) {
+            this.itemStyleElement.computedStyle = null;
+          }
+          if (this.itemStyleElement != null) {
+            this.itemStyleElement.computedStyleKeyPath = null;
+          }
+          if (this.runStyleElement != null) {
+            this.runStyleElement.computedStyle = null;
+          }
+          if (this.runStyleElement != null) {
+            this.runStyleElement.computedStyleKeyPath = null;
+          }
+          if (this.nativeEditor != null) {
+            this.nativeEditor.beginEditing();
+          }
+          this.invalidateRange({location: 0, length: this.textLength});
+          return (this.nativeEditor != null ? this.nativeEditor.endEditing() : undefined);
+        }
+      }
+    }
+    );
+  
+    /*
+    Section: Text Buffer
+    */
+  
+    // Public: Read-only text buffer {Number} length.
+    this.prototype.textLength = null;
+    Object.defineProperty(this.prototype, 'textLength',
+      {get() { let left;
+      return (left = (this.itemBuffer != null ? this.itemBuffer.getLength() : undefined)) != null ? left : 0; }});
+  
+    /*
+    Section: Selection
+    */
+  
+    // Public: Read-only {Selection} snapshot.
+    this.prototype.selection = null;
+    Object.defineProperty(this.prototype, 'selection', {
+      get() {
+        let endItemOffset;
+        const nsRange = this.nativeEditor.selectedRange;
+        const start = nsRange.location;
+        const end = nsRange.location + nsRange.length;
+        const startItemOffset = this.getItemOffsetForLocation(start);
+        if (start === end) {
+          endItemOffset = startItemOffset;
+        } else {
+          endItemOffset = this.getItemOffsetForLocation(end);
+        }
+        return new Selection(this, start, end, startItemOffset.item, startItemOffset.offset, endItemOffset.item, endItemOffset.offset);
+      }
+    }
+    );
+      //atom.views.getView(@).focus()
+  
+    /*
+    Section: Scrolling
+    */
+  
+    // Public: Scroll point {Object} with keys:
+    //
+    // - `x` {Number} x posisition.
+    // - `y` {Number} y posisition.
+    Object.defineProperty(this.prototype, 'scrollPoint', {
+      get() {
+        return this.nativeEditor.scrollPoint;
+      },
+      set(scrollPoint) {
+        if (!this.maintainScrollPointCount) {
+          return this.nativeEditor.scrollPoint = scrollPoint;
+        }
+      }
+    }
+    );
+  
+    /*
+    Section: Formatting
+    */
+  
+    Object.defineProperty(this.prototype, 'typingAttributes', {
+      get() {
+        if (!this._typingAttributes) {
+          const {
+            selection
+          } = this;
+          const {
+            startItem
+          } = selection;
+          let formattingOffset = selection.startOffset;
+          if (!selection.isCollapsed) {
+            formattingOffset += 1;
+          }
+          if (formattingOffset > 0) {
+            this._typingAttributes = startItem.getBodyAttributesAtIndex(formattingOffset - 1);
+          } else {
+            this._typingAttributes = startItem.getBodyAttributesAtIndex(formattingOffset);
+          }
+        }
+        return this._typingAttributes;
+      },
+      set(typingAttributes) {
+        if (typingAttributes != null) {
+          return this._typingAttributes = Object.assign({}, typingAttributes);
+        } else {
+          return this._typingAttributes = null;
+        }
+      }
+    }
+    );
+  
+    this.prototype.getSerializedItemsInRange = OutlineEditor.prototype.serializeRange;
+  
+    Object.defineProperty(this.prototype, 'restorableState', {
+      get() {
+        const collapsedItems = [];
+        let each = this.outline.root.firstChild;
+        while (each) {
+          if (this.isExplicitlyCollapsed(each)) {
+            collapsedItems.push(each);
+          }
+          each = each.nextItem;
+        }
+  
+        return {
+          hoistedItem: this.hoistedItem,
+          focusedItem: this.focusedItem,
+          itemPathFilter: this.itemPathFilter,
+          collapsedItems,
+          displayedItems: this.displayedItems
+        };
+      },
+  
+      set(state) {
+        return this.maintainScrollPoint(() => {
+          if (state.collapsedItems) {
+            this.itemBuffer.updateIndex(() => {
+              return this.setCollapsed(state.collapsedItems);
+            });
+          }
+          return this.editorState = {
+            hoistedItem: state.hoistedItem != null ? state.hoistedItem : this.outline.root,
+            focusedItem: state.focusedItem,
+            itemPathFilter: state.itemPathFilter != null ? state.itemPathFilter : '',
+            displayedItems: state.displayedItems
+          };
+        });
+      }
+    }
+    );
+  
+    Object.defineProperty(this.prototype, 'serializedRestorableState', {
+      get() {
+        const collapsedItemIDs = [];
+        let each = this.outline.root.firstChild;
+        while (each) {
+          if (this.isExplicitlyCollapsed(each)) {
+            collapsedItemIDs.push(each.branchContentID);
+          }
+          each = each.nextItem;
+        }
+  
+        const state = {
+          hoistedID: this.hoistedItem.branchContentID,
+          focusedID: (this.focusedItem != null ? this.focusedItem.branchContentID : undefined),
+          collapsedItemIDs,
+          itemPathFilter: this.itemPathFilter
+        };
+  
+        return JSON.stringify(state);
+      },
+  
+      set(jsonState) {
+        let state;
+        if (this._reloadingSerializedRestorableState) {
+          return;
+        }
+  
+        if (state = JSON.parse(jsonState)) {
+          let collapsedItemIDs;
+          const {
+            outline
+          } = this;
+  
+          const collapsedItems = [];
+          if (collapsedItemIDs = state.collapsedItemIDs) {
+            for (var eachID of Array.from(collapsedItemIDs)) {
+              var eachItem;
+              if (eachItem = outline.getItemForBranchContentID(eachID)) {
+                collapsedItems.push(eachItem);
+              }
+            }
+          }
+  
+          return this.restorableState = {
+            hoistedItem: outline.getItemForBranchContentID(state.hoistedID),
+            focusedItem: outline.getItemForBranchContentID(state.focusedID),
+            collapsedItems,
+            itemPathFilter: state.itemPathFilter
+          };
+        }
+      }
+    }
+    );
+  }
 
-  ###
+  /*
   Section: Construction
-  ###
+  */
 
-  constructor: (outline, @styleSheet=new StyleSheet(), @nativeEditor) ->
-    @id = shortid()
-    @emitter = new Emitter
-    @isUpdatingNativeBuffer = 0
-    @isUpdatingItemBuffer = 0
-    @subscriptions = new CompositeDisposable
-    @itemBuffer = new ItemBuffer(outline, this)
-    @nativeEditor ?= new OutlineEditorNative(@)
-    @styleSheetComputedStyleCache = {}
-    @maintainScrollPointCount = 0
+  constructor(outline, styleSheet, nativeEditor) {
+    if (styleSheet == null) { styleSheet = new StyleSheet(); }
+    this.styleSheet = styleSheet;
+    this.nativeEditor = nativeEditor;
+    this.id = shortid();
+    this.emitter = new Emitter;
+    this.isUpdatingNativeBuffer = 0;
+    this.isUpdatingItemBuffer = 0;
+    this.subscriptions = new CompositeDisposable;
+    this.itemBuffer = new ItemBuffer(outline, this);
+    if (this.nativeEditor == null) { this.nativeEditor = new OutlineEditorNative(this); }
+    this.styleSheetComputedStyleCache = {};
+    this.maintainScrollPointCount = 0;
 
-    @subscriptions.add @itemBuffer.onDidBeginChanges =>
-      @nativeEditor.beginEditing()
+    this.subscriptions.add(this.itemBuffer.onDidBeginChanges(() => {
+      return this.nativeEditor.beginEditing();
+    })
+    );
 
-    @subscriptions.add @itemBuffer.onDidChange (e) =>
-      if not @isUpdatingItemBuffer
-        @isUpdatingNativeBuffer++
-        nsrange = location: e.location, length: e.replacedLength
-        @nativeEditor.replaceCharactersInRangeWithString(nsrange, e.insertedString)
-        @isUpdatingNativeBuffer--
+    this.subscriptions.add(this.itemBuffer.onDidChange(e => {
+      if (!this.isUpdatingItemBuffer) {
+        this.isUpdatingNativeBuffer++;
+        const nsrange = {location: e.location, length: e.replacedLength};
+        this.nativeEditor.replaceCharactersInRangeWithString(nsrange, e.insertedString);
+        return this.isUpdatingNativeBuffer--;
+      }
+    })
+    );
 
-    @subscriptions.add @itemBuffer.onDidEndChanges =>
-      @nativeEditor.endEditing()
+    this.subscriptions.add(this.itemBuffer.onDidEndChanges(() => {
+      return this.nativeEditor.endEditing();
+    })
+    );
 
-    @subscriptions.add @outline.onWillReload @_outlineWillReload.bind(this)
-    @subscriptions.add @outline.onDidReload @_outlineDidReload.bind(this)
+    this.subscriptions.add(this.outline.onWillReload(this._outlineWillReload.bind(this)));
+    this.subscriptions.add(this.outline.onDidReload(this._outlineDidReload.bind(this)));
 
-    @subscriptions.add @itemBuffer.onDidDestroy =>
-      @destroy()
+    this.subscriptions.add(this.itemBuffer.onDidDestroy(() => {
+      return this.destroy();
+    })
+    );
 
-    undoManager = @outline.undoManager
+    const {
+      undoManager
+    } = this.outline;
 
-    @subscriptions.add undoManager.onDidOpenUndoGroup =>
-      if not undoManager.isUndoing and not undoManager.isRedoing
-        undoManager.setUndoGroupMetadata("#{@id}undoSelection", @selection)
+    this.subscriptions.add(undoManager.onDidOpenUndoGroup(() => {
+      if (!undoManager.isUndoing && !undoManager.isRedoing) {
+        return undoManager.setUndoGroupMetadata(`${this.id}undoSelection`, this.selection);
+      }
+    })
+    );
 
-    @subscriptions.add undoManager.onWillUndo (undoGroupMetadata) =>
-      undoManager.setUndoGroupMetadata("#{@id}redoSelection", @selection)
-      @_beginMaintainScrollPoint()
+    this.subscriptions.add(undoManager.onWillUndo(undoGroupMetadata => {
+      undoManager.setUndoGroupMetadata(`${this.id}redoSelection`, this.selection);
+      return this._beginMaintainScrollPoint();
+    })
+    );
 
-    @subscriptions.add undoManager.onDidUndo (undoGroupMetadata) =>
-      @forceSelectionDisplayed(undoGroupMetadata?["#{@id}undoSelection"])
-      @_endMaintainScrollPoint()
-      @scrollRangeToVisible()
+    this.subscriptions.add(undoManager.onDidUndo(undoGroupMetadata => {
+      this.forceSelectionDisplayed(undoGroupMetadata != null ? undoGroupMetadata[`${this.id}undoSelection`] : undefined);
+      this._endMaintainScrollPoint();
+      return this.scrollRangeToVisible();
+    })
+    );
 
-    @subscriptions.add undoManager.onDidOpenUndoGroup =>
-      if not undoManager.isUndoing and not undoManager.isRedoing
-        undoManager.setUndoGroupMetadata("#{@id}undoSelection", @selection)
+    this.subscriptions.add(undoManager.onDidOpenUndoGroup(() => {
+      if (!undoManager.isUndoing && !undoManager.isRedoing) {
+        return undoManager.setUndoGroupMetadata(`${this.id}undoSelection`, this.selection);
+      }
+    })
+    );
 
-    @subscriptions.add undoManager.onWillRedo (undoGroupMetadata) =>
-      @_beginMaintainScrollPoint()
+    this.subscriptions.add(undoManager.onWillRedo(undoGroupMetadata => {
+      return this._beginMaintainScrollPoint();
+    })
+    );
 
-    @subscriptions.add undoManager.onDidRedo (undoGroupMetadata) =>
-      @forceSelectionDisplayed(undoGroupMetadata?["#{@id}redoSelection"])
-      @_endMaintainScrollPoint()
-      @scrollRangeToVisible()
+    this.subscriptions.add(undoManager.onDidRedo(undoGroupMetadata => {
+      this.forceSelectionDisplayed(undoGroupMetadata != null ? undoGroupMetadata[`${this.id}redoSelection`] : undefined);
+      this._endMaintainScrollPoint();
+      return this.scrollRangeToVisible();
+    })
+    );
 
-    @editorStyleElement =
-      parentNode: null
-      computedStyleKeyPath: null
-      tagName: 'editor'
+    this.editorStyleElement = {
+      parentNode: null,
+      computedStyleKeyPath: null,
+      tagName: 'editor',
       attributes: {}
+    };
 
-    @itemStyleElement =
-      parentNode: @editorStyleElement
-      computedStyleKeyPath: null
-      tagName: 'item'
-      attributes: {}
+    this.itemStyleElement = {
+      parentNode: this.editorStyleElement,
+      computedStyleKeyPath: null,
+      tagName: 'item',
+      attributes: {},
       item: null
+    };
 
-    @runStyleElement =
-      parentNode: @itemStyleElement
-      computedStyleKeyPath: null
-      tagName: 'run'
+    this.runStyleElement = {
+      parentNode: this.itemStyleElement,
+      computedStyleKeyPath: null,
+      tagName: 'run',
       attributes: {}
+    };
 
-    @hoistedItem = @outline.root
+    this.hoistedItem = this.outline.root;
+  }
 
-  destroy: ->
-    unless @destroyed
-      @itemBuffer.destroy()
-      @subscriptions.dispose()
-      @emitter.emit 'did-destroy'
-      @destroyed = true
+  destroy() {
+    if (!this.destroyed) {
+      this.itemBuffer.destroy();
+      this.subscriptions.dispose();
+      this.emitter.emit('did-destroy');
+      return this.destroyed = true;
+    }
+  }
 
-  ###
-  Section: Finding Outline Editors
-  ###
+  // Public: Retrieves all open {OutlineEditor}s.
+  //
+  // Returns an {Array} of {OutlineEditor}s.
+  static getOutlineEditors() {
+    return this.outlineEditors.slice();
+  }
 
-  @outlineEditors = []
+  // API backward, compatibility, replaced by getOutlineEditorsForOutline
+  static getOutlineEditorForOutline(outline) {
+    const outlineEditors = [];
+    for (var each of Array.from(this.outlineEditors)) {
+      if (each.outline === outline) {
+        outlineEditors.push(each);
+      }
+    }
+    return outlineEditors;
+  }
 
-  # Public: Retrieves all open {OutlineEditor}s.
-  #
-  # Returns an {Array} of {OutlineEditor}s.
-  @getOutlineEditors: ->
-    @outlineEditors.slice()
+  // Public: Return {Array} of all {OutlineEditor}s associated with the given
+  // {Outline}.
+  //
+  // - `outline` Edited {Outline}.
+  static getOutlineEditorsForOutline(outline) {
+    const outlineEditors = [];
+    for (var each of Array.from(this.outlineEditors)) {
+      if (each.outline === outline) {
+        outlineEditors.push(each);
+      }
+    }
+    return outlineEditors;
+  }
 
-  # API backward, compatibility, replaced by getOutlineEditorsForOutline
-  @getOutlineEditorForOutline: (outline) ->
-    outlineEditors = []
-    for each in @outlineEditors
-      if each.outline is outline
-        outlineEditors.push(each)
-    outlineEditors
+  static addOutlineEditor(outlineEditor, options) {
+    if (options == null) { options = {}; }
+    return this.addOutlineEditorAtIndex(outlineEditor, this.outlineEditors.length, options);
+  }
 
-  # Public: Return {Array} of all {OutlineEditor}s associated with the given
-  # {Outline}.
-  #
-  # - `outline` Edited {Outline}.
-  @getOutlineEditorsForOutline: (outline) ->
-    outlineEditors = []
-    for each in @outlineEditors
-      if each.outline is outline
-        outlineEditors.push(each)
-    outlineEditors
+  static addOutlineEditorAtIndex(outlineEditor, index, options) {
+    if (options == null) { options = {}; }
+    this.outlineEditors.splice(index, 0, outlineEditor);
+    outlineEditor.onDidDestroy(() => {
+      return this.removeOutlineEditor(outlineEditor);
+    });
+    return outlineEditor;
+  }
 
-  @addOutlineEditor: (outlineEditor, options={}) ->
-    @addOutlineEditorAtIndex(outlineEditor, @outlineEditors.length, options)
+  static removeOutlineEditor(outlineEditor) {
+    const index = this.outlineEditors.indexOf(outlineEditor);
+    if (index !== -1) { return this.removeOutlineEditorAtIndex(index); }
+  }
 
-  @addOutlineEditorAtIndex: (outlineEditor, index, options={}) ->
-    @outlineEditors.splice(index, 0, outlineEditor)
-    outlineEditor.onDidDestroy =>
-      @removeOutlineEditor(outlineEditor)
-    outlineEditor
+  static removeOutlineEditorAtIndex(index, options) {
+    if (options == null) { options = {}; }
+    const [outlineEditor] = Array.from(this.outlineEditors.splice(index, 1));
+    return (outlineEditor != null ? outlineEditor.destroy() : undefined);
+  }
 
-  @removeOutlineEditor: (outlineEditor) ->
-    index = @outlineEditors.indexOf(outlineEditor)
-    @removeOutlineEditorAtIndex(index) unless index is -1
-
-  @removeOutlineEditorAtIndex: (index, options={}) ->
-    [outlineEditor] = @outlineEditors.splice(index, 1)
-    outlineEditor?.destroy()
-
-  ###
+  /*
   Section: Events
-  ###
+  */
 
-  onDidChangeSelection: (callback) ->
-    @emitter.on 'did-change-selection', callback
+  onDidChangeSelection(callback) {
+    return this.emitter.on('did-change-selection', callback);
+  }
 
-  onDidChangeHoistedItem: (callback) ->
-    @itemBuffer.onDidChangeHoistedItem(callback)
+  onDidChangeHoistedItem(callback) {
+    return this.itemBuffer.onDidChangeHoistedItem(callback);
+  }
 
-  onDidChangeFocusedItem: (callback) ->
-    @itemBuffer.onDidChangeFocusedItem(callback)
+  onDidChangeFocusedItem(callback) {
+    return this.itemBuffer.onDidChangeFocusedItem(callback);
+  }
 
-  onDidChangeItemPathFilter: (callback) ->
-    @itemBuffer.onDidChangeItemPathFilter(callback)
+  onDidChangeItemPathFilter(callback) {
+    return this.itemBuffer.onDidChangeItemPathFilter(callback);
+  }
 
-  onDidDestroy: (callback) ->
-    @emitter.on 'did-destroy', callback
+  onDidDestroy(callback) {
+    return this.emitter.on('did-destroy', callback);
+  }
 
-  ###
-  Section: Outline
-  ###
-
-  # Public: {Outline} that is edited.
-  outline: null
-  Object.defineProperty @::, 'outline',
-    get: -> @itemBuffer.outline
-
-  ###
+  /*
   Section: State
-  ###
+  */
 
-  hoist: (item) ->
-    @hoistedItem = item ? @selection.startItem
+  hoist(item) {
+    return this.hoistedItem = item != null ? item : this.selection.startItem;
+  }
 
-  unhoist: ->
-    @hoistedItem = @outline.root
+  unhoist() {
+    return this.hoistedItem = this.outline.root;
+  }
 
-  focusIn: (item) ->
-    item = item ? @selection.startItem
-    if @focusedItem is item and item.hasChildren
-      @hoistedItem = item
-    else
-      @focusedItem = item ? @selection.startItem
+  focusIn(item) {
+    item = item != null ? item : this.selection.startItem;
+    if ((this.focusedItem === item) && item.hasChildren) {
+      return this.hoistedItem = item;
+    } else {
+      return this.focusedItem = item != null ? item : this.selection.startItem;
+    }
+  }
 
-  focusOut: ->
-    selection = @selection
-    focusedItem = @focusedItem
-    startItem = selection.startItem
-    scrollDocumentY = @scrollPoint.y
-    selectedDocumentY = @getRectForRange(selection.location, 1).y
-    selectedWindowY = selectedDocumentY - scrollDocumentY
+  focusOut() {
+    let newFocusItem;
+    const {
+      selection
+    } = this;
+    const {
+      focusedItem
+    } = this;
+    let {
+      startItem
+    } = selection;
+    let scrollDocumentY = this.scrollPoint.y;
+    let selectedDocumentY = this.getRectForRange(selection.location, 1).y;
+    const selectedWindowY = selectedDocumentY - scrollDocumentY;
 
-    if focusedItem
-      newFocusItem = focusedItem.parent
-    else
-      newFocusItem = @hoistedItem
+    if (focusedItem) {
+      newFocusItem = focusedItem.parent;
+    } else {
+      newFocusItem = this.hoistedItem;
+    }
 
-    if newFocusItem.isOutlineRoot
-      @hoistedItem = newFocusItem
-    else
-      @focusedItem = newFocusItem
+    if (newFocusItem.isOutlineRoot) {
+      this.hoistedItem = newFocusItem;
+    } else {
+      this.focusedItem = newFocusItem;
+    }
 
-    startItem = @getDisplayedSelfOrAncestor(startItem)
-    @moveSelectionToItems(startItem)
-    scrollDocumentY = @scrollPoint.y
-    selectedDocumentY = @getRectForRange(@selection.location, 1).y
-    newSelectedWindowY = selectedDocumentY - scrollDocumentY
-    @scrollBy(0, newSelectedWindowY - selectedWindowY)
+    startItem = this.getDisplayedSelfOrAncestor(startItem);
+    this.moveSelectionToItems(startItem);
+    scrollDocumentY = this.scrollPoint.y;
+    selectedDocumentY = this.getRectForRange(this.selection.location, 1).y;
+    const newSelectedWindowY = selectedDocumentY - scrollDocumentY;
+    return this.scrollBy(0, newSelectedWindowY - selectedWindowY);
+  }
 
-  # Public: Root of all items displayed in the text buffer.
-  hoistedItem: null
-  Object.defineProperty @::, 'hoistedItem',
-    get: -> @itemBuffer.hoistedItem
-    set: (item) -> @editorState = hoistedItem: item
+  refreshFilter() {
+    const {
+      selection
+    } = this;
+    selection.prepareForMove();
+    this.maintainScrollPoint(() => {
+      return this.itemBuffer.bufferState = this.itemBuffer.bufferState;
+    });
+    selection.restoreAfterMove();
+    this.moveSelectionToItems(selection);
+    return this.scrollRangeToVisible();
+  }
 
-  # Public: Focused item in the text buffer. Similar to {::hoistedItem}, but
-  # the hoisted item is never displayed in the text buffer, while
-  # {::focusedItem} is displayed (and temporarily expanded) to show any
-  # children.
-  focusedItem: null
-  Object.defineProperty @::, 'focusedItem',
-    get: -> @itemBuffer.focusedItem
-    set: (item) -> @editorState = focusedItem: item
-
-  # Public: Item path formatted {String}. When set only matching items display in the text buffer.
-  itemPathFilter: null
-  Object.defineProperty @::, 'itemPathFilter',
-    get: -> @itemBuffer.itemPathFilter
-    set: (itemPathFilter) -> @editorState = itemPathFilter: itemPathFilter
-
-  Object.defineProperty @::, 'editorState',
-    get: -> @itemBuffer.bufferState
-    set: (editorState) ->
-      if @itemPathFilter
-        @editorStyleElement.attributes['searching'] = null
-      else
-        @editorStyleElement.attributes['searching'] = 'true'
-      @maintainScrollPoint =>
-        @itemBuffer.bufferState = editorState
-      @moveSelectionToRange(0, 0)
-      @scrollRangeToVisible()
-
-  refreshFilter: ->
-    selection = @selection
-    selection.prepareForMove()
-    @maintainScrollPoint =>
-      @itemBuffer.bufferState = @itemBuffer.bufferState
-    selection.restoreAfterMove()
-    @moveSelectionToItems(selection)
-    @scrollRangeToVisible()
-
-  revealItem: ->
-    selection = @selection
-    selectedItems = selection.displayedSelectedItems
-    selection.prepareForMove()
-    @editorState =
-      hoistedItem: null
+  revealItem() {
+    const {
+      selection
+    } = this;
+    const selectedItems = selection.displayedSelectedItems;
+    selection.prepareForMove();
+    this.editorState = {
+      hoistedItem: null,
       itemPathFilter: ''
-    @forceDisplayed(selectedItems, true)
-    selection.restoreAfterMove()
-    @moveSelectionToItems(selection)
-    @scrollRangeToVisible()
+    };
+    this.forceDisplayed(selectedItems, true);
+    selection.restoreAfterMove();
+    this.moveSelectionToItems(selection);
+    return this.scrollRangeToVisible();
+  }
 
-  ###
+  /*
   Section: Folding Items
-  ###
+  */
 
-  # Public: Toggle folding status of current selection.
-  fold: (items, completely=false, allowCollapseAncestor=true) ->
-    items ?= @selection.displayedSelectedItems
-    unless Array.isArray(items)
-      items = [items]
+  // Public: Toggle folding status of current selection.
+  fold(items, completely, allowCollapseAncestor) {
+    let each;
+    if (completely == null) { completely = false; }
+    if (allowCollapseAncestor == null) { allowCollapseAncestor = true; }
+    if (items == null) { items = this.selection.displayedSelectedItems; }
+    if (!Array.isArray(items)) {
+      items = [items];
+    }
 
-    branches = Item.getCommonAncestors(items)
-    parentBranches = (each for each in branches when each.hasChildren)
+    const branches = Item.getCommonAncestors(items);
+    const parentBranches = ((() => {
+      const result = [];
+      for (each of Array.from(branches)) {         if (each.hasChildren) {
+          result.push(each);
+        }
+      }
+      return result;
+    })());
 
-    if parentBranches.length
-      expandedParentBranches = (each for each in parentBranches when @isExpanded(each))
-      if parentBranches.length is expandedParentBranches.length
-        @collapse(parentBranches, completely, allowCollapseAncestor)
-      else
-        @expand(parentBranches, completely, allowCollapseAncestor)
-    else if allowCollapseAncestor
-      @collapse(items, completely)
+    if (parentBranches.length) {
+      const expandedParentBranches = ((() => {
+        const result1 = [];
+        for (each of Array.from(parentBranches)) {           if (this.isExpanded(each)) {
+            result1.push(each);
+          }
+        }
+        return result1;
+      })());
+      if (parentBranches.length === expandedParentBranches.length) {
+        return this.collapse(parentBranches, completely, allowCollapseAncestor);
+      } else {
+        return this.expand(parentBranches, completely, allowCollapseAncestor);
+      }
+    } else if (allowCollapseAncestor) {
+      return this.collapse(items, completely);
+    }
+  }
 
-  expand: (items, completely=false, allowExpandAncestor=true) ->
-    items ?= @selection.displayedSelectedItems
-    unless Array.isArray(items)
-      items = [items]
+  expand(items, completely, allowExpandAncestor) {
+    let each;
+    if (completely == null) { completely = false; }
+    if (allowExpandAncestor == null) { allowExpandAncestor = true; }
+    if (items == null) { items = this.selection.displayedSelectedItems; }
+    if (!Array.isArray(items)) {
+      items = [items];
+    }
 
-    branches = Item.getCommonAncestors(items)
-    parentBranches = (each for each in branches when each.hasChildren)
-    unless parentBranches.length
-      if ancestor = @getDisplayedAncestor(items[0])
-        parentBranches = [ancestor]
+    const branches = Item.getCommonAncestors(items);
+    let parentBranches = ((() => {
+      const result = [];
+      for (each of Array.from(branches)) {         if (each.hasChildren) {
+          result.push(each);
+        }
+      }
+      return result;
+    })());
+    if (!parentBranches.length) {
+      let ancestor;
+      if (ancestor = this.getDisplayedAncestor(items[0])) {
+        parentBranches = [ancestor];
+      }
+    }
 
-    if completely
-      @setExpandedState(parentBranches, true, true)
-    else
-      expandableParentBranches = (each for each in parentBranches when not @isExpanded(each))
-      if expandableParentBranches.length
-        @setExpandedState(expandableParentBranches, true)
+    if (completely) {
+      return this.setExpandedState(parentBranches, true, true);
+    } else {
+      const expandableParentBranches = ((() => {
+        const result1 = [];
+        for (each of Array.from(parentBranches)) {           if (!this.isExpanded(each)) {
+            result1.push(each);
+          }
+        }
+        return result1;
+      })());
+      if (expandableParentBranches.length) {
+        return this.setExpandedState(expandableParentBranches, true);
+      }
+    }
+  }
 
-  collapse: (items, completely=false, allowCollapseAncestor=true) ->
-    items ?= @selection.displayedSelectedItems
-    unless Array.isArray(items)
-      items = [items]
+  collapse(items, completely, allowCollapseAncestor) {
+    let each;
+    if (completely == null) { completely = false; }
+    if (allowCollapseAncestor == null) { allowCollapseAncestor = true; }
+    if (items == null) { items = this.selection.displayedSelectedItems; }
+    if (!Array.isArray(items)) {
+      items = [items];
+    }
 
-    branches = Item.getCommonAncestors(items)
-    parentBranches = (each for each in branches when each.hasChildren)
-    unless parentBranches.length
-      if ancestor = @getDisplayedAncestor(items[0])
-        selection = @selection
-        @moveSelectionToItems(ancestor, ancestor.bodyString.length)
-        @collapse(null, completely)
-        return
+    const branches = Item.getCommonAncestors(items);
+    const parentBranches = ((() => {
+      const result = [];
+      for (each of Array.from(branches)) {         if (each.hasChildren) {
+          result.push(each);
+        }
+      }
+      return result;
+    })());
+    if (!parentBranches.length) {
+      let ancestor;
+      if (ancestor = this.getDisplayedAncestor(items[0])) {
+        const {
+          selection
+        } = this;
+        this.moveSelectionToItems(ancestor, ancestor.bodyString.length);
+        this.collapse(null, completely);
+        return;
+      }
+    }
 
-    if completely
-      @setExpandedState(parentBranches, false, true)
-    else
-      collapsableParentBranches = (each for each in parentBranches when not @isCollapsed(each))
-      if collapsableParentBranches.length
-        @setExpandedState(collapsableParentBranches, false)
+    if (completely) {
+      return this.setExpandedState(parentBranches, false, true);
+    } else {
+      const collapsableParentBranches = ((() => {
+        const result1 = [];
+        for (each of Array.from(parentBranches)) {           if (!this.isCollapsed(each)) {
+            result1.push(each);
+          }
+        }
+        return result1;
+      })());
+      if (collapsableParentBranches.length) {
+        return this.setExpandedState(collapsableParentBranches, false);
+      }
+    }
+  }
 
-  increaseExpansionLevel: ->
-    @setExpansionLevel(@getExpansionLevel() + 1)
+  increaseExpansionLevel() {
+    return this.setExpansionLevel(this.getExpansionLevel() + 1);
+  }
 
-  decreaseExpansionLevel: ->
-    @setExpansionLevel(@getExpansionLevel() - 1)
+  decreaseExpansionLevel() {
+    return this.setExpansionLevel(this.getExpansionLevel() - 1);
+  }
 
-  getExpansionLevel: ->
-    maxCollapsedDepth = Number.MAX_VALUE
-    maxItemDepth = 0
+  getExpansionLevel() {
+    let maxCollapsedDepth = Number.MAX_VALUE;
+    let maxItemDepth = 0;
 
-    @itemBuffer.iterateLines 0, @itemBuffer.getLineCount(), (line) =>
-      item = line.item
-      depth = item.depth
-      maxItemDepth = Math.max(depth, maxItemDepth)
-      if item.hasChildren and not @isExpanded(item)
-        maxCollapsedDepth = Math.max(depth, maxCollapsedDepth)
+    this.itemBuffer.iterateLines(0, this.itemBuffer.getLineCount(), line => {
+      const {
+        item
+      } = line;
+      const {
+        depth
+      } = item;
+      maxItemDepth = Math.max(depth, maxItemDepth);
+      if (item.hasChildren && !this.isExpanded(item)) {
+        return maxCollapsedDepth = Math.max(depth, maxCollapsedDepth);
+      }
+    });
 
-    if maxCollapsedDepth is Number.MAX_VALUE
-      maxItemDepth
-    else
-      maxCollapsedDepth
+    if (maxCollapsedDepth === Number.MAX_VALUE) {
+      return maxItemDepth;
+    } else {
+      return maxCollapsedDepth;
+    }
+  }
 
-  setExpansionLevel: (level) ->
-    items = @hoistedItem.descendants
-    @maintainScrollPoint =>
-      @itemBuffer.updateIndex =>
-        @setCollapsed((item for item in items when item.depth >= level))
-        @setExpanded((item for item in items when item.depth < level))
+  setExpansionLevel(level) {
+    const items = this.hoistedItem.descendants;
+    return this.maintainScrollPoint(() => {
+      return this.itemBuffer.updateIndex(() => {
+        let item;
+        this.setCollapsed(((() => {
+          const result = [];
+          for (item of Array.from(items)) {             if (item.depth >= level) {
+              result.push(item);
+            }
+          }
+          return result;
+        })()));
+        return this.setExpanded(((() => {
+          const result1 = [];
+          for (item of Array.from(items)) {             if (item.depth < level) {
+              result1.push(item);
+            }
+          }
+          return result1;
+        })()));
+      });
+    });
+  }
 
-  # Public: Return true of the given item is expanded.
-  #
-  # - `item` {Item} to check.
-  isExpanded: (item) ->
-    @itemBuffer.isExpanded(item)
+  // Public: Return true of the given item is expanded.
+  //
+  // - `item` {Item} to check.
+  isExpanded(item) {
+    return this.itemBuffer.isExpanded(item);
+  }
 
-  # Public: Return true of the given item has some of its children visible and
-  # others hidden.
-  #
-  # - `item` {Item} to check.
-  isFiltered: (item) ->
-    @itemBuffer.isFiltered(item)
+  // Public: Return true of the given item has some of its children visible and
+  // others hidden.
+  //
+  // - `item` {Item} to check.
+  isFiltered(item) {
+    return this.itemBuffer.isFiltered(item);
+  }
 
-  # Public: Return true of the given item is collapsed.
-  #
-  # - `item` {Item} to check.
-  isCollapsed: (item) ->
-    @itemBuffer.isCollapsed(item)
+  // Public: Return true of the given item is collapsed.
+  //
+  // - `item` {Item} to check.
+  isCollapsed(item) {
+    return this.itemBuffer.isCollapsed(item);
+  }
 
-  isExplicitlyCollapsed: (item) ->
-    @itemBuffer.isExplicitlyCollapsed(item)
+  isExplicitlyCollapsed(item) {
+    return this.itemBuffer.isExplicitlyCollapsed(item);
+  }
 
-  getItemExpandedState: (item) ->
-    @itemBuffer.getItemExpandedState(item)
+  getItemExpandedState(item) {
+    return this.itemBuffer.getItemExpandedState(item);
+  }
 
-  # Public: Expand the given item(s).
-  #
-  # - `items` {Item} or {Array} of items to expand.
-  setExpanded: (items) ->
-    @setExpandedState items, true
+  // Public: Expand the given item(s).
+  //
+  // - `items` {Item} or {Array} of items to expand.
+  setExpanded(items) {
+    return this.setExpandedState(items, true);
+  }
 
-  # Public: Collapse the given item(s).
-  #
-  # - `items` {Item} or {Array} of items to collapse.
-  setCollapsed: (items) ->
-    @setExpandedState items, false
+  // Public: Collapse the given item(s).
+  //
+  // - `items` {Item} or {Array} of items to collapse.
+  setCollapsed(items) {
+    return this.setExpandedState(items, false);
+  }
 
-  setExpandedState: (items, expand, completely=false) ->
-    selection = @selection
-    items ?= selection.displayedSelectedItems
-    unless Array.isArray(items)
-      items = [items]
+  setExpandedState(items, expand, completely) {
+    if (completely == null) { completely = false; }
+    const {
+      selection
+    } = this;
+    if (items == null) { items = selection.displayedSelectedItems; }
+    if (!Array.isArray(items)) {
+      items = [items];
+    }
 
-    if completely
-      items = Item.getCommonAncestors(items).map (each) -> each.branchItems
-      items = items.reduce(flatten, [])
+    if (completely) {
+      items = Item.getCommonAncestors(items).map(each => each.branchItems);
+      items = items.reduce(flatten, []);
+    }
 
-    @maintainScrollPoint =>
-      @itemBuffer.setExpandedState(items, expand, completely)
+    this.maintainScrollPoint(() => {
+      return this.itemBuffer.setExpandedState(items, expand, completely);
+    });
 
-    unless @itemBuffer.isChanging
-      @moveSelectionToItems(selection)
+    if (!this.itemBuffer.isChanging) {
+      return this.moveSelectionToItems(selection);
+    }
+  }
 
-  ###
+  /*
   Section: Displayed Items
-  ###
+  */
 
-  # Public: Determine if an {Item} is displayed in the editor's text buffer. A
-  # displayed item isn't neccessarily visible because it might be scrolled off
-  # screen. Displayed means that its body text is present and editable in the
-  # buffer.
-  #
-  # - `item` {Item} to test.
-  #
-  # Returns {Boolean} indicating if item is displayed.
-  isDisplayed: (item) ->
-    @itemBuffer.isDisplayed(item)
+  // Public: Determine if an {Item} is displayed in the editor's text buffer. A
+  // displayed item isn't neccessarily visible because it might be scrolled off
+  // screen. Displayed means that its body text is present and editable in the
+  // buffer.
+  //
+  // - `item` {Item} to test.
+  //
+  // Returns {Boolean} indicating if item is displayed.
+  isDisplayed(item) {
+    return this.itemBuffer.isDisplayed(item);
+  }
 
-  # Public: Force the given {Item} to display in the editor's text buffer,
-  # expanding ancestors, removing filters, and unhoisting items as needed.
-  #
-  # - `item` {Item} to make displayed.
-  # - `showAncestors` (optional) {Boolean} defaults to false.
-  forceDisplayed: (item, showAncestors=false) ->
-    @itemBuffer.forceDisplayed(item, showAncestors)
+  // Public: Force the given {Item} to display in the editor's text buffer,
+  // expanding ancestors, removing filters, and unhoisting items as needed.
+  //
+  // - `item` {Item} to make displayed.
+  // - `showAncestors` (optional) {Boolean} defaults to false.
+  forceDisplayed(item, showAncestors) {
+    if (showAncestors == null) { showAncestors = false; }
+    return this.itemBuffer.forceDisplayed(item, showAncestors);
+  }
 
-  # Public: Remove the given {Item}(s) from display in the editor's text
-  # buffer, leaving all other items in place.
-  #
-  # - `item` {Item}(s) to hide.
-  # - `hideDescendants` (optional) {Boolean} defaults to false.
-  forceHidden: (items, hideDescendants=false) ->
-    @itemBuffer.forceHidden(items, hideDescendants)
+  // Public: Remove the given {Item}(s) from display in the editor's text
+  // buffer, leaving all other items in place.
+  //
+  // - `item` {Item}(s) to hide.
+  // - `hideDescendants` (optional) {Boolean} defaults to false.
+  forceHidden(items, hideDescendants) {
+    if (hideDescendants == null) { hideDescendants = false; }
+    return this.itemBuffer.forceHidden(items, hideDescendants);
+  }
 
-  forceSelectionDisplayed: (selection) ->
-    if selection?.startItem
-      @forceDisplayed(selection.startItem)
-      @forceDisplayed(selection.endItem)
-      @moveSelectionToItems(
+  forceSelectionDisplayed(selection) {
+    if (selection != null ? selection.startItem : undefined) {
+      this.forceDisplayed(selection.startItem);
+      this.forceDisplayed(selection.endItem);
+      return this.moveSelectionToItems(
         selection.startItem,
         selection.startOffset,
         selection.endItem,
-        selection.endOffset)
-    else
-      @moveSelectionToRange(0, 0)
+        selection.endOffset);
+    } else {
+      return this.moveSelectionToRange(0, 0);
+    }
+  }
 
-  # Public: {Array} of visible {Item}s in editor (readonly).
-  displayedItems: null
-  Object.defineProperty @::, 'displayedItems',
-    get: -> @itemBuffer.displayedItems
+  getDisplayedItemAtIndex(index) {
+    return this.itemBuffer.getLine(index).item;
+  }
 
-  # Public: First displayed {Item} in editor (readonly).
-  firstDisplayedItem: null
-  Object.defineProperty @::, 'firstDisplayedItem',
-    get: -> @itemBuffer.firstDisplayedItem
+  getDisplayedItemYOffsetAtIndex(index) {
+    return this.itemBuffer.getLine(index).getYOffset();
+  }
 
-  # Public: Last displayed {Item} in editor (readonly).
-  lastDisplayedItem: null
-  Object.defineProperty @::, 'lastDisplayedItem',
-    get: -> @itemBuffer.lastDisplayedItem
+  getDisplayedItemIndexAtYOffset(yOffset) {
+    return this.itemBuffer.getSpanInfoAtYOffset(yOffset).spanIndex;
+  }
 
-  numberOfDisplayedItems: null
-  Object.defineProperty @::, 'numberOfDisplayedItems',
-    get: -> @itemBuffer.getLineCount()
+  setDisplayedItemHeightAtIndex(height, index) {
+    return this.itemBuffer.getLine(index).setHeight(height);
+  }
 
-  heightOfDisplayedItems: null
-  Object.defineProperty @::, 'heightOfDisplayedItems',
-    get: -> @itemBuffer.getHeight()
+  // Public: Returns next displayed {Item} relative to given item.
+  //
+  // - `item` {Item}
+  getNextDisplayedItem(item) {
+    return this.itemBuffer.getNextDisplayedItem(item);
+  }
 
-  getDisplayedItemAtIndex: (index) ->
-    @itemBuffer.getLine(index).item
+  // Public: Returns previous displayed {Item} relative to given item.
+  //
+  // - `item` {Item}
+  getPreviousDisplayedItem(item) {
+    return this.itemBuffer.getPreviousDisplayedItem(item);
+  }
 
-  getDisplayedItemYOffsetAtIndex: (index) ->
-    @itemBuffer.getLine(index).getYOffset()
+  getDisplayedAncestor(item) {
+    return this.itemBuffer.getDisplayedAncestor(item);
+  }
 
-  getDisplayedItemIndexAtYOffset: (yOffset) ->
-    @itemBuffer.getSpanInfoAtYOffset(yOffset).spanIndex
+  getDisplayedSelfOrAncestor(item) {
+    return this.itemBuffer.getDisplayedSelfOrAncestor(item);
+  }
 
-  setDisplayedItemHeightAtIndex: (height, index) ->
-    @itemBuffer.getLine(index).setHeight(height)
+  getPreviousDisplayedSibling(item) {
+    return this.itemBuffer.getPreviousDisplayedSibling(item);
+  }
 
-  # Public: Returns next displayed {Item} relative to given item.
-  #
-  # - `item` {Item}
-  getNextDisplayedItem: (item) ->
-    @itemBuffer.getNextDisplayedItem(item)
+  getNextDisplayedSibling(item) {
+    return this.itemBuffer.getNextDisplayedSibling(item);
+  }
 
-  # Public: Returns previous displayed {Item} relative to given item.
-  #
-  # - `item` {Item}
-  getPreviousDisplayedItem: (item) ->
-    @itemBuffer.getPreviousDisplayedItem(item)
+  getFirstDisplayedDescendant(item) {
+    return this.itemBuffer.getFirstDisplayedDescendant(item);
+  }
 
-  getDisplayedAncestor: (item) ->
-    @itemBuffer.getDisplayedAncestor(item)
+  getLastDisplayedDescendant(item) {
+    return this.itemBuffer.getLastDisplayedDescendant(item);
+  }
 
-  getDisplayedSelfOrAncestor: (item) ->
-    @itemBuffer.getDisplayedSelfOrAncestor(item)
+  getFirstDisplayedDescendantOrSelf(item) {
+    return this.itemBuffer.getFirstDisplayedDescendantOrSelf(item);
+  }
 
-  getPreviousDisplayedSibling: (item) ->
-    @itemBuffer.getPreviousDisplayedSibling(item)
+  getLastDisplayedDescendantOrSelf(item) {
+    return this.itemBuffer.getLastDisplayedDescendantOrSelf(item);
+  }
 
-  getNextDisplayedSibling: (item) ->
-    @itemBuffer.getNextDisplayedSibling(item)
+  getDisplayedBodyCharacterRange(item) {
+    return this.itemBuffer.getDisplayedBodyCharacterRange(item);
+  }
 
-  getFirstDisplayedDescendant: (item) ->
-    @itemBuffer.getFirstDisplayedDescendant(item)
+  getDisplayedBranchCharacterRange(item) {
+    return this.itemBuffer.getDisplayedBranchCharacterRange(item);
+  }
 
-  getLastDisplayedDescendant: (item) ->
-    @itemBuffer.getLastDisplayedDescendant(item)
+  invalidateItem(item, range) {
+    if (!range) {
+      range = this.getDisplayedBodyCharacterRange(item);
+      if (range) {
+        range.length += 1; // Extend to include newline
+        return this.invalidateRange(range);
+      }
+    }
+  }
 
-  getFirstDisplayedDescendantOrSelf: (item) ->
-    @itemBuffer.getFirstDisplayedDescendantOrSelf(item)
+  invalidateRange(range) {
+    return (this.nativeEditor != null ? this.nativeEditor.invalidateRange(range) : undefined);
+  }
 
-  getLastDisplayedDescendantOrSelf: (item) ->
-    @itemBuffer.getLastDisplayedDescendantOrSelf(item)
-
-  getDisplayedBodyCharacterRange: (item) ->
-    @itemBuffer.getDisplayedBodyCharacterRange(item)
-
-  getDisplayedBranchCharacterRange: (item) ->
-    @itemBuffer.getDisplayedBranchCharacterRange(item)
-
-  invalidateItem: (item, range) ->
-    if not range
-      range = @getDisplayedBodyCharacterRange(item)
-      if range
-        range.length += 1 # Extend to include newline
-        @invalidateRange(range)
-
-  invalidateRange: (range) ->
-    @nativeEditor?.invalidateRange(range)
-
-  ###
+  /*
   Section: Computed Styles
-  ###
+  */
 
-  getComputedStyle: ->
-    @styleSheet.getComputedStyleForElement(@editorStyleElement, @styleSheetComputedStyleCache)
+  getComputedStyle() {
+    return this.styleSheet.getComputedStyleForElement(this.editorStyleElement, this.styleSheetComputedStyleCache);
+  }
 
-  getComputedStyleKeyPathForItem: (item) ->
-    attributes = Object.assign({}, item.attributes ? {})
-    attributes['depth'] = item.depth
-    attributes['focusDepth'] = item.depth - (@focusedItem?.depth ? 0)
-    attributes['bodyContent'] = item.bodyContentString
-    if item is @focusedItem
-      attributes['focused'] = 'true'
-    if item is @mouseOverItem
-      attributes['mouseOver'] = 'true'
-    if item is @mouseOverItemHandle
-      attributes['mouseOverHandle'] = 'true'
-    attributes[@getItemExpandedState(item)] = 'true'
-    if attributes['leaf'] and item.bodyString.length is 0
-      attributes['empty'] = 'true'
+  getComputedStyleKeyPathForItem(item) {
+    const attributes = Object.assign({}, item.attributes != null ? item.attributes : {});
+    attributes['depth'] = item.depth;
+    attributes['focusDepth'] = item.depth - ((this.focusedItem != null ? this.focusedItem.depth : undefined) != null ? (this.focusedItem != null ? this.focusedItem.depth : undefined) : 0);
+    attributes['bodyContent'] = item.bodyContentString;
+    if (item === this.focusedItem) {
+      attributes['focused'] = 'true';
+    }
+    if (item === this.mouseOverItem) {
+      attributes['mouseOver'] = 'true';
+    }
+    if (item === this.mouseOverItemHandle) {
+      attributes['mouseOverHandle'] = 'true';
+    }
+    attributes[this.getItemExpandedState(item)] = 'true';
+    if (attributes['leaf'] && (item.bodyString.length === 0)) {
+      attributes['empty'] = 'true';
+    }
 
-    @itemStyleElement.attributes = attributes
-    @itemStyleElement.item = item
-    @itemStyleElement.computedStyleKeyPath = null
-    @styleSheet.getComputedStyleKeyPathForElement(@itemStyleElement, @styleSheetComputedStyleCache)
+    this.itemStyleElement.attributes = attributes;
+    this.itemStyleElement.item = item;
+    this.itemStyleElement.computedStyleKeyPath = null;
+    return this.styleSheet.getComputedStyleKeyPathForElement(this.itemStyleElement, this.styleSheetComputedStyleCache);
+  }
 
-  getComputedStyleKeyPathForItemRun: (item, run) ->
-    assert(@itemStyleElement.item is item)
-    @runStyleElement.attributes = run.attributes ? {}
-    @runStyleElement.computedStyleKeyPath = null
-    @styleSheet.getComputedStyleKeyPathForElement(@runStyleElement, @styleSheetComputedStyleCache)
+  getComputedStyleKeyPathForItemRun(item, run) {
+    assert(this.itemStyleElement.item === item);
+    this.runStyleElement.attributes = run.attributes != null ? run.attributes : {};
+    this.runStyleElement.computedStyleKeyPath = null;
+    return this.styleSheet.getComputedStyleKeyPathForElement(this.runStyleElement, this.styleSheetComputedStyleCache);
+  }
 
-  getComputedStyleMetadataForItemIDs: (ids) ->
-    hoistedDepth = @hoistedItem.depth
-    styles = []
-    for each in @outline.getItemsForIDs(ids)
-      styles.push(each.id)
-      styles.push(each.getAttribute('data-type') ? 'notype')
-      styles.push(each.depth - hoistedDepth)
-      styles.push(@getComputedStyleKeyPathForItem(each))
-      runs = each.bodyHighlightedAttributedString.getRuns()
-      styles.push(runs.length)
-      for run in runs
-        styles.push(@getComputedStyleKeyPathForItemRun(each, run))
-        styles.push(run.attributes.link ? '')
-        styles.push(run.getLength())
-    styles
+  getComputedStyleMetadataForItemIDs(ids) {
+    const hoistedDepth = this.hoistedItem.depth;
+    const styles = [];
+    for (var each of Array.from(this.outline.getItemsForIDs(ids))) {
+      var left;
+      styles.push(each.id);
+      styles.push((left = each.getAttribute('data-type')) != null ? left : 'notype');
+      styles.push(each.depth - hoistedDepth);
+      styles.push(this.getComputedStyleKeyPathForItem(each));
+      var runs = each.bodyHighlightedAttributedString.getRuns();
+      styles.push(runs.length);
+      for (var run of Array.from(runs)) {
+        styles.push(this.getComputedStyleKeyPathForItemRun(each, run));
+        styles.push(run.attributes.link != null ? run.attributes.link : '');
+        styles.push(run.getLength());
+      }
+    }
+    return styles;
+  }
 
-  Object.defineProperty @::, 'mouseOverItem',
-    get: ->
-      @_mouseOverItem
-    set: (newItem) ->
-      oldItem = @_mouseOverItem
+  // Public: Translate from a text buffer location to an {Item} offset.
+  //
+  // - `location` Text buffer character {Number} location.
+  //
+  // Returns {Object} with `item` and `offset` properties.
+  getItemOffsetForLocation(location) {
+    return this.itemBuffer.getItemOffsetForLocation(location);
+  }
 
-      if newItem is oldItem
-        return
-      else
-        @_mouseOverItem = newItem
+  // Public: Translate from item offset to the nearest valid text buffer
+  // location.
+  //
+  // - `item` {Item} to lookup.
+  // - `offset` {Number} offset into the items text.
+  //
+  // Returns text buffer character offset {Number}.
+  getLocationForItemOffset(item, offset) {
+    return this.itemBuffer.getLocationForItemOffset(item, offset);
+  }
 
-      @nativeEditor?.beginEditing()
-      if oldItem
-        @invalidateItem(oldItem)
-      if newItem
-        @invalidateItem(newItem)
-      @nativeEditor?.endEditing()
+  getItemIDsInRange(location, length) {
+    const ids = [];
+    const spans = this.itemBuffer.getSpansInRange(location, length, true);
+    for (var each of Array.from(spans)) {
+      ids.push(each.item.id);
+    }
+    return ids;
+  }
 
-  Object.defineProperty @::, 'mouseOverItemHandle',
-    get: ->
-      @_mouseOverItemHandle
-    set: (newItem) ->
-      oldItem = @_mouseOverItemHandle
+  // Public: Get text in the given range.
+  //
+  // - `location` {Number} character location.
+  // - `length` {Number} character range length.
+  getTextInRange(location, length) {
+    return this.itemBuffer.substr(location, length);
+  }
 
-      if newItem is oldItem
-        return
-      else
-        @_mouseOverItemHandle = newItem
+  insertText(string) {
+    const {
+      selection
+    } = this;
+    return this.replaceRangeWithString(selection.location, selection.length, string);
+  }
 
-      @nativeEditor?.beginEditing()
-      if oldItem
-        @invalidateItem(oldItem)
-      if newItem
-        @invalidateItem(newItem)
-      @nativeEditor?.endEditing()
-
-  styleSheet: null
-  Object.defineProperty @::, 'styleSheet',
-    get: -> @_styleSheet
-    set: (newStyleSheet) ->
-      if @_styleSheet isnt newStyleSheet
-        @_styleSheet = newStyleSheet ? new StyleSheet
-        @styleSheetComputedStyleCache = {}
-        @editorStyleElement?.computedStyle = null
-        @editorStyleElement?.computedStyleKeyPath = null
-        @itemStyleElement?.computedStyle = null
-        @itemStyleElement?.computedStyleKeyPath = null
-        @runStyleElement?.computedStyle = null
-        @runStyleElement?.computedStyleKeyPath = null
-        @nativeEditor?.beginEditing()
-        @invalidateRange(location: 0, length: @textLength)
-        @nativeEditor?.endEditing()
-
-  ###
-  Section: Text Buffer
-  ###
-
-  # Public: Read-only text buffer {Number} length.
-  textLength: null
-  Object.defineProperty @::, 'textLength',
-    get: -> @itemBuffer?.getLength() ? 0
-
-  # Public: Translate from a text buffer location to an {Item} offset.
-  #
-  # - `location` Text buffer character {Number} location.
-  #
-  # Returns {Object} with `item` and `offset` properties.
-  getItemOffsetForLocation:(location) ->
-    @itemBuffer.getItemOffsetForLocation(location)
-
-  # Public: Translate from item offset to the nearest valid text buffer
-  # location.
-  #
-  # - `item` {Item} to lookup.
-  # - `offset` {Number} offset into the items text.
-  #
-  # Returns text buffer character offset {Number}.
-  getLocationForItemOffset: (item, offset) ->
-    @itemBuffer.getLocationForItemOffset(item, offset)
-
-  getItemIDsInRange: (location, length) ->
-    ids = []
-    spans = @itemBuffer.getSpansInRange(location, length, true)
-    for each in spans
-      ids.push(each.item.id)
-    ids
-
-  # Public: Get text in the given range.
-  #
-  # - `location` {Number} character location.
-  # - `length` {Number} character range length.
-  getTextInRange: (location, length) ->
-    @itemBuffer.substr(location, length)
-
-  insertText: (string) ->
-    selection = @selection
-    @replaceRangeWithString(selection.location, selection.length, string)
-
-  ###
+  /*
   insertText: (insertedText) ->
       selectionRange = @selection
       undoManager = @outline.undoManager
@@ -719,1186 +1191,1484 @@ class OutlineEditor
         @moveSelectionRange(focusItem, startOffset + insertedText.length)
       else
         @moveSelectionRange(@insertItem(insertedText))
-  ###
+  */
 
-  # Public: Replace the given range with a string.
-  #
-  # - `location` {Number} character location.
-  # - `length` {Number} character range length.
-  # - `string` {String} to insert.
-  replaceRangeWithString: (location, length, string, fromNativeEditorHack) ->
-    if not @isUpdatingNativeBuffer
-      outline = @outline
-      if fromNativeEditorHack
-        @isUpdatingItemBuffer++
-      else
-        @_beginMaintainScrollPoint()
-      @itemBuffer.updateOutline =>
-        outline.groupUndoAndChanges =>
-          @itemBuffer.replaceRange(location, length, string)
-      if fromNativeEditorHack
-        @isUpdatingItemBuffer--
-      else
-        @_endMaintainScrollPoint()
-        @moveSelectionToRange(location + string.length)
-        @scrollRangeToVisible()
+  // Public: Replace the given range with a string.
+  //
+  // - `location` {Number} character location.
+  // - `length` {Number} character range length.
+  // - `string` {String} to insert.
+  replaceRangeWithString(location, length, string, fromNativeEditorHack) {
+    if (!this.isUpdatingNativeBuffer) {
+      const {
+        outline
+      } = this;
+      if (fromNativeEditorHack) {
+        this.isUpdatingItemBuffer++;
+      } else {
+        this._beginMaintainScrollPoint();
+      }
+      this.itemBuffer.updateOutline(() => {
+        return outline.groupUndoAndChanges(() => {
+          return this.itemBuffer.replaceRange(location, length, string);
+        });
+      });
+      if (fromNativeEditorHack) {
+        return this.isUpdatingItemBuffer--;
+      } else {
+        this._endMaintainScrollPoint();
+        this.moveSelectionToRange(location + string.length);
+        return this.scrollRangeToVisible();
+      }
+    }
+  }
 
-  # Public: Replace the given range with a items.
-  #
-  # - `location` {Number} character location.
-  # - `length` {Number} character range length.
-  # - `items` {Array} of {Item}s to insert.
-  replaceRangeWithItems: (location, length, items) ->
-    outline = @outline
-    undoManager = outline.undoManager
-    insertAtItemOffset = @getItemOffsetForLocation(location)
-    insertAtItem = insertAtItemOffset?.item
-    items = Item.flattenItemHiearchy(items)
-    itemsString = (each.bodyString for each in items).join('\n')
-    itemSpans = (@itemBuffer.createSpanForItem(each) for each in items)
+  // Public: Replace the given range with a items.
+  //
+  // - `location` {Number} character location.
+  // - `length` {Number} character range length.
+  // - `items` {Array} of {Item}s to insert.
+  replaceRangeWithItems(location, length, items) {
+    let each;
+    const {
+      outline
+    } = this;
+    const {
+      undoManager
+    } = outline;
+    const insertAtItemOffset = this.getItemOffsetForLocation(location);
+    const insertAtItem = insertAtItemOffset != null ? insertAtItemOffset.item : undefined;
+    items = Item.flattenItemHiearchy(items);
+    const itemsString = ((() => {
+      const result = [];
+      for (each of Array.from(items)) {         result.push(each.bodyString);
+      }
+      return result;
+    })()).join('\n');
+    const itemSpans = ((() => {
+      const result1 = [];
+      for (each of Array.from(items)) {         result1.push(this.itemBuffer.createSpanForItem(each));
+      }
+      return result1;
+    })());
 
-    @maintainScrollPoint =>
-      @itemBuffer.updateOutline =>
-        outline.groupUndoAndChanges =>
-          if insertAtItem
-            for each in items
-              each.indent += (insertAtItem.depth - 1)
-          @itemBuffer.replaceRange(location, length, itemsString, itemSpans)
+    this.maintainScrollPoint(() => {
+      return this.itemBuffer.updateOutline(() => {
+        return outline.groupUndoAndChanges(() => {
+          if (insertAtItem) {
+            for (each of Array.from(items)) {
+              each.indent += (insertAtItem.depth - 1);
+            }
+          }
+          return this.itemBuffer.replaceRange(location, length, itemsString, itemSpans);
+        });
+      });
+    });
 
-    @moveSelectionToRange(location + itemsString.length)
-    @scrollRangeToVisible()
+    this.moveSelectionToRange(location + itemsString.length);
+    return this.scrollRangeToVisible();
+  }
 
-  ###
-  Section: Selection
-  ###
+  // Public: Set selection by character locations in text buffer.
+  //
+  // - `headLocation` Selection focus character {Number} location.
+  // - `anchorLocation` (optional) Selection anchor character {Number} location.
+  moveSelectionToRange(headLocation, anchorLocation, selectionAffinity) {
+    this.typingAttributes = null;
+    if (anchorLocation == null) { anchorLocation = headLocation; }
+    headLocation = Math.max(0, headLocation);
+    headLocation = Math.min(headLocation, this.textLength);
+    anchorLocation = Math.max(0, anchorLocation);
+    anchorLocation = Math.min(anchorLocation, this.textLength);
 
-  # Public: Read-only {Selection} snapshot.
-  selection: null
-  Object.defineProperty @::, 'selection',
-    get: ->
-      nsRange = @nativeEditor.selectedRange
-      start = nsRange.location
-      end = nsRange.location + nsRange.length
-      startItemOffset = @getItemOffsetForLocation(start)
-      if start is end
-        endItemOffset = startItemOffset
-      else
-        endItemOffset = @getItemOffsetForLocation(end)
-      new Selection(@, start, end, startItemOffset.item, startItemOffset.offset, endItemOffset.item, endItemOffset.offset)
+    // Don't allow collapsed select at end of buffer in trailing newline
+    // region.
+    if ((anchorLocation > 0) && (anchorLocation === headLocation) && (anchorLocation === this.itemBuffer.getLength())) {
+      anchorLocation--;
+      headLocation--;
+    }
 
-  # Public: Set selection by character locations in text buffer.
-  #
-  # - `headLocation` Selection focus character {Number} location.
-  # - `anchorLocation` (optional) Selection anchor character {Number} location.
-  moveSelectionToRange: (headLocation, anchorLocation, selectionAffinity) ->
-    @typingAttributes = null
-    anchorLocation ?= headLocation
-    headLocation = Math.max(0, headLocation)
-    headLocation = Math.min(headLocation, @textLength)
-    anchorLocation = Math.max(0, anchorLocation)
-    anchorLocation = Math.min(anchorLocation, @textLength)
+    const location = Math.min(headLocation, anchorLocation);
+    const length = Math.abs(anchorLocation - headLocation);
 
-    # Don't allow collapsed select at end of buffer in trailing newline
-    # region.
-    if anchorLocation > 0 and anchorLocation is headLocation and anchorLocation is @itemBuffer.getLength()
-      anchorLocation--
-      headLocation--
+    const nsRange = this.nativeEditor.selectedRange;
+    if ((location !== nsRange.location) || (length !== nsRange.length)) {
+      return this.nativeEditor.selectedRange = {
+        location,
+        length
+      };
+    }
+  }
 
-    location = Math.min(headLocation, anchorLocation)
-    length = Math.abs(anchorLocation - headLocation)
+  // Public: Set selection by {Item}.
+  //
+  // - `headItem` Selection head {Item}
+  // - `headOffset` (optional) Selection head offset index. Or `undefined`
+  //    when selecting at item level.
+  // - `anchorItem` (optional) Selection anchor {Item}
+  // - `anchorOffset` (optional) Selection anchor offset index. Or `undefined`
+  //    when selecting at item level.
+  moveSelectionToItems(headItem, headOffset, anchorItem, anchorOffset, selectionAffinity) {
+    let end, left, left1, start;
+    if (((headItem != null ? headItem.startItem : undefined) != null) || ((headItem != null ? headItem.start : undefined) != null)) {
+      const selection = headItem;
+      ({
+        headItem
+      } = selection);
+      ({
+        headOffset
+      } = selection);
+      ({
+        anchorItem
+      } = selection);
+      ({
+        anchorOffset
+      } = selection);
+      if (headItem == null) { headItem = selection.startItem; }
+      if (headOffset == null) { headOffset = selection.startOffset; }
+      if (anchorItem == null) { anchorItem = selection.endItem; }
+      if (anchorOffset == null) { anchorOffset = selection.endOffset; }
+      ({
+        start
+      } = selection);
+      ({
+        end
+      } = selection);
+    }
 
-    nsRange = @nativeEditor.selectedRange
-    if location isnt nsRange.location or length isnt nsRange.length
-      @nativeEditor.selectedRange =
-        location: location
-        length: length
+    if (!headItem) {
+      this.moveSelectionToRange(start != null ? start : 0, end != null ? end : 0);
+      return;
+    }
 
-  # Public: Set selection by {Item}.
-  #
-  # - `headItem` Selection head {Item}
-  # - `headOffset` (optional) Selection head offset index. Or `undefined`
-  #    when selecting at item level.
-  # - `anchorItem` (optional) Selection anchor {Item}
-  # - `anchorOffset` (optional) Selection anchor offset index. Or `undefined`
-  #    when selecting at item level.
-  moveSelectionToItems: (headItem, headOffset, anchorItem, anchorOffset, selectionAffinity) ->
-    if headItem?.startItem? or headItem?.start?
-      selection = headItem
-      headItem = selection.headItem
-      headOffset = selection.headOffset
-      anchorItem = selection.anchorItem
-      anchorOffset = selection.anchorOffset
-      headItem ?= selection.startItem
-      headOffset ?= selection.startOffset
-      anchorItem ?= selection.endItem
-      anchorOffset ?= selection.endOffset
-      start = selection.start
-      end = selection.end
+    if (headOffset == null) { headOffset = 0; }
+    if (headOffset === -1) {
+      headOffset = headItem.bodyString.length;
+    }
+    if (anchorItem) {
+      if (anchorOffset == null) { anchorOffset = 0; }
+      if (anchorOffset === -1) {
+        anchorOffset = anchorItem.bodyString.length;
+      }
+    } else {
+      anchorItem = headItem;
+      anchorOffset = headOffset;
+    }
 
-    if not headItem
-      @moveSelectionToRange(start ? 0, end ? 0)
-      return
+    if ((headItem === anchorItem) && (headOffset === anchorOffset)) {
+      headOffset = Math.min(headOffset, headItem.bodyString.length);
+      anchorOffset = Math.min(anchorOffset, anchorItem.bodyString.length);
+    } else {
+      headOffset = Math.min(headOffset, headItem.bodyString.length + 1);
+      anchorOffset = Math.min(anchorOffset, anchorItem.bodyString.length + 1);
+    }
 
-    headOffset ?= 0
-    if headOffset is -1
-      headOffset = headItem.bodyString.length
-    if anchorItem
-      anchorOffset ?= 0
-      if anchorOffset is -1
-        anchorOffset = anchorItem.bodyString.length
-    else
-      anchorItem = headItem
-      anchorOffset = headOffset
+    const focusLocation = (left = this.getLocationForItemOffset(headItem, headOffset)) != null ? left : 0;
+    const anchorLocation = (left1 = this.getLocationForItemOffset(anchorItem, anchorOffset)) != null ? left1 : focusLocation;
 
-    if headItem is anchorItem and headOffset is anchorOffset
-      headOffset = Math.min(headOffset, headItem.bodyString.length)
-      anchorOffset = Math.min(anchorOffset, anchorItem.bodyString.length)
-    else
-      headOffset = Math.min(headOffset, headItem.bodyString.length + 1)
-      anchorOffset = Math.min(anchorOffset, anchorItem.bodyString.length + 1)
+    return this.moveSelectionToRange(focusLocation, anchorLocation);
+  }
 
-    focusLocation = @getLocationForItemOffset(headItem, headOffset) ? 0
-    anchorLocation = @getLocationForItemOffset(anchorItem, anchorOffset) ? focusLocation
+  selectWord() {
+    return this.nativeEditor.selectWord();
+  }
 
-    @moveSelectionToRange(focusLocation, anchorLocation)
+  selectSentence() {
+    return this.nativeEditor.selectSentence();
+  }
 
-  selectWord: ->
-    @nativeEditor.selectWord()
+  selectItem() {
+    return this.moveSelectionToItems(this.selection.selectionByExtendingToItem());
+  }
 
-  selectSentence: ->
-    @nativeEditor.selectSentence()
+  selectBranch() {
+    return this.moveSelectionToItems(this.selection.selectionByExtendingToBranch());
+  }
 
-  selectItem: ->
-    @moveSelectionToItems(@selection.selectionByExtendingToItem())
+  selectAll() {
+    return this.moveSelectionToRange(0, this.textLength);
+  }
 
-  selectBranch: ->
-    @moveSelectionToItems(@selection.selectionByExtendingToBranch())
+  expandSelection() {
+    return this.nativeEditor.expandSelection();
+  }
 
-  selectAll: ->
-    @moveSelectionToRange(0, @textLength)
+  contractSelection() {
+    return this.nativeEditor.contractSelection();
+  }
 
-  expandSelection: ->
-    @nativeEditor.expandSelection()
+  focus() {
+    return (this.nativeEditor != null ? this.nativeEditor.focus() : undefined);
+  }
 
-  contractSelection: ->
-    @nativeEditor.contractSelection()
+  maintainScrollPoint(callback) {
+    this._beginMaintainScrollPoint();
+    callback();
+    return this._endMaintainScrollPoint();
+  }
 
-  focus: ->
-    @nativeEditor?.focus()
-    #atom.views.getView(@).focus()
-
-  ###
-  Section: Scrolling
-  ###
-
-  # Public: Scroll point {Object} with keys:
-  #
-  # - `x` {Number} x posisition.
-  # - `y` {Number} y posisition.
-  Object.defineProperty @::, 'scrollPoint',
-    get: ->
-      @nativeEditor.scrollPoint
-    set: (scrollPoint) ->
-      unless @maintainScrollPointCount
-        @nativeEditor.scrollPoint = scrollPoint
-
-  maintainScrollPoint: (callback) ->
-    @_beginMaintainScrollPoint()
-    callback()
-    @_endMaintainScrollPoint()
-
-  _beginMaintainScrollPoint: ->
-    if @maintainScrollPointCount is 0
-      scrollPoint = @scrollPoint
-      characterIndex = @getCharacterIndexForPoint(0, scrollPoint.y)
-      rect = @getRectForRange(characterIndex, 1)
-      @maintainScrollPointData =
-        scrollPoint: scrollPoint
-        characterIndex: characterIndex
+  _beginMaintainScrollPoint() {
+    if (this.maintainScrollPointCount === 0) {
+      const {
+        scrollPoint
+      } = this;
+      const characterIndex = this.getCharacterIndexForPoint(0, scrollPoint.y);
+      const rect = this.getRectForRange(characterIndex, 1);
+      this.maintainScrollPointData = {
+        scrollPoint,
+        characterIndex,
         characterIndexOffset: scrollPoint.y - rect.y
-    @maintainScrollPointCount++
+      };
+    }
+    return this.maintainScrollPointCount++;
+  }
 
-  _endMaintainScrollPoint: ->
-    @maintainScrollPointCount--
-    if @maintainScrollPointCount is 0
-      data = @maintainScrollPointData
-      rect = @getRectForRange(Math.min(data.characterIndex, @textLength), 1)
-      characterIndexOffset = data.characterIndexOffset
-      @maintainScrollPointData = null
-      @scrollPoint =
-        x: rect.x
+  _endMaintainScrollPoint() {
+    this.maintainScrollPointCount--;
+    if (this.maintainScrollPointCount === 0) {
+      const data = this.maintainScrollPointData;
+      const rect = this.getRectForRange(Math.min(data.characterIndex, this.textLength), 1);
+      const {
+        characterIndexOffset
+      } = data;
+      this.maintainScrollPointData = null;
+      return this.scrollPoint = {
+        x: rect.x,
         y: rect.y + characterIndexOffset
+      };
+    }
+  }
 
-  # Public: Adjust {::scrollPoint} by the given delta.
-  #
-  # - `xDelta` {Number} scroll point x delta.
-  # - `yDelta` {Number} scroll point y delta.
-  scrollBy: (xDelta, yDelta) ->
-    p = @scrollPoint
-    p.x += xDelta
-    p.y += yDelta
-    @scrollPoint = p
+  // Public: Adjust {::scrollPoint} by the given delta.
+  //
+  // - `xDelta` {Number} scroll point x delta.
+  // - `yDelta` {Number} scroll point y delta.
+  scrollBy(xDelta, yDelta) {
+    const p = this.scrollPoint;
+    p.x += xDelta;
+    p.y += yDelta;
+    return this.scrollPoint = p;
+  }
 
-  # Public: Scroll the given range to visible in the text buffer.
-  #
-  # - `location` {Number} character location.
-  # - `length` {Number} character range length.
-  scrollRangeToVisible: (location, length) ->
-    if @maintainScrollPointCount
-      return
+  // Public: Scroll the given range to visible in the text buffer.
+  //
+  // - `location` {Number} character location.
+  // - `length` {Number} character range length.
+  scrollRangeToVisible(location, length) {
+    if (this.maintainScrollPointCount) {
+      return;
+    }
 
-    unless location?
-      selection = @selection
-      location = selection.location
-      length = selection.length
+    if (location == null) {
+      const {
+        selection
+      } = this;
+      ({
+        location
+      } = selection);
+      ({
+        length
+      } = selection);
+    }
 
-    @nativeEditor.scrollRangeToVisible
-      location: location
-      length: length
+    return this.nativeEditor.scrollRangeToVisible({
+      location,
+      length
+    });
+  }
 
-  # Public: Get rectangle for the given character range.
-  #
-  # - `location` {Number} character location.
-  # - `length` {Number} character range length.
-  #
-  # Returns {Object} with `x`, `y`, `width`, and `height` keys.
-  getRectForRange:(location, length) ->
-    textLength = @textLength
-    location = Math.min(location, textLength)
-    length = Math.min(length, textLength - location)
-    @nativeEditor.getRectForRange
-      location: location
-      length: length
+  // Public: Get rectangle for the given character range.
+  //
+  // - `location` {Number} character location.
+  // - `length` {Number} character range length.
+  //
+  // Returns {Object} with `x`, `y`, `width`, and `height` keys.
+  getRectForRange(location, length) {
+    const {
+      textLength
+    } = this;
+    location = Math.min(location, textLength);
+    length = Math.min(length, textLength - location);
+    return this.nativeEditor.getRectForRange({
+      location,
+      length
+    });
+  }
 
-  # Public: Get character index for the given point.
-  #
-  # - `x` {Number} x position.
-  # - `y` {Number} y position.
-  #
-  # Returns {Number} character index.
-  getCharacterIndexForPoint: (x, y) ->
-    @nativeEditor.getCharacterIndexForPoint
-      x: x
-      y: y
+  // Public: Get character index for the given point.
+  //
+  // - `x` {Number} x position.
+  // - `y` {Number} y position.
+  //
+  // Returns {Number} character index.
+  getCharacterIndexForPoint(x, y) {
+    return this.nativeEditor.getCharacterIndexForPoint({
+      x,
+      y
+    });
+  }
 
-  ###
+  /*
   Section: Insert
-  ###
+  */
 
-  insertNewline: (e, autoIndent=true, autoFormat=true) ->
-    outline = @outline
-    selection = @selection
+  insertNewline(e, autoIndent, autoFormat) {
+    if (autoIndent == null) { autoIndent = true; }
+    if (autoFormat == null) { autoFormat = true; }
+    const {
+      outline
+    } = this;
+    let {
+      selection
+    } = this;
 
-    @maintainScrollPoint =>
-      outline.groupUndo =>
-        unless selection.isCollapsed
-          @itemBuffer.updateOutline =>
-            @itemBuffer.replaceRange(selection.location, selection.length, '')
-          @moveSelectionToRange(selection.location)
-          selection = @selection
+    this.maintainScrollPoint(() => {
+      return outline.groupUndo(() => {
+        let match;
+        if (!selection.isCollapsed) {
+          this.itemBuffer.updateOutline(() => {
+            return this.itemBuffer.replaceRange(selection.location, selection.length, '');
+          });
+          this.moveSelectionToRange(selection.location);
+          ({
+            selection
+          } = this);
+        }
 
-        startItem = selection.startItem
+        const {
+          startItem
+        } = selection;
 
-        unless startItem
-          @insertItem()
-          return
+        if (!startItem) {
+          this.insertItem();
+          return;
+        }
 
-        startItemSpan = @itemBuffer.getItemSpanForItem(startItem)
-        startOffset = selection.startOffset
+        const startItemSpan = this.itemBuffer.getItemSpanForItem(startItem);
+        const {
+          startOffset
+        } = selection;
 
-        if autoFormat and Birch.preferences.get('BAutoformatListsAsYouType')
-          match = startItem.bodyString.match(/(^- )(.*)/)
+        if (autoFormat && Birch.preferences.get('BAutoformatListsAsYouType')) {
+          match = startItem.bodyString.match(/(^- )(.*)/);
+        }
 
-        prefix = match?[1] ? ''
-        content = match?[2] ? startItem.bodyString
-        lead = prefix.length
+        const prefix = (match != null ? match[1] : undefined) != null ? (match != null ? match[1] : undefined) : '';
+        const content = (match != null ? match[2] : undefined) != null ? (match != null ? match[2] : undefined) : startItem.bodyString;
+        const lead = prefix.length;
 
-        if startOffset <= lead and (not prefix or content)
-          @insertItem('', true, autoIndent)
-          @moveSelectionToItems(startItem, startOffset)
-        else if startOffset is lead and (prefix and not content)
-          startItem.bodyString = ''
-        else
-          splitText = startItem.bodyAttributedSubstringFromRange(startOffset, -1)
-          startItem.replaceBodyRange(startOffset, -1, '')
-          @moveSelectionToItems(startItem, -1)
-          if prefix and splitText.string.indexOf(prefix) isnt 0
-            splitText.insertText(0, prefix)
-            insertedItem = @insertItem(splitText, false, autoIndent)
-            @moveSelectionToItems(insertedItem, prefix.length)
-          else
-            @insertItem(splitText, false, autoIndent)
-    @scrollRangeToVisible()
+        if ((startOffset <= lead) && (!prefix || content)) {
+          this.insertItem('', true, autoIndent);
+          return this.moveSelectionToItems(startItem, startOffset);
+        } else if ((startOffset === lead) && (prefix && !content)) {
+          return startItem.bodyString = '';
+        } else {
+          const splitText = startItem.bodyAttributedSubstringFromRange(startOffset, -1);
+          startItem.replaceBodyRange(startOffset, -1, '');
+          this.moveSelectionToItems(startItem, -1);
+          if (prefix && (splitText.string.indexOf(prefix) !== 0)) {
+            splitText.insertText(0, prefix);
+            const insertedItem = this.insertItem(splitText, false, autoIndent);
+            return this.moveSelectionToItems(insertedItem, prefix.length);
+          } else {
+            return this.insertItem(splitText, false, autoIndent);
+          }
+        }
+      });
+    });
+    return this.scrollRangeToVisible();
+  }
 
-  insertNewlineWithoutIndent: (e) ->
-    @insertNewline(e, false, false)
+  insertNewlineWithoutIndent(e) {
+    return this.insertNewline(e, false, false);
+  }
 
-  insertNewlineAbove: ->
-    @insertItem('', true)
+  insertNewlineAbove() {
+    return this.insertItem('', true);
+  }
 
-  insertNewlineBelow: ->
-    @insertItem('')
+  insertNewlineBelow() {
+    return this.insertItem('');
+  }
 
-  insertItem: (text='', above=false, autoIndent=true) ->
-    outline = @outline
-    selectedItems = @selection.selectedItems
-    firstSelected = selectedItems[0]
-    lastSelected = selectedItems[selectedItems.length - 1]
-    insertItem = outline.createItem(text)
-    insetItemDepth = null
+  insertItem(text, above, autoIndent) {
+    let insertBefore;
+    if (text == null) { text = ''; }
+    if (above == null) { above = false; }
+    if (autoIndent == null) { autoIndent = true; }
+    const {
+      outline
+    } = this;
+    const {
+      selectedItems
+    } = this.selection;
+    const firstSelected = selectedItems[0];
+    const lastSelected = selectedItems[selectedItems.length - 1];
+    const insertItem = outline.createItem(text);
+    const insetItemDepth = null;
 
-    if above
-      if not firstSelected
-        insertBefore = @firstDisplayedItem
-      else
-        insertBefore = firstSelected
-    else
-      if not lastSelected
-        insertBefore = @glastDisplayedItem?.nextBranch
-      else
-        insertBefore = @getNextDisplayedItem(lastSelected)
-        unless lastSelected.contains(insertBefore)
-          insertBefore = lastSelected.nextBranch
+    if (above) {
+      if (!firstSelected) {
+        insertBefore = this.firstDisplayedItem;
+      } else {
+        insertBefore = firstSelected;
+      }
+    } else {
+      if (!lastSelected) {
+        insertBefore = this.glastDisplayedItem != null ? this.glastDisplayedItem.nextBranch : undefined;
+      } else {
+        insertBefore = this.getNextDisplayedItem(lastSelected);
+        if (!lastSelected.contains(insertBefore)) {
+          insertBefore = lastSelected.nextBranch;
+        }
+      }
+    }
 
-    unless insertBefore
-      insertBefore = lastSelected?.nextBranch ? @hoistedItem.nextBranch
+    if (!insertBefore) {
+      insertBefore = (lastSelected != null ? lastSelected.nextBranch : undefined) != null ? (lastSelected != null ? lastSelected.nextBranch : undefined) : this.hoistedItem.nextBranch;
+    }
 
-    if autoIndent
-      insertItem.indent = Math.max(lastSelected?.depth ? 0, insertBefore?.depth ? 0, @hoistedItem.depth + 1)
-    else
-      insertItem.indent = @hoistedItem.depth + 1
+    if (autoIndent) {
+      insertItem.indent = Math.max((lastSelected != null ? lastSelected.depth : undefined) != null ? (lastSelected != null ? lastSelected.depth : undefined) : 0, (insertBefore != null ? insertBefore.depth : undefined) != null ? (insertBefore != null ? insertBefore.depth : undefined) : 0, this.hoistedItem.depth + 1);
+    } else {
+      insertItem.indent = this.hoistedItem.depth + 1;
+    }
 
-    @maintainScrollPoint =>
-      outline.groupUndoAndChanges ->
-        outline.insertItemsBefore(insertItem, insertBefore)
-      @forceDisplayed(insertItem)
-      @moveSelectionToItems(insertItem)
+    this.maintainScrollPoint(() => {
+      outline.groupUndoAndChanges(() => outline.insertItemsBefore(insertItem, insertBefore));
+      this.forceDisplayed(insertItem);
+      return this.moveSelectionToItems(insertItem);
+    });
 
-    @scrollRangeToVisible()
-    @focus()
+    this.scrollRangeToVisible();
+    this.focus();
 
-    insertItem
+    return insertItem;
+  }
 
 
-  # Three items to consider.
-  #
-  # - Level of item being moved.
-  # - Item to insert after.
-  # - Item to insert before.
-  # - Levels of
-  #
-  # Generally insert after and insert before items should be visible. There
-  # may be hidden items between them. Problem is to figure out where to insert
-  # relative to those hidden items.
-  #
-  # Must not insert such that moved item captures invisible items. Because
-  # then those items will "stick" to the moved item so the move is not
-  # reversable.
-  _getInsertBeforeItemFromInsertAfterItemAtDepth: (insertAfterItem, depth) ->
-    #return @getFirstDisplayedDescendant(insertAfterItem) ? insertAfterItem.nextBranch # old way
+  // Three items to consider.
+  //
+  // - Level of item being moved.
+  // - Item to insert after.
+  // - Item to insert before.
+  // - Levels of
+  //
+  // Generally insert after and insert before items should be visible. There
+  // may be hidden items between them. Problem is to figure out where to insert
+  // relative to those hidden items.
+  //
+  // Must not insert such that moved item captures invisible items. Because
+  // then those items will "stick" to the moved item so the move is not
+  // reversable.
+  _getInsertBeforeItemFromInsertAfterItemAtDepth(insertAfterItem, depth) {
+    //return @getFirstDisplayedDescendant(insertAfterItem) ? insertAfterItem.nextBranch # old way
 
-    each = insertAfterItem?.nextItem
-    while each and not @isDisplayed(each) and each.depth > depth
-      each = each.nextItem
-    each
+    let each = insertAfterItem != null ? insertAfterItem.nextItem : undefined;
+    while (each && !this.isDisplayed(each) && (each.depth > depth)) {
+      each = each.nextItem;
+    }
+    return each;
+  }
 
-  ###
+  /*
   Section: Move Lines
-  ###
-
-  moveLinesUp: ->
-    @_moveLinesInDirection('up')
-
-  moveLinesDown: ->
-    @_moveLinesInDirection('down')
-
-  moveLinesLeft: ->
-    @_moveLinesInDirection('left')
-
-  moveLinesRight: ->
-    @_moveLinesInDirection('right')
-
-  _moveLinesInDirection: (direction) ->
-    selection = @selection
-    moveItems = selection.displayedAncestorSelectedItems
-    lastMoveItem = moveItems[moveItems.length - 1]
-
-    if moveItems.length
-      outline = @outline
-      undoManager = outline.undoManager
-      minDepth = @hoistedItem.depth + 1
-      minMovedItemDepth = Number.MAX_VALUE
-      for each in moveItems
-        minMovedItemDepth = Math.min(each.depth, minMovedItemDepth)
-      displayedItems = (each.item for each in @itemBuffer.getSpans(0, @itemBuffer.getSpanCount()))
-      items = moveItems.concat(selection.trailingHiddenDescendentItems)
-      firstItem = items[0]
-      lastItem = items[items.length - 1]
-      dontShiftItems = new Set
-      insertBeforeItem = null
-      indentDelta = 0
-
-      switch direction
-        when 'up'
-          unless insertBeforeItem = @getPreviousDisplayedItem(firstItem)
-            return
-          if insertAfterItem = @getPreviousDisplayedItem(insertBeforeItem)
-            insertBeforeItem = @_getInsertBeforeItemFromInsertAfterItemAtDepth(insertAfterItem, minMovedItemDepth)
-
-        when 'down'
-          if insertAfterItem = @getNextDisplayedItem(lastItem)
-            insertBeforeItem = @_getInsertBeforeItemFromInsertAfterItemAtDepth(insertAfterItem, minMovedItemDepth)
-          else
-            return
-
-        when 'left'
-          indentDelta = -1
-          for each in items
-            unless @isDisplayed(each)
-              ancestor = @getDisplayedAncestor(each)
-              if ancestor? and ancestor.depth is minDepth
-                dontShiftItems.add(each)
-
-        when 'right'
-          indentDelta = 1
-
-      # left or right case
-      if indentDelta isnt 0
-        minMovedItemDepth = Math.max(minDepth, minMovedItemDepth + indentDelta)
-        insertBeforeItem = @_getInsertBeforeItemFromInsertAfterItemAtDepth(lastItem, minMovedItemDepth)
-
-      @maintainScrollPoint =>
-        selection.prepareForMove()
-        @itemBuffer.ignoreItemsAddedToOutline++
-        outline.groupUndoAndChanges ->
-          outline.removeItems(items)
-          if indentDelta
-            for each in items
-              unless dontShiftItems.has(each)
-                each.indent = Math.max(minDepth, each.indent + indentDelta)
-          outline.insertItemsBefore(items, insertBeforeItem)
-        @itemBuffer.ignoreItemsAddedToOutline--
-        @forceDisplayed(displayedItems)
-        selection.restoreAfterMove()
-        @moveSelectionToItems(selection)
-      @scrollRangeToVisible()
-
-  groupLines: ->
-    selection = @selection
-    items = selection.displayedAncestorSelectedItems.concat(selection.trailingHiddenDescendentItems)
-
-    if items.length > 0
-      outline = @outline
-      first = items[0]
-      group = outline.createItem ''
-      @maintainScrollPoint =>
-        outline.groupUndo =>
-          first.parent.insertChildrenBefore(group, first)
-          outline.removeItems(items)
-          items = Item.buildItemHiearchy(items)
-          @moveBranches(items, group, null, scrollRangeToVisible: false)
-      @moveSelectionToItems(group)
-      @scrollRangeToVisible()
-
-  duplicateLines: ->
-    selection = @selection
-    items = selection.displayedAncestorSelectedItems.concat(selection.trailingHiddenDescendentItems)
-
-    if items.length > 0
-      outline = @outline
-      collapsedClones = []
-      clonedItems = []
-
-      for each in items
-        clonedItems.push each.clone false, (oldID, cloneID, clonedItem) =>
-          oldItem = outline.getItemForID(oldID)
-          if oldItem is selection.startItem
-            selection.startItem = clonedItem
-          if oldItem is selection.endItem
-            selection.endItem = clonedItem
-          if @isCollapsed(oldItem)
-            collapsedClones.push(clonedItem)
-
-      last = items[items.length - 1]
-      insertBefore = last.nextItem
-
-      @maintainScrollPoint =>
-        outline.groupUndoAndChanges =>
-          outline.insertItemsBefore(clonedItems, insertBefore)
-          @setCollapsed(collapsedClones)
-      @moveSelectionToItems(selection)
-      @scrollRangeToVisible()
-
-  deleteLines: ->
-    selection = @selection
-    items = selection.displayedAncestorSelectedItems.concat(selection.trailingHiddenDescendentItems)
-
-    if items.length
-      displayedItems = (each.item for each in @itemBuffer.getSpans(0, @itemBuffer.getSpanCount()))
-      spanIndex = @itemBuffer.getItemSpanForItem(items[0]).getSpanIndex()
-      outline = @outline
-
-      @maintainScrollPoint =>
-        outline.groupUndo =>
-          outline.beginChanges()
-          outline.removeItems(items)
-          outline.endChanges =>
-            @forceDisplayed(_.difference(displayedItems, items))
-
-      nextSelectedItem = @itemBuffer.getSpan(spanIndex)?.item
-      nextSelectedItem ?= @itemBuffer.getSpan(spanIndex - 1)?.item
-      if nextSelectedItem
-        @moveSelectionToItems(nextSelectedItem)
-      @scrollRangeToVisible()
-
-  ###
-  Section: Move Branches
-  ###
-
-  moveBranchesUp: ->
-    @_moveBranchesInDirection('up')
-
-  moveBranchesDown: ->
-    @_moveBranchesInDirection('down')
-
-  moveBranchesLeft: ->
-    @_moveBranchesInDirection('left')
-
-  moveBranchesRight: ->
-    @_moveBranchesInDirection('right')
-
-  _moveBranchesInDirection: (direction) ->
-    items = Item.getCommonAncestors(@selection.displayedAncestorSelectedItems)
-
-    if items.length > 0
-      startItem = items[0]
-      newNextSibling
-      newParent
-
-      if direction is 'up'
-        newNextSibling = @getPreviousDisplayedItem(startItem)
-        if newNextSibling
-          newParent = newNextSibling.parent
-      else if direction is 'down'
-        endItem = items[items.length - 1].lastBranchItem
-        newPreviouseItem = @getNextDisplayedItem(endItem)
-        if newPreviouseItem
-          newNextSibling = @getNextDisplayedItem(newPreviouseItem)
-          if newNextSibling
-            newParent = newNextSibling.parent
-          else
-            newParent = newPreviouseItem.parent
-      else if direction is 'left'
-        startItemParent = startItem.parent
-        if startItemParent isnt @hoistedItem
-          newParent = startItemParent.parent
-          newNextSibling = @getNextDisplayedSibling(startItemParent)
-          while newNextSibling and newNextSibling in items
-            newNextSibling = @getNextDisplayedSibling(newNextSibling)
-      else if direction is 'right'
-        newParent = @getPreviousDisplayedSibling(startItem)
-
-      if newParent
-        @moveBranches(items, newParent, newNextSibling)
-
-  groupBranches: ->
-    items = Item.getCommonAncestors(@selection.displayedAncestorSelectedItems)
-    if items.length > 0
-      outline = @outline
-      first = items[0]
-      outline.groupUndo =>
-        group = outline.createItem ''
-        @maintainScrollPoint =>
-          first.parent.insertChildrenBefore(group, first)
-          @moveBranches(items, group)
-        @moveSelectionToItems(group)
-      @scrollRangeToVisible()
-
-  duplicateBranches: ->
-    selection = @selection
-    items = Item.getCommonAncestors(selection.displayedAncestorSelectedItems)
-
-    if items.length > 0
-      outline = @outline
-      expandedClones = []
-      clonedItems = []
-
-      for each in items
-        clonedItems.push each.clone true, (oldID, cloneID, clonedItem) =>
-          oldItem = outline.getItemForID(oldID)
-          if oldItem is selection.startItem
-            selection.startItem = clonedItem
-          if oldItem is selection.endItem
-            selection.endItem = clonedItem
-          if @isExpanded(oldItem)
-            expandedClones.push(clonedItem)
-
-      last = items[items.length - 1]
-      insertBefore = last.nextSibling
-      parent = insertBefore?.parent ? items[0].parent
-
-      @maintainScrollPoint =>
-        @setExpanded(expandedClones)
-        parent.insertChildrenBefore(clonedItems, insertBefore)
-      @moveSelectionToItems(selection)
-      @scrollRangeToVisible()
-
-  promoteChildBranches: ->
-    item = @selection.startItem
-    if item
-      @moveBranches(item.children, item.parent, item.nextSibling)
-      @outline.undoManager.setActionName('Promote Children')
-
-  demoteTrailingSiblingBranches: ->
-    item = @selection.startItem
-    if item
-      trailingSiblings = []
-
-      each = item.nextSibling
-      while each
-        trailingSiblings.push(each)
-        each = each.nextSibling
-
-      if trailingSiblings.length > 0
-        @moveBranches(trailingSiblings, item, null)
-        @outline.undoManager.setActionName('Demote Siblings')
-
-  moveBranchesToParent: (items, newParent) ->
-    selectedCommonAncestors = Item.getCommonAncestors(items ? @selection.displayedAncestorSelectedItems)
-    for each in selectedCommonAncestors
-      if each is newParent or each.contains(newParent)
-        return
-
-    selectedItems = @selection.selectedItems
-    nextSelection = @getPreviousDisplayedItem(selectedItems[0])
-    unless nextSelection
-      nextSelection = @getNextDisplayedItem(selectedItems[selectedItems.length - 1])
-    @maintainScrollPoint ->
-      newParent.insertChildrenBefore(selectedCommonAncestors, newParent.firstChild)
-    if nextSelection
-      @moveSelectionToItems(nextSelection)
-    @scrollRangeToVisible()
-
-  moveBranches: (items, newParent, newNextSibling, options={}) ->
-    options.moveSelectionWithItems ?= true
-    options.scrollRangeToVisible ?= true
-
-    items = Item.getCommonAncestors(items ? @selection.displayedAncestorSelectedItems)
-    for each in items
-      if each is newParent or each.contains(newParent)
-        return
-
-    if items.length is 0
-      return
-
-    if items[0] is newNextSibling
-      return
-
-    outline = @outline
-    selection = @selection
-    itemsOutline = items[0].outline
-
-    assert(newParent.outline is outline, 'newParent must be in editor outline')
-    assert(not newNextSibling or newNextSibling.outline is outline, 'newNextSibling must be in editor outline')
-
-    for each in items
-      assert(each.outline is itemsOutline, 'items must all be part of same outline')
-
-    if outline isnt itemsOutline
-      itemsOutline.groupUndoAndChanges ->
-        Item.removeItemsFromParents(items)
-      importedItems = []
-      for each in items
-        importedItems.push(outline.importItem(each))
-      items = importedItems
-
-    # If new parent is displayed then make sure that all visible moved items
-    # are also displayed after the move.
-    forceDisplayItems = []
-    if @isDisplayed(newParent)
-      for each in items
-        if @isDisplayed(each)
-          forceDisplayItems.push(each)
-        for each in each.descendants
-          if @isDisplayed(each)
-            forceDisplayItems.push(each)
-
-    # If don't want to move selection with moved branches then first determine
-    # if selection is part of moved branches and if so move selection before
-    # first branch, or after last branch.
-    unless options.moveSelectionWithItems
-      moveSelectionAwayFromItems = false
-      if startItem = selection.startItem
-        for each in items
-          if each is startItem or each.contains(startItem)
-            moveSelectionAwayFromItems = true
-      if endItem = selection.endItem
-        for each in items
-          if each is endItem or each.contains(endItem)
-            moveSelectionAwayFromItems = true
-      if moveSelectionAwayFromItems
-        if newStartItem = @getNextDisplayedItem(items[items.length - 1].lastBranchItem) ? @getPreviousDisplayedItem(items[0])
-          selection = startItem: newStartItem
-        else
-          selection = start: 0
-
-    selection.prepareForMove?()
-
-    @maintainScrollPoint =>
-      # Shouldn't manaully expand parents here... instead should get visible items of the moved branches
-      # Make the outline change. Then manually make appropriate items visible in the buffer.
-      outline.groupUndoAndChanges ->
-        Item.removeItemsFromParents(items)
-        newParent.insertChildrenBefore items, newNextSibling
-      @forceDisplayed(forceDisplayItems)
-
-    selection.restoreAfterMove?()
-    @moveSelectionToItems(selection)
-
-    if options.scrollRangeToVisible
-      @scrollRangeToVisible()
-
-  deleteBranches: (items) ->
-    items = Item.getCommonAncestors(items ? @selection.displayedAncestorSelectedItems)
-    if items.length
-      spanIndex = @itemBuffer.getItemSpanForItem(items[0]).getSpanIndex()
-      @maintainScrollPoint =>
-        @outline.groupUndoAndChanges ->
-          Item.removeItemsFromParents(items)
-      nextSelection = @itemBuffer.getSpan(spanIndex)?.item
-      nextSelection ?= @itemBuffer.getSpan(spanIndex - 1)?.item
-      if nextSelection
-        @moveSelectionToItems(nextSelection)
-      @scrollRangeToVisible()
-
-  ###
-  Section: Formatting
-  ###
-
-  Object.defineProperty @::, 'typingAttributes',
-    get: ->
-      unless @_typingAttributes
-        selection = @selection
-        startItem = selection.startItem
-        formattingOffset = selection.startOffset
-        unless selection.isCollapsed
-          formattingOffset += 1
-        if formattingOffset > 0
-          @_typingAttributes = startItem.getBodyAttributesAtIndex(formattingOffset - 1)
-        else
-          @_typingAttributes = startItem.getBodyAttributesAtIndex(formattingOffset)
-      @_typingAttributes
-    set: (typingAttributes) ->
-      if typingAttributes?
-        @_typingAttributes = Object.assign({}, typingAttributes)
-      else
-        @_typingAttributes = null
-
-  toggleTypingAttribute: (name, value) ->
-    typingAttributes = @typingAttributes
-    if typingAttributes[name] isnt undefined
-      delete typingAttributes[name]
-    else
-      typingAttributes[name] = value or null
-    @typingAttributes = typingAttributes
-
-  toggleTextAttribute: (name, attributes={}) ->
-    startItem = @selection.startItem
-    selection = @selection
-    if selection.length is 0
-      @toggleTypingAttribute(name, attributes)
-    else if startItem
-      tagAttributes = startItem.getBodyAttributeAtIndex(name, selection.startOffset or 0)
-      addingTag = tagAttributes is undefined
-      @_transformSelectedText (eachItem, start, end) ->
-        if (addingTag)
-          eachItem.addBodyAttributeInRange(name, attributes, start, end - start)
-        else
-          eachItem.removeBodyAttributeInRange(name, start, end - start)
-
-  clearFormatting: ->
-    selection = @selection
-    if selection.length is 0
-      longestRange = {}
-      startItem = selection.startItem
-      startOffset = selection.startOffset
-      startTextLength = startItem.bodyString.length
-
-      if startTextLength is 0
-        return
-
-      if startOffset is startTextLength
-        startOffset--
-
-      attributes = startItem.getBodyAttributesAtIndex(startOffset, null, longestRange)
-      unless Object.keys(attributes).length
-        return
-
-      @moveSelectionToItems(startItem, longestRange.location, startItem, longestRange.end)
-
-    @_transformSelectedText (eachItem, start, end) ->
-      attributedString = new AttributedString(eachItem.bodyString.substring(start, end))
-      eachItem.replaceBodyRange(start, end - start, attributedString)
-
-  upperCase: ->
-    @_transformSelectedText (item, start, end) ->
-      item.replaceBodyRange(start, end - start, item.bodyString.substring(start, end).toUpperCase())
-
-  lowerCase: ->
-    @_transformSelectedText (item, start, end) ->
-      item.replaceBodyRange(start, end - start, item.bodyString.substring(start, end).toLowerCase())
-
-  _transformSelectedText: (transform) ->
-    if @selection.isCollapsed
-      @selectWord()
-
-    selection = @selection
-    outline = @outline
-
-    @maintainScrollPoint ->
-      outline.groupUndoAndChanges ->
-        startItem = selection.startItem
-        startOffset = selection.startOffset
-        endItem = selection.endItem
-        endOffset = selection.endOffset
-
-        for each in selection.displayedAncestorSelectedItems
-          if each is startItem and each is endItem
-            transform(each, startOffset, endOffset)
-          else if each is startItem
-            transform(each, startOffset, each.bodyString.length)
-          else if each is endItem
-            transform(each, 0, endOffset)
-          else
-            transform(each, 0, each.bodyString.length)
-
-    @moveSelectionToItems(selection)
-
-  insertDate: (completedCallback) ->
-    @getDateFromUser 'Insert Date', '%@', (date) =>
-      if date
-        @insertText(DateTime.format(date, false, false))
-        completedCallback?(true)
-      else
-        completedCallback?(false)
-
-  ###
-  Section: Util
-  ###
-
-  getItemAttributesFromUser: (placeholder, callback) ->
-    @nativeEditor.getItemAttributesFromUserCallback(placeholder, callback)
-
-  getDateFromUser: (placeholder, stringTemplate, callback) ->
-    @nativeEditor.getDateFromUserDateStringTemplateCallback(placeholder, stringTemplate, callback)
-
-  setAttribute: (items, name, value, scrollRangeToVisible=true) ->
-    attributes = {}
-    attributes[name] = value
-    @setAllAttributes(items, attributes, scrollRangeToVisible)
-
-  setAllAttributes: (items, attributes, scrollRangeToVisible=true) ->
-    outline = @outline
-    selection = @selection
-    items ?= selection.displayedSelectedItems
-    @maintainScrollPoint ->
-      outline.groupUndoAndChanges ->
-        attributeNames = Object.keys(attributes)
-        for each in items
-          for eachName in attributeNames
-            each.setAttribute(eachName, attributes[eachName])
-    @moveSelectionToItems(selection)
-
-    if scrollRangeToVisible
-      @scrollRangeToVisible()
-
-  hasAttribute: (name, items) ->
-    @hasAllAttributes([name], items)
-
-  hasAllAttributes: (attributes, items) ->
-    items ?= @selection.displayedSelectedItems
-    if items
-      for eachItem in items
-        for eachAttribute in attributes
-          unless eachItem.hasAttribute(eachAttribute)
-            return false
-      true
-    else
-      false
-
-  toggleAttribute: (name, value='', items, scrollRangeToVisible=true) ->
-    items ?= @selection.displayedSelectedItems
-    if @hasAttribute(name, items)
-      value = null
-    @setAttribute(items, name, value, scrollRangeToVisible)
-
-  toggleUserSelectedAttribute: (items, scrollRangeToVisible=true, completedCallback) ->
-    items ?= @selection.displayedSelectedItems
-    @getItemAttributesFromUser 'Tag With', (attributeNames) =>
-      if attributeNames
-        if @hasAllAttributes(attributeNames, items)
-          attributes = {}
-          for each in attributeNames
-            attributes[each] = null
-          @setAllAttributes(items, attributes, scrollRangeToVisible)
-          completedCallback?(true)
-        else
-          outline = @outline
-          outline.beginUndoGrouping()
-          oldCompletedCallback = completedCallback
-          newCompletedCallback = (result) ->
-            outline.endUndoGrouping()
-            oldCompletedCallback?(result)
-          directSetAttributes = []
-          commandSetAttributes = []
-          for each in attributeNames
-            commandName = "outline-editor:toggle-#{each.substring(5)}" # trim `data-` from front
-            if Birch.commands.hasCommand(@, commandName)
-              commandSetAttributes.push
-                name: commandName
-            else
-              directSetAttributes.push(each)
-          if directSetAttributes.length > 0
-            attributes = {}
-            for each in directSetAttributes
-              attributes[each] = ''
-            @setAllAttributes(items, attributes, scrollRangeToVisible)
-          if commandSetAttributes.length > 0
-            @performCommands(commandSetAttributes, newCompletedCallback)
-          else
-            newCompletedCallback(true)
-      else
-        completedCallback?(false)
-
-  ###
-  Section: Item Serialization
-  ###
-
-  # Public: Get item serialization from the given range.
-  #
-  # - `location` {Number} character location.
-  # - `length` {Number} character range length.
-  # - `options` Serialization options as defined in {ItemSerializer}.
-  serializeRange: (location, length, options={}) ->
-    @itemBuffer.serializeRange(location, length, options)
-
-  serializeItems: (items, options={}) ->
-    @itemBuffer.serializeItems(items, options)
-
-  deserializeItems: (serializedItems, options={}) ->
-    @itemBuffer.deserializeItems(serializedItems, options)
-
-  getSerializedItemsInRange: OutlineEditor::serializeRange # Backward compatibilty API
-
-  ###
-  Section: Editor State Serialization
-  ###
-
-  invalidateRestorableState: ->
-    @nativeEditor?.invalidateRestorableState()
-
-  Object.defineProperty @::, 'restorableState',
-    get: ->
-      collapsedItems = []
-      each = @outline.root.firstChild
-      while each
-        if @isExplicitlyCollapsed(each)
-          collapsedItems.push(each)
-        each = each.nextItem
-
-      {
-        hoistedItem: @hoistedItem
-        focusedItem: @focusedItem
-        itemPathFilter: @itemPathFilter
-        collapsedItems: collapsedItems
-        displayedItems: @displayedItems
+  */
+
+  moveLinesUp() {
+    return this._moveLinesInDirection('up');
+  }
+
+  moveLinesDown() {
+    return this._moveLinesInDirection('down');
+  }
+
+  moveLinesLeft() {
+    return this._moveLinesInDirection('left');
+  }
+
+  moveLinesRight() {
+    return this._moveLinesInDirection('right');
+  }
+
+  _moveLinesInDirection(direction) {
+    let each;
+    const {
+      selection
+    } = this;
+    const moveItems = selection.displayedAncestorSelectedItems;
+    const lastMoveItem = moveItems[moveItems.length - 1];
+
+    if (moveItems.length) {
+      let insertAfterItem;
+      const {
+        outline
+      } = this;
+      const {
+        undoManager
+      } = outline;
+      const minDepth = this.hoistedItem.depth + 1;
+      let minMovedItemDepth = Number.MAX_VALUE;
+      for (each of Array.from(moveItems)) {
+        minMovedItemDepth = Math.min(each.depth, minMovedItemDepth);
+      }
+      const displayedItems = ((() => {
+        const result = [];
+        for (each of Array.from(this.itemBuffer.getSpans(0, this.itemBuffer.getSpanCount()))) {           result.push(each.item);
+        }
+        return result;
+      })());
+      const items = moveItems.concat(selection.trailingHiddenDescendentItems);
+      const firstItem = items[0];
+      const lastItem = items[items.length - 1];
+      const dontShiftItems = new Set;
+      let insertBeforeItem = null;
+      let indentDelta = 0;
+
+      switch (direction) {
+        case 'up':
+          if (!(insertBeforeItem = this.getPreviousDisplayedItem(firstItem))) {
+            return;
+          }
+          if (insertAfterItem = this.getPreviousDisplayedItem(insertBeforeItem)) {
+            insertBeforeItem = this._getInsertBeforeItemFromInsertAfterItemAtDepth(insertAfterItem, minMovedItemDepth);
+          }
+          break;
+
+        case 'down':
+          if (insertAfterItem = this.getNextDisplayedItem(lastItem)) {
+            insertBeforeItem = this._getInsertBeforeItemFromInsertAfterItemAtDepth(insertAfterItem, minMovedItemDepth);
+          } else {
+            return;
+          }
+          break;
+
+        case 'left':
+          indentDelta = -1;
+          for (each of Array.from(items)) {
+            if (!this.isDisplayed(each)) {
+              var ancestor = this.getDisplayedAncestor(each);
+              if ((ancestor != null) && (ancestor.depth === minDepth)) {
+                dontShiftItems.add(each);
+              }
+            }
+          }
+          break;
+
+        case 'right':
+          indentDelta = 1;
+          break;
       }
 
-    set: (state) ->
-      @maintainScrollPoint =>
-        if state.collapsedItems
-          @itemBuffer.updateIndex =>
-            @setCollapsed(state.collapsedItems)
-        @editorState =
-          hoistedItem: state.hoistedItem ? @outline.root
-          focusedItem: state.focusedItem
-          itemPathFilter: state.itemPathFilter ? ''
-          displayedItems: state.displayedItems
+      // left or right case
+      if (indentDelta !== 0) {
+        minMovedItemDepth = Math.max(minDepth, minMovedItemDepth + indentDelta);
+        insertBeforeItem = this._getInsertBeforeItemFromInsertAfterItemAtDepth(lastItem, minMovedItemDepth);
+      }
 
-  Object.defineProperty @::, 'serializedRestorableState',
-    get: ->
-      collapsedItemIDs = []
-      each = @outline.root.firstChild
-      while each
-        if @isExplicitlyCollapsed(each)
-          collapsedItemIDs.push(each.branchContentID)
-        each = each.nextItem
+      this.maintainScrollPoint(() => {
+        selection.prepareForMove();
+        this.itemBuffer.ignoreItemsAddedToOutline++;
+        outline.groupUndoAndChanges(function() {
+          outline.removeItems(items);
+          if (indentDelta) {
+            for (each of Array.from(items)) {
+              if (!dontShiftItems.has(each)) {
+                each.indent = Math.max(minDepth, each.indent + indentDelta);
+              }
+            }
+          }
+          return outline.insertItemsBefore(items, insertBeforeItem);
+        });
+        this.itemBuffer.ignoreItemsAddedToOutline--;
+        this.forceDisplayed(displayedItems);
+        selection.restoreAfterMove();
+        return this.moveSelectionToItems(selection);
+      });
+      return this.scrollRangeToVisible();
+    }
+  }
 
-      state =
-        hoistedID: @hoistedItem.branchContentID
-        focusedID: @focusedItem?.branchContentID
-        collapsedItemIDs: collapsedItemIDs
-        itemPathFilter: @itemPathFilter
+  groupLines() {
+    const {
+      selection
+    } = this;
+    let items = selection.displayedAncestorSelectedItems.concat(selection.trailingHiddenDescendentItems);
 
-      JSON.stringify(state)
+    if (items.length > 0) {
+      const {
+        outline
+      } = this;
+      const first = items[0];
+      const group = outline.createItem('');
+      this.maintainScrollPoint(() => {
+        return outline.groupUndo(() => {
+          first.parent.insertChildrenBefore(group, first);
+          outline.removeItems(items);
+          items = Item.buildItemHiearchy(items);
+          return this.moveBranches(items, group, null, {scrollRangeToVisible: false});
+        });
+      });
+      this.moveSelectionToItems(group);
+      return this.scrollRangeToVisible();
+    }
+  }
 
-    set: (jsonState) ->
-      if @_reloadingSerializedRestorableState
-        return
+  duplicateLines() {
+    const {
+      selection
+    } = this;
+    const items = selection.displayedAncestorSelectedItems.concat(selection.trailingHiddenDescendentItems);
 
-      if state = JSON.parse(jsonState)
-        outline = @outline
+    if (items.length > 0) {
+      const {
+        outline
+      } = this;
+      const collapsedClones = [];
+      const clonedItems = [];
 
-        collapsedItems = []
-        if collapsedItemIDs = state.collapsedItemIDs
-          for eachID in collapsedItemIDs
-            if eachItem = outline.getItemForBranchContentID(eachID)
-              collapsedItems.push(eachItem)
+      for (var each of Array.from(items)) {
+        clonedItems.push(each.clone(false, (oldID, cloneID, clonedItem) => {
+          const oldItem = outline.getItemForID(oldID);
+          if (oldItem === selection.startItem) {
+            selection.startItem = clonedItem;
+          }
+          if (oldItem === selection.endItem) {
+            selection.endItem = clonedItem;
+          }
+          if (this.isCollapsed(oldItem)) {
+            return collapsedClones.push(clonedItem);
+          }
+        })
+        );
+      }
 
-        @restorableState =
-          hoistedItem: outline.getItemForBranchContentID(state.hoistedID)
-          focusedItem: outline.getItemForBranchContentID(state.focusedID)
-          collapsedItems: collapsedItems
-          itemPathFilter: state.itemPathFilter
+      const last = items[items.length - 1];
+      const insertBefore = last.nextItem;
 
-  _outlineWillReload: ->
-    @_reloadingSerializedRestorableState = @serializedRestorableState
+      this.maintainScrollPoint(() => {
+        return outline.groupUndoAndChanges(() => {
+          outline.insertItemsBefore(clonedItems, insertBefore);
+          return this.setCollapsed(collapsedClones);
+        });
+      });
+      this.moveSelectionToItems(selection);
+      return this.scrollRangeToVisible();
+    }
+  }
 
-  _outlineDidReload: ->
-    state = @_reloadingSerializedRestorableState
-    @_reloadingSerializedRestorableState = null
-    @serializedRestorableState = state
+  deleteLines() {
+    const {
+      selection
+    } = this;
+    const items = selection.displayedAncestorSelectedItems.concat(selection.trailingHiddenDescendentItems);
 
-  ###
+    if (items.length) {
+      const displayedItems = (Array.from(this.itemBuffer.getSpans(0, this.itemBuffer.getSpanCount())).map((each) => each.item));
+      const spanIndex = this.itemBuffer.getItemSpanForItem(items[0]).getSpanIndex();
+      const {
+        outline
+      } = this;
+
+      this.maintainScrollPoint(() => {
+        return outline.groupUndo(() => {
+          outline.beginChanges();
+          outline.removeItems(items);
+          return outline.endChanges(() => {
+            return this.forceDisplayed(_.difference(displayedItems, items));
+          });
+        });
+      });
+
+      let nextSelectedItem = __guard__(this.itemBuffer.getSpan(spanIndex), x => x.item);
+      if (nextSelectedItem == null) { nextSelectedItem = __guard__(this.itemBuffer.getSpan(spanIndex - 1), x1 => x1.item); }
+      if (nextSelectedItem) {
+        this.moveSelectionToItems(nextSelectedItem);
+      }
+      return this.scrollRangeToVisible();
+    }
+  }
+
+  /*
+  Section: Move Branches
+  */
+
+  moveBranchesUp() {
+    return this._moveBranchesInDirection('up');
+  }
+
+  moveBranchesDown() {
+    return this._moveBranchesInDirection('down');
+  }
+
+  moveBranchesLeft() {
+    return this._moveBranchesInDirection('left');
+  }
+
+  moveBranchesRight() {
+    return this._moveBranchesInDirection('right');
+  }
+
+  _moveBranchesInDirection(direction) {
+    const items = Item.getCommonAncestors(this.selection.displayedAncestorSelectedItems);
+
+    if (items.length > 0) {
+      let newNextSibling, newParent;
+      const startItem = items[0];
+      newNextSibling;
+      newParent;
+
+      if (direction === 'up') {
+        newNextSibling = this.getPreviousDisplayedItem(startItem);
+        if (newNextSibling) {
+          newParent = newNextSibling.parent;
+        }
+      } else if (direction === 'down') {
+        const endItem = items[items.length - 1].lastBranchItem;
+        const newPreviouseItem = this.getNextDisplayedItem(endItem);
+        if (newPreviouseItem) {
+          newNextSibling = this.getNextDisplayedItem(newPreviouseItem);
+          if (newNextSibling) {
+            newParent = newNextSibling.parent;
+          } else {
+            newParent = newPreviouseItem.parent;
+          }
+        }
+      } else if (direction === 'left') {
+        const startItemParent = startItem.parent;
+        if (startItemParent !== this.hoistedItem) {
+          newParent = startItemParent.parent;
+          newNextSibling = this.getNextDisplayedSibling(startItemParent);
+          while (newNextSibling && Array.from(items).includes(newNextSibling)) {
+            newNextSibling = this.getNextDisplayedSibling(newNextSibling);
+          }
+        }
+      } else if (direction === 'right') {
+        newParent = this.getPreviousDisplayedSibling(startItem);
+      }
+
+      if (newParent) {
+        return this.moveBranches(items, newParent, newNextSibling);
+      }
+    }
+  }
+
+  groupBranches() {
+    const items = Item.getCommonAncestors(this.selection.displayedAncestorSelectedItems);
+    if (items.length > 0) {
+      const {
+        outline
+      } = this;
+      const first = items[0];
+      outline.groupUndo(() => {
+        const group = outline.createItem('');
+        this.maintainScrollPoint(() => {
+          first.parent.insertChildrenBefore(group, first);
+          return this.moveBranches(items, group);
+        });
+        return this.moveSelectionToItems(group);
+      });
+      return this.scrollRangeToVisible();
+    }
+  }
+
+  duplicateBranches() {
+    const {
+      selection
+    } = this;
+    const items = Item.getCommonAncestors(selection.displayedAncestorSelectedItems);
+
+    if (items.length > 0) {
+      const {
+        outline
+      } = this;
+      const expandedClones = [];
+      const clonedItems = [];
+
+      for (var each of Array.from(items)) {
+        clonedItems.push(each.clone(true, (oldID, cloneID, clonedItem) => {
+          const oldItem = outline.getItemForID(oldID);
+          if (oldItem === selection.startItem) {
+            selection.startItem = clonedItem;
+          }
+          if (oldItem === selection.endItem) {
+            selection.endItem = clonedItem;
+          }
+          if (this.isExpanded(oldItem)) {
+            return expandedClones.push(clonedItem);
+          }
+        })
+        );
+      }
+
+      const last = items[items.length - 1];
+      const insertBefore = last.nextSibling;
+      const parent = (insertBefore != null ? insertBefore.parent : undefined) != null ? (insertBefore != null ? insertBefore.parent : undefined) : items[0].parent;
+
+      this.maintainScrollPoint(() => {
+        this.setExpanded(expandedClones);
+        return parent.insertChildrenBefore(clonedItems, insertBefore);
+      });
+      this.moveSelectionToItems(selection);
+      return this.scrollRangeToVisible();
+    }
+  }
+
+  promoteChildBranches() {
+    const item = this.selection.startItem;
+    if (item) {
+      this.moveBranches(item.children, item.parent, item.nextSibling);
+      return this.outline.undoManager.setActionName('Promote Children');
+    }
+  }
+
+  demoteTrailingSiblingBranches() {
+    const item = this.selection.startItem;
+    if (item) {
+      const trailingSiblings = [];
+
+      let each = item.nextSibling;
+      while (each) {
+        trailingSiblings.push(each);
+        each = each.nextSibling;
+      }
+
+      if (trailingSiblings.length > 0) {
+        this.moveBranches(trailingSiblings, item, null);
+        return this.outline.undoManager.setActionName('Demote Siblings');
+      }
+    }
+  }
+
+  moveBranchesToParent(items, newParent) {
+    const selectedCommonAncestors = Item.getCommonAncestors(items != null ? items : this.selection.displayedAncestorSelectedItems);
+    for (var each of Array.from(selectedCommonAncestors)) {
+      if ((each === newParent) || each.contains(newParent)) {
+        return;
+      }
+    }
+
+    const {
+      selectedItems
+    } = this.selection;
+    let nextSelection = this.getPreviousDisplayedItem(selectedItems[0]);
+    if (!nextSelection) {
+      nextSelection = this.getNextDisplayedItem(selectedItems[selectedItems.length - 1]);
+    }
+    this.maintainScrollPoint(() => newParent.insertChildrenBefore(selectedCommonAncestors, newParent.firstChild));
+    if (nextSelection) {
+      this.moveSelectionToItems(nextSelection);
+    }
+    return this.scrollRangeToVisible();
+  }
+
+  moveBranches(items, newParent, newNextSibling, options) {
+    let each;
+    if (options == null) { options = {}; }
+    if (options.moveSelectionWithItems == null) { options.moveSelectionWithItems = true; }
+    if (options.scrollRangeToVisible == null) { options.scrollRangeToVisible = true; }
+
+    items = Item.getCommonAncestors(items != null ? items : this.selection.displayedAncestorSelectedItems);
+    for (each of Array.from(items)) {
+      if ((each === newParent) || each.contains(newParent)) {
+        return;
+      }
+    }
+
+    if (items.length === 0) {
+      return;
+    }
+
+    if (items[0] === newNextSibling) {
+      return;
+    }
+
+    const {
+      outline
+    } = this;
+    let {
+      selection
+    } = this;
+    const itemsOutline = items[0].outline;
+
+    assert(newParent.outline === outline, 'newParent must be in editor outline');
+    assert(!newNextSibling || (newNextSibling.outline === outline), 'newNextSibling must be in editor outline');
+
+    for (each of Array.from(items)) {
+      assert(each.outline === itemsOutline, 'items must all be part of same outline');
+    }
+
+    if (outline !== itemsOutline) {
+      itemsOutline.groupUndoAndChanges(() => Item.removeItemsFromParents(items));
+      const importedItems = [];
+      for (each of Array.from(items)) {
+        importedItems.push(outline.importItem(each));
+      }
+      items = importedItems;
+    }
+
+    // If new parent is displayed then make sure that all visible moved items
+    // are also displayed after the move.
+    const forceDisplayItems = [];
+    if (this.isDisplayed(newParent)) {
+      for (each of Array.from(items)) {
+        if (this.isDisplayed(each)) {
+          forceDisplayItems.push(each);
+        }
+        for (each of Array.from(each.descendants)) {
+          if (this.isDisplayed(each)) {
+            forceDisplayItems.push(each);
+          }
+        }
+      }
+    }
+
+    // If don't want to move selection with moved branches then first determine
+    // if selection is part of moved branches and if so move selection before
+    // first branch, or after last branch.
+    if (!options.moveSelectionWithItems) {
+      let endItem, startItem;
+      let moveSelectionAwayFromItems = false;
+      if (startItem = selection.startItem) {
+        for (each of Array.from(items)) {
+          if ((each === startItem) || each.contains(startItem)) {
+            moveSelectionAwayFromItems = true;
+          }
+        }
+      }
+      if (endItem = selection.endItem) {
+        for (each of Array.from(items)) {
+          if ((each === endItem) || each.contains(endItem)) {
+            moveSelectionAwayFromItems = true;
+          }
+        }
+      }
+      if (moveSelectionAwayFromItems) {
+        let left, newStartItem;
+        if ((newStartItem = (left = this.getNextDisplayedItem(items[items.length - 1].lastBranchItem)) != null ? left : this.getPreviousDisplayedItem(items[0]))) {
+          selection = {startItem: newStartItem};
+        } else {
+          selection = {start: 0};
+        }
+      }
+    }
+
+    if (typeof selection.prepareForMove === 'function') {
+      selection.prepareForMove();
+    }
+
+    this.maintainScrollPoint(() => {
+      // Shouldn't manaully expand parents here... instead should get visible items of the moved branches
+      // Make the outline change. Then manually make appropriate items visible in the buffer.
+      outline.groupUndoAndChanges(function() {
+        Item.removeItemsFromParents(items);
+        return newParent.insertChildrenBefore(items, newNextSibling);
+      });
+      return this.forceDisplayed(forceDisplayItems);
+    });
+
+    if (typeof selection.restoreAfterMove === 'function') {
+      selection.restoreAfterMove();
+    }
+    this.moveSelectionToItems(selection);
+
+    if (options.scrollRangeToVisible) {
+      return this.scrollRangeToVisible();
+    }
+  }
+
+  deleteBranches(items) {
+    items = Item.getCommonAncestors(items != null ? items : this.selection.displayedAncestorSelectedItems);
+    if (items.length) {
+      const spanIndex = this.itemBuffer.getItemSpanForItem(items[0]).getSpanIndex();
+      this.maintainScrollPoint(() => {
+        return this.outline.groupUndoAndChanges(() => Item.removeItemsFromParents(items));
+      });
+      let nextSelection = __guard__(this.itemBuffer.getSpan(spanIndex), x => x.item);
+      if (nextSelection == null) { nextSelection = __guard__(this.itemBuffer.getSpan(spanIndex - 1), x1 => x1.item); }
+      if (nextSelection) {
+        this.moveSelectionToItems(nextSelection);
+      }
+      return this.scrollRangeToVisible();
+    }
+  }
+
+  toggleTypingAttribute(name, value) {
+    const {
+      typingAttributes
+    } = this;
+    if (typingAttributes[name] !== undefined) {
+      delete typingAttributes[name];
+    } else {
+      typingAttributes[name] = value || null;
+    }
+    return this.typingAttributes = typingAttributes;
+  }
+
+  toggleTextAttribute(name, attributes) {
+    if (attributes == null) { attributes = {}; }
+    const {
+      startItem
+    } = this.selection;
+    const {
+      selection
+    } = this;
+    if (selection.length === 0) {
+      return this.toggleTypingAttribute(name, attributes);
+    } else if (startItem) {
+      const tagAttributes = startItem.getBodyAttributeAtIndex(name, selection.startOffset || 0);
+      const addingTag = tagAttributes === undefined;
+      return this._transformSelectedText(function(eachItem, start, end) {
+        if (addingTag) {
+          return eachItem.addBodyAttributeInRange(name, attributes, start, end - start);
+        } else {
+          return eachItem.removeBodyAttributeInRange(name, start, end - start);
+        }
+      });
+    }
+  }
+
+  clearFormatting() {
+    const {
+      selection
+    } = this;
+    if (selection.length === 0) {
+      const longestRange = {};
+      const {
+        startItem
+      } = selection;
+      let {
+        startOffset
+      } = selection;
+      const startTextLength = startItem.bodyString.length;
+
+      if (startTextLength === 0) {
+        return;
+      }
+
+      if (startOffset === startTextLength) {
+        startOffset--;
+      }
+
+      const attributes = startItem.getBodyAttributesAtIndex(startOffset, null, longestRange);
+      if (!Object.keys(attributes).length) {
+        return;
+      }
+
+      this.moveSelectionToItems(startItem, longestRange.location, startItem, longestRange.end);
+    }
+
+    return this._transformSelectedText(function(eachItem, start, end) {
+      const attributedString = new AttributedString(eachItem.bodyString.substring(start, end));
+      return eachItem.replaceBodyRange(start, end - start, attributedString);
+    });
+  }
+
+  upperCase() {
+    return this._transformSelectedText((item, start, end) => item.replaceBodyRange(start, end - start, item.bodyString.substring(start, end).toUpperCase()));
+  }
+
+  lowerCase() {
+    return this._transformSelectedText((item, start, end) => item.replaceBodyRange(start, end - start, item.bodyString.substring(start, end).toLowerCase()));
+  }
+
+  _transformSelectedText(transform) {
+    if (this.selection.isCollapsed) {
+      this.selectWord();
+    }
+
+    const {
+      selection
+    } = this;
+    const {
+      outline
+    } = this;
+
+    this.maintainScrollPoint(() => outline.groupUndoAndChanges(function() {
+      const {
+        startItem
+      } = selection;
+      const {
+        startOffset
+      } = selection;
+      const {
+        endItem
+      } = selection;
+      const {
+        endOffset
+      } = selection;
+
+      return Array.from(selection.displayedAncestorSelectedItems).map((each) =>
+        (each === startItem) && (each === endItem) ?
+          transform(each, startOffset, endOffset)
+        : each === startItem ?
+          transform(each, startOffset, each.bodyString.length)
+        : each === endItem ?
+          transform(each, 0, endOffset)
+        :
+          transform(each, 0, each.bodyString.length));
+    }));
+
+    return this.moveSelectionToItems(selection);
+  }
+
+  insertDate(completedCallback) {
+    return this.getDateFromUser('Insert Date', '%@', date => {
+      if (date) {
+        this.insertText(DateTime.format(date, false, false));
+        return (typeof completedCallback === 'function' ? completedCallback(true) : undefined);
+      } else {
+        return (typeof completedCallback === 'function' ? completedCallback(false) : undefined);
+      }
+    });
+  }
+
+  /*
+  Section: Util
+  */
+
+  getItemAttributesFromUser(placeholder, callback) {
+    return this.nativeEditor.getItemAttributesFromUserCallback(placeholder, callback);
+  }
+
+  getDateFromUser(placeholder, stringTemplate, callback) {
+    return this.nativeEditor.getDateFromUserDateStringTemplateCallback(placeholder, stringTemplate, callback);
+  }
+
+  setAttribute(items, name, value, scrollRangeToVisible) {
+    if (scrollRangeToVisible == null) { scrollRangeToVisible = true; }
+    const attributes = {};
+    attributes[name] = value;
+    return this.setAllAttributes(items, attributes, scrollRangeToVisible);
+  }
+
+  setAllAttributes(items, attributes, scrollRangeToVisible) {
+    if (scrollRangeToVisible == null) { scrollRangeToVisible = true; }
+    const {
+      outline
+    } = this;
+    const {
+      selection
+    } = this;
+    if (items == null) { items = selection.displayedSelectedItems; }
+    this.maintainScrollPoint(() => outline.groupUndoAndChanges(function() {
+      const attributeNames = Object.keys(attributes);
+      return Array.from(items).map((each) =>
+        Array.from(attributeNames).map((eachName) =>
+          each.setAttribute(eachName, attributes[eachName])));
+    }));
+    this.moveSelectionToItems(selection);
+
+    if (scrollRangeToVisible) {
+      return this.scrollRangeToVisible();
+    }
+  }
+
+  hasAttribute(name, items) {
+    return this.hasAllAttributes([name], items);
+  }
+
+  hasAllAttributes(attributes, items) {
+    if (items == null) { items = this.selection.displayedSelectedItems; }
+    if (items) {
+      for (var eachItem of Array.from(items)) {
+        for (var eachAttribute of Array.from(attributes)) {
+          if (!eachItem.hasAttribute(eachAttribute)) {
+            return false;
+          }
+        }
+      }
+      return true;
+    } else {
+      return false;
+    }
+  }
+
+  toggleAttribute(name, value, items, scrollRangeToVisible) {
+    if (value == null) { value = ''; }
+    if (scrollRangeToVisible == null) { scrollRangeToVisible = true; }
+    if (items == null) { items = this.selection.displayedSelectedItems; }
+    if (this.hasAttribute(name, items)) {
+      value = null;
+    }
+    return this.setAttribute(items, name, value, scrollRangeToVisible);
+  }
+
+  toggleUserSelectedAttribute(items, scrollRangeToVisible, completedCallback) {
+    if (scrollRangeToVisible == null) { scrollRangeToVisible = true; }
+    if (items == null) { items = this.selection.displayedSelectedItems; }
+    return this.getItemAttributesFromUser('Tag With', attributeNames => {
+      if (attributeNames) {
+        let attributes, each;
+        if (this.hasAllAttributes(attributeNames, items)) {
+          attributes = {};
+          for (each of Array.from(attributeNames)) {
+            attributes[each] = null;
+          }
+          this.setAllAttributes(items, attributes, scrollRangeToVisible);
+          return (typeof completedCallback === 'function' ? completedCallback(true) : undefined);
+        } else {
+          const {
+            outline
+          } = this;
+          outline.beginUndoGrouping();
+          const oldCompletedCallback = completedCallback;
+          const newCompletedCallback = function(result) {
+            outline.endUndoGrouping();
+            return (typeof oldCompletedCallback === 'function' ? oldCompletedCallback(result) : undefined);
+          };
+          const directSetAttributes = [];
+          const commandSetAttributes = [];
+          for (each of Array.from(attributeNames)) {
+            var commandName = `outline-editor:toggle-${each.substring(5)}`; // trim `data-` from front
+            if (Birch.commands.hasCommand(this, commandName)) {
+              commandSetAttributes.push({
+                name: commandName});
+            } else {
+              directSetAttributes.push(each);
+            }
+          }
+          if (directSetAttributes.length > 0) {
+            attributes = {};
+            for (each of Array.from(directSetAttributes)) {
+              attributes[each] = '';
+            }
+            this.setAllAttributes(items, attributes, scrollRangeToVisible);
+          }
+          if (commandSetAttributes.length > 0) {
+            return this.performCommands(commandSetAttributes, newCompletedCallback);
+          } else {
+            return newCompletedCallback(true);
+          }
+        }
+      } else {
+        return (typeof completedCallback === 'function' ? completedCallback(false) : undefined);
+      }
+    });
+  }
+
+  /*
+  Section: Item Serialization
+  */
+
+  // Public: Get item serialization from the given range.
+  //
+  // - `location` {Number} character location.
+  // - `length` {Number} character range length.
+  // - `options` Serialization options as defined in {ItemSerializer}.
+  serializeRange(location, length, options) {
+    if (options == null) { options = {}; }
+    return this.itemBuffer.serializeRange(location, length, options);
+  }
+
+  serializeItems(items, options) {
+    if (options == null) { options = {}; }
+    return this.itemBuffer.serializeItems(items, options);
+  }
+
+  deserializeItems(serializedItems, options) {
+    if (options == null) { options = {}; }
+    return this.itemBuffer.deserializeItems(serializedItems, options); // Backward compatibilty API
+  }
+
+  /*
+  Section: Editor State Serialization
+  */
+
+  invalidateRestorableState() {
+    return (this.nativeEditor != null ? this.nativeEditor.invalidateRestorableState() : undefined);
+  }
+
+  _outlineWillReload() {
+    return this._reloadingSerializedRestorableState = this.serializedRestorableState;
+  }
+
+  _outlineDidReload() {
+    const state = this._reloadingSerializedRestorableState;
+    this._reloadingSerializedRestorableState = null;
+    return this.serializedRestorableState = state;
+  }
+
+  /*
   Section: Scripting
-  ###
+  */
 
-  evaluateScript: (script, options) ->
-    result = '_wrappedValue': null
-    try
-      if options
-        options = JSON.parse(options)._wrappedValue
-      func = eval("(#{script})")
-      API_VERSION = major: 0, minor: 9, patch: 0
-      r = func(this, options)
-      if r is undefined
-        r = null # survive JSON round trip
-      result._wrappedValue = r
-    catch e
-      result._wrappedValue = "#{e.toString()}\n\n#{e.stack}\n\n\tUse the Help > SDKRunner to debug"
-    JSON.stringify(result)
+  evaluateScript(script, options) {
+    const result = {'_wrappedValue': null};
+    try {
+      if (options) {
+        options = JSON.parse(options)._wrappedValue;
+      }
+      const func = eval(`(${script})`);
+      const API_VERSION = {major: 0, minor: 9, patch: 0};
+      let r = func(this, options);
+      if (r === undefined) {
+        r = null; // survive JSON round trip
+      }
+      result._wrappedValue = r;
+    } catch (e) {
+      result._wrappedValue = `${e.toString()}\n\n${e.stack}\n\n\tUse the Help > SDKRunner to debug`;
+    }
+    return JSON.stringify(result);
+  }
 
-  ###
+  /*
   Section: Commands
-  ###
+  */
 
-  performCommand: (commandName, details, completedCallback) ->
-    Birch.commands.dispatch(@, commandName, details, completedCallback)
+  performCommand(commandName, details, completedCallback) {
+    return Birch.commands.dispatch(this, commandName, details, completedCallback);
+  }
 
-  performCommands: (commands, completedCallback) ->
-    next = commands.shift()
-    if next
-      @performCommand next.name, next.details, =>
-        @performCommands(commands, completedCallback)
-    else
-      completedCallback?()
+  performCommands(commands, completedCallback) {
+    const next = commands.shift();
+    if (next) {
+      return this.performCommand(next.name, next.details, () => {
+        return this.performCommands(commands, completedCallback);
+      });
+    } else {
+      return (typeof completedCallback === 'function' ? completedCallback() : undefined);
+    }
+  }
 
-  validateCommandMenuItem: (commandName, menuItem) ->
-    switch commandName
-      when 'outline-editor:undo'
-        @outline.undoManager.canUndo()
-      when 'outline-editor:redo'
-        @outline.undoManager.canRedo()
+  validateCommandMenuItem(commandName, menuItem) {
+    switch (commandName) {
+      case 'outline-editor:undo':
+        return this.outline.undoManager.canUndo();
+      case 'outline-editor:redo':
+        return this.outline.undoManager.canRedo();
+    }
+  }
 
-  insertTab: (e) ->
-    selection = @selection
-    @replaceRangeWithString(selection.location, selection.length, '\t')
+  insertTab(e) {
+    const {
+      selection
+    } = this;
+    return this.replaceRangeWithString(selection.location, selection.length, '\t');
+  }
 
-  insertBacktab: (e) ->
+  insertBacktab(e) {}
 
-  backspace: (e) ->
-    selection = @selection
-    deleteRange = location: selection.location, length: selection.length
-    if deleteRange.length is 0 and deleteRange.location > 0
-      deleteRange.location--
-      deleteRange.length = 1
-    @replaceRangeWithString(deleteRange.location, deleteRange.length, '')
+  backspace(e) {
+    const {
+      selection
+    } = this;
+    const deleteRange = {location: selection.location, length: selection.length};
+    if ((deleteRange.length === 0) && (deleteRange.location > 0)) {
+      deleteRange.location--;
+      deleteRange.length = 1;
+    }
+    return this.replaceRangeWithString(deleteRange.location, deleteRange.length, '');
+  }
 
-  undo: ->
-    @outline.undoManager.undo()
+  undo() {
+    return this.outline.undoManager.undo();
+  }
 
-  redo: ->
-    @outline.undoManager.redo()
+  redo() {
+    return this.outline.undoManager.redo();
+  }
 
-  ###
+  /*
   Section: Delegate
-  ###
+  */
 
-  clickedOnItemLink: (item, link) ->
-    if link is 'button://toggledone'
-      if Birch.preferences.get('BIncludeDateWhenTaggingDone')
-        value = moment().format('YYYY-MM-DD')
-      @toggleAttribute('data-done', value, [item], false)
-      true
-    else if link.indexOf('filter://') is 0
-      @itemPathFilter = link.substring(9)
-      true
-    else
-      false
+  clickedOnItemLink(item, link) {
+    if (link === 'button://toggledone') {
+      let value;
+      if (Birch.preferences.get('BIncludeDateWhenTaggingDone')) {
+        value = moment().format('YYYY-MM-DD');
+      }
+      this.toggleAttribute('data-done', value, [item], false);
+      return true;
+    } else if (link.indexOf('filter://') === 0) {
+      this.itemPathFilter = link.substring(9);
+      return true;
+    } else {
+      return false;
+    }
+  }
 
-  ###
+  /*
   Section: Guides and Gaps (Helpers for Drawing)
-  ###
+  */
 
-  getGuideRangesForVisibleRange: (location, length) ->
-    itemSpansInRange = @itemBuffer.getSpansInRange(location, length, true)
-    hoistedItem = @hoistedItem
-    ancestors = new Set()
-    ancestors.add(hoistedItem)
-    guideRanges = []
+  getGuideRangesForVisibleRange(location, length) {
+    const itemSpansInRange = this.itemBuffer.getSpansInRange(location, length, true);
+    const {
+      hoistedItem
+    } = this;
+    const ancestors = new Set();
+    ancestors.add(hoistedItem);
+    const guideRanges = [];
 
-    for eachSpan in itemSpansInRange
-      item = eachSpan.item
-      ancestor = item
-      while not ancestors.has(ancestor)
-        ancestorSpan = @itemBuffer.getItemSpanForItem(ancestor)
-        lastDisplayedSpan = @itemBuffer.getItemSpanForItem(@getLastDisplayedDescendantOrSelf(ancestor))
-        if ancestorSpan and ancestorSpan isnt lastDisplayedSpan
-          location = ancestorSpan.getLocation()
-          end = lastDisplayedSpan.getEnd()
-          guideRanges.push(location)
-          guideRanges.push(end - location)
-        ancestors.add(ancestor)
-        ancestor = ancestor.parent
-    guideRanges
+    for (var eachSpan of Array.from(itemSpansInRange)) {
+      var {
+        item
+      } = eachSpan;
+      var ancestor = item;
+      while (!ancestors.has(ancestor)) {
+        var ancestorSpan = this.itemBuffer.getItemSpanForItem(ancestor);
+        var lastDisplayedSpan = this.itemBuffer.getItemSpanForItem(this.getLastDisplayedDescendantOrSelf(ancestor));
+        if (ancestorSpan && (ancestorSpan !== lastDisplayedSpan)) {
+          location = ancestorSpan.getLocation();
+          var end = lastDisplayedSpan.getEnd();
+          guideRanges.push(location);
+          guideRanges.push(end - location);
+        }
+        ancestors.add(ancestor);
+        ancestor = ancestor.parent;
+      }
+    }
+    return guideRanges;
+  }
 
-  getGapLocationsForVisibleRange: (location, length) ->
-    itemSpansInRange = @itemBuffer.getSpansInRange(location, length, true)
-    selection = @selection
-    selectedItems = selection.selectedItems
-    selectionStart = selection.start
-    selectionEnd = selection.end
-    gapLocations = []
+  getGapLocationsForVisibleRange(location, length) {
+    const itemSpansInRange = this.itemBuffer.getSpansInRange(location, length, true);
+    const {
+      selection
+    } = this;
+    const {
+      selectedItems
+    } = selection;
+    const selectionStart = selection.start;
+    const selectionEnd = selection.end;
+    const gapLocations = [];
 
-    for eachSpan, index in itemSpansInRange
-      eachItem = eachSpan.item
-      nextItemInBuffer = itemSpansInRange[index + 1]?.item
-      if nextItemInBuffer or eachItem.firstChild
-        if (nextItem = eachItem.nextItem) and (nextItem isnt nextItemInBuffer)
-          # Now we know there is a gap. Next question... is that gap ever
-          # selectable. And if it is selectable at what indentation level
-          # should the gap be drawn?
-          if @getDisplayedAncestor(nextItem)?
-            eachGapItem = eachItem.nextItem
-            gapItemLocation = eachSpan.getLocation()
-            gapItemEnd = gapItemLocation + eachItem.bodyString.length
-            gapSelected = 0
+    for (let index = 0; index < itemSpansInRange.length; index++) {
+      var eachSpan = itemSpansInRange[index];
+      var eachItem = eachSpan.item;
+      var nextItemInBuffer = __guard__(itemSpansInRange[index + 1], x => x.item);
+      if (nextItemInBuffer || eachItem.firstChild) {
+        var nextItem;
+        if ((nextItem = eachItem.nextItem) && (nextItem !== nextItemInBuffer)) {
+          // Now we know there is a gap. Next question... is that gap ever
+          // selectable. And if it is selectable at what indentation level
+          // should the gap be drawn?
+          if (this.getDisplayedAncestor(nextItem) != null) {
+            var eachGapItem = eachItem.nextItem;
+            var gapItemLocation = eachSpan.getLocation();
+            var gapItemEnd = gapItemLocation + eachItem.bodyString.length;
+            var gapSelected = 0;
 
-            if gapItemEnd >= selectionStart and gapItemEnd < selectionEnd
-              if selectedItems.includes(nextItem)
-                gapSelected = 1
-            gapLocations.push(gapItemLocation, gapSelected)
+            if ((gapItemEnd >= selectionStart) && (gapItemEnd < selectionEnd)) {
+              if (selectedItems.includes(nextItem)) {
+                gapSelected = 1;
+              }
+            }
+            gapLocations.push(gapItemLocation, gapSelected);
+          }
+        }
+      }
+    }
 
-    gapLocations
+    return gapLocations;
+  }
+}
+OutlineEditor.initClass();
 
-module.exports = OutlineEditor
+module.exports = OutlineEditor;
+
+function __guard__(value, transform) {
+  return (typeof value !== 'undefined' && value !== null) ? transform(value) : undefined;
+}

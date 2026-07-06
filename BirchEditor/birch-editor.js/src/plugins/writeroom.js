@@ -1,7 +1,15 @@
-Birch = require '../birch'
+/*
+ * decaffeinate suggestions:
+ * DS102: Remove unnecessary code created because of implicit returns
+ * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
+ */
+const Birch = require('../birch');
 
-module.exports = () ->
+module.exports = function() {
 
-  Birch.commands.add 'outline-editor',
-    'outline-editor:toggle-bold': (e) -> @toggleTextAttribute 'b'
-    'outline-editor:toggle-italic': (e) -> @toggleTextAttribute 'i'
+  return Birch.commands.add('outline-editor', {
+    'outline-editor:toggle-bold'(e) { return this.toggleTextAttribute('b'); },
+    'outline-editor:toggle-italic'(e) { return this.toggleTextAttribute('i'); }
+  }
+  );
+};
