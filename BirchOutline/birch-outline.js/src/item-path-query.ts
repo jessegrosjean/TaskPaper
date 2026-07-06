@@ -1,15 +1,10 @@
 import { Emitter, Disposable } from 'event-kit';
 import * as util from './util';
 import _ from 'underscore-plus';
-
-// Structural view of the Outline/Item surfaces the query touches (typed for
-// real when outline.ts converts; kept structural to avoid importing the
-// upper layer).
-interface QueryableOutline {
-  onDidDestroy(callback: () => void): Disposable;
-  onDidEndChanges(callback: (changes: unknown[]) => void): Disposable;
-  evaluateItemPath(itemPath: string, contextItem?: unknown, options?: ItemPathQueryOptions): unknown[];
-}
+// Type-only imports of the upper layer — erased at compile time, so this
+// module stays free of runtime import cycles.
+import type { Outline } from './outline';
+import type { Item } from './item';
 
 export interface ItemPathQueryOptions {
   debounce?: number;
@@ -17,15 +12,15 @@ export interface ItemPathQueryOptions {
 }
 
 export type ItemPathQueryFunction = (
-  outline: QueryableOutline,
-  contextItem: unknown,
+  outline: Outline,
+  contextItem: Item | null | undefined,
   itemPath: string,
   options: ItemPathQueryOptions | undefined
-) => unknown[];
+) => Item[];
 
 // Private: A live query.
 export class ItemPathQuery {
-  outline: QueryableOutline | null;
+  outline: Outline | null;
   outlineSubscription: Disposable | null = null;
   outlineDestroyedSubscription: Disposable | null;
   debouncedRun: () => void;
@@ -36,18 +31,18 @@ export class ItemPathQuery {
   started = false;
 
   // Public: Read-only {Array} of matching {Item}s.
-  results: unknown[] = [];
+  results: Item[] = [];
 
-  _contextItem: unknown = null;
+  _contextItem: Item | null | undefined = null;
   _itemPath: string | null = null;
   _options: ItemPathQueryOptions | null = null;
   _queryFunction: ItemPathQueryFunction | null = null;
 
-  constructor(outline: QueryableOutline, itemPath: string) {
+  constructor(outline: Outline, itemPath?: string) {
     this.outline = outline;
     // NOTE: field-initialization order is deliberate — the itemPath setter
     // calls scheduleRun(), which no-ops because started is still false.
-    this.itemPath = itemPath;
+    this.itemPath = itemPath ?? null;
     this.emitter = new Emitter();
     this.debouncedRun = this.run.bind(this);
     this.outlineDestroyedSubscription = this.outline.onDidDestroy(() => this.destroy());
@@ -69,11 +64,11 @@ export class ItemPathQuery {
   */
 
   // Public: Read-write item path context item.
-  get contextItem(): unknown {
+  get contextItem(): Item | null | undefined {
     return this._contextItem;
   }
 
-  set contextItem(_contextItem: unknown) {
+  set contextItem(_contextItem: Item | null | undefined) {
     this._contextItem = _contextItem;
     this.scheduleRun();
   }
@@ -122,7 +117,7 @@ export class ItemPathQuery {
   //   - `results` {Array} of matches.
   //
   // Returns a {Disposable} on which `.dispose()` can be called to unsubscribe.
-  onDidChange(callback: (results: unknown[]) => void): Disposable {
+  onDidChange(callback: (results: Item[]) => void): Disposable {
     return this.emitter.on('did-change', callback);
   }
 
