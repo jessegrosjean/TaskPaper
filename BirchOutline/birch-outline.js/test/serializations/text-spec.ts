@@ -1,15 +1,9 @@
-// @ts-nocheck
-/*
- * decaffeinate suggestions:
- * DS101: Remove unnecessary use of Array.from
- * DS102: Remove unnecessary code created because of implicit returns
- * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
- */
-const { ItemSerializer } = require('../../src/item-serializer');
-const loadOutlineFixture = require('../load-outline-fixture');
-const { Outline } = require('../../src/outline');
-const should = require('chai').should();
-const { Item } = require('../../src/item');
+import { ItemSerializer } from '../../src/item-serializer';
+import { loadOutlineFixture } from '../load-outline-fixture';
+import { Outline } from '../../src/outline';
+import { Item } from '../../src/item';
+import chai from 'chai';
+chai.should();
 
 const fixtureAsTextString = `\
 one
@@ -21,10 +15,10 @@ one
 `;
 
 describe('TEXT Serialization', function() {
-  let [outline, root, one, two, three, four, five, six] = Array.from([]);
+  let outline: Outline, one: Item, six: Item;
 
   beforeEach(function() {
-    ({outline, root, one, two, three, four, five, six} = loadOutlineFixture());
+    ({outline, one, six} = loadOutlineFixture());
     return six.indent = 2;
   });
 
@@ -37,9 +31,9 @@ describe('TEXT Serialization', function() {
     one.depth.should.equal(1);
     one.bodyString.should.equal('one');
     one.descendants.length.should.equal(5);
-    one.lastChild.bodyString.should.equal('five');
-    one.lastChild.lastChild.indent.should.equal(2);
-    return one.lastChild.lastChild.depth.should.equal(4);
+    one.lastChild!.bodyString.should.equal('five');
+    one.lastChild!.lastChild!.indent.should.equal(2);
+    return one.lastChild!.lastChild!.depth.should.equal(4);
   });
 
   it('should convert leading spaces to indentation and serilize using tabs', function() {
@@ -94,21 +88,25 @@ one
     const roots = ItemSerializer.deserializeItems(serializedItems, outline, {type: ItemSerializer.TEXTType});
     ItemSerializer.serializeItems(outline.root.descendants, ItemSerializer.TEXTType);
 
-    let each = roots[0];
+    let each: Item = roots[0];
     each.depth.should.equal(1);
-    (each = each.nextItem).depth.should.equal(3);
-    (each = each.nextItem).depth.should.equal(3);
-    (each = each.nextItem).depth.should.equal(3);
-    (each = each.nextItem).depth.should.equal(2);
-    (each = each.nextItem).depth.should.equal(3);
+    (each = each.nextItem!).depth.should.equal(3);
+    (each = each.nextItem!).depth.should.equal(3);
+    (each = each.nextItem!).depth.should.equal(3);
+    (each = each.nextItem!).depth.should.equal(2);
+    (each = each.nextItem!).depth.should.equal(3);
     return roots[1].depth.should.equal(1);
   });
 
   it('should deserialize items indented under initial empty line', function() {
+    // The \o escape is part of the original fixture string (it evaluates to
+    // a plain 'o'); kept byte-identical.
+    /* eslint-disable no-useless-escape */
     const serializedItems = `\
 
 \t\one\
 `;
+    /* eslint-enable no-useless-escape */
     const roots = ItemSerializer.deserializeItems(serializedItems, outline, {type: ItemSerializer.TEXTType});
     roots.length.should.equal(2);
     roots[0].depth.should.equal(2);

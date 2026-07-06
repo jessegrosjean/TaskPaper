@@ -1,15 +1,10 @@
-// @ts-nocheck
-/*
- * decaffeinate suggestions:
- * DS101: Remove unnecessary use of Array.from
- * DS102: Remove unnecessary code created because of implicit returns
- * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
- */
-const { AttributedString } = require('../src/attributed-string');
-const should = require('chai').should();
+import { AttributedString } from '../src/attributed-string';
+import type { Range } from '../src/types';
+import chai from 'chai';
+const should = chai.should();
 
 describe('AttributedString', function() {
-  let [attributedString] = Array.from([]);
+  let attributedString: AttributedString;
 
   beforeEach(() => attributedString = new AttributedString('Hello world!'));
 
@@ -176,13 +171,13 @@ describe('AttributedString', function() {
     it('should update attribute runs when node text is paritially updated', function() {
       attributedString.addAttributeInRange('name', 'jesse', 0, 5);
       attributedString.addAttributeInRange('name', 'joe', 5, 7);
-      attributedString.toString(true).should.equal('(Hello/name:"jesse")( world!/name:"joe")');
+      attributedString.toString().should.equal('(Hello/name:"jesse")( world!/name:"joe")');
 
       attributedString.replaceRange(3, 5, '');
-      attributedString.toString(true).should.equal('(Hel/name:"jesse")(rld!/name:"joe")');
+      attributedString.toString().should.equal('(Hel/name:"jesse")(rld!/name:"joe")');
 
       attributedString.replaceRange(3, 0, 'lo wo');
-      return attributedString.toString(true).should.equal('(Hello wo/name:"jesse")(rld!/name:"joe")');
+      return attributedString.toString().should.equal('(Hello wo/name:"jesse")(rld!/name:"joe")');
     });
 
     it('should remove leading attribute run if text in run is fully replaced', function() {
@@ -220,117 +215,117 @@ describe('AttributedString', function() {
   describe('Add/Remove/Find Attributes', function() {
 
     it('should add attribute run', function() {
-      const range = {};
+      const range: Partial<Range> = {};
       attributedString.addAttributeInRange('name', 'jesse', 0, 5);
-      attributedString.getAttributesAtIndex(0, range).name.should.equal('jesse');
-      range.location.should.equal(0);
-      range.length.should.equal(5);
+      (attributedString.getAttributesAtIndex(0, range).name as string).should.equal('jesse');
+      range.location!.should.equal(0);
+      range.length!.should.equal(5);
       attributedString.getAttributesAtIndex(5, range).should.eql({});
-      range.location.should.equal(5);
-      return range.length.should.equal(7);
+      range.location!.should.equal(5);
+      return range.length!.should.equal(7);
     });
 
     it('should add attribute run bordering start of string', function() {
-      const range = {};
+      const range: Partial<Range> = {};
       attributedString.addAttributeInRange('name', 'jesse', 0, 5);
-      attributedString.getAttributesAtIndex(0, range).name.should.equal('jesse');
-      range.location.should.equal(0);
-      return range.length.should.equal(5);
+      (attributedString.getAttributesAtIndex(0, range).name as string).should.equal('jesse');
+      range.location!.should.equal(0);
+      return range.length!.should.equal(5);
     });
 
     it('should add attribute run bordering end of string', function() {
-      const range = {};
+      const range: Partial<Range> = {};
       attributedString.addAttributeInRange('name', 'jesse', 6, 6);
-      attributedString.getAttributesAtIndex(6, range).name.should.equal('jesse');
-      range.location.should.equal(6);
-      return range.length.should.equal(6);
+      (attributedString.getAttributesAtIndex(6, range).name as string).should.equal('jesse');
+      range.location!.should.equal(6);
+      return range.length!.should.equal(6);
     });
 
     it('should find longest effective range for attribute', function() {
-      const longestEffectiveRange = {};
+      const longestEffectiveRange: Partial<Range> = {};
       attributedString.addAttributeInRange('one', 'one', 0, 12);
       attributedString.addAttributeInRange('two', 'two', 6, 6);
-      attributedString.getAttributeAtIndex('one', 6, null, longestEffectiveRange).should.equal('one');
+      (attributedString.getAttributeAtIndex('one', 6, null, longestEffectiveRange) as string).should.equal('one');
       return longestEffectiveRange.should.eql({location: 0, length: 12});
     });
 
     it('should add multiple attributes in same attribute run', function() {
-      const range = {};
+      const range: Partial<Range> = {};
       attributedString.addAttributeInRange('name', 'jesse', 0, 5);
       attributedString.addAttributeInRange('age', '35', 0, 5);
-      attributedString.getAttributesAtIndex(0, range).name.should.equal('jesse');
-      attributedString.getAttributesAtIndex(0, range).age.should.equal('35');
-      range.location.should.equal(0);
-      return range.length.should.equal(5);
+      (attributedString.getAttributesAtIndex(0, range).name as string).should.equal('jesse');
+      (attributedString.getAttributesAtIndex(0, range).age as string).should.equal('35');
+      range.location!.should.equal(0);
+      return range.length!.should.equal(5);
     });
 
     it('should get first occurrance of attribute', function() {
-      const range = {};
-      const effectiveRange = {};
+      const range: Partial<Range> = {};
+      const effectiveRange: Partial<Range> = {};
       attributedString.addAttributeInRange('start', 'start', 0, 1);
       attributedString.addAttributeInRange('name', 'jesse', 0, 5);
       attributedString.addAttributeInRange('age', '35', 6, 6);
       attributedString.addAttributeInRange('end', 'end', 11, 1);
 
-      attributedString.getFirstOccuranceOfAttribute('start', range, effectiveRange).should.equal('start');
+      (attributedString.getFirstOccuranceOfAttribute('start', range, effectiveRange) as string).should.equal('start');
       range.should.eql({location: 0, length: 1});
       effectiveRange.should.eql({location: 0, length: 1});
 
-      attributedString.getFirstOccuranceOfAttribute('name', range, effectiveRange).should.equal('jesse');
+      (attributedString.getFirstOccuranceOfAttribute('name', range, effectiveRange) as string).should.equal('jesse');
       range.should.eql({location: 0, length: 1});
       effectiveRange.should.eql({location: 0, length: 5});
 
-      attributedString.getFirstOccuranceOfAttribute('age', range, effectiveRange).should.equal('35');
+      (attributedString.getFirstOccuranceOfAttribute('age', range, effectiveRange) as string).should.equal('35');
       range.should.eql({location: 6, length: 5});
       effectiveRange.should.eql({location: 6, length: 6});
 
-      attributedString.getFirstOccuranceOfAttribute('end', range, effectiveRange).should.equal('end');
+      (attributedString.getFirstOccuranceOfAttribute('end', range, effectiveRange) as string).should.equal('end');
       range.should.eql({location: 11, length: 1});
       return effectiveRange.should.eql({location: 11, length: 1});
     });
 
     it('should get first occurrance of attribute in single char string', function() {
-      const range = {};
-      const effectiveRange = {};
+      const range: Partial<Range> = {};
+      const effectiveRange: Partial<Range> = {};
       attributedString = new AttributedString('a');
       attributedString.addAttributeInRange('name', 'jesse', 0, 1);
-      attributedString.getFirstOccuranceOfAttribute('name', range, effectiveRange).should.equal('jesse');
+      (attributedString.getFirstOccuranceOfAttribute('name', range, effectiveRange) as string).should.equal('jesse');
       range.should.eql({location: 0, length: 1});
       return effectiveRange.should.eql({location: 0, length: 1});
     });
 
     it('should add attributes in overlapping ranges', function() {
-      const range = {};
+      const range: Partial<Range> = {};
       attributedString.addAttributeInRange('name', 'jesse', 0, 5);
       attributedString.addAttributeInRange('age', '35', 3, 5);
 
-      attributedString.getAttributesAtIndex(0, range).name.should.equal('jesse');
+      (attributedString.getAttributesAtIndex(0, range).name as string).should.equal('jesse');
       should.equal(attributedString.getAttributesAtIndex(0, range).age, undefined);
-      range.location.should.equal(0);
-      range.length.should.equal(3);
+      range.location!.should.equal(0);
+      range.length!.should.equal(3);
 
-      attributedString.getAttributesAtIndex(3, range).name.should.equal('jesse');
-      attributedString.getAttributesAtIndex(3, range).age.should.equal('35');
-      range.location.should.equal(3);
-      range.length.should.equal(2);
+      (attributedString.getAttributesAtIndex(3, range).name as string).should.equal('jesse');
+      (attributedString.getAttributesAtIndex(3, range).age as string).should.equal('35');
+      range.location!.should.equal(3);
+      range.length!.should.equal(2);
 
       should.equal(attributedString.getAttributesAtIndex(6, range).name, undefined);
-      attributedString.getAttributesAtIndex(6, range).age.should.equal('35');
-      range.location.should.equal(5);
-      return range.length.should.equal(3);
+      (attributedString.getAttributesAtIndex(6, range).age as string).should.equal('35');
+      range.location!.should.equal(5);
+      return range.length!.should.equal(3);
     });
 
     it('should allow removing attributes in range', function() {
       attributedString.addAttributeInRange('name', 'jesse', 0, 12);
       attributedString.removeAttributeInRange('name', 0, 12);
-      attributedString.toString(true).should.equal('(Hello world!)');
+      attributedString.toString().should.equal('(Hello world!)');
 
       attributedString.addAttributeInRange('name', 'jesse', 0, 12);
       attributedString.removeAttributeInRange('name', 0, 3);
-      attributedString.toString(true).should.equal('(Hel)(lo world!/name:"jesse")');
+      attributedString.toString().should.equal('(Hel)(lo world!/name:"jesse")');
 
       attributedString.removeAttributeInRange('name', 9, 3);
-      return attributedString.toString(true).should.equal('(Hel)(lo wor/name:"jesse")(ld!)');
+      return attributedString.toString().should.equal('(Hel)(lo wor/name:"jesse")(ld!)');
     });
 
     return it('should throw when accessing attributes past end of string', function() {
@@ -365,11 +360,11 @@ describe('AttributedString', function() {
 
     return describe('From Inline BML', function() {
 
-      it('should convert from Inline BML', () => AttributedString.fromInlineBMLString('Hello world!').toString().should.equal('(Hello world!)'));
+      it('should convert from Inline BML', () => AttributedString.fromInlineBMLString('Hello world!')!.toString().should.equal('(Hello world!)'));
 
-      it('should convert from Inline BML with attributes', () => AttributedString.fromInlineBMLString('Hel<b data-my="test">lo wo</b>rld!').toString().should.equal('(Hel)(lo wo/b:{"data-my":"test"})(rld!)'));
+      it('should convert from Inline BML with attributes', () => AttributedString.fromInlineBMLString('Hel<b data-my="test">lo wo</b>rld!')!.toString().should.equal('(Hel)(lo wo/b:{"data-my":"test"})(rld!)'));
 
-      return it('should convert from empty Inline BML', () => AttributedString.fromInlineBMLString('').toString().should.equal(''));
+      return it('should convert from empty Inline BML', () => AttributedString.fromInlineBMLString('')!.toString().should.equal(''));
     });
   });
 });

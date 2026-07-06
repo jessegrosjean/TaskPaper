@@ -1,18 +1,12 @@
-// @ts-nocheck
-/*
- * decaffeinate suggestions:
- * DS101: Remove unnecessary use of Array.from
- * DS102: Remove unnecessary code created because of implicit returns
- * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
- */
-const loadOutlineFixture = require('./load-outline-fixture');
-const { AttributedString } = require('../src/attributed-string');
-const { Outline } = require('../src/outline');
-const should = require('chai').should();
-const { Item } = require('../src/item');
+import { loadOutlineFixture } from './load-outline-fixture';
+import { AttributedString } from '../src/attributed-string';
+import { Outline } from '../src/outline';
+import chai from 'chai';
+const should = chai.should();
+import { Item } from '../src/item';
 
 describe('Item', function() {
-  let [outline, root, one, two, three, four, five, six] = Array.from([]);
+  let outline: Outline, root: Item, one: Item, two: Item, three: Item, four: Item, five: Item, six: Item;
 
   beforeEach(() => ({outline, root, one, two, three, four, five, six} = loadOutlineFixture()));
 
@@ -50,14 +44,14 @@ describe('Item', function() {
   });
 
   it('should get parent', function() {
-    two.parent.should.equal(one);
-    return one.parent.should.equal(root);
+    two.parent!.should.equal(one);
+    return one.parent!.should.equal(root);
   });
 
   it('should append item', function() {
     const item = outline.createItem('hello');
     outline.root.appendChildren(item);
-    item.parent.should.equal(outline.root);
+    item.parent!.should.equal(outline.root);
     return item.isInOutline.should.be.true;
   });
 
@@ -105,17 +99,17 @@ describe('Item', function() {
   it('should removeItemsFromParents and maintain undo', function() {
     outline.undoManager.beginUndoGrouping();
     Item.removeItemsFromParents([five, six]);
-    six.isInOutline.should.not.be.true;
+    six.isInOutline.should.equal(false);
     outline.undoManager.endUndoGrouping();
     outline.undoManager.undo();
     return six.isInOutline.should.be.true;
   });
 
   it('should make item connections', function() {
-    one.firstChild.should.equal(two);
-    one.lastChild.should.equal(five);
-    one.firstChild.nextSibling.should.equal(five);
-    return one.lastChild.previousSibling.should.equal(two);
+    one.firstChild!.should.equal(two);
+    one.lastChild!.should.equal(five);
+    one.firstChild!.nextSibling!.should.equal(five);
+    return one.lastChild!.previousSibling!.should.equal(two);
   });
 
   it('should calculate cover items', () => Item.getCommonAncestors([
@@ -132,7 +126,7 @@ describe('Item', function() {
 
     const stack = [a];
     Item.buildItemHiearchy([b], stack);
-    b.parent.should.equal(a);
+    b.parent!.should.equal(a);
     a.depth.should.equal(1);
     return b.depth.should.equal(2);
   });
@@ -149,18 +143,18 @@ describe('Item', function() {
     it('should set/get attribute', function() {
       should.equal(five.getAttribute('test'), undefined);
       five.setAttribute('test', 'hello');
-      return five.getAttribute('test').should.equal('hello');
+      return five.getAttribute('test')!.should.equal('hello');
     });
 
     it('should get/set attribute as array', function() {
       five.setAttribute('test', ['one', 'two', 'three']);
-      five.getAttribute('test').should.eql('one,two,three');
+      five.getAttribute('test')!.should.eql('one,two,three');
       return five.getAttribute('test', null, true).should.eql(['one', 'two', 'three']);
     });
 
     it('should get/set number attributes', function() {
       five.setAttribute('test', 1);
-      five.getAttribute('test').should.eql('1');
+      five.getAttribute('test')!.should.eql('1');
       five.getAttribute('test', Number).should.eql(1);
       five.setAttribute('test', '0.1');
       return five.getAttribute('test', Number).should.eql(0.1);
@@ -168,19 +162,19 @@ describe('Item', function() {
 
     it('should get/set boolean attributes', function() {
       five.setAttribute('test', true);
-      five.getAttribute('test').should.eql('true');
+      five.getAttribute('test')!.should.eql('true');
       return five.getAttribute('test', Boolean).should.eql(true);
     });
 
     return it('should get/set date attributes', function() {
       let date = new Date('11/27/76');
       five.setAttribute('test', date);
-      five.getAttribute('test').should.eql('1976-11-27T05:00:00.000Z');
+      five.getAttribute('test')!.should.eql('1976-11-27T05:00:00.000Z');
       five.getAttribute('test', Date).should.eql(date);
 
       date = new Date(1976, 11, 27, 0, 0, 0, 1);
       five.setAttribute('test', date);
-      five.getAttribute('test').should.eql('1976-12-27T05:00:00.001Z');
+      five.getAttribute('test')!.should.eql('1976-12-27T05:00:00.001Z');
       return five.getAttribute('test', Date).should.eql(date);
     });
   });

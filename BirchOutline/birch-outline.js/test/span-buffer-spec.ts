@@ -1,24 +1,22 @@
-// @ts-nocheck
-/*
- * decaffeinate suggestions:
- * DS101: Remove unnecessary use of Array.from
- * DS102: Remove unnecessary code created because of implicit returns
- * DS202: Simplify dynamic range loops
- * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
- */
-const { SpanBuffer } = require('../src/span-buffer');
-const { Outline } = require('../src/outline');
-const should = require('chai').should();
+import { SpanBuffer } from '../src/span-buffer';
+import type { SpanBufferChangeEvent } from '../src/span-buffer';
+import type { Span } from '../src/span-buffer/span';
+import { Outline } from '../src/outline';
+import type { Disposable } from 'event-kit';
+import chai from 'chai';
+const should = chai.should();
 
 describe('SpanBuffer', function() {
-  let [spanIndex, bufferSubscription, indexDidChangeExpects] = Array.from([]);
+  let spanIndex: SpanBuffer;
+  let bufferSubscription: Disposable;
+  let indexDidChangeExpects: ((e: SpanBufferChangeEvent) => void)[] | null;
 
   beforeEach(function() {
     spanIndex = new SpanBuffer();
     return bufferSubscription = spanIndex.onDidChange(function(e) {
       if (indexDidChangeExpects) {
         const exp = indexDidChangeExpects.shift();
-        return exp(e);
+        return exp!(e);
       }
     });
   });
@@ -76,9 +74,8 @@ describe('SpanBuffer', function() {
         spanIndex.createSpan('b'),
         spanIndex.createSpan('c')
       ]);
-      const sp0 = spanIndex.getSpan(0);
-      const sp1 = spanIndex.getSpan(1);
-      const sp2 = spanIndex.getSpan(2);
+      const sp0 = spanIndex.getSpan(0)!;
+      const sp2 = spanIndex.getSpan(2)!;
 
       spanIndex.deleteRange(0, 1);
       should.equal(sp0.indexParent, null);
@@ -144,12 +141,12 @@ describe('SpanBuffer', function() {
         spanIndex.createSpan('one'),
         spanIndex.createSpan('two')
       ]);
-      spanIndex.getSpanInfoAtCharacterIndex(0).should.eql({span: spanIndex.getSpan(0), spanIndex: 0, spanLocation: 0, spanYOffset: 0, location: 0});
-      spanIndex.getSpanInfoAtCharacterIndex(1).should.eql({span: spanIndex.getSpan(0), spanIndex: 0, spanLocation: 0, spanYOffset: 0, location: 1});
-      spanIndex.getSpanInfoAtCharacterIndex(2).should.eql({span: spanIndex.getSpan(0), spanIndex: 0, spanLocation: 0, spanYOffset: 0, location: 2});
-      spanIndex.getSpanInfoAtCharacterIndex(3).should.eql({span: spanIndex.getSpan(1), spanIndex: 1, spanLocation: 3, spanYOffset: 10, location: 0});
-      spanIndex.getSpanInfoAtCharacterIndex(4).should.eql({span: spanIndex.getSpan(1), spanIndex: 1, spanLocation: 3, spanYOffset: 10, location: 1});
-      spanIndex.getSpanInfoAtCharacterIndex(5).should.eql({span: spanIndex.getSpan(1), spanIndex: 1, spanLocation: 3, spanYOffset: 10, location: 2});
+      spanIndex.getSpanInfoAtCharacterIndex(0)!.should.eql({span: spanIndex.getSpan(0), spanIndex: 0, spanLocation: 0, spanYOffset: 0, location: 0});
+      spanIndex.getSpanInfoAtCharacterIndex(1)!.should.eql({span: spanIndex.getSpan(0), spanIndex: 0, spanLocation: 0, spanYOffset: 0, location: 1});
+      spanIndex.getSpanInfoAtCharacterIndex(2)!.should.eql({span: spanIndex.getSpan(0), spanIndex: 0, spanLocation: 0, spanYOffset: 0, location: 2});
+      spanIndex.getSpanInfoAtCharacterIndex(3)!.should.eql({span: spanIndex.getSpan(1), spanIndex: 1, spanLocation: 3, spanYOffset: 10, location: 0});
+      spanIndex.getSpanInfoAtCharacterIndex(4)!.should.eql({span: spanIndex.getSpan(1), spanIndex: 1, spanLocation: 3, spanYOffset: 10, location: 1});
+      spanIndex.getSpanInfoAtCharacterIndex(5)!.should.eql({span: spanIndex.getSpan(1), spanIndex: 1, spanLocation: 3, spanYOffset: 10, location: 2});
       return ((() => spanIndex.getSpanInfoAtCharacterIndex(6))).should.throw();
     });
 
@@ -158,13 +155,13 @@ describe('SpanBuffer', function() {
         spanIndex.createSpan('one'),
         spanIndex.createSpan('two')
       ]);
-      spanIndex.getSpanInfoAtLocation(0).should.eql({span: spanIndex.getSpan(0), spanIndex: 0, spanLocation: 0, spanYOffset: 0, location: 0});
-      spanIndex.getSpanInfoAtLocation(1).should.eql({span: spanIndex.getSpan(0), spanIndex: 0, spanLocation: 0, spanYOffset: 0, location: 1});
-      spanIndex.getSpanInfoAtLocation(2).should.eql({span: spanIndex.getSpan(0), spanIndex: 0, spanLocation: 0, spanYOffset: 0, location: 2});
-      spanIndex.getSpanInfoAtLocation(3).should.eql({span: spanIndex.getSpan(0), spanIndex: 0, spanLocation: 0, spanYOffset: 0, location: 3});
-      spanIndex.getSpanInfoAtLocation(4).should.eql({span: spanIndex.getSpan(1), spanIndex: 1, spanLocation: 3, spanYOffset: 10, location: 1});
-      spanIndex.getSpanInfoAtLocation(5).should.eql({span: spanIndex.getSpan(1), spanIndex: 1, spanLocation: 3, spanYOffset: 10, location: 2});
-      spanIndex.getSpanInfoAtLocation(6).should.eql({span: spanIndex.getSpan(1), spanIndex: 1, spanLocation: 3, spanYOffset: 10, location: 3});
+      spanIndex.getSpanInfoAtLocation(0)!.should.eql({span: spanIndex.getSpan(0), spanIndex: 0, spanLocation: 0, spanYOffset: 0, location: 0});
+      spanIndex.getSpanInfoAtLocation(1)!.should.eql({span: spanIndex.getSpan(0), spanIndex: 0, spanLocation: 0, spanYOffset: 0, location: 1});
+      spanIndex.getSpanInfoAtLocation(2)!.should.eql({span: spanIndex.getSpan(0), spanIndex: 0, spanLocation: 0, spanYOffset: 0, location: 2});
+      spanIndex.getSpanInfoAtLocation(3)!.should.eql({span: spanIndex.getSpan(0), spanIndex: 0, spanLocation: 0, spanYOffset: 0, location: 3});
+      spanIndex.getSpanInfoAtLocation(4)!.should.eql({span: spanIndex.getSpan(1), spanIndex: 1, spanLocation: 3, spanYOffset: 10, location: 1});
+      spanIndex.getSpanInfoAtLocation(5)!.should.eql({span: spanIndex.getSpan(1), spanIndex: 1, spanLocation: 3, spanYOffset: 10, location: 2});
+      spanIndex.getSpanInfoAtLocation(6)!.should.eql({span: spanIndex.getSpan(1), spanIndex: 1, spanLocation: 3, spanYOffset: 10, location: 3});
       return ((() => spanIndex.getSpanInfoAtLocation(7))).should.throw();
     });
 
@@ -173,13 +170,13 @@ describe('SpanBuffer', function() {
         spanIndex.createSpan('one'),
         spanIndex.createSpan('two')
       ]);
-      spanIndex.getSpanInfoAtLocation(0, true).should.eql({span: spanIndex.getSpan(0), spanIndex: 0, spanLocation: 0, spanYOffset: 0, location: 0});
-      spanIndex.getSpanInfoAtLocation(1, true).should.eql({span: spanIndex.getSpan(0), spanIndex: 0, spanLocation: 0, spanYOffset: 0, location: 1});
-      spanIndex.getSpanInfoAtLocation(2, true).should.eql({span: spanIndex.getSpan(0), spanIndex: 0, spanLocation: 0, spanYOffset: 0, location: 2});
-      spanIndex.getSpanInfoAtLocation(3, true).should.eql({span: spanIndex.getSpan(1), spanIndex: 1, spanLocation: 3, spanYOffset: 10, location: 0});
-      spanIndex.getSpanInfoAtLocation(4, true).should.eql({span: spanIndex.getSpan(1), spanIndex: 1, spanLocation: 3, spanYOffset: 10, location: 1});
-      spanIndex.getSpanInfoAtLocation(5, true).should.eql({span: spanIndex.getSpan(1), spanIndex: 1, spanLocation: 3, spanYOffset: 10, location: 2});
-      spanIndex.getSpanInfoAtLocation(6, true).should.eql({span: spanIndex.getSpan(1), spanIndex: 1, spanLocation: 3, spanYOffset: 10, location: 3});
+      spanIndex.getSpanInfoAtLocation(0, true)!.should.eql({span: spanIndex.getSpan(0), spanIndex: 0, spanLocation: 0, spanYOffset: 0, location: 0});
+      spanIndex.getSpanInfoAtLocation(1, true)!.should.eql({span: spanIndex.getSpan(0), spanIndex: 0, spanLocation: 0, spanYOffset: 0, location: 1});
+      spanIndex.getSpanInfoAtLocation(2, true)!.should.eql({span: spanIndex.getSpan(0), spanIndex: 0, spanLocation: 0, spanYOffset: 0, location: 2});
+      spanIndex.getSpanInfoAtLocation(3, true)!.should.eql({span: spanIndex.getSpan(1), spanIndex: 1, spanLocation: 3, spanYOffset: 10, location: 0});
+      spanIndex.getSpanInfoAtLocation(4, true)!.should.eql({span: spanIndex.getSpan(1), spanIndex: 1, spanLocation: 3, spanYOffset: 10, location: 1});
+      spanIndex.getSpanInfoAtLocation(5, true)!.should.eql({span: spanIndex.getSpan(1), spanIndex: 1, spanLocation: 3, spanYOffset: 10, location: 2});
+      spanIndex.getSpanInfoAtLocation(6, true)!.should.eql({span: spanIndex.getSpan(1), spanIndex: 1, spanLocation: 3, spanYOffset: 10, location: 3});
       return ((() => spanIndex.getSpanInfoAtLocation(7, true))).should.throw();
     });
 
@@ -189,22 +186,13 @@ describe('SpanBuffer', function() {
         spanIndex.createSpan('two'),
         spanIndex.createSpan('three')
       ]);
-      spanIndex.getSpanInfoAtYOffset(0).should.eql({span: spanIndex.getSpan(0), yOffset: 0, spanIndex: 0, spanLocation: 0, spanYOffset: 0});
-      spanIndex.getSpanInfoAtYOffset(2).should.eql({span: spanIndex.getSpan(0), yOffset: 2, spanIndex: 0, spanLocation: 0, spanYOffset: 0});
-      spanIndex.getSpanInfoAtYOffset(12).should.eql({span: spanIndex.getSpan(1), yOffset: 2, spanIndex: 1, spanLocation: 3, spanYOffset: 10});
-      spanIndex.getSpanInfoAtYOffset(30).should.eql({span: spanIndex.getSpan(2), yOffset: 10, spanIndex: 2, spanLocation: 6, spanYOffset: 20});
-      spanIndex.getSpanInfoAtYOffset(31).should.eql({span: spanIndex.getSpan(2), yOffset: 11, spanIndex: 2, spanLocation: 6, spanYOffset: 20});
-      return spanIndex.getSpanInfoAtYOffset(61).should.eql({span: spanIndex.getSpan(2), yOffset: 41, spanIndex: 2, spanLocation: 6, spanYOffset: 20});
+      spanIndex.getSpanInfoAtYOffset(0)!.should.eql({span: spanIndex.getSpan(0), yOffset: 0, spanIndex: 0, spanLocation: 0, spanYOffset: 0});
+      spanIndex.getSpanInfoAtYOffset(2)!.should.eql({span: spanIndex.getSpan(0), yOffset: 2, spanIndex: 0, spanLocation: 0, spanYOffset: 0});
+      spanIndex.getSpanInfoAtYOffset(12)!.should.eql({span: spanIndex.getSpan(1), yOffset: 2, spanIndex: 1, spanLocation: 3, spanYOffset: 10});
+      spanIndex.getSpanInfoAtYOffset(30)!.should.eql({span: spanIndex.getSpan(2), yOffset: 10, spanIndex: 2, spanLocation: 6, spanYOffset: 20});
+      spanIndex.getSpanInfoAtYOffset(31)!.should.eql({span: spanIndex.getSpan(2), yOffset: 11, spanIndex: 2, spanLocation: 6, spanYOffset: 20});
+      return spanIndex.getSpanInfoAtYOffset(61)!.should.eql({span: spanIndex.getSpan(2), yOffset: 41, spanIndex: 2, spanLocation: 6, spanYOffset: 20});
     });
-  });
-
-  ({
-    getSpansInYOffsetRange(topYOffset, bottomYOffset) {
-      const range = this.getSpanRangeForYOffsetRange(topYOffset, bottomYOffset);
-      return this.getSpans(range.location, range.length);
-    },
-
-    getSpanRangeForYOffsetRange(topYOffset, bottomYOffset) {}
   });
 
   describe('Events', function() {
@@ -274,16 +262,16 @@ describe('SpanBuffer', function() {
   });
 
   return xdescribe('Performance', () => it('should handle 10,000 spans', function() {
-    let each, i;
-    let asc, end1;
-    let asc1, end2;
-    let asc2, end3;
+    let i: number;
+    let asc: boolean, end1: number;
+    let asc1: boolean, end2: number;
+    let asc2: boolean, end3: number;
     if (typeof console.profile === 'function') {
       console.profile('Create Spans');
     }
     console.time('Create Spans');
     const spanCount = 10000;
-    const spans = [];
+    const spans: Span[] = [];
     for (i = 0, end1 = spanCount - 1, asc = 0 <= end1; asc ? i <= end1 : i >= end1; asc ? i++ : i--) {
       spans.push(spanIndex.createSpan('hello world!'));
     }
@@ -316,13 +304,13 @@ describe('SpanBuffer', function() {
       console.profileEnd();
     }
 
-    const getRandomInt = (min, max) => Math.floor(Math.random() * (max - min)) + min;
+    const getRandomInt = (min: number, max: number) => Math.floor(Math.random() * (max - min)) + min;
 
     if (typeof console.profile === 'function') {
       console.profile('Random Insert Spans');
     }
     console.time('Random Insert Spans');
-    for (each of Array.from(spans)) {
+    for (const each of spans) {
       spanIndex.insertSpans(getRandomInt(0, spanIndex.getSpanCount()), [each]);
     }
     spanIndex.getSpanCount().should.equal(spanCount);
@@ -350,8 +338,8 @@ describe('SpanBuffer', function() {
     }
     console.time('Random Access Spans');
     for (i = 0, end3 = spanCount - 1, asc2 = 0 <= end3; asc2 ? i <= end3 : i >= end3; asc2 ? i++ : i--) {
-      var start = getRandomInt(0, spanIndex.getSpanCount());
-      var end = getRandomInt(start, Math.min(start + 100, spanIndex.getSpanCount()));
+      const start = getRandomInt(0, spanIndex.getSpanCount());
+      const end = getRandomInt(start, Math.min(start + 100, spanIndex.getSpanCount()));
       spanIndex.getSpans(start, end - start);
     }
     console.timeEnd('Random Access Spans');
@@ -363,7 +351,7 @@ describe('SpanBuffer', function() {
       console.profile('Random Remove Spans');
     }
     console.time('Random Remove Spans');
-    for (each of Array.from(spans)) {
+    for (let i = 0; i < spans.length; i++) {
       spanIndex.removeSpans(getRandomInt(0, spanIndex.getSpanCount()), 1);
     }
     spanIndex.getSpanCount().should.equal(0);

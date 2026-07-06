@@ -1,15 +1,10 @@
-// @ts-nocheck
-/*
- * decaffeinate suggestions:
- * DS102: Remove unnecessary code created because of implicit returns
- * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
- */
-const DateTimeParser = require('../src/date-time-parser');
-const should = require('chai').should();
-const moment = require('moment');
+import * as DateTimeParser from '../src/date-time-parser';
+import chai from 'chai';
+chai.should();
+import moment from 'moment';
 
 describe('DateTimeParser', function() {
-  let currentMoment = null;
+  let currentMoment: moment.Moment;
 
   beforeEach(() => currentMoment = moment());
 
@@ -39,7 +34,7 @@ describe('DateTimeParser', function() {
       DateTimeParser.parse('last year', {moment}).format().should.equal(moment().subtract(1, 'year').startOf('year').format());
       DateTimeParser.parse('last quarter', {moment}).format().should.equal(moment().subtract(1, 'quarter').startOf('quarter').format());
       DateTimeParser.parse('last month', {moment}).format().should.equal(moment().subtract(1, 'month').startOf('month').format());
-      DateTimeParser.parse('last week', {moment}).format().should.equal(moment().subtract(1, 'week').startOf('isoweek').format());
+      DateTimeParser.parse('last week', {moment}).format().should.equal(moment().subtract(1, 'week').startOf('isoWeek').format());
       return DateTimeParser.parse('last day', {moment}).format().should.equal(moment().subtract(1, 'day').startOf('day').format());
     });
 
@@ -47,7 +42,7 @@ describe('DateTimeParser', function() {
       DateTimeParser.parse('this year', {moment}).format().should.equal(moment().startOf('year').format());
       DateTimeParser.parse('this quarter', {moment}).format().should.equal(moment().startOf('quarter').format());
       DateTimeParser.parse('this month', {moment}).format().should.equal(moment().startOf('month').format());
-      DateTimeParser.parse('this week', {moment}).format().should.equal(moment().startOf('isoweek').format());
+      DateTimeParser.parse('this week', {moment}).format().should.equal(moment().startOf('isoWeek').format());
       return DateTimeParser.parse('this day', {moment}).format().should.equal(moment().startOf('day').format());
     });
 
@@ -56,7 +51,7 @@ describe('DateTimeParser', function() {
       DateTimeParser.parse('next quarter', {moment}).format().should.equal(moment().add(1, 'quarter').startOf('quarter').format());
       DateTimeParser.parse('next month', {moment}).format().should.equal(moment().add(1, 'month').startOf('month').format());
       DateTimeParser.parse('next Month', {moment}).format().should.equal(moment().add(1, 'month').startOf('month').format());
-      DateTimeParser.parse('next week', {moment}).format().should.equal(moment().add(1, 'week').startOf('isoweek').format());
+      DateTimeParser.parse('next week', {moment}).format().should.equal(moment().add(1, 'week').startOf('isoWeek').format());
       return DateTimeParser.parse('next day', {moment}).format().should.equal(moment().add(1, 'day').startOf('day').format());
     });
 

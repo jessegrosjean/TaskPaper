@@ -1,11 +1,6 @@
-// @ts-nocheck
-/*
- * decaffeinate suggestions:
- * DS102: Remove unnecessary code created because of implicit returns
- * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
- */
-const { DateTime } = require('../src/date-time');
-const should = require('chai').should();
+import { DateTime } from '../src/date-time';
+import chai from 'chai';
+chai.should();
 
 describe('DateTime', function() {
 
@@ -26,7 +21,7 @@ describe('DateTime', function() {
   });
 
   return it('should round trip now', function() {
-    const now = DateTime.parse('now');
-    return DateTime.parse(DateTime.format(now)).should.eql(now);
+    const now = DateTime.parse('now')!;
+    return DateTime.parse(DateTime.format(now))!.should.eql(now);
   });
 });

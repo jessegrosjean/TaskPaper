@@ -1,14 +1,9 @@
-// @ts-nocheck
-/*
- * decaffeinate suggestions:
- * DS101: Remove unnecessary use of Array.from
- * DS102: Remove unnecessary code created because of implicit returns
- * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
- */
-const { ItemSerializer } = require('../../src/item-serializer');
-const loadOutlineFixture = require('../load-outline-fixture');
-const { Outline } = require('../../src/outline');
-const should = require('chai').should();
+import { ItemSerializer } from '../../src/item-serializer';
+import { loadOutlineFixture } from '../load-outline-fixture';
+import { Outline } from '../../src/outline';
+import type { Item } from '../../src/item';
+import chai from 'chai';
+chai.should();
 
 const fixtureAsBMLString = `\
 <!DOCTYPE html>
@@ -48,10 +43,10 @@ const fixtureAsBMLString = `\
 `;
 
 describe('BML Serialization', function() {
-  let [outline, root, one, two, three, four, five, six] = Array.from([]);
+  let outline: Outline, one: Item, six: Item;
 
   beforeEach(function() {
-    ({outline, root, one, two, three, four, five, six} = loadOutlineFixture());
+    ({outline, one, six} = loadOutlineFixture());
     return six.indent = 2;
   });
 
@@ -74,10 +69,10 @@ describe('BML Serialization', function() {
       one.depth.should.equal(1);
       one.bodyString.should.equal('one');
       one.descendants.length.should.equal(5);
-      one.lastChild.bodyString.should.equal('five');
-      one.lastChild.lastChild.getAttribute('data-t').should.equal('23');
-      one.lastChild.lastChild.indent.should.equal(2);
-      return one.lastChild.lastChild.depth.should.equal(4);
+      one.lastChild!.bodyString.should.equal('five');
+      one.lastChild!.lastChild!.getAttribute('data-t')!.should.equal('23');
+      one.lastChild!.lastChild!.indent.should.equal(2);
+      return one.lastChild!.lastChild!.depth.should.equal(4);
     });
 
     it('reload outline from BML string', function() {

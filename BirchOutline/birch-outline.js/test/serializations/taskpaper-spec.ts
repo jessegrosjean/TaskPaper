@@ -1,15 +1,9 @@
-// @ts-nocheck
-/*
- * decaffeinate suggestions:
- * DS101: Remove unnecessary use of Array.from
- * DS102: Remove unnecessary code created because of implicit returns
- * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
- */
-const { ItemSerializer } = require('../../src/item-serializer');
-const loadOutlineFixture = require('../load-outline-fixture');
-const { Outline } = require('../../src/outline');
-const should = require('chai').should();
-const { Item } = require('../../src/item');
+import { ItemSerializer } from '../../src/item-serializer';
+import { loadOutlineFixture } from '../load-outline-fixture';
+import { Outline } from '../../src/outline';
+import type { Item } from '../../src/item';
+import chai from 'chai';
+const should = chai.should();
 
 const fixtureAsTextString = `\
 one
@@ -21,9 +15,9 @@ one
 `;
 
 describe('TaskPaper', function() {
-  let [outline, root, one, two, three, four, five, six] = Array.from([]);
+  let outline: Outline, one: Item, six: Item;
 
-  beforeEach(() => ({outline, root, one, two, three, four, five, six} = loadOutlineFixture(ItemSerializer.TaskPaperType)));
+  beforeEach(() => ({outline, one, six} = loadOutlineFixture(ItemSerializer.TaskPaperType)));
 
   afterEach(() => outline.destroy());
 
@@ -35,10 +29,12 @@ describe('TaskPaper', function() {
       one.depth.should.equal(1);
       one.bodyString.should.equal('one');
       one.descendants.length.should.equal(5);
-      one.firstChild.firstChild.hasAttribute('data-t').should.be.true;
-      one.firstChild.lastChild.hasAttribute('data-t').should.be.true;
-      one.lastChild.bodyString.should.equal('five');
-      return one.lastChild.lastChild.getAttribute('data-t').should.equal('23');
+      // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+      one.firstChild!.firstChild!.hasAttribute('data-t').should.be.true;
+      // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+      one.firstChild!.lastChild!.hasAttribute('data-t').should.be.true;
+      one.lastChild!.bodyString.should.equal('five');
+      return one.lastChild!.lastChild!.getAttribute('data-t')!.should.equal('23');
     });
   });
 
@@ -46,34 +42,34 @@ describe('TaskPaper', function() {
 
     it('should sync project sytax to data-type="project"', function() {
       one.bodyString = 'my project:';
-      one.getAttribute('data-type').should.equal('project');
+      one.getAttribute('data-type')!.should.equal('project');
       return one.bodyHighlightedAttributedString.toString().should.equal('(my project/content:"")(:)');
     });
 
     it('should delete content of project without crashing"', function() {
       one.bodyString = 'a:';
       one.replaceBodyRange(0, 1, '');
-      one.getAttribute('data-type').should.equal('project');
+      one.getAttribute('data-type')!.should.equal('project');
       return one.bodyHighlightedAttributedString.toString().should.equal('(:)');
     });
 
     it('should sync task sytax to data-type="task"', function() {
       one.bodyString = '- my task';
-      one.getAttribute('data-type').should.equal('task');
+      one.getAttribute('data-type')!.should.equal('task');
       return one.bodyHighlightedAttributedString.toString().should.equal('(-/lead:""/link:"button://toggledone")( )(my task/content:"")');
     });
 
     it('should sync note sytax to data-type="note"', function() {
       one.bodyString = 'my note';
-      return one.getAttribute('data-type').should.equal('note');
+      return one.getAttribute('data-type')!.should.equal('note');
     });
 
     it('should sync tags to data- attributes', function() {
       one.bodyString = '@jesse(washere)';
-      one.getAttribute('data-jesse').should.equal('washere');
+      one.getAttribute('data-jesse')!.should.equal('washere');
       one.bodyString = '@jesse(washere) @2';
-      one.getAttribute('data-jesse').should.equal('washere');
-      one.getAttribute('data-2').should.equal('');
+      one.getAttribute('data-jesse')!.should.equal('washere');
+      one.getAttribute('data-2')!.should.equal('');
       one.attributeNames.toString().should.equal('data-2,data-jesse,data-type');
       one.bodyHighlightedAttributedString.toString().should.equal('(@jesse/link:"filter://@jesse"/tag:"data-jesse"/tagname:"data-jesse")((/tag:"data-jesse")(washere/link:"filter://@jesse = \\"washere\\""/tag:"data-jesse"/tagvalue:"washere")()/tag:"data-jesse")( )(@2/link:"filter://@2"/tag:"data-2"/tagname:"data-2")');
       one.bodyString = 'no tags here';
@@ -83,32 +79,32 @@ describe('TaskPaper', function() {
 
     it('should allow recognize multiple tags with values in a row', function() {
       one.bodyString = 'hello @a(b) @c(d)';
-      one.getAttribute('data-a').should.equal('b');
-      return one.getAttribute('data-c').should.equal('d');
+      one.getAttribute('data-a')!.should.equal('b');
+      return one.getAttribute('data-c')!.should.equal('d');
     });
 
     it('should force escaped ()s in tag values', function() {
       one.bodyString = 'hello @a(b @c(d)';
       should.equal(one.getAttribute('data-a'), undefined);
-      return one.getAttribute('data-c').should.equal('d');
+      return one.getAttribute('data-c')!.should.equal('d');
     });
 
     it('should escaped ()s in tag values', function() {
       one.bodyString = '@jesse(\\(moose\\))';
-      return one.getAttribute('data-jesse').should.equal('(moose)');
+      return one.getAttribute('data-jesse')!.should.equal('(moose)');
     });
 
     it('should encode/decode ()s when setting/getting tag values', function() {
       one.setAttribute('data-jesse', '(hello)');
       one.bodyString.should.equal('one @jesse(\\(hello\\))');
-      return one.getAttribute('data-jesse').should.equal('(hello)');
+      return one.getAttribute('data-jesse')!.should.equal('(hello)');
     });
 
     it('should separate content from trailing tags', function() {
       one.bodyString = 'one @done';
       one.bodyHighlightedAttributedString.toString().should.equal('(one/content:"")( )(@done/link:"filter://@done"/tag:"data-done"/tagname:"data-done")');
       one.bodyString = 'one @done ';
-      return one.bodyHighlightedAttributedString.toString(false).should.equal('(one/content:"")( )(@done/link:"filter://@done"/tag:"data-done"/tagname:"data-done")( )');
+      return one.bodyHighlightedAttributedString.toString().should.equal('(one/content:"")( )(@done/link:"filter://@done"/tag:"data-done"/tagname:"data-done")( )');
     });
 
     it('should undo sync body text to attribute', function() {
@@ -118,16 +114,16 @@ describe('TaskPaper', function() {
       should.equal(one.getAttribute('data-jesse'), undefined);
       outline.undoManager.redo();
       one.bodyString.should.equal('@jesse(washere)');
-      return one.getAttribute('data-jesse').should.equal('washere');
+      return one.getAttribute('data-jesse')!.should.equal('washere');
     });
 
     return it('should undo coaleced sync body text attributes', function() {
       one.replaceBodyRange(3, 0, ' ');
       one.replaceBodyRange(4, 0, '@');
       one.replaceBodyRange(5, 0, 'a');
-      one.getAttribute('data-a').should.equal('');
+      one.getAttribute('data-a')!.should.equal('');
       one.replaceBodyRange(6, 0, 'b');
-      one.getAttribute('data-ab').should.equal('');
+      one.getAttribute('data-ab')!.should.equal('');
       outline.undoManager.undo();
       return one.bodyString.should.equal('one');
     });
@@ -138,20 +134,20 @@ describe('TaskPaper', function() {
     it('should sync data-type="task" to task syntax', function() {
       one.setAttribute('data-type', 'task');
       one.bodyString.should.equal('- one');
-      one.getAttribute('data-type').should.equal('task');
+      one.getAttribute('data-type')!.should.equal('task');
       return one.bodyHighlightedAttributedString.toString().should.equal('(-/lead:""/link:"button://toggledone")( )(one/content:"")');
     });
 
     it('should sync data-type="project" to project syntax', function() {
       one.setAttribute('data-type', 'project');
       one.bodyString.should.equal('one:');
-      return one.getAttribute('data-type').should.equal('project');
+      return one.getAttribute('data-type')!.should.equal('project');
     });
 
     it('should sync data-type="note" to note syntax', function() {
       one.setAttribute('data-type', 'note');
       one.bodyString.should.equal('one');
-      return one.getAttribute('data-type').should.equal('note');
+      return one.getAttribute('data-type')!.should.equal('note');
     });
 
     it('should sync between multiple data-types', function() {
@@ -174,7 +170,7 @@ describe('TaskPaper', function() {
       one.bodyString.should.equal('one @jesse(washere) @moose');
       one.setAttribute('data-jesse', '');
       one.bodyString.should.equal('one @jesse @moose');
-      one.removeAttribute('data-jesse', '');
+      one.removeAttribute('data-jesse');
       one.bodyString.should.equal('one @moose');
       one.setAttribute('data-moose', 'mouse');
       one.bodyString.should.equal('one @moose(mouse)');
@@ -196,7 +192,7 @@ describe('TaskPaper', function() {
     it('should sync data- attributes to tags and change type if type changes', function() {
       one.bodyString = 'one:';
       one.setAttribute('data-moose', '');
-      return one.getAttribute('data-type').should.equal('project');
+      return one.getAttribute('data-type')!.should.equal('project');
     });
 
     it('should undo sync data- attributes to tags', function() {
@@ -205,7 +201,7 @@ describe('TaskPaper', function() {
       one.bodyString.should.equal('one');
       outline.undoManager.redo();
       one.bodyString.should.equal('one:');
-      return one.getAttribute('data-type').should.equal('project');
+      return one.getAttribute('data-type')!.should.equal('project');
     });
 
     it('should ignore trailing tags when get/set by body content', function() {

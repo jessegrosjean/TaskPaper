@@ -30,7 +30,7 @@ export default tseslint.config(
       '@typescript-eslint/no-explicit-any': 'warn',
       // Forbids require() calls; the `import x = require()` form used by the
       // CJS-shaped index.ts stays allowed.
-      '@typescript-eslint/no-require-imports': 'error',
+      '@typescript-eslint/no-require-imports': ['error', { allowAsImport: true }],
     },
   },
 );

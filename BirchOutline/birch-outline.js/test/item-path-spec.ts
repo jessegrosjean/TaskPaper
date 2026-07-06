@@ -1,20 +1,13 @@
-// @ts-nocheck
-/*
- * decaffeinate suggestions:
- * DS101: Remove unnecessary use of Array.from
- * DS102: Remove unnecessary code created because of implicit returns
- * DS202: Simplify dynamic range loops
- * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
- */
-const loadOutlineFixture = require('./load-outline-fixture');
-const { ItemSerializer } = require('../src/item-serializer');
-const { DateTime } = require('../src/date-time');
-const { ItemPath } = require('../src/item-path');
-const { Outline } = require('../src/outline');
-const should = require('chai').should();
+import type { Item } from '../src/item';
+import { loadOutlineFixture } from './load-outline-fixture';
+import { ItemPath } from '../src/item-path';
+import type * as ItemPathParser from '../src/item-path-parser';
+import { Outline } from '../src/outline';
+import chai from 'chai';
+chai.should();
 
 describe('ItemPath', function() {
-  let [outline, root, one, two, three, four, five, six] = Array.from([]);
+  let outline: Outline, root: Item, one: Item, two: Item, three: Item, four: Item, five: Item, six: Item;
 
   beforeEach(() => ({outline, root, one, two, three, four, five, six} = loadOutlineFixture()));
 
@@ -68,7 +61,7 @@ describe('ItemPath', function() {
 });
 
   describe('Axes', function() {
-    it('should parse error if axis doesnt have a predicate', () => ItemPath.parse('/ancestor-or-self::').error.location.start.offset.should.equal(19));
+    it('should parse error if axis doesnt have a predicate', () => (ItemPath.parse('/ancestor-or-self::').error as ItemPathParser.SyntaxError).location.start.offset.should.equal(19));
 
     it('should evaluate ancestor-or-self axis for ancestor-or-self::', () => outline.evaluateItemPath('ancestor-or-self::*', three).should.eql([root, one, two, three]));
 
@@ -466,10 +459,10 @@ describe('ItemPath', function() {
   describe('Reported Error Cases', () => it('should return empty array when evaluating bad node path', () => outline.evaluateItemPath('/////union').should.eql([])));
 
   describe('Performance', () => it('should perform union and except efficiently', function() {
-    var buildBranch = function(parent, depth, breadth) {
+    const buildBranch = function(parent: Item, depth: number, breadth: number): void {
       const children = [];
       for (let i = 0, end = breadth, asc = 0 <= end; asc ? i <= end : i >= end; asc ? i++ : i--) {
-        var each = outline.createItem('hello');
+        const each = outline.createItem('hello');
         children.push(each);
         if (depth > 0) {
           if (depth === 2) {

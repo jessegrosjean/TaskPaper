@@ -1,20 +1,12 @@
-// @ts-nocheck
-/*
- * decaffeinate suggestions:
- * DS101: Remove unnecessary use of Array.from
- * DS102: Remove unnecessary code created because of implicit returns
- * DS202: Simplify dynamic range loops
- * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
- */
-const loadOutlineFixture = require('./load-outline-fixture');
-const { Outline } = require('../src/outline');
-const { Item } = require('../src/item');
-const shortid = require('../src/shortid');
-const should = require('chai').should();
-const path = require('path');
+import { loadOutlineFixture } from './load-outline-fixture';
+import { Outline } from '../src/outline';
+import { Item } from '../src/item';
+import shortid from '../src/shortid';
+import chai from 'chai';
+const should = chai.should();
 
 describe('Outline', function() {
-  let [outline, root, one, two, three, four, five, six] = Array.from([]);
+  let outline: Outline, root: Item, one: Item, two: Item, three: Item, four: Item, five: Item, six: Item;
 
   beforeEach(() => ({outline, root, one, two, three, four, five, six} = loadOutlineFixture()));
 
@@ -25,16 +17,16 @@ describe('Outline', function() {
 
   describe('TaskPaper Outline', function() {
 
-    let taskPaperOutline = null;
+    let taskPaperOutline: Outline;
 
     beforeEach(() => taskPaperOutline = Outline.createTaskPaperOutline('one @t(1)\ntwo'));
 
     afterEach(() => taskPaperOutline.destroy());
 
     it('should convert string to TaskPaper outline', function() {
-      taskPaperOutline.root.firstChild.bodyString.should.equal('one @t(1)');
-      taskPaperOutline.root.firstChild.getAttribute('data-t').should.equal('1');
-      return taskPaperOutline.root.lastChild.bodyString.should.equal('two');
+      taskPaperOutline.root.firstChild!.bodyString.should.equal('one @t(1)');
+      taskPaperOutline.root.firstChild!.getAttribute('data-t')!.should.equal('1');
+      return taskPaperOutline.root.lastChild!.bodyString.should.equal('two');
     });
 
     return it('should convert outline to TaskPaper string', () => taskPaperOutline.serialize().should.equal('one @t(1)\ntwo'));
@@ -45,7 +37,7 @@ describe('Outline', function() {
     it('should get/set', function() {
       should.not.exist(outline.getMetadata('key'));
       outline.setMetadata('key', 'value');
-      outline.getMetadata('key').should.equal('value');
+      (outline.getMetadata('key') as string).should.equal('value');
       outline.setMetadata('key', null);
       return should.not.exist(outline.getMetadata('key'));
     });
@@ -59,7 +51,7 @@ describe('Outline', function() {
       outline.setMetadata('key', 'value');
       serialized = outline.serializedMetadata;
       outline.serializedMetadata = serialized;
-      return outline.getMetadata('key').should.equal('value');
+      return (outline.getMetadata('key') as string).should.equal('value');
     });
   });
 
@@ -71,12 +63,12 @@ describe('Outline', function() {
   it('should get item by id', function() {
     const item = outline.createItem('hello');
     outline.root.appendChildren(item);
-    return outline.getItemForID(item.id).should.equal(item);
+    return outline.getItemForID(item.id)!.should.equal(item);
   });
 
   it('should get item by branch content id', function() {
     const id = one.branchContentID;
-    return outline.getItemForBranchContentID(id).should.equal(one);
+    return outline.getItemForBranchContentID(id)!.should.equal(one);
   });
 
   it('should not get item by branch content id when content changes', function() {
@@ -91,28 +83,30 @@ describe('Outline', function() {
 
   it('should copy item', function() {
     const oneCopy = outline.cloneItem(one);
+    // eslint-disable-next-line @typescript-eslint/no-unused-expressions -- chai property assertion
     oneCopy.isInOutline.should.be.false;
     oneCopy.id.should.not.equal(one.id);
     oneCopy.bodyString.should.equal('one');
-    oneCopy.firstChild.bodyString.should.equal('two');
-    oneCopy.firstChild.firstChild.bodyString.should.equal('three');
-    oneCopy.firstChild.lastChild.bodyString.should.equal('four');
-    oneCopy.lastChild.bodyString.should.equal('five');
-    return oneCopy.lastChild.firstChild.bodyString.should.equal('six');
+    oneCopy.firstChild!.bodyString.should.equal('two');
+    oneCopy.firstChild!.firstChild!.bodyString.should.equal('three');
+    oneCopy.firstChild!.lastChild!.bodyString.should.equal('four');
+    oneCopy.lastChild!.bodyString.should.equal('five');
+    return oneCopy.lastChild!.firstChild!.bodyString.should.equal('six');
   });
 
   it('should import item', function() {
     const outline2 = new Outline();
     const oneImport = outline2.importItem(one);
     oneImport.outline.should.equal(outline2);
+    // eslint-disable-next-line @typescript-eslint/no-unused-expressions -- chai property assertion
     oneImport.isInOutline.should.be.false;
     oneImport.id.should.equal(one.id);
     oneImport.bodyString.should.equal('one');
-    oneImport.firstChild.bodyString.should.equal('two');
-    oneImport.firstChild.firstChild.bodyString.should.equal('three');
-    oneImport.firstChild.lastChild.bodyString.should.equal('four');
-    oneImport.lastChild.bodyString.should.equal('five');
-    return oneImport.lastChild.firstChild.bodyString.should.equal('six');
+    oneImport.firstChild!.bodyString.should.equal('two');
+    oneImport.firstChild!.firstChild!.bodyString.should.equal('three');
+    oneImport.firstChild!.lastChild!.bodyString.should.equal('four');
+    oneImport.lastChild!.bodyString.should.equal('five');
+    return oneImport.lastChild!.firstChild!.bodyString.should.equal('six');
   });
 
   describe('Insert & Remove Items', function() {
@@ -121,9 +115,9 @@ describe('Outline', function() {
       const newItem = outline.createItem('new');
       outline.insertItemsBefore(newItem, two);
       newItem.depth.should.equal(1);
-      newItem.previousSibling.should.equal(one);
-      newItem.firstChild.should.equal(two);
-      return newItem.lastChild.should.equal(five);
+      newItem.previousSibling!.should.equal(one);
+      newItem.firstChild!.should.equal(two);
+      return newItem.lastChild!.should.equal(five);
     });
 
     it('inserts items at specified indent level', function() {
@@ -135,9 +129,9 @@ describe('Outline', function() {
       newItem.depth.should.equal(3);
       three.depth.should.equal(5);
       four.depth.should.equal(4);
-      two.firstChild.should.equal(newItem);
-      newItem.firstChild.should.equal(three);
-      return newItem.lastChild.should.equal(four);
+      two.firstChild!.should.equal(newItem);
+      newItem.firstChild!.should.equal(three);
+      return newItem.lastChild!.should.equal(four);
     });
 
     it('inserts items with children', function() {
@@ -152,9 +146,9 @@ describe('Outline', function() {
       newItemChild.depth.should.equal(4);
       three.depth.should.equal(6);
       four.depth.should.equal(5);
-      two.firstChild.should.equal(newItem);
-      newItemChild.firstChild.should.equal(three);
-      return newItemChild.lastChild.should.equal(four);
+      two.firstChild!.should.equal(newItem);
+      newItemChild.firstChild!.should.equal(three);
+      return newItemChild.lastChild!.should.equal(four);
     });
 
     it('remove item leaving children', function() {
@@ -163,15 +157,15 @@ describe('Outline', function() {
       outline.undoManager.endUndoGrouping();
       two.isInOutline.should.equal(false);
       three.isInOutline.should.equal(true);
-      three.parent.should.equal(one);
+      three.parent!.should.equal(one);
       three.depth.should.equal(3);
       four.isInOutline.should.equal(true);
-      four.parent.should.equal(one);
+      four.parent!.should.equal(one);
       four.depth.should.equal(3);
       outline.undoManager.undo();
       two.isInOutline.should.equal(true);
-      two.firstChild.should.equal(three);
-      two.lastChild.should.equal(four);
+      two.firstChild!.should.equal(three);
+      two.lastChild!.should.equal(four);
       return outline.undoManager.redo();
     });
 
@@ -179,18 +173,18 @@ describe('Outline', function() {
       four.removeFromParent();
       root.appendChildren(six);
       outline.removeItems([one, two, three]);
-      return six.previousItem.should.equal(five);
+      return six.previousItem!.should.equal(five);
     });
 
     it('should special case remove items 2', function() {
-      for (var each of Array.from(outline.root.descendants)) { each.removeFromParent(); }
+      for (const each of outline.root.descendants) { each.removeFromParent(); }
       one.indent = 1;
       two.indent = 3;
       three.indent = 2;
       four.indent = 1;
       outline.insertItemsBefore([one, two, three, four]);
       outline.removeItems([one, two]);
-      return root.firstChild.should.equal(three);
+      return root.firstChild!.should.equal(three);
     });
 
     it('should bug case insert items', function() {
@@ -198,6 +192,7 @@ describe('Outline', function() {
       outline.removeItems(two);
       two.indent -= 1;
       outline.insertItemsBefore(two, three);
+      // eslint-disable-next-line @typescript-eslint/no-unused-expressions -- chai property assertion
       five.isInOutline.should.be.true;
       return six.isInOutline.should.be.true;
     });
@@ -222,7 +217,7 @@ describe('Outline', function() {
       one.removeChildren(two);
       outline.undoManager.endUndoGrouping();
       outline.undoManager.undo();
-      two.parent.should.equal(one);
+      two.parent!.should.equal(one);
       return two.depth.should.equal(2);
     });
 
@@ -233,7 +228,7 @@ describe('Outline', function() {
       two.removeChildren(three);
       outline.undoManager.endUndoGrouping();
       outline.undoManager.undo();
-      three.parent.should.equal(two);
+      three.parent!.should.equal(two);
       return three.depth.should.equal(5);
     });
 
@@ -243,13 +238,13 @@ describe('Outline', function() {
       one.appendChildren(six);
       outline.undoManager.endUndoGrouping();
       outline.undoManager.undo();
-      six.parent.should.equal(five);
+      six.parent!.should.equal(five);
       return six.depth.should.equal(3);
     });
 
     it('should undo set attribute', function() {
       one.setAttribute('myattr', 'test');
-      one.getAttribute('myattr').should.equal('test');
+      one.getAttribute('myattr')!.should.equal('test');
       outline.undoManager.undo();
       return should.equal(one.getAttribute('myattr'), undefined);
     });
@@ -357,7 +352,6 @@ describe('Outline', function() {
     Item.removeItemsFromParents(items);
     console.timeEnd('Remove Items');
 
-    const randoms = [];
     for (i = 0; i < items.length; i++) {
       each = items[i];
       each.indent = Math.floor(Math.random() * 10);

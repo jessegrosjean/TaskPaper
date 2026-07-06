@@ -1,15 +1,10 @@
-// @ts-nocheck
-/*
- * decaffeinate suggestions:
- * DS101: Remove unnecessary use of Array.from
- * DS102: Remove unnecessary code created because of implicit returns
- * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
- */
-const { RunBuffer } = require('../src/run-buffer');
-const should = require('chai').should();
+import { RunBuffer } from '../src/run-buffer';
+import type { Range } from '../src/types';
+import chai from 'chai';
+const should = chai.should();
 
 describe('RunBuffer', function() {
-  let [runBuffer] = Array.from([]);
+  let runBuffer: RunBuffer;
 
   beforeEach(() => runBuffer = new RunBuffer());
 
@@ -71,7 +66,7 @@ describe('RunBuffer', function() {
     });
 
     it('finds effective range of attributes at character index', function() {
-      const range = {};
+      const range: Partial<Range> = {};
       runBuffer.getAttributesAtIndex(0, range);
       range.should.eql({location: 0, length: 2});
 
@@ -92,20 +87,20 @@ describe('RunBuffer', function() {
     });
 
     return it('finds longest effective range of attribute at location', function() {
-      const range = {};
-      runBuffer.getAttributeAtIndex('a', 0, null, range).should.equal('1');
+      const range: Partial<Range> = {};
+      (runBuffer.getAttributeAtIndex('a', 0, null, range) as string).should.equal('1');
       range.should.eql({location: 0, length: 4});
 
-      runBuffer.getAttributeAtIndex('a', 1, null, range).should.equal('1');
+      (runBuffer.getAttributeAtIndex('a', 1, null, range) as string).should.equal('1');
       range.should.eql({location: 0, length: 4});
 
-      runBuffer.getAttributeAtIndex('a', 2, null, range).should.equal('1');
+      (runBuffer.getAttributeAtIndex('a', 2, null, range) as string).should.equal('1');
       range.should.eql({location: 0, length: 4});
 
-      runBuffer.getAttributeAtIndex('a', 3, null, range).should.equal('1');
+      (runBuffer.getAttributeAtIndex('a', 3, null, range) as string).should.equal('1');
       range.should.eql({location: 0, length: 4});
 
-      runBuffer.getAttributeAtIndex('b', 4, null, range).should.equal('2');
+      (runBuffer.getAttributeAtIndex('b', 4, null, range) as string).should.equal('2');
       range.should.eql({location: 2, length: 3});
 
       should.not.exist(runBuffer.getAttributeAtIndex('b', 5, null, range));

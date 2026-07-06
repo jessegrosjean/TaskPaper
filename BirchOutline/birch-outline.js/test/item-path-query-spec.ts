@@ -1,20 +1,15 @@
-// @ts-nocheck
-/*
- * decaffeinate suggestions:
- * DS101: Remove unnecessary use of Array.from
- * DS102: Remove unnecessary code created because of implicit returns
- * Full docs: https://github.com/decaffeinate/decaffeinate/blob/main/docs/suggestions.md
- */
-const loadOutlineFixture = require('./load-outline-fixture');
-const { ItemPathQuery } = require('../src/item-path-query');
-const { Outline } = require('../src/outline');
-const should = require('chai').should();
+import { loadOutlineFixture } from './load-outline-fixture';
+import { ItemPathQuery } from '../src/item-path-query';
+import type { Outline } from '../src/outline';
+import type { Item } from '../src/item';
+import chai from 'chai';
+chai.should();
 
 describe('ItemPathQuery', function() {
-  let [outline, root, one, two, three, four, five, six, query] = Array.from([]);
+  let outline: Outline, one: Item, three: Item, six: Item, query: ItemPathQuery;
 
   beforeEach(function() {
-    ({outline, root, one, two, three, four, five, six} = loadOutlineFixture());
+    ({outline, one, three, six} = loadOutlineFixture());
     return query = new ItemPathQuery(outline);
   });
 
