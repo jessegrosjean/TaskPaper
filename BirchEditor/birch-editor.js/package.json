@@ -30,23 +30,27 @@
     "underscore-plus": "^1.7.0"
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.4",
     "@types/chai": "^4.3.20",
     "@types/mocha": "^10.0.10",
     "@types/node": "^22.0.0",
     "chai": "4.5.0",
     "esbuild": "^0.25.0",
+    "eslint": "^9.39.4",
     "mocha": "^10.8.2",
     "path-browserify": "^1.0.1",
     "simple-mock": "^0.7.0",
     "tsx": "^4.19.0",
-    "typescript": "^5.5.0"
+    "typescript": "^5.5.0",
+    "typescript-eslint": "^8.63.0"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "mocha",
     "bundle": "node esbuild.config.mjs",
     "dist": "npm run typecheck && npm test && npm run bundle",
-    "start": "node esbuild.config.mjs --watch"
+    "start": "node esbuild.config.mjs --watch",
+    "lint": "eslint ."
   },
   "allowScripts": {
     "esbuild@0.25.12": true,
