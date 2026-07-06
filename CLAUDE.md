@@ -18,7 +18,7 @@ BirchOutline.swift/  → Swift wrapper around JS model
 birch-outline.js/    → Data model in TypeScript (outline, items, attributed strings, query language, undo)
 ```
 
-Swift communicates with JavaScript via JavaScriptCore. The JS layers are bundled by esbuild into IIFE bundles in `min/` directories (globals `birchoutline`/`bircheditor`), which Xcode copies into the app at build time. The TypeScript is mechanically converted from the original CoffeeScript and mostly still `// @ts-nocheck`-lenient; types are being tightened incrementally.
+Swift communicates with JavaScript via JavaScriptCore. The JS layers are bundled by esbuild into IIFE bundles in `min/` directories (globals `birchoutline`/`bircheditor`), which Xcode copies into the app at build time. Both packages are fully strict TypeScript (`strict: true`, zero `@ts-nocheck`). The `src/index.ts` entries use TS `export =` and define the Swift-facing globals — their property names are frozen (each package has a `test/index-spec.ts` guarding the list); never use `export default` there. birch-editor imports birch-outline through deep module paths (`birch-outline/src/outline` etc.) because the `export =` package entry can't be named-imported.
 
 `birch-editor.js` depends on `birch-outline.js` via npm link (local file reference in package.json).
 
@@ -31,7 +31,7 @@ cd BirchOutline/birch-outline.js && npm run start   # esbuild --watch
 cd BirchEditor/birch-editor.js && npm run start     # esbuild --watch
 ```
 
-Per-package npm scripts: `typecheck` (tsc --noEmit), `test` (mocha 10 + tsx), `bundle` (esbuild), `dist` (typecheck && test && bundle — what javascript.sh runs). Bundles are unminified on purpose (readable crash logs).
+Per-package npm scripts: `typecheck` (tsc --noEmit), `lint` (eslint), `test` (mocha 10 + tsx), `bundle` (esbuild), `dist` (typecheck && lint && test && bundle — what javascript.sh runs). Bundles are unminified on purpose (readable crash logs).
 
 The shipped bundles are the committed files `BirchOutline/BirchOutline.swift/Dependencies/birchoutline.js` and `BirchEditor/BirchEditor.swift/Dependencies/bircheditor.js`. Next to each lives a committed `.sha256` manifest hashing the bundle and its inputs (`src/**`, tsconfig/esbuild config, package.json, package-lock.json). The `javascript.sh` build phase (first phase of every app target) verifies these: when manifests match, builds need no JS toolchain (this is the fresh-clone path); when JS sources have changed, it rebuilds via `npm run dist` (Node >= 20 from PATH or the newest nvm v2x install), refreshes `Dependencies/*.js` + manifests, and the changed files must be committed together with the source changes. If a rebuild is needed but Node/node_modules are missing or the build/tests fail, the Xcode build fails with an actionable error instead of silently shipping stale bundles.
 
@@ -61,8 +61,8 @@ xcodebuild -project TaskPaper.xcodeproj -scheme "TaskPaper Setapp" build    # Se
 
 ### JavaScript tests (Mocha 10 + Chai, TypeScript via tsx)
 ```bash
-cd BirchOutline/birch-outline.js && npm test    # 320 specs
-cd BirchEditor/birch-editor.js && npm test      # 197 specs
+cd BirchOutline/birch-outline.js && npm test    # 321 specs + 1 pending
+cd BirchEditor/birch-editor.js && npm test      # 197 specs + 3 pending
 ```
 Test specs are in each package's `test/*-spec.ts`.
 
@@ -77,7 +77,7 @@ Test files:
 
 ## Key Conventions
 
-- The JS layers are TypeScript (converted from CoffeeScript via decaffeinate; `@ts-nocheck` pragmas are being removed incrementally), bundled by esbuild, typechecked by tsc
+- The JS layers are strict TypeScript (originally converted from CoffeeScript; conversion artifacts are gone), bundled by esbuild, typechecked by tsc, linted by eslint 9 (flat config). Inline `NOTE:` comments mark preserved live oddities and fixed latent bugs from the CoffeeScript era — read them before "fixing" odd-looking code
 - Date parsing uses a PEG.js grammar (`date-time-parser.pegjs`); the generated parsers (`src/*-parser.js`) are checked in — regenerate with pegjs/peggy if the grammar changes
 - Styling uses LESS (`TaskPaper/Default.less`, `TaskPaper/base-stylesheet.less`)
 - AppleScript support is defined in `TaskPaper/TaskPaper.sdef`
