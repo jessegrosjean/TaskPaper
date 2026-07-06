@@ -19,5 +19,10 @@
       "birch-outline/src/*": ["../../BirchOutline/birch-outline.js/src/*"]
     }
   },
-  "include": ["src/**/*", "test/**/*"]
+  "include": [
+    "src/**/*",
+    "test/**/*",
+    "../../BirchOutline/birch-outline.js/src/types/*.d.ts",
+    "../../BirchOutline/birch-outline.js/src/*.d.ts"
+  ]
 }
