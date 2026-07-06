@@ -1,3 +1,4 @@
+// @ts-nocheck
 /*
  * decaffeinate suggestions:
  * DS101: Remove unnecessary use of Array.from
@@ -9,7 +10,13 @@ const AttributedString = require('./attributed-string');
 const bmlTags = require('./attributed-string-bml-tags');
 const ItemSerializer = require('./item-serializer');
 const ElementType = require('domelementtype');
-const htmlparser = require('htmlparser2');
+// Import only the pieces used (Parser, DomHandler): htmlparser2's package
+// index lazily requires its Node-streams API, which would drag Node builtins
+// into the JSC bundle.
+const htmlparser = {
+  Parser: require('htmlparser2/lib/Parser.js'),
+  DomHandler: require('domhandler'),
+};
 const { assert } = require('./util');
 const dom = require('./dom');
 

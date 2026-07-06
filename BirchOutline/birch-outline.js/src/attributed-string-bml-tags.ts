@@ -1,3 +1,4 @@
+// @ts-nocheck
 module.exports = {
   // Inline text semantics
   'a': true,
