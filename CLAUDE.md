@@ -8,33 +8,32 @@ TaskPaper is a macOS plain-text to-do list app. It is shared source for license 
 
 ## Architecture
 
-The codebase has a layered design where core logic lives in JavaScript (CoffeeScript) and the native macOS UI is Swift:
+The codebase has a layered design where core logic lives in TypeScript and the native macOS UI is Swift:
 
 ```
 TaskPaper/           → App-specific customization (6 Swift files)
 BirchEditor.swift/   → Swift UI layer (NSTextView editor, document, windows, pickers)
-birch-editor.js/     → View model in CoffeeScript (editor state, selection, style calculations)
+birch-editor.js/     → View model in TypeScript (editor state, selection, style calculations)
 BirchOutline.swift/  → Swift wrapper around JS model
-birch-outline.js/    → Data model in CoffeeScript (outline, items, attributed strings, query language, undo)
+birch-outline.js/    → Data model in TypeScript (outline, items, attributed strings, query language, undo)
 ```
 
-Swift communicates with JavaScript via JavaScriptCore. The JS layers are compiled by webpack into minified bundles in `min/` directories, which Xcode copies into the app at build time.
+Swift communicates with JavaScript via JavaScriptCore. The JS layers are bundled by esbuild into IIFE bundles in `min/` directories (globals `birchoutline`/`bircheditor`), which Xcode copies into the app at build time. The TypeScript is mechanically converted from the original CoffeeScript and mostly still `// @ts-nocheck`-lenient; types are being tightened incrementally.
 
 `birch-editor.js` depends on `birch-outline.js` via npm link (local file reference in package.json).
 
 ## Build Commands
 
-### JavaScript (requires Node v11.15.0 via nvm)
+### JavaScript (requires Node >= 20; `.nvmrc` says 24)
 
 ```bash
-nvm use v11.15.0
-cd BirchOutline/birch-outline.js && npm run start   # gulp watch + webpack
-cd BirchEditor/birch-editor.js && npm run start      # gulp watch + webpack
+cd BirchOutline/birch-outline.js && npm run start   # esbuild --watch
+cd BirchEditor/birch-editor.js && npm run start     # esbuild --watch
 ```
 
-Both use gulp to compile CoffeeScript and webpack to produce bundles in `min/` (plain webpack output — not minified; UglifyJsPlugin is disabled).
+Per-package npm scripts: `typecheck` (tsc --noEmit), `test` (mocha 10 + tsx), `bundle` (esbuild), `dist` (typecheck && test && bundle — what javascript.sh runs). Bundles are unminified on purpose (readable crash logs).
 
-The shipped bundles are the committed files `BirchOutline/BirchOutline.swift/Dependencies/birchoutline.js` and `BirchEditor/BirchEditor.swift/Dependencies/bircheditor.js`. Next to each lives a committed `.sha256` manifest hashing the bundle and its inputs (`src/**`, gulp/webpack config, package.json, package-lock.json). The `javascript.sh` build phase (first phase of every app target) verifies these: when manifests match, builds need no JS toolchain (this is the fresh-clone path); when JS sources have changed, it rebuilds via gulp (auto-using nvm's Node v11.15.0), refreshes `Dependencies/*.js` + manifests, and the changed files must be committed together with the source changes. If a rebuild is needed but Node 11/node_modules are missing or gulp fails, the Xcode build fails with an actionable error instead of silently shipping stale bundles.
+The shipped bundles are the committed files `BirchOutline/BirchOutline.swift/Dependencies/birchoutline.js` and `BirchEditor/BirchEditor.swift/Dependencies/bircheditor.js`. Next to each lives a committed `.sha256` manifest hashing the bundle and its inputs (`src/**`, tsconfig/esbuild config, package.json, package-lock.json). The `javascript.sh` build phase (first phase of every app target) verifies these: when manifests match, builds need no JS toolchain (this is the fresh-clone path); when JS sources have changed, it rebuilds via `npm run dist` (Node >= 20 from PATH or the newest nvm v2x install), refreshes `Dependencies/*.js` + manifests, and the changed files must be committed together with the source changes. If a rebuild is needed but Node/node_modules are missing or the build/tests fail, the Xcode build fails with an actionable error instead of silently shipping stale bundles.
 
 ### Xcode
 
@@ -60,11 +59,12 @@ xcodebuild -project TaskPaper.xcodeproj -scheme "TaskPaper Setapp" build    # Se
 
 ## Testing
 
-### JavaScript tests (Mocha + Chai, CoffeeScript)
+### JavaScript tests (Mocha 10 + Chai, TypeScript via tsx)
 ```bash
-cd BirchOutline/birch-outline.js && npm test
+cd BirchOutline/birch-outline.js && npm test    # 320 specs
+cd BirchEditor/birch-editor.js && npm test      # 197 specs
 ```
-Test specs are in `BirchOutline/birch-outline.js/test/*-spec.coffee`.
+Test specs are in each package's `test/*-spec.ts`.
 
 ### Swift tests (XCTest)
 ```bash
@@ -77,8 +77,8 @@ Test files:
 
 ## Key Conventions
 
-- The JS layers use CoffeeScript (not TypeScript) compiled via gulp + coffee-script
-- Date parsing uses a PEG.js grammar (`date-time-parser.pegjs`)
+- The JS layers are TypeScript (converted from CoffeeScript via decaffeinate; `@ts-nocheck` pragmas are being removed incrementally), bundled by esbuild, typechecked by tsc
+- Date parsing uses a PEG.js grammar (`date-time-parser.pegjs`); the generated parsers (`src/*-parser.js`) are checked in — regenerate with pegjs/peggy if the grammar changes
 - Styling uses LESS (`TaskPaper/Default.less`, `TaskPaper/base-stylesheet.less`)
 - AppleScript support is defined in `TaskPaper/TaskPaper.sdef`
 - Three distribution variants share plist files: `TaskPaper-Info.plist`, `TaskPaper-Direct-Info.plist`, `TaskPaper-Setapp-Info.plist`
