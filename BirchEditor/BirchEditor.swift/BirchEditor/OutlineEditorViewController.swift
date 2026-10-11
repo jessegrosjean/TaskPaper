@@ -159,10 +159,13 @@ open class OutlineEditorViewController: NSViewController, OutlineEditorHolderTyp
 }
 
 extension OutlineEditorViewController: NSGestureRecognizerDelegate {
-    @IBAction func handleClick(_ sender: NSClickGestureRecognizer) {
-        let location = sender.location(in: outlineEditorView)
-        if let pick = outlineEditorView.pickItem(location) {
-            _ = outlineEditor(outlineEditorView, clickedItemHandle: pick.storageItem.item)
+    @IBAction func handleClick(_: NSClickGestureRecognizer) {
+        // The custom recognizer's location(in:) is always zero.
+        if let event = NSApp.currentEvent {
+            let location = outlineEditorView.convert(event.locationInWindow, from: nil)
+            if let pick = outlineEditorView.pickItem(location) {
+                _ = outlineEditor(outlineEditorView, clickedItemHandle: pick.storageItem.item)
+            }
         }
     }
 
