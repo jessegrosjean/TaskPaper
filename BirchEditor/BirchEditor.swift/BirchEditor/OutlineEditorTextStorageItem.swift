@@ -150,7 +150,7 @@ public struct OutlineEditorTextStorageItem {
         itemRect.size.width -= (lineFragmentPadding * 2)
         itemUsedRect.origin.x += lineFragmentPadding
         itemUsedRect.size.width -= (lineFragmentPadding * 2)
-        handleRect.origin.x += lineFragmentPadding
+        handleRect.origin.x += lineFragmentPadding - OutlineEditorTextContainer.handleSpacing
 
         return ItemGeometry(itemRect: itemRect, itemUsedRect: itemUsedRect, handleRect: handleRect)
     }

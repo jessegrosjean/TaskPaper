@@ -31,13 +31,19 @@ class OutlineEditorTextContainer: NSTextContainer {
         }
     }
 
+    // Lines top-level text up with the window title and search field text.
+    static let leadingMargin: CGFloat = 8
+    // Extra space between each handle and its text, beyond half an indent,
+    // so top-level handles center under the search field's icon.
+    static let handleSpacing: CGFloat = 4
+
     var itemIndentLevel: CGFloat = 0
     var itemTextWrapWidth: CGFloat = 10000
     var roomForTrailingInvisibles: CGFloat = 0
     let minItemTextWrapWidth: CGFloat = 200
 
     override func lineFragmentRect(forProposedRect proposedRect: NSRect, at characterIndex: Int, writingDirection baseWritingDirection: NSWritingDirection, remaining remainingRect: UnsafeMutablePointer<NSRect>?) -> NSRect {
-        let indent = itemIndentLevel * itemIndentPerLevel
+        let indent = itemIndentLevel * itemIndentPerLevel + Self.leadingMargin
         var itemRect = proposedRect
 
         itemRect.origin.x += indent
