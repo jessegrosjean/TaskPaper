@@ -35,7 +35,7 @@ open class OutlineEditorViewController: NSViewController, OutlineEditorHolderTyp
         outlineEditorView.delegate = self
         outlineEditorView.wordRangeLeadExtensionCharacters = CharacterSet(charactersIn: "@")
 
-        if #available(macOS 26.0, *), let clipView = outlineEditorView.enclosingScrollView?.contentView {
+        if let clipView = outlineEditorView.enclosingScrollView?.contentView {
             let separator = TitlebarSeparatorAtRest(clipView: clipView)
             separator.translatesAutoresizingMaskIntoConstraints = false
             view.addSubview(separator)

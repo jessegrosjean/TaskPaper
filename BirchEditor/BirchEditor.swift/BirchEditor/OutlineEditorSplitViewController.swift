@@ -86,9 +86,7 @@ open class OutlineEditorSplitViewController: NSSplitViewController, /* TitleLayo
         outlineEditorView?.nextKeyView = sidebarView
         sidebarView?.nextKeyView = searchField
 
-        if #available(macOS 26.0, *) {
-            searchBarViewController?.moveIntoTopAccessory(of: outlineEditorSplitViewItem)
-        }
+        searchBarViewController?.moveIntoTopAccessory(of: outlineEditorSplitViewItem)
 
         findPanelController.outlineEditorView = outlineEditorView
         findPanelController.isHidden = true

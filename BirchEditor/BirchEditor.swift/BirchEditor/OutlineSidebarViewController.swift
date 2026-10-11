@@ -36,7 +36,7 @@ class OutlineSidebarViewController: NSViewController, OutlineEditorHolderType, S
             sidebarView.rowSizeStyle = .default
         }
 
-        if #available(macOS 26.0, *), let scrollView = sidebarView.enclosingScrollView {
+        if let scrollView = sidebarView.enclosingScrollView {
             // Start rows below the titlebar so they clip there instead of
             // scrolling under its glass fade. Sized in viewDidLayout.
             for constraint in view.constraints where constraint.firstItem === scrollView && constraint.firstAttribute == .top {

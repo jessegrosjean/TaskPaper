@@ -58,17 +58,15 @@ class SearchBarViewController: NSViewController, OutlineEditorHolderType, Styles
         searchField.backgroundColor = .clear
         (searchField.cell as? NSSearchFieldCell)?.searchButtonCell = nil
         (searchField.cell as? NSSearchFieldCell)?.cancelButtonCell = nil
-        if #available(macOS 26.0, *) {
-            // Match the Liquid Glass titlebar height (28pt before), and line
-            // the icon and text up with the title's document icon and name.
-            barHeightConstraint.constant = 32
-            if let stackView = searchField.enclosingStackView, let icon = stackView.arrangedSubviews.first {
-                stackView.edgeInsets.left = 12
-                stackView.setCustomSpacing(3, after: icon)
-            }
-            // Hidden, the divider still anchors the bar below the titlebar.
-            topDividerLine.isHidden = true
+        // Match the Liquid Glass titlebar height, and line the icon and
+        // text up with the title's document icon and name.
+        barHeightConstraint.constant = 32
+        if let stackView = searchField.enclosingStackView, let icon = stackView.arrangedSubviews.first {
+            stackView.edgeInsets.left = 12
+            stackView.setCustomSpacing(3, after: icon)
         }
+        // Hidden, the divider still anchors the bar below the titlebar.
+        topDividerLine.isHidden = true
     }
     
     override func viewWillAppear() {
@@ -112,11 +110,10 @@ class SearchBarViewController: NSViewController, OutlineEditorHolderType, Styles
         }
     }
 
-    /// On macOS 26+ the bar lives in a split view item accessory, so the
-    /// editor scrolls under it with the titlebar's glass edge.
-    private weak var accessoryHost: NSViewController?
+    /// The bar lives in a split view item accessory, so the editor scrolls
+    /// under it with the titlebar's glass edge.
+    private weak var accessoryHost: NSSplitViewItemAccessoryViewController?
 
-    @available(macOS 26.0, *)
     func moveIntoTopAccessory(of splitViewItem: NSSplitViewItem) {
         let accessory = NSSplitViewItemAccessoryViewController()
         accessory.view = NSView()
@@ -152,16 +149,15 @@ class SearchBarViewController: NSViewController, OutlineEditorHolderType, Styles
     }
 
     private func setBarHidden(_ hidden: Bool) {
-        if #available(macOS 26.0, *), let accessory = accessoryHost as? NSSplitViewItemAccessoryViewController {
-            accessory.isHidden = hidden
-            let editorController = parent as? OutlineEditorViewController
-            editorController?.searchBarVisibilityDidChange(isHidden: hidden)
-            if !hidden, let editorView = editorController?.outlineEditorView {
-                // The window's recalculated key loop leads into the titlebar.
-                searchField.nextKeyView = editorView
-            }
-        } else {
-            view.superview?.isHidden = hidden
+        guard let accessory = accessoryHost else {
+            return
+        }
+        accessory.isHidden = hidden
+        let editorController = parent as? OutlineEditorViewController
+        editorController?.searchBarVisibilityDidChange(isHidden: hidden)
+        if !hidden, let editorView = editorController?.outlineEditorView {
+            // The window's recalculated key loop leads into the titlebar.
+            searchField.nextKeyView = editorView
         }
     }
 
