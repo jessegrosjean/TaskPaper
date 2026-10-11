@@ -99,6 +99,9 @@ class OutlineEditor {
   _styleSheet: StyleSheet | null = null;
   _typingAttributes: Record<string, unknown> | null = null;
   _reloadingSerializedRestorableState: string | null = null;
+  _findItems: Item[] = [];
+  _findStarts: number[] = [];
+  _findIndexes: Map<Item, number> = new Map();
 
   /*
   Section: Outline
@@ -1096,6 +1099,123 @@ class OutlineEditor {
 
   invalidateRange(range: Range): void {
     return (this.nativeEditor != null ? this.nativeEditor.invalidateRange(range) : undefined);
+  }
+
+  /*
+  Section: Find
+  */
+
+  // Public: Text of every item in the focused branch, folded or not, one
+  // line per item. Also rebuilds the index the other find methods use.
+  getFindString(): string {
+    const items = this.focusedItem ? this.focusedItem.branchItems : this.hoistedItem.descendants;
+    const starts: number[] = [];
+    const indexes = new Map<Item, number>();
+    const lines: string[] = [];
+    let location = 0;
+    items.forEach((each, index) => {
+      const body = each.bodyString;
+      starts.push(location);
+      indexes.set(each, index);
+      lines.push(body);
+      location += body.length + 1;
+    });
+    this._findItems = items;
+    this._findStarts = starts;
+    this._findIndexes = indexes;
+    return lines.length ? lines.join('\n') + '\n' : '';
+  }
+
+  // Public: Translate a text buffer location to a find string location.
+  getFindLocationForDisplayedLocation(location: number): number {
+    const { item, offset } = this.getItemOffsetForLocation(location);
+    const index = item ? this._findIndexes.get(item) : undefined;
+    return index === undefined ? 0 : this._findStarts[index] + (offset ?? 0);
+  }
+
+  // Public: Translate a find string location to a text buffer location, or
+  // -1 when that item isn't displayed.
+  getDisplayedLocationForFindLocation(location: number): number {
+    const itemOffset = this._getFindItemOffset(location);
+    if (!itemOffset || !this.isDisplayed(itemOffset.item)) {
+      return -1;
+    }
+    return this.getLocationForItemOffset(itemOffset.item, itemOffset.offset);
+  }
+
+  // Public: Select a find string range, expanding collapsed ancestors to
+  // reveal it.
+  selectFindRange(location: number, length: number): void {
+    const start = this._getFindItemOffset(location);
+    const end = this._getFindItemOffset(location + length);
+    if (!start || !end) {
+      return;
+    }
+    this._revealFindItem(start.item);
+    this._revealFindItem(end.item);
+    this.moveSelectionToItems(end.item, end.offset, start.item, start.offset);
+    this.scrollRangeToVisible();
+  }
+
+  // Public: Replace a find string range. Edits within one item go straight
+  // to the item so folded items stay folded.
+  replaceFindRange(location: number, length: number, string: string): void {
+    const start = this._getFindItemOffset(location);
+    const end = this._getFindItemOffset(location + length);
+    if (!start || !end) {
+      return;
+    }
+    if ((start.item === end.item) && (end.offset <= start.item.bodyString.length) && !string.includes('\n')) {
+      start.item.replaceBodyRange(start.offset, length, string);
+    } else {
+      this._revealFindItem(start.item);
+      this._revealFindItem(end.item);
+      const displayedStart = this.getLocationForItemOffset(start.item, start.offset);
+      const displayedEnd = this.getLocationForItemOffset(end.item, end.offset);
+      this.replaceRangeWithString(displayedStart, displayedEnd - displayedStart, string);
+    }
+  }
+
+  _getFindItemOffset(location: number): { item: Item; offset: number } | null {
+    const starts = this._findStarts;
+    if (!starts.length) {
+      return null;
+    }
+    let low = 0;
+    let high = starts.length - 1;
+    while (low < high) {
+      const mid = (low + high + 1) >> 1;
+      if (starts[mid] <= location) {
+        low = mid;
+      } else {
+        high = mid - 1;
+      }
+    }
+    const item = this._findItems[low];
+    return { item, offset: Math.min(Math.max(location - starts[low], 0), item.bodyString.length + 1) };
+  }
+
+  _revealFindItem(item: Item): void {
+    if (this.isDisplayed(item)) {
+      return;
+    }
+    // Hidden ancestors plus the deepest displayed one.
+    const ancestors: Item[] = [];
+    let each = item.parent;
+    while (each && (each !== this.hoistedItem)) {
+      ancestors.push(each);
+      if (this.isDisplayed(each)) {
+        break;
+      }
+      each = each.parent;
+    }
+    if (ancestors.length) {
+      this.setExpanded(ancestors);
+    }
+    // A filter can hide a top level ancestor, which expanding can't reveal.
+    if (!this.isDisplayed(item)) {
+      this.forceDisplayed(item, true);
+    }
   }
 
   /*

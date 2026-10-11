@@ -179,6 +179,30 @@ open class OutlineEditorWindowController: NSWindowController, OutlineEditorHolde
         }
     }
 
+    // MARK: - Find
+
+    // Here rather than in the split view controller, which isn't in the
+    // responder chain while the find panel has focus.
+    var findPanelController: FindPanelController? {
+        (contentViewController as? OutlineEditorSplitViewController)?.findPanelController
+    }
+
+    @IBAction func showFindPanel(_: Any?) {
+        findPanelController?.show()
+    }
+
+    @IBAction func findNext(_: Any?) {
+        findPanelController?.findNext()
+    }
+
+    @IBAction func findPrevious(_: Any?) {
+        findPanelController?.findPrevious()
+    }
+
+    @IBAction func useSelectionForFind(_: Any?) {
+        findPanelController?.useSelectionForFind()
+    }
+
     @IBAction func newTab(_: Any?) {
         if let document = document as? OutlineDocument {
             let windowController = document.makeWindowController()

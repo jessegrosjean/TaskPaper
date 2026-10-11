@@ -1004,6 +1004,72 @@ describe('OutlineEditor', function() {
     });
   });
 
+  describe('Find', function() {
+
+    it('should include collapsed items in find string', function() {
+      editor.setCollapsed(one);
+      itemBuffer.getString().should.equal('one\n');
+      editor.getFindString().should.equal('one\ntwo\nthree\nfour\nfive\nsix\n');
+    });
+
+    it('should limit find string to focused and hoisted branch', function() {
+      editor.focusedItem = two;
+      editor.getFindString().should.equal('two\nthree\nfour\n');
+      editor.focusedItem = null;
+      editor.hoistedItem = five;
+      editor.getFindString().should.equal('six\n');
+      editor.hoistedItem = null;
+    });
+
+    it('should map between find and displayed locations', function() {
+      editor.setCollapsed(two);
+      itemBuffer.getString().should.equal('one\ntwo\nfive\nsix\n');
+      editor.getFindString();
+      editor.getDisplayedLocationForFindLocation(9).should.equal(-1);
+      editor.getDisplayedLocationForFindLocation(20).should.equal(9);
+      editor.getFindLocationForDisplayedLocation(9).should.equal(20);
+    });
+
+    it('should expand collapsed ancestors to select find range', function() {
+      editor.setCollapsed([one, two]);
+      editor.getFindString();
+      editor.selectFindRange(15, 2);
+      editor.isExpanded(one).should.be.true;
+      editor.isExpanded(two).should.be.true;
+      itemBuffer.getString().should.equal('one\ntwo\nthree\nfour\nfive\nsix\n');
+      editor.selection.startItem!.should.equal(four);
+      editor.selection.startOffset!.should.equal(1);
+      editor.selection.endItem!.should.equal(four);
+      editor.selection.endOffset!.should.equal(3);
+    });
+
+    it('should reveal find range hidden by filter', function() {
+      editor.itemPathFilter = 'six';
+      itemBuffer.getString().should.equal('one\nfive\nsix\n');
+      editor.getFindString();
+      editor.selectFindRange(8, 5);
+      editor.isDisplayed(three).should.be.true;
+      editor.selection.startItem!.should.equal(three);
+      editor.itemPathFilter = '';
+    });
+
+    it('should replace in folded item without revealing it', function() {
+      editor.setCollapsed(two);
+      editor.getFindString();
+      editor.replaceFindRange(15, 2, 'OO');
+      four.bodyString.should.equal('fOOr');
+      editor.isDisplayed(four).should.be.false;
+      itemBuffer.getString().should.equal('one\ntwo\nfive\nsix\n');
+    });
+
+    it('should replace across items through the text buffer', function() {
+      editor.getFindString();
+      editor.replaceFindRange(12, 4, '');
+      three.bodyString.should.equal('threur');
+      four.isInOutline.should.be.false;
+    });
+  });
+
   describe('Commands', function() {
 
     it('should backspace', function() {

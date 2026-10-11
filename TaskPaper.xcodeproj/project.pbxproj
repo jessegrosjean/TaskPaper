@@ -79,6 +79,10 @@
 		433815EC1DB93DB900120078 /* OutlineSidebarRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B591D69FB96001F6A2B /* OutlineSidebarRowView.swift */; };
 		433815ED1DB93DB900120078 /* OutlineDocument.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B371D69FB96001F6A2B /* OutlineDocument.swift */; };
 		433815EE1DB93DB900120078 /* OutlineEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B441D69FB96001F6A2B /* OutlineEditorView.swift */; };
+		4F1D0A02000000000000000E /* FindPanelController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F1D0A02000000000000000D /* FindPanelController.swift */; };
+		4F1D0A02000000000000000A /* FindPanelView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F1D0A020000000000000009 /* FindPanelView.swift */; };
+		4F1D0A020000000000000006 /* FindModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F1D0A020000000000000005 /* FindModel.swift */; };
+		4F1D0A020000000000000002 /* FindQuery.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F1D0A020000000000000001 /* FindQuery.swift */; };
 		433815EF1DB93DB900120078 /* OutlineEditorSplitView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B3A1D69FB96001F6A2B /* OutlineEditorSplitView.swift */; };
 		433815F01DB93DB900120078 /* NSPoint.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B271D69FB96001F6A2B /* NSPoint.swift */; };
 		433815F11DB93DB900120078 /* OutlineSidebarType.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B5A1D69FB96001F6A2B /* OutlineSidebarType.swift */; };
@@ -231,6 +235,10 @@
 		43402B901D69FB96001F6A2B /* OutlineEditorType.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B421D69FB96001F6A2B /* OutlineEditorType.swift */; };
 		43402B911D69FB96001F6A2B /* OutlineEditorTypesetter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B431D69FB96001F6A2B /* OutlineEditorTypesetter.swift */; };
 		43402B921D69FB96001F6A2B /* OutlineEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B441D69FB96001F6A2B /* OutlineEditorView.swift */; };
+		4F1D0A02000000000000000F /* FindPanelController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F1D0A02000000000000000D /* FindPanelController.swift */; };
+		4F1D0A02000000000000000B /* FindPanelView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F1D0A020000000000000009 /* FindPanelView.swift */; };
+		4F1D0A020000000000000007 /* FindModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F1D0A020000000000000005 /* FindModel.swift */; };
+		4F1D0A020000000000000003 /* FindQuery.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F1D0A020000000000000001 /* FindQuery.swift */; };
 		43402B931D69FB96001F6A2B /* OutlineEditorViewController-Actions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B451D69FB96001F6A2B /* OutlineEditorViewController-Actions.swift */; };
 		43402B941D69FB96001F6A2B /* OutlineEditorViewController-Delegates.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B461D69FB96001F6A2B /* OutlineEditorViewController-Delegates.swift */; };
 		43402B951D69FB96001F6A2B /* OutlineEditorViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B471D69FB96001F6A2B /* OutlineEditorViewController.swift */; };
@@ -262,6 +270,7 @@
 		43402C3C1D6A30D9001F6A2B /* bircheditor.js in Resources */ = {isa = PBXBuildFile; fileRef = 43402C3B1D6A30D9001F6A2B /* bircheditor.js */; };
 		43402C491D6A3467001F6A2B /* StyleSheetTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402C421D6A33E5001F6A2B /* StyleSheetTests.swift */; };
 		43402C4A1D6A358D001F6A2B /* OutlineEditorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402C401D6A33E5001F6A2B /* OutlineEditorTests.swift */; };
+		4F1D0A020000000000000012 /* FindModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F1D0A020000000000000011 /* FindModelTests.swift */; };
 		43402C4B1D6A359A001F6A2B /* OutlineEditorStorageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402C3F1D6A33E5001F6A2B /* OutlineEditorStorageTests.swift */; };
 		43402C521D6B5BFE001F6A2B /* base.m in Sources */ = {isa = PBXBuildFile; fileRef = 43402BBC1D69FC09001F6A2B /* base.m */; settings = {COMPILER_FLAGS = "-fno-objc-arc"; }; };
 		43402C531D6B5C02001F6A2B /* codecs.m in Sources */ = {isa = PBXBuildFile; fileRef = 43402BBE1D69FC09001F6A2B /* codecs.m */; settings = {COMPILER_FLAGS = "-fno-objc-arc"; }; };
@@ -365,6 +374,10 @@
 		43B6ADE51D6CE91600ACA66C /* OutlineSidebarRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B591D69FB96001F6A2B /* OutlineSidebarRowView.swift */; };
 		43B6ADE61D6CE91600ACA66C /* OutlineDocument.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B371D69FB96001F6A2B /* OutlineDocument.swift */; };
 		43B6ADE71D6CE91600ACA66C /* OutlineEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B441D69FB96001F6A2B /* OutlineEditorView.swift */; };
+		4F1D0A020000000000000010 /* FindPanelController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F1D0A02000000000000000D /* FindPanelController.swift */; };
+		4F1D0A02000000000000000C /* FindPanelView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F1D0A020000000000000009 /* FindPanelView.swift */; };
+		4F1D0A020000000000000008 /* FindModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F1D0A020000000000000005 /* FindModel.swift */; };
+		4F1D0A020000000000000004 /* FindQuery.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F1D0A020000000000000001 /* FindQuery.swift */; };
 		43B6ADE81D6CE91600ACA66C /* OutlineEditorSplitView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B3A1D69FB96001F6A2B /* OutlineEditorSplitView.swift */; };
 		43B6ADE91D6CE91600ACA66C /* NSPoint.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B271D69FB96001F6A2B /* NSPoint.swift */; };
 		43B6ADEA1D6CE91600ACA66C /* OutlineSidebarType.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B5A1D69FB96001F6A2B /* OutlineSidebarType.swift */; };
@@ -647,6 +660,10 @@
 		43402B421D69FB96001F6A2B /* OutlineEditorType.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = OutlineEditorType.swift; sourceTree = "<group>"; };
 		43402B431D69FB96001F6A2B /* OutlineEditorTypesetter.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = OutlineEditorTypesetter.swift; sourceTree = "<group>"; };
 		43402B441D69FB96001F6A2B /* OutlineEditorView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = OutlineEditorView.swift; sourceTree = "<group>"; };
+		4F1D0A02000000000000000D /* FindPanelController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FindPanelController.swift; sourceTree = "<group>"; };
+		4F1D0A020000000000000009 /* FindPanelView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FindPanelView.swift; sourceTree = "<group>"; };
+		4F1D0A020000000000000005 /* FindModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FindModel.swift; sourceTree = "<group>"; };
+		4F1D0A020000000000000001 /* FindQuery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FindQuery.swift; sourceTree = "<group>"; };
 		43402B451D69FB96001F6A2B /* OutlineEditorViewController-Actions.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "OutlineEditorViewController-Actions.swift"; sourceTree = "<group>"; };
 		43402B461D69FB96001F6A2B /* OutlineEditorViewController-Delegates.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "OutlineEditorViewController-Delegates.swift"; sourceTree = "<group>"; wrapsLines = 1; };
 		43402B471D69FB96001F6A2B /* OutlineEditorViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = OutlineEditorViewController.swift; sourceTree = "<group>"; };
@@ -701,6 +718,7 @@
 		43402C3B1D6A30D9001F6A2B /* bircheditor.js */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.javascript; path = bircheditor.js; sourceTree = "<group>"; };
 		43402C3F1D6A33E5001F6A2B /* OutlineEditorStorageTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = OutlineEditorStorageTests.swift; sourceTree = "<group>"; };
 		43402C401D6A33E5001F6A2B /* OutlineEditorTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = OutlineEditorTests.swift; sourceTree = "<group>"; };
+		4F1D0A020000000000000011 /* FindModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FindModelTests.swift; sourceTree = "<group>"; };
 		43402C421D6A33E5001F6A2B /* StyleSheetTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = StyleSheetTests.swift; sourceTree = "<group>"; };
 		43402C4C1D6A43AA001F6A2B /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
 		4347CCE328F715F00094A3F0 /* AppReview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppReview.swift; sourceTree = "<group>"; };
@@ -1126,6 +1144,10 @@
 			isa = PBXGroup;
 			children = (
 				43402B441D69FB96001F6A2B /* OutlineEditorView.swift */,
+				4F1D0A02000000000000000D /* FindPanelController.swift */,
+				4F1D0A020000000000000009 /* FindPanelView.swift */,
+				4F1D0A020000000000000005 /* FindModel.swift */,
+				4F1D0A020000000000000001 /* FindQuery.swift */,
 				43402B3D1D69FB96001F6A2B /* OutlineEditorTextClipView.swift */,
 				43402B3E1D69FB96001F6A2B /* OutlineEditorTextContainer.swift */,
 				43402B431D69FB96001F6A2B /* OutlineEditorTypesetter.swift */,
@@ -1191,6 +1213,7 @@
 			children = (
 				43402C421D6A33E5001F6A2B /* StyleSheetTests.swift */,
 				43402C401D6A33E5001F6A2B /* OutlineEditorTests.swift */,
+				4F1D0A020000000000000011 /* FindModelTests.swift */,
 				43402C3F1D6A33E5001F6A2B /* OutlineEditorStorageTests.swift */,
 				43B6ADB81D6BB3D200ACA66C /* OutlineDocumentTests.swift */,
 				43B6ADC11D6C951800ACA66C /* OutlineEditorWindowControllerTests.swift */,
@@ -1675,6 +1698,10 @@
 				433815EC1DB93DB900120078 /* OutlineSidebarRowView.swift in Sources */,
 				433815ED1DB93DB900120078 /* OutlineDocument.swift in Sources */,
 				433815EE1DB93DB900120078 /* OutlineEditorView.swift in Sources */,
+				4F1D0A02000000000000000E /* FindPanelController.swift in Sources */,
+				4F1D0A02000000000000000A /* FindPanelView.swift in Sources */,
+				4F1D0A020000000000000006 /* FindModel.swift in Sources */,
+				4F1D0A020000000000000002 /* FindQuery.swift in Sources */,
 				4337B60C1DC3A83B001C0F42 /* PaletteViewController.swift in Sources */,
 				433815EF1DB93DB900120078 /* OutlineEditorSplitView.swift in Sources */,
 				433815F01DB93DB900120078 /* NSPoint.swift in Sources */,
@@ -1799,6 +1826,10 @@
 				43402BA71D69FB96001F6A2B /* OutlineSidebarRowView.swift in Sources */,
 				43402B851D69FB96001F6A2B /* OutlineDocument.swift in Sources */,
 				43402B921D69FB96001F6A2B /* OutlineEditorView.swift in Sources */,
+				4F1D0A02000000000000000F /* FindPanelController.swift in Sources */,
+				4F1D0A02000000000000000B /* FindPanelView.swift in Sources */,
+				4F1D0A020000000000000007 /* FindModel.swift in Sources */,
+				4F1D0A020000000000000003 /* FindQuery.swift in Sources */,
 				4337B60A1DC3A83B001C0F42 /* PaletteViewController.swift in Sources */,
 				43402B881D69FB96001F6A2B /* OutlineEditorSplitView.swift in Sources */,
 				43402B791D69FB96001F6A2B /* NSPoint.swift in Sources */,
@@ -1908,6 +1939,7 @@
 				43402C4B1D6A359A001F6A2B /* OutlineEditorStorageTests.swift in Sources */,
 				43402C491D6A3467001F6A2B /* StyleSheetTests.swift in Sources */,
 				43402C4A1D6A358D001F6A2B /* OutlineEditorTests.swift in Sources */,
+				4F1D0A020000000000000012 /* FindModelTests.swift in Sources */,
 				43B6ADB91D6BB3D200ACA66C /* OutlineDocumentTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -1935,6 +1967,10 @@
 				43B6ADE51D6CE91600ACA66C /* OutlineSidebarRowView.swift in Sources */,
 				43B6ADE61D6CE91600ACA66C /* OutlineDocument.swift in Sources */,
 				43B6ADE71D6CE91600ACA66C /* OutlineEditorView.swift in Sources */,
+				4F1D0A020000000000000010 /* FindPanelController.swift in Sources */,
+				4F1D0A02000000000000000C /* FindPanelView.swift in Sources */,
+				4F1D0A020000000000000008 /* FindModel.swift in Sources */,
+				4F1D0A020000000000000004 /* FindQuery.swift in Sources */,
 				4337B60B1DC3A83B001C0F42 /* PaletteViewController.swift in Sources */,
 				43B6ADE81D6CE91600ACA66C /* OutlineEditorSplitView.swift in Sources */,
 				43B6ADE91D6CE91600ACA66C /* NSPoint.swift in Sources */,
@@ -2321,7 +2357,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				MACOSX_DEPLOYMENT_TARGET = 11.5;
+				MACOSX_DEPLOYMENT_TARGET = 27.0;
 				MARKETING_VERSION = 3.9.4;
 				ONLY_ACTIVE_ARCH = YES;
 				SWIFT_VERSION = 6.0;
@@ -2361,7 +2397,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				MACOSX_DEPLOYMENT_TARGET = 11.5;
+				MACOSX_DEPLOYMENT_TARGET = 27.0;
 				MARKETING_VERSION = 3.9.4;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
@@ -2553,7 +2589,7 @@
 					"@executable_path/../Frameworks",
 					"@loader_path/../Frameworks",
 				);
-				MACOSX_DEPLOYMENT_TARGET = 11.5;
+				MACOSX_DEPLOYMENT_TARGET = 27.0;
 				MTL_ENABLE_DEBUG_INFO = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = com.hogbaysoftware.TaskPaperTests;
@@ -2609,7 +2645,7 @@
 					"@executable_path/../Frameworks",
 					"@loader_path/../Frameworks",
 				);
-				MACOSX_DEPLOYMENT_TARGET = 11.5;
+				MACOSX_DEPLOYMENT_TARGET = 27.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				PRODUCT_BUNDLE_IDENTIFIER = com.hogbaysoftware.TaskPaperTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";

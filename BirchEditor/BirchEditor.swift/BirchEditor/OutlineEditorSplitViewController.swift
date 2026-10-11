@@ -13,8 +13,11 @@ open class OutlineEditorSplitViewController: NSSplitViewController, /* TitleLayo
     @IBOutlet var sidebarSplitViewItem: NSSplitViewItem!
     @IBOutlet var outlineEditorSplitViewItem: NSSplitViewItem!
 
+    let findPanelController = FindPanelController()
+
     open var outlineEditor: OutlineEditorType? {
         didSet {
+            findPanelController.outlineEditor = outlineEditor
             if
                 let outlineEditor = outlineEditor,
                 let outlineEditorWindowController = view.window?.windowController as? OutlineEditorWindowController,
@@ -86,6 +89,10 @@ open class OutlineEditorSplitViewController: NSSplitViewController, /* TitleLayo
         if #available(macOS 26.0, *) {
             searchBarViewController?.moveIntoTopAccessory(of: outlineEditorSplitViewItem)
         }
+
+        findPanelController.outlineEditorView = outlineEditorView
+        findPanelController.isHidden = true
+        outlineEditorSplitViewItem.addBottomAlignedAccessoryViewController(findPanelController)
     }
 
     override open func viewWillAppear() {
@@ -134,13 +141,6 @@ open class OutlineEditorSplitViewController: NSSplitViewController, /* TitleLayo
 
     @IBAction func closeSearch(_ sender: Any?) {
         searchBarViewController?.closeSearch(sender)
-    }
-
-    @IBAction func performFindPanelAction(_ sender: Any?) {
-        if let editorView = outlineEditorViewController.outlineEditorView {
-            editorView.window?.makeFirstResponder(editorView)
-            editorView.performFindPanelAction(sender)
-        }
     }
 
     @IBAction override open func centerSelectionInVisibleArea(_ sender: Any?) {
