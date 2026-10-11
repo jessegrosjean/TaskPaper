@@ -125,8 +125,6 @@
 	</dict>
 	<key>OSAScriptingDefinition</key>
 	<string>TaskPaper.sdef</string>
-	<key>UIDesignRequiresCompatibility</key>
-	<true/>
 	<key>UTExportedTypeDeclarations</key>
 	<array>
 		<dict>

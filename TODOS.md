@@ -1,5 +1,10 @@
 # TaskPaper Todos
 
+### Next up (start here)
+
+- Fix: Titlebar alignment issues in macOS 27
+- Fix: Command-F find should search all text in the focused outline, both folded and unfolded
+
 ### Bugs (tracked for next release)
 
 - Fix: Expand/Contract by Level gets stuck when a row has extra indentation (over-indented children)
