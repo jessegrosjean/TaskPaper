@@ -24,6 +24,7 @@ extension NSView {
 class SearchBarViewController: NSViewController, OutlineEditorHolderType, StylesheetHolder {
 
     @IBOutlet var titleBarConstraint: NSLayoutConstraint!
+    @IBOutlet var barHeightConstraint: NSLayoutConstraint!
     @IBOutlet var topDividerLine: NSView!
     @IBOutlet var searchField: SearchBarSearchField!
     @IBOutlet var noMatchesLabel: NSTextField!
@@ -56,6 +57,13 @@ class SearchBarViewController: NSViewController, OutlineEditorHolderType, Styles
         searchField.backgroundColor = .clear
         (searchField.cell as? NSSearchFieldCell)?.searchButtonCell = nil
         (searchField.cell as? NSSearchFieldCell)?.cancelButtonCell = nil
+        if #available(macOS 26.0, *) {
+            // Match the Liquid Glass titlebar height (28pt before).
+            barHeightConstraint.constant = 32
+            // The titlebar separator already draws this line. Hidden, the
+            // divider still anchors the bar below the titlebar.
+            topDividerLine.isHidden = true
+        }
     }
     
     override func viewWillAppear() {

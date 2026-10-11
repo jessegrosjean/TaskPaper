@@ -20,7 +20,7 @@
                                     <rect key="frame" x="0.0" y="0.0" width="170" height="227"/>
                                     <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                     <subviews>
-                                        <outlineView verticalHuggingPriority="750" allowsExpansionToolTips="YES" columnAutoresizingStyle="lastColumnOnly" tableStyle="sourceList" selectionHighlightStyle="sourceList" multipleSelection="NO" autosaveColumns="NO" rowHeight="24" viewBased="YES" floatsGroupRows="NO" indentationPerLevel="12" autosaveExpandedItems="YES" outlineTableColumn="9Lt-0y-dBc" id="3E3-Hi-tdq" customClass="OutlineSidebarView" customModule="TaskPaper" customModuleProvider="target">
+                                        <outlineView verticalHuggingPriority="750" allowsExpansionToolTips="YES" columnAutoresizingStyle="lastColumnOnly" tableStyle="sourceList" selectionHighlightStyle="sourceList" multipleSelection="NO" autosaveColumns="NO" rowHeight="20" viewBased="YES" floatsGroupRows="NO" indentationPerLevel="13" autosaveExpandedItems="YES" outlineTableColumn="9Lt-0y-dBc" id="3E3-Hi-tdq" customClass="OutlineSidebarView" customModule="TaskPaper" customModuleProvider="target">
                                             <rect key="frame" x="0.0" y="0.0" width="170" height="227"/>
                                             <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                             <size key="intercellSpacing" width="3" height="0.0"/>

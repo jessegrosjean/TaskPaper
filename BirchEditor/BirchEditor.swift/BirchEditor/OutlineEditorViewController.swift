@@ -34,7 +34,28 @@ open class OutlineEditorViewController: NSViewController, OutlineEditorHolderTyp
         super.viewDidLoad()
         outlineEditorView.delegate = self
         outlineEditorView.wordRangeLeadExtensionCharacters = CharacterSet(charactersIn: "@")
+
+        if #available(macOS 26.0, *) {
+            let separator = MainWindowTitlebarSeparator()
+            separator.translatesAutoresizingMaskIntoConstraints = false
+            view.addSubview(separator, positioned: .above, relativeTo: outlineEditorView.enclosingScrollView)
+            NSLayoutConstraint.activate([
+                separator.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+                separator.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+                separator.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
+                separator.heightAnchor.constraint(equalToConstant: 1),
+            ])
+            // With the search bar open the scroll view no longer reaches the
+            // titlebar, so AppKit draws its own separator.
+            searchBarVisibilityObservation = searchToolbarContainerView.observe(\.isHidden, options: [.initial]) { [weak separator] container, _ in
+                MainActor.assumeIsolated {
+                    separator?.isSuppressed = !container.isHidden
+                }
+            }
+        }
     }
+
+    private var searchBarVisibilityObservation: NSKeyValueObservation?
 
     override open func viewWillAppear() {
         super.viewWillAppear()
@@ -163,5 +184,51 @@ extension OutlineEditorViewController: NSGestureRecognizerDelegate {
             return true
         }
         return false
+    }
+}
+
+/// Liquid Glass hides the titlebar separator in the active main window until
+/// content scrolls under it. Draw the same hairline there; inactive windows
+/// keep AppKit's.
+private final class MainWindowTitlebarSeparator: NSView {
+    private var observers: [NSObjectProtocol] = []
+
+    var isSuppressed = false {
+        didSet {
+            updateVisibility()
+        }
+    }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        observers.forEach { NotificationCenter.default.removeObserver($0) }
+        observers = []
+        guard let window else {
+            return
+        }
+        let triggers: [(Notification.Name, AnyObject)] = [
+            (NSWindow.didBecomeMainNotification, window),
+            (NSWindow.didResignMainNotification, window),
+            (NSApplication.didBecomeActiveNotification, NSApp),
+            (NSApplication.didResignActiveNotification, NSApp),
+        ]
+        for (name, object) in triggers {
+            observers.append(NotificationCenter.default.addObserver(forName: name, object: object, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated {
+                    self?.updateVisibility()
+                }
+            })
+        }
+        updateVisibility()
+    }
+
+    private func updateVisibility() {
+        isHidden = isSuppressed || !(NSApp.isActive && window?.isMainWindow == true)
+    }
+
+    override func draw(_: NSRect) {
+        let hairline = 1 / (window?.backingScaleFactor ?? 2)
+        NSColor.separatorColor.setFill()
+        NSRect(x: bounds.minX, y: bounds.maxY - hairline, width: bounds.width, height: hairline).fill(using: .sourceOver)
     }
 }

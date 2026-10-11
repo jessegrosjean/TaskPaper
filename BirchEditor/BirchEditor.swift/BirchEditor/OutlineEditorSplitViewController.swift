@@ -72,9 +72,6 @@ open class OutlineEditorSplitViewController: NSSplitViewController, /* TitleLayo
         super.viewDidLoad()
         splitView.autosaveName = "OutlineEditorSplitView"
         outlineEditorSplitViewItem.minimumThickness = 300
-        if #available(OSX 11.0, *) {
-            //outlineEditorSplitViewItem.titlebarSeparatorStyle = .none
-        }
 
         minimumThicknessForInlineSidebars = sidebarSplitViewItem.minimumThickness + outlineEditorSplitViewItem.minimumThickness + 2
 
