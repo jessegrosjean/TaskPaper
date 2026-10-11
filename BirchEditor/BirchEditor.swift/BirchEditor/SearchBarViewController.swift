@@ -59,10 +59,14 @@ class SearchBarViewController: NSViewController, OutlineEditorHolderType, Styles
         (searchField.cell as? NSSearchFieldCell)?.searchButtonCell = nil
         (searchField.cell as? NSSearchFieldCell)?.cancelButtonCell = nil
         if #available(macOS 26.0, *) {
-            // Match the Liquid Glass titlebar height (28pt before).
+            // Match the Liquid Glass titlebar height (28pt before), and line
+            // the icon and text up with the title's document icon and name.
             barHeightConstraint.constant = 32
-            // The titlebar separator already draws this line. Hidden, the
-            // divider still anchors the bar below the titlebar.
+            if let stackView = searchField.enclosingStackView, let icon = stackView.arrangedSubviews.first {
+                stackView.edgeInsets.left = 12
+                stackView.setCustomSpacing(3, after: icon)
+            }
+            // Hidden, the divider still anchors the bar below the titlebar.
             topDividerLine.isHidden = true
         }
     }
@@ -117,8 +121,12 @@ class SearchBarViewController: NSViewController, OutlineEditorHolderType, Styles
         let accessory = NSSplitViewItemAccessoryViewController()
         accessory.view = NSView()
         accessory.automaticallyAppliesContentInsets = false
-        // AppKit draws the separator below the accessory.
+        // AppKit draws the separator below the accessory. Draw the same
+        // line above it so the bar reads apart from the title.
         bottomDividerLine.isHidden = true
+        let separator = HairlineSeparatorView()
+        separator.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(separator)
         let container = view.superview
         view.removeFromSuperview()
         view.translatesAutoresizingMaskIntoConstraints = false
@@ -129,6 +137,10 @@ class SearchBarViewController: NSViewController, OutlineEditorHolderType, Styles
             view.topAnchor.constraint(equalTo: accessory.view.topAnchor),
             view.bottomAnchor.constraint(equalTo: accessory.view.bottomAnchor),
             topDividerLine.bottomAnchor.constraint(equalTo: view.topAnchor),
+            separator.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            separator.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            separator.topAnchor.constraint(equalTo: view.topAnchor),
+            separator.heightAnchor.constraint(equalToConstant: 1),
         ])
         // Let the glass edge show content scrolling behind the bar.
         view.layer?.backgroundColor = nil
@@ -337,6 +349,21 @@ extension SearchBarViewController: FirstResponderDelegate, NSSearchFieldDelegate
         }
 
         return false
+    }
+}
+
+/// One device pixel of separatorColor along the top edge, like AppKit's
+/// titlebar separator.
+private final class HairlineSeparatorView: NSView {
+    override func viewDidChangeBackingProperties() {
+        super.viewDidChangeBackingProperties()
+        needsDisplay = true
+    }
+
+    override func draw(_: NSRect) {
+        let hairline = 1 / (window?.backingScaleFactor ?? 2)
+        NSColor.separatorColor.setFill()
+        NSRect(x: bounds.minX, y: bounds.maxY - hairline, width: bounds.width, height: hairline).fill(using: .sourceOver)
     }
 }
 
