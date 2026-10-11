@@ -11,7 +11,11 @@ import SwiftUI
 final class FindPanelController: NSSplitViewItemAccessoryViewController {
     let model = FindModel()
     private let focus = FindPanelFocus()
-    weak var outlineEditorView: OutlineEditorView?
+    weak var outlineEditorViewController: OutlineEditorViewController?
+
+    private var outlineEditorView: OutlineEditorView? {
+        outlineEditorViewController?.outlineEditorView
+    }
 
     var outlineEditor: OutlineEditorType? {
         didSet {
@@ -44,6 +48,7 @@ final class FindPanelController: NSSplitViewItemAccessoryViewController {
             model.loadFindPasteboard()
             isHidden = false
             model.isPanelVisible = true
+            outlineEditorViewController?.findPanelVisibilityDidChange(isHidden: false)
         }
         focus.findFieldRequests += 1
     }
@@ -54,6 +59,7 @@ final class FindPanelController: NSSplitViewItemAccessoryViewController {
         }
         isHidden = true
         model.isPanelVisible = false
+        outlineEditorViewController?.findPanelVisibilityDidChange(isHidden: true)
         if let outlineEditorView {
             outlineEditorView.window?.makeFirstResponder(outlineEditorView)
         }

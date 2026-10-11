@@ -36,23 +36,34 @@ open class OutlineEditorViewController: NSViewController, OutlineEditorHolderTyp
         outlineEditorView.wordRangeLeadExtensionCharacters = CharacterSet(charactersIn: "@")
 
         if let clipView = outlineEditorView.enclosingScrollView?.contentView {
-            let separator = TitlebarSeparatorAtRest(clipView: clipView)
-            separator.translatesAutoresizingMaskIntoConstraints = false
-            view.addSubview(separator)
-            NSLayoutConstraint.activate([
-                separator.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-                separator.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-                separator.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
-                separator.heightAnchor.constraint(equalToConstant: 1),
-            ])
-            titlebarSeparator = separator
+            let titlebarSeparator = SeparatorAtRest(clipView: clipView, edge: .top)
+            let findPanelSeparator = SeparatorAtRest(clipView: clipView, edge: .bottom)
+            findPanelSeparator.isSuppressed = true
+            for separator in [titlebarSeparator, findPanelSeparator] {
+                separator.translatesAutoresizingMaskIntoConstraints = false
+                view.addSubview(separator)
+                NSLayoutConstraint.activate([
+                    separator.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+                    separator.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+                    separator.heightAnchor.constraint(equalToConstant: 1),
+                ])
+            }
+            titlebarSeparator.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor).isActive = true
+            findPanelSeparator.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor).isActive = true
+            self.titlebarSeparator = titlebarSeparator
+            self.findPanelSeparator = findPanelSeparator
         }
     }
 
-    private var titlebarSeparator: TitlebarSeparatorAtRest?
+    private var titlebarSeparator: SeparatorAtRest?
+    private var findPanelSeparator: SeparatorAtRest?
 
     func searchBarVisibilityDidChange(isHidden: Bool) {
         titlebarSeparator?.isSuppressed = !isHidden
+    }
+
+    func findPanelVisibilityDidChange(isHidden: Bool) {
+        findPanelSeparator?.isSuppressed = isHidden
     }
 
     override open func viewWillAppear() {
@@ -188,10 +199,17 @@ extension OutlineEditorViewController: NSGestureRecognizerDelegate {
     }
 }
 
-/// Liquid Glass draws the titlebar separator in the active main window only
-/// once content scrolls under it (or below a visible search bar). Draw the
-/// same hairline for the remaining at-rest case.
-private final class TitlebarSeparatorAtRest: NSView {
+/// Liquid Glass draws the separators under the titlebar and above the find
+/// panel only once content scrolls under them (or below a visible search
+/// bar), and the find panel's also whenever the window isn't the active main
+/// window. Draw the same hairline for the remaining at-rest case.
+private final class SeparatorAtRest: NSView {
+    enum Edge {
+        case top
+        case bottom
+    }
+
+    private let edge: Edge
     private weak var clipView: NSClipView?
     private var observers: [NSObjectProtocol] = []
 
@@ -201,8 +219,9 @@ private final class TitlebarSeparatorAtRest: NSView {
         }
     }
 
-    init(clipView: NSClipView) {
+    init(clipView: NSClipView, edge: Edge) {
         self.clipView = clipView
+        self.edge = edge
         super.init(frame: .zero)
         clipView.postsBoundsChangedNotifications = true
     }
@@ -226,6 +245,9 @@ private final class TitlebarSeparatorAtRest: NSView {
         ]
         if let clipView {
             triggers.append((NSView.boundsDidChangeNotification, clipView))
+            if let documentView = clipView.documentView {
+                triggers.append((NSView.frameDidChangeNotification, documentView))
+            }
         }
         for (name, object) in triggers {
             observers.append(NotificationCenter.default.addObserver(forName: name, object: object, queue: .main) { [weak self] _ in
@@ -237,14 +259,28 @@ private final class TitlebarSeparatorAtRest: NSView {
         updateVisibility()
     }
 
-    private func updateVisibility() {
-        let scrolledUnder = clipView.map { $0.bounds.minY + $0.contentInsets.top > 0.5 } ?? false
-        isHidden = isSuppressed || scrolledUnder || !(NSApp.isActive && window?.isMainWindow == true)
+    private var isScrolledUnder: Bool {
+        guard let clipView else {
+            return false
+        }
+        switch edge {
+        case .top:
+            return clipView.bounds.minY + clipView.contentInsets.top > 0.5
+        case .bottom:
+            let contentBottom = clipView.documentView?.frame.maxY ?? 0
+            return contentBottom - (clipView.bounds.maxY - clipView.contentInsets.bottom) > 0.5
+        }
     }
 
+    private func updateVisibility() {
+        isHidden = isSuppressed || isScrolledUnder || !(NSApp.isActive && window?.isMainWindow == true)
+    }
+
+    // On the editor side of the edge, where AppKit draws its own.
     override func draw(_: NSRect) {
         let hairline = 1 / (window?.backingScaleFactor ?? 2)
+        let y = edge == .top ? bounds.maxY - hairline : bounds.minY
         NSColor.separatorColor.setFill()
-        NSRect(x: bounds.minX, y: bounds.maxY - hairline, width: bounds.width, height: hairline).fill(using: .sourceOver)
+        NSRect(x: bounds.minX, y: y, width: bounds.width, height: hairline).fill(using: .sourceOver)
     }
 }

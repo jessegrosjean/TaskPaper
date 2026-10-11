@@ -32,7 +32,6 @@ struct FindPanelView: View {
     }
 
     @FocusState private var focusedField: Field?
-    @Environment(\.displayScale) private var displayScale
 
     // Measured so the replace row lines up under the find row. A Grid
     // won't widen its field column to fill the panel.
@@ -40,20 +39,13 @@ struct FindPanelView: View {
     @State private var trailingWidth: CGFloat = 0
 
     var body: some View {
-        VStack(spacing: 0) {
-            // One device pixel, like the titlebar separator.
-            Rectangle()
-                .fill(Color(nsColor: .separatorColor))
-                .frame(height: 1 / displayScale)
-            // Inset like the search bar's icon and close button.
-            rows
-                .padding(.horizontal, 13.5)
-                .padding(.vertical, 8)
-        }
-        .onExitCommand { perform(.close) }
-        .onChange(of: focus.findFieldRequests) {
-            focusedField = .find
-        }
+        // Inset like the search bar's icon and close button.
+        rows
+            .padding(13.5)
+            .onExitCommand { perform(.close) }
+            .onChange(of: focus.findFieldRequests) {
+                focusedField = .find
+            }
     }
 
     private var rows: some View {
@@ -71,6 +63,8 @@ struct FindPanelView: View {
                     .disabled(!model.isReady)
                     Button("Done") { perform(.close) }
                 }
+                // Only the fields compress, so both stay the same width.
+                .fixedSize()
                 .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { trailingWidth = $0 }
             }
             HStack(spacing: 8) {
@@ -136,7 +130,7 @@ struct FindPanelView: View {
             }
         }
         .findFieldBezel(Capsule())
-        .frame(minWidth: 200, maxWidth: .infinity)
+        .frame(maxWidth: .infinity)
     }
 
     private var replaceField: some View {

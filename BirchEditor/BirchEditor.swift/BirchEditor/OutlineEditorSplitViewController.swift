@@ -88,7 +88,7 @@ open class OutlineEditorSplitViewController: NSSplitViewController, /* TitleLayo
 
         searchBarViewController?.moveIntoTopAccessory(of: outlineEditorSplitViewItem)
 
-        findPanelController.outlineEditorView = outlineEditorView
+        findPanelController.outlineEditorViewController = outlineEditorViewController
         findPanelController.isHidden = true
         outlineEditorSplitViewItem.addBottomAlignedAccessoryViewController(findPanelController)
     }
