@@ -26,6 +26,7 @@ class SearchBarViewController: NSViewController, OutlineEditorHolderType, Styles
     @IBOutlet var titleBarConstraint: NSLayoutConstraint!
     @IBOutlet var barHeightConstraint: NSLayoutConstraint!
     @IBOutlet var topDividerLine: NSView!
+    @IBOutlet var bottomDividerLine: NSView!
     @IBOutlet var searchField: SearchBarSearchField!
     @IBOutlet var noMatchesLabel: NSTextField!
 
@@ -74,7 +75,7 @@ class SearchBarViewController: NSViewController, OutlineEditorHolderType, Styles
     override func updateViewConstraints() {
         super.updateViewConstraints()
         
-        guard let window = self.view.window as? OutlineEditorWindow else {
+        guard accessoryHost == nil, let window = self.view.window as? OutlineEditorWindow else {
             return
         }
 
@@ -107,6 +108,51 @@ class SearchBarViewController: NSViewController, OutlineEditorHolderType, Styles
         }
     }
 
+    /// On macOS 26+ the bar lives in a split view item accessory, so the
+    /// editor scrolls under it with the titlebar's glass edge.
+    private weak var accessoryHost: NSViewController?
+
+    @available(macOS 26.0, *)
+    func moveIntoTopAccessory(of splitViewItem: NSSplitViewItem) {
+        let accessory = NSSplitViewItemAccessoryViewController()
+        accessory.view = NSView()
+        accessory.automaticallyAppliesContentInsets = false
+        // AppKit draws the separator below the accessory.
+        bottomDividerLine.isHidden = true
+        let container = view.superview
+        view.removeFromSuperview()
+        view.translatesAutoresizingMaskIntoConstraints = false
+        accessory.view.addSubview(view)
+        NSLayoutConstraint.activate([
+            view.leadingAnchor.constraint(equalTo: accessory.view.leadingAnchor),
+            view.trailingAnchor.constraint(equalTo: accessory.view.trailingAnchor),
+            view.topAnchor.constraint(equalTo: accessory.view.topAnchor),
+            view.bottomAnchor.constraint(equalTo: accessory.view.bottomAnchor),
+            topDividerLine.bottomAnchor.constraint(equalTo: view.topAnchor),
+        ])
+        // Let the glass edge show content scrolling behind the bar.
+        view.layer?.backgroundColor = nil
+        let wasHidden = container?.isHidden ?? true
+        container?.isHidden = true
+        accessoryHost = accessory
+        splitViewItem.addTopAlignedAccessoryViewController(accessory)
+        setBarHidden(wasHidden)
+    }
+
+    private func setBarHidden(_ hidden: Bool) {
+        if #available(macOS 26.0, *), let accessory = accessoryHost as? NSSplitViewItemAccessoryViewController {
+            accessory.isHidden = hidden
+            let editorController = parent as? OutlineEditorViewController
+            editorController?.searchBarVisibilityDidChange(isHidden: hidden)
+            if !hidden, let editorView = editorController?.outlineEditorView {
+                // The window's recalculated key loop leads into the titlebar.
+                searchField.nextKeyView = editorView
+            }
+        } else {
+            view.superview?.isHidden = hidden
+        }
+    }
+
     internal var outlineEditor: OutlineEditorType? {
         didSet {
             itemPathFilterSubscription?.dispose()
@@ -134,7 +180,7 @@ class SearchBarViewController: NSViewController, OutlineEditorHolderType, Styles
                     searchFieldErrorTextColor = errorTextColor
                 }
 
-                if let backgroundColor = computedStyle.attributedStringValues[.backgroundColor] as? NSColor {
+                if accessoryHost == nil, let backgroundColor = computedStyle.attributedStringValues[.backgroundColor] as? NSColor {
                     view.wantsLayer = true
                     view.layer?.backgroundColor = backgroundColor.cgColor
                 } else {
@@ -169,14 +215,14 @@ class SearchBarViewController: NSViewController, OutlineEditorHolderType, Styles
         highlightSearchField(newFilter)
 
         if newFilter.utf16.count > 0 {
-            view.superview?.isHidden = false
+            setBarHidden(false)
             noMatchesLabel.isHidden = outlineEditor?.firstDisplayedItem != nil
         } else {
             noMatchesLabel.isHidden = true
             searchField.stringValue = ""
             searchField.currentEditor()?.string = ""
             if searchField.currentEditor() == nil, userDefaults.bool(forKey: BHideSearchbarWhenEmpty) {
-                view.superview?.isHidden = true
+                setBarHidden(true)
             }
         }
     }
@@ -188,7 +234,7 @@ class SearchBarViewController: NSViewController, OutlineEditorHolderType, Styles
     }
 
     @IBAction func beginSearch(_: Any?) {
-        view.superview?.isHidden = false
+        setBarHidden(false)
         if let searchField = searchField {
             searchField.window?.makeFirstResponder(searchField)
         }
@@ -197,7 +243,7 @@ class SearchBarViewController: NSViewController, OutlineEditorHolderType, Styles
     @IBAction func closeSearch(_: Any?) {
         view.window?.makeFirstResponder(searchField.nextKeyView)
         updateJSSearch("")
-        view.superview?.isHidden = true
+        setBarHidden(true)
     }
 
     @IBAction func searchFieldAction(_: Any?) {

@@ -82,6 +82,10 @@ open class OutlineEditorSplitViewController: NSSplitViewController, /* TitleLayo
         searchField?.nextKeyView = outlineEditorView
         outlineEditorView?.nextKeyView = sidebarView
         sidebarView?.nextKeyView = searchField
+
+        if #available(macOS 26.0, *) {
+            searchBarViewController?.moveIntoTopAccessory(of: outlineEditorSplitViewItem)
+        }
     }
 
     override open func viewWillAppear() {

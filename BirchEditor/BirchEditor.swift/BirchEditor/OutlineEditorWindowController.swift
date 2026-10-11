@@ -93,11 +93,6 @@ open class OutlineEditorWindowController: NSWindowController, OutlineEditorHolde
             window.contentView?.wantsLayer = true // round corners, animated titlebar
             hideTitlebar()
 
-            if #available(macOS 26.0, *) {
-                // OutlineEditorViewController draws its own always-on separator.
-                window.titlebarSeparatorStyle = .none
-            }
-
             PreviewTitlebarAccessoryViewController.addPreviewTitlebarAccessoryIfNeeded(window)
 
             // Appearance KVO fires on the main thread with the window change.

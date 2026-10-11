@@ -97,6 +97,7 @@
                     </customView>
                     <connections>
                         <outlet property="barHeightConstraint" destination="Uvt-3a-GwJ" id="hBc-32-tTl"/>
+                        <outlet property="bottomDividerLine" destination="EWM-fW-Lwq" id="bDv-27-lNe"/>
                         <outlet property="noMatchesLabel" destination="cWl-nE-dk0" id="IUR-Kq-fBP"/>
                         <outlet property="searchField" destination="N2J-E6-Pqz" id="vZ1-LH-Mmd"/>
                         <outlet property="topDividerLine" destination="Wgc-wJ-QSC" id="ttD-3x-b56"/>

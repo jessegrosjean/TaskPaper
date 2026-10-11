@@ -35,27 +35,25 @@ open class OutlineEditorViewController: NSViewController, OutlineEditorHolderTyp
         outlineEditorView.delegate = self
         outlineEditorView.wordRangeLeadExtensionCharacters = CharacterSet(charactersIn: "@")
 
-        if #available(macOS 26.0, *) {
-            let separator = MainWindowTitlebarSeparator()
+        if #available(macOS 26.0, *), let clipView = outlineEditorView.enclosingScrollView?.contentView {
+            let separator = TitlebarSeparatorAtRest(clipView: clipView)
             separator.translatesAutoresizingMaskIntoConstraints = false
-            view.addSubview(separator, positioned: .above, relativeTo: outlineEditorView.enclosingScrollView)
+            view.addSubview(separator)
             NSLayoutConstraint.activate([
                 separator.leadingAnchor.constraint(equalTo: view.leadingAnchor),
                 separator.trailingAnchor.constraint(equalTo: view.trailingAnchor),
                 separator.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
                 separator.heightAnchor.constraint(equalToConstant: 1),
             ])
-            // With the search bar open the scroll view no longer reaches the
-            // titlebar, so AppKit draws its own separator.
-            searchBarVisibilityObservation = searchToolbarContainerView.observe(\.isHidden, options: [.initial]) { [weak separator] container, _ in
-                MainActor.assumeIsolated {
-                    separator?.isSuppressed = !container.isHidden
-                }
-            }
+            titlebarSeparator = separator
         }
     }
 
-    private var searchBarVisibilityObservation: NSKeyValueObservation?
+    private var titlebarSeparator: TitlebarSeparatorAtRest?
+
+    func searchBarVisibilityDidChange(isHidden: Bool) {
+        titlebarSeparator?.isSuppressed = !isHidden
+    }
 
     override open func viewWillAppear() {
         super.viewWillAppear()
@@ -187,16 +185,27 @@ extension OutlineEditorViewController: NSGestureRecognizerDelegate {
     }
 }
 
-/// Liquid Glass hides the titlebar separator in the active main window until
-/// content scrolls under it. Draw the same hairline there; inactive windows
-/// keep AppKit's.
-private final class MainWindowTitlebarSeparator: NSView {
+/// Liquid Glass draws the titlebar separator in the active main window only
+/// once content scrolls under it (or below a visible search bar). Draw the
+/// same hairline for the remaining at-rest case.
+private final class TitlebarSeparatorAtRest: NSView {
+    private weak var clipView: NSClipView?
     private var observers: [NSObjectProtocol] = []
 
     var isSuppressed = false {
         didSet {
             updateVisibility()
         }
+    }
+
+    init(clipView: NSClipView) {
+        self.clipView = clipView
+        super.init(frame: .zero)
+        clipView.postsBoundsChangedNotifications = true
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
     }
 
     override func viewDidMoveToWindow() {
@@ -206,12 +215,15 @@ private final class MainWindowTitlebarSeparator: NSView {
         guard let window else {
             return
         }
-        let triggers: [(Notification.Name, AnyObject)] = [
+        var triggers: [(Notification.Name, AnyObject)] = [
             (NSWindow.didBecomeMainNotification, window),
             (NSWindow.didResignMainNotification, window),
             (NSApplication.didBecomeActiveNotification, NSApp),
             (NSApplication.didResignActiveNotification, NSApp),
         ]
+        if let clipView {
+            triggers.append((NSView.boundsDidChangeNotification, clipView))
+        }
         for (name, object) in triggers {
             observers.append(NotificationCenter.default.addObserver(forName: name, object: object, queue: .main) { [weak self] _ in
                 MainActor.assumeIsolated {
@@ -223,7 +235,8 @@ private final class MainWindowTitlebarSeparator: NSView {
     }
 
     private func updateVisibility() {
-        isHidden = isSuppressed || !(NSApp.isActive && window?.isMainWindow == true)
+        let scrolledUnder = clipView.map { $0.bounds.minY + $0.contentInsets.top > 0.5 } ?? false
+        isHidden = isSuppressed || scrolledUnder || !(NSApp.isActive && window?.isMainWindow == true)
     }
 
     override func draw(_: NSRect) {
