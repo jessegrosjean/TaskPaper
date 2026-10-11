@@ -45,8 +45,10 @@ struct FindPanelView: View {
             Rectangle()
                 .fill(Color(nsColor: .separatorColor))
                 .frame(height: 1 / displayScale)
+            // Inset like the search bar's icon and close button.
             rows
-                .padding(8)
+                .padding(.horizontal, 13.5)
+                .padding(.vertical, 8)
         }
         .onExitCommand { perform(.close) }
         .onChange(of: focus.findFieldRequests) {

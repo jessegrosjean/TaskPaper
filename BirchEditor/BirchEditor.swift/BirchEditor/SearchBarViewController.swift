@@ -58,11 +58,14 @@ class SearchBarViewController: NSViewController, OutlineEditorHolderType, Styles
         searchField.backgroundColor = .clear
         (searchField.cell as? NSSearchFieldCell)?.searchButtonCell = nil
         (searchField.cell as? NSSearchFieldCell)?.cancelButtonCell = nil
-        // Match the Liquid Glass titlebar height, and line the icon and
-        // text up with the title's document icon and name.
+        // Match the Liquid Glass titlebar height, line the icon and text up
+        // with the title's document icon and name, and inset the close
+        // button as far from the trailing edge as the icon is from the
+        // leading edge.
         barHeightConstraint.constant = 32
         if let stackView = searchField.enclosingStackView, let icon = stackView.arrangedSubviews.first {
             stackView.edgeInsets.left = 12
+            stackView.edgeInsets.right = 11
             stackView.setCustomSpacing(3, after: icon)
         }
         // Hidden, the divider still anchors the bar below the titlebar.
