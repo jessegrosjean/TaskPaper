@@ -244,7 +244,6 @@
 				436C0D6B1D1D56D50089FA7A /* Sources */,
 				436C0D6C1D1D56D50089FA7A /* Frameworks */,
 				436C0D6D1D1D56D50089FA7A /* Headers */,
-				43E619471D243A97001E3F4D /* Import birchoutline.js dependency if present and changed */,
 				436C0D6E1D1D56D50089FA7A /* Resources */,
 			);
 			buildRules = (
@@ -334,22 +333,6 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
-		43E619471D243A97001E3F4D /* Import birchoutline.js dependency if present and changed */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputPaths = (
-				"$(SRCROOT)/../birch-outline.js/min/birchoutline.js",
-			);
-			name = "Import birchoutline.js dependency if present and changed";
-			outputPaths = (
-				"$(SRCROOT)/Dependencies/birchoutline.js",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "if [ -f $SCRIPT_INPUT_FILE_0 ]\nthen\n  cp \"${SCRIPT_INPUT_FILE_0}\" \"${SCRIPT_OUTPUT_FILE_0}\"\nfi\n";
-		};
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */

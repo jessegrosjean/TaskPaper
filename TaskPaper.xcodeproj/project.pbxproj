@@ -1347,7 +1347,6 @@
 			buildConfigurationList = 4338165E1DB93DB900120078 /* Build configuration list for PBXNativeTarget "TaskPaper Setapp" */;
 			buildPhases = (
 				436DD8561DD2189B00776BD5 /* prepublish birch-outline & birch-editor */,
-				433815DC1DB93DB900120078 /* Import bircheditor.js dependency if present and changed */,
 				433815DD1DB93DB900120078 /* Sources */,
 				433816421DB93DB900120078 /* Frameworks */,
 				433816461DB93DB900120078 /* Resources */,
@@ -1373,7 +1372,6 @@
 			buildConfigurationList = 43402ABB1D69F841001F6A2B /* Build configuration list for PBXNativeTarget "TaskPaper" */;
 			buildPhases = (
 				436DD8541DD2147800776BD5 /* prepublish birch-outline & birch-editor */,
-				43402C511D6B3447001F6A2B /* Import bircheditor.js dependency if present and changed */,
 				43402A9D1D69F841001F6A2B /* Sources */,
 				43402A9E1D69F841001F6A2B /* Frameworks */,
 				43402A9F1D69F841001F6A2B /* Resources */,
@@ -1417,7 +1415,6 @@
 			buildConfigurationList = 43B6AE391D6CE91600ACA66C /* Build configuration list for PBXNativeTarget "TaskPaper Direct" */;
 			buildPhases = (
 				436DD8551DD2188400776BD5 /* prepublish birch-outline & birch-editor */,
-				43B6ADC81D6CE91600ACA66C /* Import bircheditor.js dependency if present and changed */,
 				43B6ADD91D6CE91600ACA66C /* Sources */,
 				43B6AE2F1D6CE91600ACA66C /* Frameworks */,
 				43B6ADC91D6CE91600ACA66C /* Resources */,
@@ -1683,39 +1680,6 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
-		433815DC1DB93DB900120078 /* Import bircheditor.js dependency if present and changed */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputPaths = (
-				"$(SRCROOT)/BirchEditor/birch-editor.js/min/bircheditor.js",
-			);
-			name = "Import bircheditor.js dependency if present and changed";
-			outputPaths = (
-				"$(SRCROOT)/BirchEditor/BirchEditor.swift/Dependencies/bircheditor.js",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "if [ -f \"$SCRIPT_INPUT_FILE_0\" ]\nthen\n  cp \"${SCRIPT_INPUT_FILE_0}\" \"${SCRIPT_OUTPUT_FILE_0}\"\nfi\n";
-		};
-		43402C511D6B3447001F6A2B /* Import bircheditor.js dependency if present and changed */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputPaths = (
-				"$(SRCROOT)/BirchEditor/birch-editor.js/min/bircheditor.js",
-			);
-			name = "Import bircheditor.js dependency if present and changed";
-			outputPaths = (
-				"$(SRCROOT)/BirchEditor/BirchEditor.swift/Dependencies/bircheditor.js",
-				"",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "if [ -f \"$SCRIPT_INPUT_FILE_0\" ]\nthen\n  cp \"${SCRIPT_INPUT_FILE_0}\" \"${SCRIPT_OUTPUT_FILE_0}\"\nfi\n";
-		};
 		436DD8541DD2147800776BD5 /* prepublish birch-outline & birch-editor */ = {
 			isa = PBXShellScriptBuildPhase;
 			alwaysOutOfDate = 1;
@@ -1760,22 +1724,6 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "./javascript.sh\n";
-		};
-		43B6ADC81D6CE91600ACA66C /* Import bircheditor.js dependency if present and changed */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputPaths = (
-				"$(SRCROOT)/BirchEditor/birch-editor.js/min/bircheditor.js",
-			);
-			name = "Import bircheditor.js dependency if present and changed";
-			outputPaths = (
-				"$(SRCROOT)/BirchEditor/BirchEditor.swift/Dependencies/bircheditor.js",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "if [ -f \"$SCRIPT_INPUT_FILE_0\" ]\nthen\n  cp \"${SCRIPT_INPUT_FILE_0}\" \"${SCRIPT_OUTPUT_FILE_0}\"\nfi\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
