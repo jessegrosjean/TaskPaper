@@ -27,8 +27,6 @@
 		436C0DEC1D1D651C0089FA7A /* ItemTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 436C0DD91D1D64CC0089FA7A /* ItemTests.swift */; };
 		436C0DEE1D1D65200089FA7A /* JavaScriptContextTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 436C0DDA1D1D64CC0089FA7A /* JavaScriptContextTests.swift */; };
 		436C0DF01D1D65230089FA7A /* OutlineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 436C0DDD1D1D64CC0089FA7A /* OutlineTests.swift */; };
-		43B6ADB41D6BA78100ACA66C /* JSContext-GarbageCollection.h in Headers */ = {isa = PBXBuildFile; fileRef = 43B6ADB21D6BA78100ACA66C /* JSContext-GarbageCollection.h */; settings = {ATTRIBUTES = (Public, ); }; };
-		43B6ADB51D6BA78100ACA66C /* JSContext-GarbageCollection.m in Sources */ = {isa = PBXBuildFile; fileRef = 43B6ADB31D6BA78100ACA66C /* JSContext-GarbageCollection.m */; };
 		43E6193E1D2340B3001E3F4D /* String-Localize.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43E6193D1D2340B3001E3F4D /* String-Localize.swift */; };
 		43E619501D244344001E3F4D /* birchoutline.js in Resources */ = {isa = PBXBuildFile; fileRef = 43E6194F1D244344001E3F4D /* birchoutline.js */; };
 /* End PBXBuildFile section */
@@ -67,8 +65,6 @@
 		436C0DD91D1D64CC0089FA7A /* ItemTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemTests.swift; sourceTree = "<group>"; };
 		436C0DDA1D1D64CC0089FA7A /* JavaScriptContextTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JavaScriptContextTests.swift; sourceTree = "<group>"; };
 		436C0DDD1D1D64CC0089FA7A /* OutlineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OutlineTests.swift; sourceTree = "<group>"; };
-		43B6ADB21D6BA78100ACA66C /* JSContext-GarbageCollection.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "JSContext-GarbageCollection.h"; sourceTree = "<group>"; };
-		43B6ADB31D6BA78100ACA66C /* JSContext-GarbageCollection.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = "JSContext-GarbageCollection.m"; sourceTree = "<group>"; };
 		43E6193D1D2340B3001E3F4D /* String-Localize.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "String-Localize.swift"; sourceTree = "<group>"; };
 		43E6194F1D244344001E3F4D /* birchoutline.js */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.javascript; path = birchoutline.js; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -207,8 +203,6 @@
 				4318526B1D32C7C60049BBB0 /* String-Path.swift */,
 				4318528B1D3488B90049BBB0 /* ObjC.h */,
 				4318528C1D3488B90049BBB0 /* ObjC.m */,
-				43B6ADB21D6BA78100ACA66C /* JSContext-GarbageCollection.h */,
-				43B6ADB31D6BA78100ACA66C /* JSContext-GarbageCollection.m */,
 			);
 			name = Extensions;
 			sourceTree = "<group>";
@@ -230,7 +224,6 @@
 			files = (
 				4318528D1D3488B90049BBB0 /* ObjC.h in Headers */,
 				436C0D741D1D56D50089FA7A /* BirchOutline.h in Headers */,
-				43B6ADB41D6BA78100ACA66C /* JSContext-GarbageCollection.h in Headers */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -347,7 +340,6 @@
 				436A90C31D2D7C630082CF46 /* DisposableType.swift in Sources */,
 				436C0DE41D1D650C0089FA7A /* BirchScriptContext.swift in Sources */,
 				4318528F1D3488B90049BBB0 /* ObjC.m in Sources */,
-				43B6ADB51D6BA78100ACA66C /* JSContext-GarbageCollection.m in Sources */,
 				436C0DE21D1D65090089FA7A /* ItemType.swift in Sources */,
 				431852681D32A8DE0049BBB0 /* BirchCrossPlatform.swift in Sources */,
 				436C0DE61D1D650F0089FA7A /* JSValue.swift in Sources */,

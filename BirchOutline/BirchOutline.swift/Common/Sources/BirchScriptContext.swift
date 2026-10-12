@@ -68,12 +68,6 @@ open class BirchScriptContext {
         return Outline(jsOutline: jsOutlineClass.construct(withArguments: ["text/writeroom", content ?? ""]))
     }
 
-    open func garbageCollect() {
-        #if os(OSX)
-            context.garbageCollect()
-        #endif
-    }
-    
 }
 
 func setExceptionHandler(_ context: JSContext) {

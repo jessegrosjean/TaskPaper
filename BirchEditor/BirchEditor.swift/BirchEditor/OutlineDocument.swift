@@ -307,11 +307,6 @@ class OutlineDocument: NSDocument {
         windowForSheetHack = nil
     }
 
-    override func close() {
-        super.close()
-        BirchOutline.sharedContext.garbageCollect()
-    }
-
     override func restoreWindow(withIdentifier identifier: NSUserInterfaceItemIdentifier, state: NSCoder, completionHandler: @escaping @Sendable (NSWindow?, Error?) -> Void) {
         if identifier == NSUserInterfaceItemIdentifier(rawValue: "OutlineEditorWindow") {
             // Must do this manually because we can have mutliple windows with same identifier and appkit doesn't handle that case
