@@ -71,9 +71,18 @@ public struct OutlineEditorTextStorageItem {
             for each in runStyles {
                 runRange.length = each.length
 
-                let runStringAttributes = styleSheet.computedStyleForKeyPath(each.styleKeyPath).attributedStringSpanValues
+                let runStyle = styleSheet.computedStyleForKeyPath(each.styleKeyPath)
+                let runStringAttributes = runStyle.attributedStringSpanValues
                 if runStringAttributes.count > 0 {
                     attributedString.noConversionAddAttributes(runStringAttributes, range: runRange)
+                }
+
+                if let state = runStyle.allValues[.taskCheckbox] as? String, TaskCheckbox.symbolName(state) != nil {
+                    attributedString.addAttribute(.taskCheckbox, value: state, range: runRange)
+                    let spaceIndex = NSMaxRange(runRange)
+                    if spaceIndex < attributedString.length, attributedString.mutableString.character(at: spaceIndex) == 0x20 {
+                        attributedString.addAttribute(.taskCheckboxSpace, value: true, range: NSRange(location: spaceIndex, length: 1))
+                    }
                 }
 
                 if let eachLink = each.link {
@@ -118,6 +127,35 @@ public struct OutlineEditorTextStorageItem {
                     SharedHandlePath.stroke()
                 }
             }
+        }
+        renderTaskCheckboxes(layoutManager, atItemRange: itemRange, atPoint: point)
+    }
+
+    // Draws each checkbox at the start of its dash's blank, aligned to the
+    // text's cap height.
+    private func renderTaskCheckboxes(_ layoutManager: NSLayoutManager, atItemRange itemRange: NSRange, atPoint point: CGPoint) {
+        guard let textStorage = layoutManager.textStorage, let textContainer = layoutManager.textContainers.first else {
+            return
+        }
+        let range = NSIntersectionRange(itemRange, NSRange(location: 0, length: textStorage.length))
+        textStorage.enumerateAttribute(.taskCheckbox, in: range) { value, characterRange, _ in
+            guard
+                let state = value as? String,
+                let font = textStorage.attribute(.font, at: characterRange.location, effectiveRange: nil) as? NSFont
+            else {
+                return
+            }
+            let color = textStorage.attribute(.foregroundColor, at: characterRange.location, effectiveRange: nil) as? NSColor ?? .textColor
+            guard let image = TaskCheckbox.image(state, font: font, color: color) else {
+                return
+            }
+            let glyphRange = layoutManager.glyphRange(forCharacterRange: characterRange, actualCharacterRange: nil)
+            let glyphRect = layoutManager.boundingRect(forGlyphRange: glyphRange, in: textContainer)
+            let lineRect = layoutManager.lineFragmentRect(forGlyphAt: glyphRange.location, effectiveRange: nil)
+            let baseline = lineRect.minY + layoutManager.location(forGlyphAt: glyphRange.location).y
+            let size = image.size
+            let rect = NSRect(x: glyphRect.minX, y: baseline - font.capHeight / 2 - size.height / 2, width: size.width, height: size.height)
+            image.draw(in: rect.rectByTranslating(point), from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: nil)
         }
     }
 
@@ -167,4 +205,46 @@ public struct OutlineEditorTextStorageItem {
 // Helper function inserted by Swift 4.2 migrator.
 private func convertToNSAttributedStringKey(_ input: String) -> NSAttributedString.Key {
     return NSAttributedString.Key(rawValue: input)
+}
+
+/// Task dashes shown as checkboxes (Settings > Tasks). The dash keeps its
+/// character but lays out as a blank the width of the checkbox, so the caret
+/// and clicks line up with the checkbox drawn into it. The space after it
+/// lays out as a wider blank, leaving the caret flush on both sides.
+@MainActor
+enum TaskCheckbox {
+    static func symbolName(_ state: String) -> String? {
+        switch state {
+        case "unchecked": return "square"
+        case "checked": return "checkmark.square"
+        default: return nil
+        }
+    }
+
+    static func image(_ state: String, font: NSFont, color: NSColor) -> NSImage? {
+        guard let name = symbolName(state) else {
+            return nil
+        }
+        let configuration = NSImage.SymbolConfiguration(pointSize: font.pointSize, weight: .regular)
+            .applying(NSImage.SymbolConfiguration(paletteColors: [color]))
+        return NSImage(systemSymbolName: name, accessibilityDescription: nil)?.withSymbolConfiguration(configuration)
+    }
+
+    private static var widths: [CGFloat: CGFloat] = [:]
+
+    /// Width of the blank for a checkbox dash, or for the space after it.
+    static func width(for font: NSFont, isSpace: Bool) -> CGFloat {
+        let key = isSpace ? -font.pointSize : font.pointSize
+        if let width = widths[key] {
+            return width
+        }
+        let width: CGFloat
+        if isSpace {
+            width = NSAttributedString(string: " ", attributes: [.font: font]).size().width + font.pointSize * 0.15
+        } else {
+            width = image("unchecked", font: font, color: .textColor)?.size.width ?? font.pointSize
+        }
+        widths[key] = width
+        return width
+    }
 }

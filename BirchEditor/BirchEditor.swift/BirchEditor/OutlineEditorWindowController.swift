@@ -89,6 +89,7 @@ open class OutlineEditorWindowController: NSWindowController, OutlineEditorHolde
             }
             
             userDefaults.addObserver(self, forKeyPath: BUserFontSizeDefaultsKey, options: .new, context: nil)
+            userDefaults.addObserver(self, forKeyPath: BShowTaskCheckboxes, options: .new, context: nil)
 
             window.contentView?.wantsLayer = true // round corners, animated titlebar
             hideTitlebar()
@@ -112,7 +113,7 @@ open class OutlineEditorWindowController: NSWindowController, OutlineEditorHolde
     // Nonisolated NSObject override; UserDefaults KVO fires on the thread
     // that set the value — always main here (preferences UI).
     override open func observeValue(forKeyPath keyPath: String?, of object: Any?, change: [NSKeyValueChangeKey: Any]?, context: UnsafeMutableRawPointer?) {
-        if keyPath == BUserFontSizeDefaultsKey {
+        if keyPath == BUserFontSizeDefaultsKey || keyPath == BShowTaskCheckboxes {
             assumeMainActor {
                 if let currentStyleSheet = styleSheet {
                     styleSheet = BirchEditor.createStyleSheet(currentStyleSheet.source)
@@ -226,6 +227,7 @@ open class OutlineEditorWindowController: NSWindowController, OutlineEditorHolde
         }
         windowEffectiveAppearanceObserver?.invalidate()
         userDefaults.removeObserver(self, forKeyPath: BUserFontSizeDefaultsKey)
+        userDefaults.removeObserver(self, forKeyPath: BShowTaskCheckboxes)
     }
 }
 

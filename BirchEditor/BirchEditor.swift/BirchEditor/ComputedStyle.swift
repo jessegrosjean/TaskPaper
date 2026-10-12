@@ -11,6 +11,8 @@ import Cocoa
 extension NSAttributedString.Key {
     static let filterInternalLink = NSAttributedString.Key("filterInternalLink")
     static let toggleDoneInternalLink = NSAttributedString.Key("toggleDoneInternalLink")
+    static let taskCheckbox = NSAttributedString.Key("taskCheckbox")
+    static let taskCheckboxSpace = NSAttributedString.Key("taskCheckboxSpace")
 
     static let handleSize = NSAttributedString.Key("handleSize")
     static let secondaryTextColor = NSAttributedString.Key("secondaryTextColor")

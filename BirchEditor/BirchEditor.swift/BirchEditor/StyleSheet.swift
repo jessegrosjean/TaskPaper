@@ -93,8 +93,11 @@ open class StyleSheet {
         }
 
         let userFontSize = max(8, userDefaults.integer(forKey: BUserFontSizeDefaultsKey))
+        let showTaskCheckboxes = userDefaults.bool(forKey: BShowTaskCheckboxes)
         let processedLessText = lessText
             .replacingOccurrences(of: "$USER_FONT_SIZE", with: String(userFontSize))
+            .replacingOccurrences(of: "$TASK_CHECKBOX_DONE", with: showTaskCheckboxes ? "checked" : "none")
+            .replacingOccurrences(of: "$TASK_CHECKBOX", with: showTaskCheckboxes ? "unchecked" : "none")
             .replacingOccurrences(of: "$APPEARANCE", with: appearance)
             .replacingOccurrences(of: "$CONTROL_ACCENT_COLOR", with: controlAccentColor.hexString)
             .replacingOccurrences(of: "$SELECTED_CONTENT_BACKGROUND_COLOR", with: selectedContentBackgroundColor.hexString)
@@ -202,6 +205,9 @@ open class StyleSheet {
 
                 case "handle-size":
                     allValues[.handleSize] = value
+
+                case "task-checkbox":
+                    allValues[.taskCheckbox] = value as? String
 
                 case "selection-background-color":
                     allValues[.selectionBackgroundColor] = colorFromJSColor(value)

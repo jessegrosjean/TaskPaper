@@ -20,6 +20,7 @@ let BHideSearchbarWhenEmpty = "BHideSearchbarWhenEmpty"
 let BIncludeDateWhenTaggingDone = "BIncludeDateWhenTaggingDone"
 let BRemoveExtraTagsWhenArchivingDone = "BRemoveExtraTagsWhenArchivingDone"
 let BIncludeProjectWhenArchivingDone = "BIncludeProjectWhenArchivingDone"
+let BShowTaskCheckboxes = "BShowTaskCheckboxes"
 let BSidebarFontSizeFollowsSystemPreferences = "BSidebarFontSizeFollowsSystemPreferences"
 let BMaintainWindowSizeWhenTogglingSidebar = "BMaintainWindowSizeWhenTogglingSidebar"
 let BMaintainItemPathFilterWhenHoisting = "BMaintainItemPathFilterWhenHoisting"
@@ -64,6 +65,7 @@ class PreferencesWindowController: NSWindowController {
             BIncludeDateWhenTaggingDone: false,
             BRemoveExtraTagsWhenArchivingDone: false,
             BIncludeProjectWhenArchivingDone: false,
+            BShowTaskCheckboxes: false,
             BSidebarFontSizeFollowsSystemPreferences: false,
             BUserFontSizeDefaultsKey: BUserFontDefaultSize,
             BMaintainWindowSizeWhenTogglingSidebar: false,

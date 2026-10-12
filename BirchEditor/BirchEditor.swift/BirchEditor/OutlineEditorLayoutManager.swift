@@ -113,6 +113,35 @@ class OutlineEditorLayoutManager: NSLayoutManager {
         return result
     }
 
+    // Task dashes shown as checkboxes, and the spaces after them, become
+    // control glyphs that the typesetter lays out as blanks (see TaskCheckbox).
+    override func setGlyphs(_ glyphs: UnsafePointer<CGGlyph>, properties props: UnsafePointer<NSLayoutManager.GlyphProperty>, characterIndexes charIndexes: UnsafePointer<Int>, font aFont: NSFont, forGlyphRange glyphRange: NSRange) {
+        var checkboxCharacters = IndexSet()
+        if let textStorage, glyphRange.length > 0 {
+            let first = charIndexes[0]
+            let last = charIndexes[glyphRange.length - 1]
+            let characterRange = NSIntersectionRange(NSRange(location: first, length: last - first + 1), NSRange(location: 0, length: textStorage.length))
+            for key in [NSAttributedString.Key.taskCheckbox, .taskCheckboxSpace] {
+                textStorage.enumerateAttribute(key, in: characterRange) { value, range, _ in
+                    if value != nil {
+                        checkboxCharacters.insert(integersIn: range.location ..< NSMaxRange(range))
+                    }
+                }
+            }
+        }
+        guard !checkboxCharacters.isEmpty else {
+            super.setGlyphs(glyphs, properties: props, characterIndexes: charIndexes, font: aFont, forGlyphRange: glyphRange)
+            return
+        }
+        var properties = Array(UnsafeBufferPointer(start: props, count: glyphRange.length))
+        for i in 0 ..< glyphRange.length where checkboxCharacters.contains(charIndexes[i]) {
+            properties[i] = .controlCharacter
+        }
+        properties.withUnsafeBufferPointer { buffer in
+            super.setGlyphs(glyphs, properties: buffer.baseAddress!, characterIndexes: charIndexes, font: aFont, forGlyphRange: glyphRange)
+        }
+    }
+
     override func drawGlyphs(forGlyphRange glyphsToShow: NSRange, at origin: NSPoint) {
         // Safe: assumeIsolated traps unless already on the main thread.
         nonisolated(unsafe) let this = self

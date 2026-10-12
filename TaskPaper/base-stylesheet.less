@@ -6,6 +6,10 @@
 @user-font-size: $USER_FONT_SIZE;
 @ui-scale: @user-font-size / @base-font-size;
 
+// Settings > Tasks > Show tasks as checkboxes
+@task-checkbox: $TASK_CHECKBOX; // unchecked or none
+@task-checkbox-done: $TASK_CHECKBOX_DONE; // checked or none
+
 // Light Appearance Colors
 @light-text-color: rgb(20%, 20%, 20%);
 @light-background-color: rgb(100%, 100%, 100%);
@@ -137,6 +141,16 @@ run[link] {
 run[link^="button"] {
   color: @text-color;
   text-expansion: 0.8;
+}
+
+// Draws a checkbox in place of a task's leading dash: unchecked, checked,
+// or none.
+run[link^="button://toggledone"] {
+  task-checkbox: @task-checkbox;
+}
+
+item[data-done] > run[link^="button://toggledone"] {
+  task-checkbox: @task-checkbox-done;
 }
 
 run[link^="filter"] {

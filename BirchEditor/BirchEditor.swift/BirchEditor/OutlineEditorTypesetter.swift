@@ -27,6 +27,41 @@ class OutlineEditorTypesetter: NSATSTypesetter {
         super.beginParagraph()
     }
 
+    // Task dashes shown as checkboxes, and the spaces after them, lay out as
+    // blanks (see TaskCheckbox).
+    override func actionForControlCharacter(at characterIndex: Int) -> NSTypesetterControlCharacterAction {
+        if taskCheckboxBlankIsSpace(at: characterIndex) != nil {
+            return .whitespaceAction
+        }
+        return super.actionForControlCharacter(at: characterIndex)
+    }
+
+    // Nil unless the character is a checkbox blank; true for the space after
+    // a checkbox.
+    private func taskCheckboxBlankIsSpace(at characterIndex: Int) -> Bool? {
+        if attributedString?.attribute(.taskCheckbox, at: characterIndex, effectiveRange: nil) != nil {
+            return false
+        }
+        if attributedString?.attribute(.taskCheckboxSpace, at: characterIndex, effectiveRange: nil) != nil {
+            return true
+        }
+        return nil
+    }
+
+    override func boundingBox(forControlGlyphAt glyphIndex: Int, for textContainer: NSTextContainer, proposedLineFragment proposedRect: NSRect, glyphPosition: NSPoint, characterIndex charIndex: Int) -> NSRect {
+        guard
+            let isSpace = taskCheckboxBlankIsSpace(at: charIndex),
+            let font = attributedString?.attribute(.font, at: charIndex, effectiveRange: nil) as? NSFont
+        else {
+            return super.boundingBox(forControlGlyphAt: glyphIndex, for: textContainer, proposedLineFragment: proposedRect, glyphPosition: glyphPosition, characterIndex: charIndex)
+        }
+        nonisolated(unsafe) let unsafeFont = font
+        let width = MainActor.assumeIsolated {
+            TaskCheckbox.width(for: unsafeFont, isSpace: isSpace)
+        }
+        return NSRect(x: 0, y: 0, width: width, height: 0)
+    }
+
     override func endParagraph() {
         super.endParagraph()
         nonisolated(unsafe) let this = self
