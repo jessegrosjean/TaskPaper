@@ -45,11 +45,16 @@ class OutlineEditorAppDelegate: NSObject, NSApplicationDelegate {
         PreferencesWindowController.setupPreferencesStore()
     }
 
+    private var hasFinishedLaunching = false
+
+    /// A background launch, such as one to run an App Intent, isn't active
+    /// here and shouldn't put up a window.
     func applicationShouldOpenUntitledFile(_ sender: NSApplication) -> Bool {
-        true
+        hasFinishedLaunching || NSApp.isActive
     }
         
     func applicationDidFinishLaunching(_: Notification) {
+        hasFinishedLaunching = true
         appVersionSetup()
         ScriptCommands.initScriptCommands()
         ConfigurationOutlinesController.initConfigurationOutlines()
