@@ -163,15 +163,27 @@ extension OutlineEditorAppDelegate {
 
 extension OutlineEditorAppDelegate {
     func styleSheetsSetup() {
-        if StyleSheet.styleSheetsURLs.count == 0 {
-            let fileManager = FileManager.default
+        let fileManager = FileManager.default
 
-            if let url = try? fileManager.URLForApplicationsStyleSheetsDirectory(inDomain: .userDomainMask, appropriateForURL: nil, create: true) {
-                if let lightURL = Bundle.main.url(forResource: "Default", withExtension: "less") {
-                    _ = try? fileManager.copyItem(at: lightURL, to: url.appendingPathComponent("Default.less"))
-                }
+        guard let url = try? fileManager.URLForApplicationsStyleSheetsDirectory(inDomain: .userDomainMask, appropriateForURL: nil, create: true) else {
+            return
+        }
+
+        if StyleSheet.styleSheetsURLs.count == 0 {
+            if let lightURL = Bundle.main.url(forResource: "Default", withExtension: "less") {
+                _ = try? fileManager.copyItem(at: lightURL, to: url.appendingPathComponent("Default.less"))
             }
         }
+
+        // Each bundled stylesheet is installed once, so one the user deletes stays deleted.
+        var installed = Set(userDefaults.stringArray(forKey: BInstalledStyleSheets) ?? [])
+        for each in Bundle.main.urls(forResourcesWithExtension: "less", subdirectory: "StyleSheets") ?? [] {
+            let name = each.lastPathComponent
+            if installed.insert(name).inserted {
+                _ = try? fileManager.copyItem(at: each, to: url.appendingPathComponent(name))
+            }
+        }
+        userDefaults.set(installed.sorted(), forKey: BInstalledStyleSheets)
     }
 
     @IBAction func updateStyleSheetAction(_ sender: Any?) {

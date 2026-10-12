@@ -14,6 +14,7 @@ import JavaScriptCore
 let baseStyleSheetURL = Bundle.main.url(forResource: "base-stylesheet", withExtension: "less")!
 let baseStyleSheetLESS = (try? String(contentsOf: baseStyleSheetURL, encoding: String.Encoding.utf8)) ?? ""
 let DefaultStyleSheetURL = "DefaultStyleSheetURL"
+let BInstalledStyleSheets = "BInstalledStyleSheets"
 
 @MainActor
 class StyleSheet {

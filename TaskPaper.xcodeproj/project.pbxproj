@@ -156,6 +156,7 @@
 		433816581DB93DB900120078 /* TaskPaper.sdef in Resources */ = {isa = PBXBuildFile; fileRef = 43402C221D6A2BB4001F6A2B /* TaskPaper.sdef */; };
 		433816591DB93DB900120078 /* base-stylesheet.less in Resources */ = {isa = PBXBuildFile; fileRef = 43402C171D6A2BB4001F6A2B /* base-stylesheet.less */; };
 		4338165A1DB93DB900120078 /* Default.less in Resources */ = {isa = PBXBuildFile; fileRef = 43402C191D6A2BB4001F6A2B /* Default.less */; };
+		43C5A1E12E9B0001009A0001 /* StyleSheets in Resources */ = {isa = PBXBuildFile; fileRef = 43C5A1E02E9B0001009A0001 /* StyleSheets */; };
 		4338165D1DB93DB900120078 /* BirchOutline.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 43402AD81D69F970001F6A2B /* BirchOutline.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		43402AB91D69F841001F6A2B /* TaskPaperTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402AB81D69F841001F6A2B /* TaskPaperTests.swift */; };
 		971144670A434DF786B1EF79 /* OutlineEditorViewSettingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF4D29305F2AB38A383B3E64 /* OutlineEditorViewSettingsTests.swift */; };
@@ -241,6 +242,7 @@
 		43402C271D6A2BB4001F6A2B /* TaskPaperAppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402C151D6A2BB4001F6A2B /* TaskPaperAppDelegate.swift */; };
 		43402C291D6A2BB4001F6A2B /* base-stylesheet.less in Resources */ = {isa = PBXBuildFile; fileRef = 43402C171D6A2BB4001F6A2B /* base-stylesheet.less */; };
 		43402C2B1D6A2BB4001F6A2B /* Default.less in Resources */ = {isa = PBXBuildFile; fileRef = 43402C191D6A2BB4001F6A2B /* Default.less */; };
+		43C5A1E22E9B0001009A0001 /* StyleSheets in Resources */ = {isa = PBXBuildFile; fileRef = 43C5A1E02E9B0001009A0001 /* StyleSheets */; };
 		43402C331D6A2BB4001F6A2B /* TaskPaper.sdef in Resources */ = {isa = PBXBuildFile; fileRef = 43402C221D6A2BB4001F6A2B /* TaskPaper.sdef */; };
 		43402C341D6A2BB4001F6A2B /* TaskPaperDocument.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402C231D6A2BB4001F6A2B /* TaskPaperDocument.swift */; };
 		429CB531769506FD661C7FD4 /* AppIntents-Editor.swift in Sources */ = {isa = PBXBuildFile; fileRef = EFC9749C510384B1EE7F7A93 /* AppIntents-Editor.swift */; };
@@ -334,6 +336,7 @@
 		43B6ADD51D6CE91600ACA66C /* TaskPaper.sdef in Resources */ = {isa = PBXBuildFile; fileRef = 43402C221D6A2BB4001F6A2B /* TaskPaper.sdef */; };
 		43B6ADD61D6CE91600ACA66C /* base-stylesheet.less in Resources */ = {isa = PBXBuildFile; fileRef = 43402C171D6A2BB4001F6A2B /* base-stylesheet.less */; };
 		43B6ADD71D6CE91600ACA66C /* Default.less in Resources */ = {isa = PBXBuildFile; fileRef = 43402C191D6A2BB4001F6A2B /* Default.less */; };
+		43C5A1E32E9B0001009A0001 /* StyleSheets in Resources */ = {isa = PBXBuildFile; fileRef = 43C5A1E02E9B0001009A0001 /* StyleSheets */; };
 		43B6ADDA1D6CE91600ACA66C /* OutlineEditorTextStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B401D69FB96001F6A2B /* OutlineEditorTextStorage.swift */; };
 		43B6ADDB1D6CE91600ACA66C /* ComputedStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B161D69FB96001F6A2B /* ComputedStyle.swift */; };
 		43B6ADDC1D6CE91600ACA66C /* ChoicePaletteTableCellView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B0F1D69FB96001F6A2B /* ChoicePaletteTableCellView.swift */; };
@@ -709,6 +712,7 @@
 		43402C161D6A2BB4001F6A2B /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		43402C171D6A2BB4001F6A2B /* base-stylesheet.less */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = "base-stylesheet.less"; sourceTree = "<group>"; };
 		43402C191D6A2BB4001F6A2B /* Default.less */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = Default.less; sourceTree = "<group>"; };
+		43C5A1E02E9B0001009A0001 /* StyleSheets */ = {isa = PBXFileReference; lastKnownFileType = folder; path = StyleSheets; sourceTree = "<group>"; };
 		43402C1C1D6A2BB4001F6A2B /* TaskPaper-Direct.entitlements */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xml; path = "TaskPaper-Direct.entitlements"; sourceTree = "<group>"; };
 		43402C1E1D6A2BB4001F6A2B /* TaskPaper-Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = "TaskPaper-Info.plist"; sourceTree = "<group>"; };
 		43402C1F1D6A2BB4001F6A2B /* TaskPaper-Direct-Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = "TaskPaper-Direct-Info.plist"; sourceTree = "<group>"; };
@@ -1163,6 +1167,7 @@
 			children = (
 				43402C171D6A2BB4001F6A2B /* base-stylesheet.less */,
 				43402C191D6A2BB4001F6A2B /* Default.less */,
+				43C5A1E02E9B0001009A0001 /* StyleSheets */,
 			);
 			name = StylesSheets;
 			sourceTree = "<group>";
@@ -1530,6 +1535,7 @@
 				433816581DB93DB900120078 /* TaskPaper.sdef in Resources */,
 				433816591DB93DB900120078 /* base-stylesheet.less in Resources */,
 				4338165A1DB93DB900120078 /* Default.less in Resources */,
+				43C5A1E12E9B0001009A0001 /* StyleSheets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1556,6 +1562,7 @@
 				43402C331D6A2BB4001F6A2B /* TaskPaper.sdef in Resources */,
 				43402C291D6A2BB4001F6A2B /* base-stylesheet.less in Resources */,
 				43402C2B1D6A2BB4001F6A2B /* Default.less in Resources */,
+				43C5A1E22E9B0001009A0001 /* StyleSheets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1589,6 +1596,7 @@
 				43B6ADD51D6CE91600ACA66C /* TaskPaper.sdef in Resources */,
 				43B6ADD61D6CE91600ACA66C /* base-stylesheet.less in Resources */,
 				43B6ADD71D6CE91600ACA66C /* Default.less in Resources */,
+				43C5A1E32E9B0001009A0001 /* StyleSheets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
