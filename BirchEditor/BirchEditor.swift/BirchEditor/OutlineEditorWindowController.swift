@@ -18,6 +18,7 @@ class OutlineEditorWindowController: NSWindowController, OutlineEditorHolderType
     var windowAutosaveName: NSWindow.FrameAutosaveName = ""
     // var showTitlebarDebouncer: Debouncer?
     // var hideTitlebarDebouncer: Debouncer?
+    private var searchFieldEditor: TagCompletionTextView?
 
     var styleSheet: StyleSheet? = StyleSheet.sharedInstance {
         didSet {
@@ -232,4 +233,17 @@ class OutlineEditorWindowController: NSWindowController, OutlineEditorHolderType
 }
 
 extension OutlineEditorWindowController: NSWindowDelegate {
+    /// The search field completes @tags like the editor does.
+    func windowWillReturnFieldEditor(_: NSWindow, to client: Any?) -> Any? {
+        guard client is SearchBarSearchField else {
+            return nil
+        }
+        if searchFieldEditor == nil {
+            let editor = TagCompletionTextView(frame: .zero)
+            editor.isFieldEditor = true
+            editor.wordRangeLeadExtensionCharacters = CharacterSet(charactersIn: "@")
+            searchFieldEditor = editor
+        }
+        return searchFieldEditor
+    }
 }

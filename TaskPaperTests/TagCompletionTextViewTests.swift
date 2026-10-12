@@ -1,0 +1,45 @@
+//
+//  TagCompletionTextViewTests.swift
+//  TaskPaperTests
+//
+
+@testable import TaskPaper
+import XCTest
+
+@MainActor
+final class TagCompletionTextViewTests: XCTestCase {
+    private func completionRange(_ text: String, caret: Int, lead: String? = "@") -> NSRange {
+        let textView = TagCompletionTextView(frame: .zero)
+        textView.wordRangeLeadExtensionCharacters = lead.map { CharacterSet(charactersIn: $0) }
+        textView.string = text
+        textView.setSelectedRange(NSRange(location: caret, length: 0))
+        return textView.rangeForUserCompletion
+    }
+
+    func testIncludesLeadingAtAfterWhitespace() {
+        XCTAssertEqual(completionRange("buy @to", caret: 7), NSRange(location: 4, length: 3))
+        XCTAssertEqual(completionRange("@to", caret: 3), NSRange(location: 0, length: 3))
+    }
+
+    func testIgnoresAtInsideAWord() {
+        XCTAssertEqual(completionRange("me@to", caret: 5), NSRange(location: 3, length: 2))
+    }
+
+    func testIgnoresAtWithoutLeadCharacters() {
+        XCTAssertEqual(completionRange("buy @to", caret: 7, lead: nil), NSRange(location: 5, length: 2))
+    }
+
+    func testEmptyUnlessCaretEndsAWord() {
+        XCTAssertEqual(completionRange("buy @today", caret: 7).length, 0)
+        XCTAssertEqual(completionRange("buy @to now", caret: 7), NSRange(location: 4, length: 3))
+    }
+
+    func testEditorHidesLinksAndAttachmentsFromAccessibility() {
+        let editorView = OutlineEditorView(frame: .zero, textContainer: nil)
+        for name in ["accessibilityTextLinks", "accessibilityAttachments"] {
+            let selector = NSSelectorFromString(name)
+            XCTAssertTrue(editorView.responds(to: selector))
+            XCTAssertNil(editorView.perform(selector)?.takeUnretainedValue())
+        }
+    }
+}

@@ -6,13 +6,9 @@
 //
 //
 
-#import "Checkers.h"
-#import "JGMethodSwizzler.h"
 #import "NSTextStorageBase.h"
 #import "NSTextStorage-Performance.h"
 #import "NSMutableAttributedString-Performance.h"
-#import "NSTextView-RangeForUserCompletionAdditions.h"
-#import "NSTextView-AccessibilityPerformanceHacks.h"
 #import "getFileDescriptorPath.h"
 
 #if SETAPP

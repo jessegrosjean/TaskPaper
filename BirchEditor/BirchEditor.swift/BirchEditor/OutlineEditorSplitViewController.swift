@@ -9,7 +9,7 @@
 let BUserFontSizeDefaultsKey = "BUserFontSizeDefaultsKey"
 let BUserFontDefaultSize = 14
 
-class OutlineEditorSplitViewController: NSSplitViewController, /* TitleLayoutLocator, */ OutlineEditorHolderType, StylesheetHolder {
+class OutlineEditorSplitViewController: NSSplitViewController, OutlineEditorHolderType, StylesheetHolder {
     @IBOutlet var sidebarSplitViewItem: NSSplitViewItem!
     @IBOutlet var outlineEditorSplitViewItem: NSSplitViewItem!
 
@@ -41,7 +41,6 @@ class OutlineEditorSplitViewController: NSSplitViewController, /* TitleLayoutLoc
 
     var styleSheet: StyleSheet? {
         didSet {
-            // view.window?.updateTitleLayout(self)
         }
     }
 
@@ -98,11 +97,9 @@ class OutlineEditorSplitViewController: NSSplitViewController, /* TitleLayoutLoc
     }
 
     override func viewDidAppear() {
-        // view.window?.updateTitleLayout(self)
     }
 
     override func viewWillDisappear() {
-        // view.window?.updateTitleLayout(nil)
     }
 
     // MARK: - Actions
@@ -338,29 +335,3 @@ class OutlineEditorSplitViewController: NSSplitViewController, /* TitleLayoutLoc
         return round(proposedPosition)
     }
 }
-
-// MARK: - Util
-
-/*
- func populateProjectsMenu(menu: NSMenu, selector: Selector) {
- (sidebarSplitViewItem.viewController as? OutlineSidebarViewController)?.populateProjectsMenu(menu, selector: selector)
- }*/
-
-// MARK: - Title Layout (abandoing this idea I think)
-
-/*
- func locateTitleCenter() -> CGFloat {
- if let center = view.window?.titlebarAppearsTransparent {
- if center {
- let contentView = outlineEditorSplitViewItem.viewController.view
- let frame = contentView.convertRect(contentView.bounds, toView: nil)
- let result = NSMidX(frame)
- return result
- }
- }
- return -1
- }
-
- override func splitViewDidResizeSubviews(notification: Notification) {
- view.window?.updateTitleLayout(self)
- }*/

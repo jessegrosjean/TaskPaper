@@ -319,7 +319,6 @@ extension SearchBarViewController: FirstResponderDelegate, NSSearchFieldDelegate
         guard let fieldEditor = obj.userInfo!["NSFieldEditor"] as? NSTextView, let textStorage = fieldEditor.textStorage else {
             return
         }
-        fieldEditor.wordRangeLeadExtensionCharacters = NSCharacterSet(charactersIn: "@") as CharacterSet
         highlightSearchField(textStorage: textStorage)
     }
 
@@ -327,7 +326,6 @@ extension SearchBarViewController: FirstResponderDelegate, NSSearchFieldDelegate
         guard let fieldEditor = obj.userInfo!["NSFieldEditor"] as? NSTextView, let textStorage = fieldEditor.textStorage else {
             return
         }
-        fieldEditor.wordRangeLeadExtensionCharacters = nil
         searchField.attributedStringValue = textStorage
     }
 

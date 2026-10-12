@@ -7,7 +7,6 @@
 //
 
 #import "NSTextStorageBase.h"
-#import "JGMethodSwizzler.h"
 
 @implementation NSTextStorageBase
 

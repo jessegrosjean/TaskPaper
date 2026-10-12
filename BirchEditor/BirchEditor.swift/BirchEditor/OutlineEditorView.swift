@@ -56,8 +56,19 @@ struct StorageItemDropTargetPick {
     }
 }
 
-class OutlineEditorView: NSTextView {
+class OutlineEditorView: TagCompletionTextView {
     weak var outlineEditor: OutlineEditorType?
+
+    // Accessibility searches every attribute for links and attachments, which
+    // would load every item into the lazily filled text storage. These
+    // replace NSTextView's private implementations by selector.
+    @objc func accessibilityTextLinks() -> Any? {
+        nil
+    }
+
+    @objc func accessibilityAttachments() -> Any? {
+        nil
+    }
 
     var uiScale: CGFloat = 1
     var itemIndentPerLevel: CGFloat = 20.0 {
