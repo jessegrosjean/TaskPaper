@@ -73,7 +73,7 @@ xcodebuild -project TaskPaper.xcodeproj -scheme "TaskPaper" test
 Test files:
 - `BirchOutline/BirchOutline.swift/Common/Tests/` — Item, Outline, JavaScriptContext tests
 - `BirchEditor/BirchEditor.swift/BirchEditorTests/` — Document, Editor, Storage, StyleSheet tests
-- `TaskPaperTests/` — App-level tests (`AutomationTests.swift`: the automation server's request handling)
+- `TaskPaperTests/` — App-level tests (`AutomationTests.swift`: the automation server's request handling; `AppIntentsTests.swift`: every intent's `perform()`)
 
 ### CLI tests
 ```bash
@@ -83,7 +83,7 @@ CLI/tests/run.sh --app    # also app mode, which launches that build
 
 ## Automation
 
-One JSON-RPC-style method registry (`birch-outline.js/src/automation/`, editor methods in `birch-editor.js/src/automation.ts`) backs every automation surface. The `taskpaper` CLI (target `taskpaper-cli`, sources in `CLI/`, embedded at `Contents/Helpers/taskpaper`) talks to the app over a Unix socket (`AutomationServer.swift`/`AutomationHost.swift`), or runs methods on closed files in its own JSContext; `taskpaper mcp` serves the same methods as MCP tools. See `CLI/README.md`. The CLI target isn't named `taskpaper`: on a case-insensitive disk its build folder would collide with the `TaskPaper` target's.
+One JSON-RPC-style method registry (`birch-outline.js/src/automation/`, editor methods in `birch-editor.js/src/automation.ts`) backs every automation surface. The `taskpaper` CLI (target `taskpaper-cli`, sources in `CLI/`, embedded at `Contents/Helpers/taskpaper`) talks to the app over a Unix socket (`AutomationServer.swift`/`AutomationHost.swift`), or runs methods on closed files in its own JSContext; `taskpaper mcp` serves the same methods as MCP tools. See `CLI/README.md`. App Intents (`TaskPaper/AppIntents-*.swift`) are another front end: each intent builds params and calls `AutomationHost.handle`; `ItemEntity` ids encode the document key, item id and a stable item path. The CLI target isn't named `taskpaper`: on a case-insensitive disk its build folder would collide with the `TaskPaper` target's.
 
 ## Key Conventions
 
