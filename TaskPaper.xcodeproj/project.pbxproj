@@ -85,6 +85,7 @@
 		AEAE6672E7D1750E4034D99A /* AppIntents-Documents.swift in Sources */ = {isa = PBXBuildFile; fileRef = F93ED6F259A87AEF26A42F28 /* AppIntents-Documents.swift */; };
 		A53BB9026226C764E7C21C4C /* AppIntents-Entities.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2767DF30B59DEEDD04545DD5 /* AppIntents-Entities.swift */; };
 		8D17849C374B6566AB6BE73F /* AppIntents-Support.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B32C4542DBD5FF82E119CDC /* AppIntents-Support.swift */; };
+		A18A3A6DC406B07A0CA2396C /* QuickEntrySettingsRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4676ED506A78471FC05DFE3 /* QuickEntrySettingsRow.swift */; };
 		00AF5B556631EA1C0312DE12 /* QuickEntryShortcut.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A42E2A6ACB434B51ECC03FC /* QuickEntryShortcut.swift */; };
 		543F7EFF867F290D0C5FB369 /* QuickEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE822B651F1BBF1DB79CB573 /* QuickEntry.swift */; };
 		7D9E9A391062059403651833 /* GlobalHotKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = C60856C1F1C65BBF56E1B397 /* GlobalHotKey.swift */; };
@@ -119,13 +120,16 @@
 		067A80D4F2539EC8641F01E7 /* AutomationServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCBA2314834B026BF550BB6D /* AutomationServer.swift */; };
 		9D6D4FF2977F51345A163C81 /* AutomationProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAC94E3A6A3DF7D55CF8EED1 /* AutomationProtocol.swift */; };
 		8AB279B270851CABF425FA80 /* AutomationHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73DB1262566B3AC4C16656C0 /* AutomationHost.swift */; };
+		E3BD3BC78348A212E5BEB7B6 /* SettingsWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 170B9270DAE9F266430912E0 /* SettingsWindowController.swift */; };
+		D7E71A1C98135786A715CE90 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CA9BCCDFB37306115EFB94A /* SettingsView.swift */; };
+		5F05FF913D4510AB47534095 /* SettingsLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D4F93081300536A58A677E7 /* SettingsLayout.swift */; };
 		433816321DB93DB900120078 /* SearchBarViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B571D69FB96001F6A2B /* SearchBarViewController.swift */; };
 		433816331DB93DB900120078 /* OutlineEditorLayoutManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B391D69FB96001F6A2B /* OutlineEditorLayoutManager.swift */; };
 		433816341DB93DB900120078 /* NSView-Hiearchy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B311D69FB96001F6A2B /* NSView-Hiearchy.swift */; };
 		433816351DB93DB900120078 /* OutlineSidebarItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B581D69FB96001F6A2B /* OutlineSidebarItem.swift */; };
 		433816361DB93DB900120078 /* DatePickerViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 433815C11DB67EE900120078 /* DatePickerViewController.swift */; };
 		433816371DB93DB900120078 /* delay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B181D69FB96001F6A2B /* delay.swift */; };
-		433816391DB93DB900120078 /* PreferencesWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B4D1D69FB96001F6A2B /* PreferencesWindowController.swift */; };
+		433816391DB93DB900120078 /* Preferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B4D1D69FB96001F6A2B /* Preferences.swift */; };
 		4338163A1DB93DB900120078 /* ItemPasteboardUtilities.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B1C1D69FB96001F6A2B /* ItemPasteboardUtilities.swift */; };
 		4338163B1DB93DB900120078 /* NSTextStorage-Performance.m in Sources */ = {isa = PBXBuildFile; fileRef = 43402B2A1D69FB96001F6A2B /* NSTextStorage-Performance.m */; };
 		4338163C1DB93DB900120078 /* SearchBarSearchFieldCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B541D69FB96001F6A2B /* SearchBarSearchFieldCell.swift */; };
@@ -142,7 +146,6 @@
 		4338164C1DB93DB900120078 /* ChoicePalette.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 438706B41DB1A53D009161E0 /* ChoicePalette.storyboard */; };
 		4338164D1DB93DB900120078 /* PrintAccessoryViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = 4338159B1DB538E500120078 /* PrintAccessoryViewController.xib */; };
 		4338164E1DB93DB900120078 /* Welcome.txt in Resources */ = {isa = PBXBuildFile; fileRef = 43402C261D6A2BB4001F6A2B /* Welcome.txt */; };
-		4338164F1DB93DB900120078 /* Preferences.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 438706AF1DB1A42E009161E0 /* Preferences.storyboard */; };
 		433816501DB93DB900120078 /* OutlineSplitView.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 438706BE1DB1A54E009161E0 /* OutlineSplitView.storyboard */; };
 		433816521DB93DB900120078 /* searches.taskpaper in Resources */ = {isa = PBXBuildFile; fileRef = 431673E01D9C3C2700A84EC6 /* searches.taskpaper */; };
 		433816531DB93DB900120078 /* OutlineSidebarView.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 438706C31DB1A553009161E0 /* OutlineSidebarView.storyboard */; };
@@ -180,6 +183,9 @@
 		A57598E517FD9E4911D11196 /* AutomationServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCBA2314834B026BF550BB6D /* AutomationServer.swift */; };
 		4078178ADDAD2D8411CE006B /* AutomationProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAC94E3A6A3DF7D55CF8EED1 /* AutomationProtocol.swift */; };
 		4665A525DA2E5C09F931C192 /* AutomationHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73DB1262566B3AC4C16656C0 /* AutomationHost.swift */; };
+		F08420242A710ECD2A871816 /* SettingsWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 170B9270DAE9F266430912E0 /* SettingsWindowController.swift */; };
+		83233B5CD32E30A94B5A199D /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CA9BCCDFB37306115EFB94A /* SettingsView.swift */; };
+		65DD772EAB08174CAA787CC5 /* SettingsLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D4F93081300536A58A677E7 /* SettingsLayout.swift */; };
 		43402B6D1D69FB96001F6A2B /* delay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B181D69FB96001F6A2B /* delay.swift */; };
 		43402B711D69FB96001F6A2B /* ItemPasteboardUtilities.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B1C1D69FB96001F6A2B /* ItemPasteboardUtilities.swift */; };
 		43402B731D69FB96001F6A2B /* JSON.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B1F1D69FB96001F6A2B /* JSON.swift */; };
@@ -219,7 +225,7 @@
 		43402B971D69FB96001F6A2B /* OutlineEditorWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B491D69FB96001F6A2B /* OutlineEditorWindow.swift */; };
 		43402B981D69FB96001F6A2B /* OutlineEditorWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B4A1D69FB96001F6A2B /* OutlineEditorWindowController.swift */; };
 		43402B991D69FB96001F6A2B /* PathMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B4B1D69FB96001F6A2B /* PathMonitor.swift */; };
-		43402B9B1D69FB96001F6A2B /* PreferencesWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B4D1D69FB96001F6A2B /* PreferencesWindowController.swift */; };
+		43402B9B1D69FB96001F6A2B /* Preferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B4D1D69FB96001F6A2B /* Preferences.swift */; };
 		43402B9D1D69FB96001F6A2B /* PreviewTitlebarAccessoryViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B4F1D69FB96001F6A2B /* PreviewTitlebarAccessoryViewController.swift */; };
 		43402B9E1D69FB96001F6A2B /* PrintAccessoryViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B501D69FB96001F6A2B /* PrintAccessoryViewController.swift */; };
 		43402BA11D69FB96001F6A2B /* SearchBarSearchField.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B531D69FB96001F6A2B /* SearchBarSearchField.swift */; };
@@ -242,6 +248,7 @@
 		1F2B95C61CA16C51A647D6A7 /* AppIntents-Documents.swift in Sources */ = {isa = PBXBuildFile; fileRef = F93ED6F259A87AEF26A42F28 /* AppIntents-Documents.swift */; };
 		798706DE67423DACA9B9752D /* AppIntents-Entities.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2767DF30B59DEEDD04545DD5 /* AppIntents-Entities.swift */; };
 		5A35344A9A1F1ACC545C2C86 /* AppIntents-Support.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B32C4542DBD5FF82E119CDC /* AppIntents-Support.swift */; };
+		8166125A6BC8D6029BD31A8E /* QuickEntrySettingsRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4676ED506A78471FC05DFE3 /* QuickEntrySettingsRow.swift */; };
 		62960B91F13F381CB3BEE169 /* QuickEntryShortcut.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A42E2A6ACB434B51ECC03FC /* QuickEntryShortcut.swift */; };
 		67568070116CF0833F0B67AE /* QuickEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE822B651F1BBF1DB79CB573 /* QuickEntry.swift */; };
 		9BBCBA0A7AAF0CF64FC797A3 /* GlobalHotKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = C60856C1F1C65BBF56E1B397 /* GlobalHotKey.swift */; };
@@ -296,8 +303,6 @@
 		4377FD93214193020030CE61 /* NSColor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4377FD92214193020030CE61 /* NSColor.swift */; };
 		4377FD94214193020030CE61 /* NSColor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4377FD92214193020030CE61 /* NSColor.swift */; };
 		4377FD95214193020030CE61 /* NSColor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4377FD92214193020030CE61 /* NSColor.swift */; };
-		438706AB1DB1A42E009161E0 /* Preferences.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 438706AF1DB1A42E009161E0 /* Preferences.storyboard */; };
-		438706AC1DB1A42E009161E0 /* Preferences.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 438706AF1DB1A42E009161E0 /* Preferences.storyboard */; };
 		438706B01DB1A53D009161E0 /* ChoicePalette.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 438706B41DB1A53D009161E0 /* ChoicePalette.storyboard */; };
 		438706B11DB1A53D009161E0 /* ChoicePalette.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 438706B41DB1A53D009161E0 /* ChoicePalette.storyboard */; };
 		438706B51DB1A547009161E0 /* OutlineEditorWindow.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 438706B91DB1A547009161E0 /* OutlineEditorWindow.storyboard */; };
@@ -367,6 +372,7 @@
 		5825AC953D456C6E2E2E5821 /* AppIntents-Documents.swift in Sources */ = {isa = PBXBuildFile; fileRef = F93ED6F259A87AEF26A42F28 /* AppIntents-Documents.swift */; };
 		76FB35F13EB1596C6478F9BF /* AppIntents-Entities.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2767DF30B59DEEDD04545DD5 /* AppIntents-Entities.swift */; };
 		EC467394D0D0AB89DAAF8B0C /* AppIntents-Support.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B32C4542DBD5FF82E119CDC /* AppIntents-Support.swift */; };
+		33B983B7229462BE7B6452F8 /* QuickEntrySettingsRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4676ED506A78471FC05DFE3 /* QuickEntrySettingsRow.swift */; };
 		01D21E29BA09237D17B15C49 /* QuickEntryShortcut.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A42E2A6ACB434B51ECC03FC /* QuickEntryShortcut.swift */; };
 		2A602780C4DB1BC998D923C6 /* QuickEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE822B651F1BBF1DB79CB573 /* QuickEntry.swift */; };
 		46DD25026002C4D1476E9205 /* GlobalHotKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = C60856C1F1C65BBF56E1B397 /* GlobalHotKey.swift */; };
@@ -397,12 +403,15 @@
 		F0640A496ADA3D0AF5A3ECE0 /* AutomationServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCBA2314834B026BF550BB6D /* AutomationServer.swift */; };
 		CE81F42E4A556F7229CA704E /* AutomationProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAC94E3A6A3DF7D55CF8EED1 /* AutomationProtocol.swift */; };
 		5DCBB3D912C6A05E092626CF /* AutomationHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73DB1262566B3AC4C16656C0 /* AutomationHost.swift */; };
+		3822841337691DE5D47103A2 /* SettingsWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 170B9270DAE9F266430912E0 /* SettingsWindowController.swift */; };
+		2142E4AA9042733016452F9C /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CA9BCCDFB37306115EFB94A /* SettingsView.swift */; };
+		7153FFD80FC9FE375FE37A8D /* SettingsLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D4F93081300536A58A677E7 /* SettingsLayout.swift */; };
 		43B6AE211D6CE91600ACA66C /* SearchBarViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B571D69FB96001F6A2B /* SearchBarViewController.swift */; };
 		43B6AE221D6CE91600ACA66C /* OutlineEditorLayoutManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B391D69FB96001F6A2B /* OutlineEditorLayoutManager.swift */; };
 		43B6AE231D6CE91600ACA66C /* NSView-Hiearchy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B311D69FB96001F6A2B /* NSView-Hiearchy.swift */; };
 		43B6AE241D6CE91600ACA66C /* OutlineSidebarItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B581D69FB96001F6A2B /* OutlineSidebarItem.swift */; };
 		43B6AE251D6CE91600ACA66C /* delay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B181D69FB96001F6A2B /* delay.swift */; };
-		43B6AE261D6CE91600ACA66C /* PreferencesWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B4D1D69FB96001F6A2B /* PreferencesWindowController.swift */; };
+		43B6AE261D6CE91600ACA66C /* Preferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B4D1D69FB96001F6A2B /* Preferences.swift */; };
 		43B6AE271D6CE91600ACA66C /* ItemPasteboardUtilities.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B1C1D69FB96001F6A2B /* ItemPasteboardUtilities.swift */; };
 		43B6AE281D6CE91600ACA66C /* NSTextStorage-Performance.m in Sources */ = {isa = PBXBuildFile; fileRef = 43402B2A1D69FB96001F6A2B /* NSTextStorage-Performance.m */; };
 		43B6AE291D6CE91600ACA66C /* SearchBarSearchFieldCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B541D69FB96001F6A2B /* SearchBarSearchFieldCell.swift */; };
@@ -637,6 +646,9 @@
 		CCBA2314834B026BF550BB6D /* AutomationServer.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AutomationServer.swift; sourceTree = "<group>"; };
 		AAC94E3A6A3DF7D55CF8EED1 /* AutomationProtocol.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AutomationProtocol.swift; sourceTree = "<group>"; };
 		73DB1262566B3AC4C16656C0 /* AutomationHost.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AutomationHost.swift; sourceTree = "<group>"; };
+		170B9270DAE9F266430912E0 /* SettingsWindowController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SettingsWindowController.swift; sourceTree = "<group>"; };
+		0CA9BCCDFB37306115EFB94A /* SettingsView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		3D4F93081300536A58A677E7 /* SettingsLayout.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SettingsLayout.swift; sourceTree = "<group>"; };
 		43402B181D69FB96001F6A2B /* delay.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = delay.swift; sourceTree = "<group>"; };
 		43402B1C1D69FB96001F6A2B /* ItemPasteboardUtilities.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ItemPasteboardUtilities.swift; sourceTree = "<group>"; };
 		43402B1F1D69FB96001F6A2B /* JSON.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = JSON.swift; sourceTree = "<group>"; };
@@ -679,7 +691,7 @@
 		43402B491D69FB96001F6A2B /* OutlineEditorWindow.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = OutlineEditorWindow.swift; sourceTree = "<group>"; };
 		43402B4A1D69FB96001F6A2B /* OutlineEditorWindowController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = OutlineEditorWindowController.swift; sourceTree = "<group>"; };
 		43402B4B1D69FB96001F6A2B /* PathMonitor.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PathMonitor.swift; sourceTree = "<group>"; };
-		43402B4D1D69FB96001F6A2B /* PreferencesWindowController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PreferencesWindowController.swift; sourceTree = "<group>"; };
+		43402B4D1D69FB96001F6A2B /* Preferences.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Preferences.swift; sourceTree = "<group>"; };
 		43402B4F1D69FB96001F6A2B /* PreviewTitlebarAccessoryViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PreviewTitlebarAccessoryViewController.swift; sourceTree = "<group>"; };
 		43402B501D69FB96001F6A2B /* PrintAccessoryViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PrintAccessoryViewController.swift; sourceTree = "<group>"; };
 		43402B531D69FB96001F6A2B /* SearchBarSearchField.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SearchBarSearchField.swift; sourceTree = "<group>"; };
@@ -709,6 +721,7 @@
 		F93ED6F259A87AEF26A42F28 /* AppIntents-Documents.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppIntents-Documents.swift; sourceTree = "<group>"; };
 		2767DF30B59DEEDD04545DD5 /* AppIntents-Entities.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppIntents-Entities.swift; sourceTree = "<group>"; };
 		8B32C4542DBD5FF82E119CDC /* AppIntents-Support.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppIntents-Support.swift; sourceTree = "<group>"; };
+		C4676ED506A78471FC05DFE3 /* QuickEntrySettingsRow.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = QuickEntrySettingsRow.swift; sourceTree = "<group>"; };
 		1A42E2A6ACB434B51ECC03FC /* QuickEntryShortcut.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = QuickEntryShortcut.swift; sourceTree = "<group>"; };
 		BE822B651F1BBF1DB79CB573 /* QuickEntry.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = QuickEntry.swift; sourceTree = "<group>"; };
 		C60856C1F1C65BBF56E1B397 /* GlobalHotKey.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = GlobalHotKey.swift; sourceTree = "<group>"; };
@@ -736,7 +749,6 @@
 		4363FEE01DCBD88400B5A084 /* NSTextField-AttributedString.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "NSTextField-AttributedString.swift"; sourceTree = "<group>"; };
 		436DD84C1DD1240300776BD5 /* NSMenu-Additions.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "NSMenu-Additions.swift"; sourceTree = "<group>"; };
 		4377FD92214193020030CE61 /* NSColor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NSColor.swift; path = BirchEditor/BirchEditor.swift/NSColor.swift; sourceTree = SOURCE_ROOT; };
-		438706AE1DB1A42E009161E0 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/Preferences.storyboard; sourceTree = "<group>"; };
 		438706B31DB1A53D009161E0 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/ChoicePalette.storyboard; sourceTree = "<group>"; };
 		438706B81DB1A547009161E0 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/OutlineEditorWindow.storyboard; sourceTree = "<group>"; };
 		438706BD1DB1A54E009161E0 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/OutlineSplitView.storyboard; sourceTree = "<group>"; };
@@ -913,6 +925,7 @@
 				F93ED6F259A87AEF26A42F28 /* AppIntents-Documents.swift */,
 				2767DF30B59DEEDD04545DD5 /* AppIntents-Entities.swift */,
 				8B32C4542DBD5FF82E119CDC /* AppIntents-Support.swift */,
+				C4676ED506A78471FC05DFE3 /* QuickEntrySettingsRow.swift */,
 				1A42E2A6ACB434B51ECC03FC /* QuickEntryShortcut.swift */,
 				BE822B651F1BBF1DB79CB573 /* QuickEntry.swift */,
 				C60856C1F1C65BBF56E1B397 /* GlobalHotKey.swift */,
@@ -1065,8 +1078,10 @@
 		43402C051D6A28FA001F6A2B /* Preferences */ = {
 			isa = PBXGroup;
 			children = (
-				438706AF1DB1A42E009161E0 /* Preferences.storyboard */,
-				43402B4D1D69FB96001F6A2B /* PreferencesWindowController.swift */,
+				43402B4D1D69FB96001F6A2B /* Preferences.swift */,
+				3D4F93081300536A58A677E7 /* SettingsLayout.swift */,
+				0CA9BCCDFB37306115EFB94A /* SettingsView.swift */,
+				170B9270DAE9F266430912E0 /* SettingsWindowController.swift */,
 			);
 			name = Preferences;
 			sourceTree = "<group>";
@@ -1503,7 +1518,6 @@
 				4338164C1DB93DB900120078 /* ChoicePalette.storyboard in Resources */,
 				4338164D1DB93DB900120078 /* PrintAccessoryViewController.xib in Resources */,
 				4338164E1DB93DB900120078 /* Welcome.txt in Resources */,
-				4338164F1DB93DB900120078 /* Preferences.storyboard in Resources */,
 				433816501DB93DB900120078 /* OutlineSplitView.storyboard in Resources */,
 				433816521DB93DB900120078 /* searches.taskpaper in Resources */,
 				433816531DB93DB900120078 /* OutlineSidebarView.storyboard in Resources */,
@@ -1531,7 +1545,6 @@
 				438706B01DB1A53D009161E0 /* ChoicePalette.storyboard in Resources */,
 				433815971DB538E500120078 /* PrintAccessoryViewController.xib in Resources */,
 				43402C371D6A2BB4001F6A2B /* Welcome.txt in Resources */,
-				438706AB1DB1A42E009161E0 /* Preferences.storyboard in Resources */,
 				438706BA1DB1A54E009161E0 /* OutlineSplitView.storyboard in Resources */,
 				431673E11D9C3C2700A84EC6 /* searches.taskpaper in Resources */,
 				438706BF1DB1A553009161E0 /* OutlineSidebarView.storyboard in Resources */,
@@ -1565,7 +1578,6 @@
 				438706B11DB1A53D009161E0 /* ChoicePalette.storyboard in Resources */,
 				433815981DB538E500120078 /* PrintAccessoryViewController.xib in Resources */,
 				43B6ADCF1D6CE91600ACA66C /* Welcome.txt in Resources */,
-				438706AC1DB1A42E009161E0 /* Preferences.storyboard in Resources */,
 				438706BB1DB1A54E009161E0 /* OutlineSplitView.storyboard in Resources */,
 				431673E21D9C3C2700A84EC6 /* searches.taskpaper in Resources */,
 				438706C01DB1A553009161E0 /* OutlineSidebarView.storyboard in Resources */,
@@ -1686,6 +1698,7 @@
 				AEAE6672E7D1750E4034D99A /* AppIntents-Documents.swift in Sources */,
 				A53BB9026226C764E7C21C4C /* AppIntents-Entities.swift in Sources */,
 				8D17849C374B6566AB6BE73F /* AppIntents-Support.swift in Sources */,
+				A18A3A6DC406B07A0CA2396C /* QuickEntrySettingsRow.swift in Sources */,
 				00AF5B556631EA1C0312DE12 /* QuickEntryShortcut.swift in Sources */,
 				543F7EFF867F290D0C5FB369 /* QuickEntry.swift in Sources */,
 				7D9E9A391062059403651833 /* GlobalHotKey.swift in Sources */,
@@ -1725,6 +1738,9 @@
 				067A80D4F2539EC8641F01E7 /* AutomationServer.swift in Sources */,
 				9D6D4FF2977F51345A163C81 /* AutomationProtocol.swift in Sources */,
 				8AB279B270851CABF425FA80 /* AutomationHost.swift in Sources */,
+				E3BD3BC78348A212E5BEB7B6 /* SettingsWindowController.swift in Sources */,
+				D7E71A1C98135786A715CE90 /* SettingsView.swift in Sources */,
+				5F05FF913D4510AB47534095 /* SettingsLayout.swift in Sources */,
 				433816321DB93DB900120078 /* SearchBarViewController.swift in Sources */,
 				4356001A2D4FBC31008F0483 /* DatePicker.swift in Sources */,
 				433816331DB93DB900120078 /* OutlineEditorLayoutManager.swift in Sources */,
@@ -1732,7 +1748,7 @@
 				433816351DB93DB900120078 /* OutlineSidebarItem.swift in Sources */,
 				433816361DB93DB900120078 /* DatePickerViewController.swift in Sources */,
 				433816371DB93DB900120078 /* delay.swift in Sources */,
-				433816391DB93DB900120078 /* PreferencesWindowController.swift in Sources */,
+				433816391DB93DB900120078 /* Preferences.swift in Sources */,
 				4338163A1DB93DB900120078 /* ItemPasteboardUtilities.swift in Sources */,
 				4338163B1DB93DB900120078 /* NSTextStorage-Performance.m in Sources */,
 				4338163C1DB93DB900120078 /* SearchBarSearchFieldCell.swift in Sources */,
@@ -1802,6 +1818,7 @@
 				1F2B95C61CA16C51A647D6A7 /* AppIntents-Documents.swift in Sources */,
 				798706DE67423DACA9B9752D /* AppIntents-Entities.swift in Sources */,
 				5A35344A9A1F1ACC545C2C86 /* AppIntents-Support.swift in Sources */,
+				8166125A6BC8D6029BD31A8E /* QuickEntrySettingsRow.swift in Sources */,
 				62960B91F13F381CB3BEE169 /* QuickEntryShortcut.swift in Sources */,
 				67568070116CF0833F0B67AE /* QuickEntry.swift in Sources */,
 				9BBCBA0A7AAF0CF64FC797A3 /* GlobalHotKey.swift in Sources */,
@@ -1841,6 +1858,9 @@
 				A57598E517FD9E4911D11196 /* AutomationServer.swift in Sources */,
 				4078178ADDAD2D8411CE006B /* AutomationProtocol.swift in Sources */,
 				4665A525DA2E5C09F931C192 /* AutomationHost.swift in Sources */,
+				F08420242A710ECD2A871816 /* SettingsWindowController.swift in Sources */,
+				83233B5CD32E30A94B5A199D /* SettingsView.swift in Sources */,
+				65DD772EAB08174CAA787CC5 /* SettingsLayout.swift in Sources */,
 				43402BA51D69FB96001F6A2B /* SearchBarViewController.swift in Sources */,
 				4356001C2D4FBC31008F0483 /* DatePicker.swift in Sources */,
 				43402B871D69FB96001F6A2B /* OutlineEditorLayoutManager.swift in Sources */,
@@ -1848,7 +1868,7 @@
 				43402BA61D69FB96001F6A2B /* OutlineSidebarItem.swift in Sources */,
 				433815C31DB67EE900120078 /* DatePickerViewController.swift in Sources */,
 				43402B6D1D69FB96001F6A2B /* delay.swift in Sources */,
-				43402B9B1D69FB96001F6A2B /* PreferencesWindowController.swift in Sources */,
+				43402B9B1D69FB96001F6A2B /* Preferences.swift in Sources */,
 				43402B711D69FB96001F6A2B /* ItemPasteboardUtilities.swift in Sources */,
 				43402B7B1D69FB96001F6A2B /* NSTextStorage-Performance.m in Sources */,
 				43402BA21D69FB96001F6A2B /* SearchBarSearchFieldCell.swift in Sources */,
@@ -1936,6 +1956,7 @@
 				5825AC953D456C6E2E2E5821 /* AppIntents-Documents.swift in Sources */,
 				76FB35F13EB1596C6478F9BF /* AppIntents-Entities.swift in Sources */,
 				EC467394D0D0AB89DAAF8B0C /* AppIntents-Support.swift in Sources */,
+				33B983B7229462BE7B6452F8 /* QuickEntrySettingsRow.swift in Sources */,
 				01D21E29BA09237D17B15C49 /* QuickEntryShortcut.swift in Sources */,
 				2A602780C4DB1BC998D923C6 /* QuickEntry.swift in Sources */,
 				46DD25026002C4D1476E9205 /* GlobalHotKey.swift in Sources */,
@@ -1975,6 +1996,9 @@
 				F0640A496ADA3D0AF5A3ECE0 /* AutomationServer.swift in Sources */,
 				CE81F42E4A556F7229CA704E /* AutomationProtocol.swift in Sources */,
 				5DCBB3D912C6A05E092626CF /* AutomationHost.swift in Sources */,
+				3822841337691DE5D47103A2 /* SettingsWindowController.swift in Sources */,
+				2142E4AA9042733016452F9C /* SettingsView.swift in Sources */,
+				7153FFD80FC9FE375FE37A8D /* SettingsLayout.swift in Sources */,
 				43B6AE211D6CE91600ACA66C /* SearchBarViewController.swift in Sources */,
 				4356001B2D4FBC31008F0483 /* DatePicker.swift in Sources */,
 				43B6AE221D6CE91600ACA66C /* OutlineEditorLayoutManager.swift in Sources */,
@@ -1982,7 +2006,7 @@
 				43B6AE241D6CE91600ACA66C /* OutlineSidebarItem.swift in Sources */,
 				433815C41DB67EE900120078 /* DatePickerViewController.swift in Sources */,
 				43B6AE251D6CE91600ACA66C /* delay.swift in Sources */,
-				43B6AE261D6CE91600ACA66C /* PreferencesWindowController.swift in Sources */,
+				43B6AE261D6CE91600ACA66C /* Preferences.swift in Sources */,
 				43B6AE271D6CE91600ACA66C /* ItemPasteboardUtilities.swift in Sources */,
 				43B6AE281D6CE91600ACA66C /* NSTextStorage-Performance.m in Sources */,
 				43B6AE291D6CE91600ACA66C /* SearchBarSearchFieldCell.swift in Sources */,
@@ -2066,14 +2090,6 @@
 				4338159A1DB538E500120078 /* Base */,
 			);
 			name = PrintAccessoryViewController.xib;
-			sourceTree = "<group>";
-		};
-		438706AF1DB1A42E009161E0 /* Preferences.storyboard */ = {
-			isa = PBXVariantGroup;
-			children = (
-				438706AE1DB1A42E009161E0 /* Base */,
-			);
-			name = Preferences.storyboard;
 			sourceTree = "<group>";
 		};
 		438706B41DB1A53D009161E0 /* ChoicePalette.storyboard */ = {

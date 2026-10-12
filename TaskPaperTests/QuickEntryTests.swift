@@ -5,6 +5,7 @@
 
 import Carbon.HIToolbox
 @testable import TaskPaper
+import SwiftUI
 import XCTest
 
 @MainActor
@@ -83,13 +84,14 @@ final class QuickEntryTests: XCTestCase {
         XCTAssertNil(QuickEntryShortcut(event: keyEvent(kVK_ANSI_K, "K", [.shift])))
     }
 
-    func testSettingsHaveQuickEntryControls() throws {
-        let view = try XCTUnwrap(preferencesWindowController.contentViewController?.view)
+    func testSettingsHaveTheShortcutRecorder() {
+        let view = NSHostingView(rootView: SettingsView())
+        view.frame.size = view.fittingSize
+        view.layoutSubtreeIfNeeded()
         func descendants(of view: NSView) -> [NSView] {
             view.subviews + view.subviews.flatMap(descendants)
         }
         XCTAssertEqual(descendants(of: view).filter { $0 is QuickEntryShortcutRecorder }.count, 1)
-        XCTAssertEqual(descendants(of: view).filter { $0 is QuickEntryInboxField }.count, 1)
     }
 
     func testDraftOutlivesThePanel() throws {

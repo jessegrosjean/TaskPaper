@@ -42,7 +42,7 @@ class OutlineEditorAppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationWillFinishLaunching(_: Notification) {
         BirchOutline.sharedContext = BirchScriptContext(scriptPath: Bundle(for: BirchEditor.self).path(forResource: "bircheditor", ofType: "js"))
-        PreferencesWindowController.setupPreferencesStore()
+        Preferences.setup()
     }
 
     private var hasFinishedLaunching = false
@@ -157,7 +157,7 @@ extension OutlineEditorAppDelegate {
     }
 
     @IBAction func showPreferences(_: Any?) {
-        PreferencesWindowController.showPreferences()
+        SettingsWindowController.shared.show()
     }
 }
 

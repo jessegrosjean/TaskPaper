@@ -1,5 +1,5 @@
 //
-//  PreferencesWindowController.swift
+//  Preferences.swift
 //  BirchEditor
 //
 //  Created by Jesse Grosjean on 8/5/16.
@@ -9,10 +9,6 @@
 import BirchOutline
 import Cocoa
 import JavaScriptCore
-
-let preferencesBundle = Bundle(for: ChoicePaletteWindowController.self)
-@MainActor let preferencesStoryboard = NSStoryboard(name: "Preferences", bundle: preferencesBundle)
-@MainActor let preferencesWindowController = preferencesStoryboard.instantiateController(withIdentifier: "Preferences Window Controller") as! PreferencesWindowController
 
 let NSProhibitMultipleTextSelectionByMouse = "NSProhibitMultipleTextSelectionByMouse"
 //let NSShowAppCentricOpenPanelInsteadOfUntitledFile = "NSShowAppCentricOpenPanelInsteadOfUntitledFile"
@@ -62,14 +58,10 @@ let BShowPreviewBadge = "ShowPreviewBadge"
     func storePreference(_ key: String, _ value: JSValue?)
 }
 
-class PreferencesWindowController: NSWindowController {
-    static let jsBirchPreferences = BirchOutline.sharedContext.jsBirchPreferences
-
-    static func showPreferences() {
-        preferencesWindowController.showWindow(nil)
-    }
-
-    static func setupPreferencesStore() {
+@MainActor
+enum Preferences {
+    /// Registers defaults and hands them to the JS layer.
+    static func setup() {
         userDefaults.register(defaults: [
             BShowPreviewBadge: true,
             NSProhibitMultipleTextSelectionByMouse: true,
@@ -100,14 +92,15 @@ class PreferencesWindowController: NSWindowController {
             BTextReplacement: true,
             BShowWelcomeText: true,
         ])
-        jsBirchPreferences.setValue(userDefaults, forProperty: "nativePreferences")
+        BirchOutline.sharedContext.jsBirchPreferences.setValue(userDefaults, forProperty: "nativePreferences")
     }
+}
 
-    override func windowDidLoad() {
-        super.windowDidLoad()
-    }
-
-    @IBAction func openScriptsFolder(_: Any?) {
+@MainActor
+enum ScriptsFolder {
+    /// The sandbox only runs scripts the user has granted, so the folder opens
+    /// through an open panel.
+    static func open() {
         if let directoryURL = try? FileManager.default.url(for: .applicationScriptsDirectory, in: .userDomainMask, appropriateFor: nil, create: true) {
             let openPanel = NSOpenPanel()
             let appName = ProcessInfo.processInfo.processName

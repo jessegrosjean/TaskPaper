@@ -273,76 +273,21 @@ enum QuickEntryInbox {
     }
 
     static let didChangeNotification = Notification.Name("QuickEntryInboxDidChange")
-}
 
-/// Settings' inbox row: a Choose Inbox… button and the inbox's file name.
-final class QuickEntryInboxField: NSView {
-    private let nameLabel = NSTextField(labelWithString: "")
-    private var observer: (any NSObjectProtocol)?
-
-    override init(frame frameRect: NSRect) {
-        super.init(frame: frameRect)
-        commonInit()
-    }
-
-    required init?(coder: NSCoder) {
-        super.init(coder: coder)
-        commonInit()
-    }
-
-    isolated deinit {
-        observer.map(NotificationCenter.default.removeObserver)
-    }
-
-    private func commonInit() {
-        let chooseButton = NSButton(title: NSLocalizedString("Choose Inbox…", comment: "quick entry settings button"), target: self, action: #selector(choose(_:)))
-        nameLabel.lineBreakMode = .byTruncatingMiddle
-        nameLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-        let stack = NSStackView(views: [chooseButton, nameLabel])
-        stack.orientation = .horizontal
-        stack.alignment = .firstBaseline
-        stack.spacing = 8
-        stack.translatesAutoresizingMaskIntoConstraints = false
-        addSubview(stack)
-        NSLayoutConstraint.activate([
-            stack.topAnchor.constraint(equalTo: topAnchor),
-            stack.bottomAnchor.constraint(equalTo: bottomAnchor),
-            stack.leadingAnchor.constraint(equalTo: leadingAnchor),
-            stack.trailingAnchor.constraint(equalTo: trailingAnchor),
-        ])
-        observer = NotificationCenter.default.addObserver(forName: QuickEntryInbox.didChangeNotification, object: nil, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated {
-                self?.update()
-            }
-        }
-        update()
-    }
-
-    private func update() {
-        let url = QuickEntryInbox.url
-        nameLabel.stringValue = url?.lastPathComponent ?? NSLocalizedString("No inbox chosen", comment: "quick entry settings")
-        nameLabel.textColor = url == nil ? .secondaryLabelColor : .labelColor
-        nameLabel.toolTip = url?.path
-    }
-
-    @objc private func choose(_: Any?) {
-        guard let window else {
-            return
-        }
+    /// Asks for a new inbox in an open panel, as a sheet on the window.
+    static func choose(attachedTo window: NSWindow) async {
         let panel = NSOpenPanel()
         panel.allowedContentTypes = [UTType("com.taskpaper.text"), .plainText].compactMap { $0 }
-        panel.directoryURL = QuickEntryInbox.url?.deletingLastPathComponent()
+        panel.directoryURL = url?.deletingLastPathComponent()
         panel.message = NSLocalizedString("Choose the document Quick Entry adds to.", comment: "quick entry inbox open panel")
         panel.prompt = NSLocalizedString("Choose", comment: "quick entry inbox open panel button")
-        Task {
-            guard await panel.beginSheetModal(for: window) == .OK, let url = panel.url else {
-                return
-            }
-            do {
-                try QuickEntryInbox.set(url)
-            } catch {
-                NSApp.presentError(error)
-            }
+        guard await panel.beginSheetModal(for: window) == .OK, let url = panel.url else {
+            return
+        }
+        do {
+            try set(url)
+        } catch {
+            NSApp.presentError(error)
         }
     }
 }
