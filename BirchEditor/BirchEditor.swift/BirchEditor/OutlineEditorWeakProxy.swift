@@ -6,11 +6,7 @@
 //  Copyright © 2005–2018 Jesse Grosjean. All rights reserved.
 //
 
-#if os(iOS)
-    import UIKit
-#elseif os(OSX)
-    import Cocoa
-#endif
+import Cocoa
 
 import BirchOutline
 import EventKit
@@ -415,9 +411,4 @@ extension OutlineEditorWeakProxy: NativeOutlineEditor {
             }
         }
     }
-}
-
-// Helper function inserted by Swift 4.2 migrator.
-private func convertFromNSControlStateValue(_ input: NSControl.StateValue) -> Int {
-    return input.rawValue
 }

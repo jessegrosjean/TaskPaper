@@ -15,9 +15,6 @@ class OutlineEditorWindowController: NSWindowController, OutlineEditorHolderType
     var styleSheetUpdateDebouncer: Debouncer?
     var sidebarSelectionDisposable: DisposableType?
     var outlineEditorSerializedRestorableState: String?
-    var windowAutosaveName: NSWindow.FrameAutosaveName = ""
-    // var showTitlebarDebouncer: Debouncer?
-    // var hideTitlebarDebouncer: Debouncer?
     private var searchFieldEditor: TagCompletionTextView?
 
     var styleSheet: StyleSheet? = StyleSheet.sharedInstance {
@@ -79,7 +76,6 @@ class OutlineEditorWindowController: NSWindowController, OutlineEditorHolderType
     override func windowDidLoad() {
         super.windowDidLoad()
 
-
         if let window = window {
             shouldCascadeWindows = false
             window.setFrameAutosaveName("WorkspaceWindow")
@@ -101,7 +97,6 @@ class OutlineEditorWindowController: NSWindowController, OutlineEditorHolderType
             ]
 
             window.contentView?.wantsLayer = true // round corners, animated titlebar
-            hideTitlebar()
 
             PreviewTitlebarAccessoryViewController.addPreviewTitlebarAccessoryIfNeeded(window)
 
@@ -138,21 +133,6 @@ class OutlineEditorWindowController: NSWindowController, OutlineEditorHolderType
 
     override func windowTitle(forDocumentDisplayName displayName: String) -> String {
         return displayName
-    }
-
-    func hideTitlebar() {
-        // simulatedTitleBar.hidden = true
-        // window?.standardWindowButton(.DocumentVersionsButton)?.layer?.opacity = 0.5
-        // window?.standardWindowButton(.DocumentVersionsButton)?.hidden = true
-        // window?.titlebarAppearsTransparent = true
-        // window?.titleVisibility = .Hidden
-    }
-
-    func showTitlebar() {
-        // simulatedTitleBar.hidden = false
-        // window?.standardWindowButton(.DocumentVersionsButton)?.layer?.opacity = 1
-        // window?.titlebarAppearsTransparent = false
-        // window?.titleVisibility = .Visible
     }
 
     @IBAction func newWindow(_ sender: Any?) {

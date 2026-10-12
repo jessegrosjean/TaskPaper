@@ -7,18 +7,6 @@
 //
 
 extension NSWindow {
-    func centerOnScreen(_ screen: NSScreen?) {
-        if let screen = screen ?? self.screen {
-            let screenFrame = screen.visibleFrame
-            let screenSize = screenFrame.size
-            let origin = NSPoint(
-                x: screenFrame.minX + (screenSize.width - frame.size.width) / 2,
-                y: screenFrame.minY + (screenSize.height - frame.size.height) / 2
-            )
-            setFrameOrigin(origin)
-        }
-    }
-
     func centerOnWindow(_ window: NSWindow?) {
         if let window = window {
             let windowFrame = window.frame

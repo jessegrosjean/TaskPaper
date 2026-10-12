@@ -34,8 +34,6 @@ extension OutlineEditorViewController {
         outlineEditor?.performCommand("outline-editor:focus-out", options: nil)
     }
 
-    @IBAction func focusProject(_: Any?) {}
-
     // Folding
 
     @IBAction func fold(_: Any?) {
@@ -230,9 +228,4 @@ extension OutlineEditorViewController {
         }
     }
 
-}
-
-// Helper function inserted by Swift 4.2 migrator.
-private func convertFromNSPasteboardPasteboardTypeArray(_ input: [NSPasteboard.PasteboardType]) -> [String] {
-    return input.map { key in key.rawValue }
 }

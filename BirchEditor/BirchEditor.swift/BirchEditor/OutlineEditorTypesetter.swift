@@ -148,11 +148,4 @@ class OutlineEditorTypesetter: NSATSTypesetter {
         baselineOffset.pointee = ((lineRect.pointee.size.height + beforeSpacing - afterSpacing) / 2.0) + (font.xHeight / 2.0)
     }
 
-    override func setAttachmentSize(_ attachmentSize: NSSize, forGlyphRange glyphRange: NSRange) {
-        super.setAttachmentSize(attachmentSize, forGlyphRange: glyphRange)
-    }
-
-    override func setLocation(_ location: NSPoint, withAdvancements advancements: UnsafePointer<CGFloat>, forStartOfGlyphRange glyphRange: NSRange) {
-        super.setLocation(location, withAdvancements: advancements, forStartOfGlyphRange: glyphRange)
-    }
 }

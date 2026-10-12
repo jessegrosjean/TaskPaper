@@ -6,11 +6,7 @@
 //  Copyright © 2005–2018 Jesse Grosjean. All rights reserved.
 //
 
-#if os(iOS)
-    import UIKit
-#elseif os(OSX)
-    import Cocoa
-#endif
+import Cocoa
 
 import BirchOutline
 import JavaScriptCore
@@ -200,11 +196,6 @@ struct OutlineEditorTextStorageItem {
     func itemBranchSnapshot(_ layoutManager: OutlineEditorLayoutManager) -> (image: NSImage, bounds: NSRect) {
         return layoutManager.snapshotForGlyphRangeWithoutGuides(layoutManager.glyphRange(forCharacterRange: branchRange, actualCharacterRange: nil))
     }
-}
-
-// Helper function inserted by Swift 4.2 migrator.
-private func convertToNSAttributedStringKey(_ input: String) -> NSAttributedString.Key {
-    return NSAttributedString.Key(rawValue: input)
 }
 
 /// Task dashes shown as checkboxes (Settings > Tasks). The dash keeps its

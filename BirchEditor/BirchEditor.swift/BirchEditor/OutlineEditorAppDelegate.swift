@@ -6,7 +6,6 @@
 //  Copyright © 2005–2018 Jesse Grosjean. All rights reserved.
 //
 
-//import AppReceiptValidator
 import BirchOutline
 
 #if DIRECT
@@ -39,8 +38,6 @@ class OutlineEditorAppDelegate: NSObject, NSApplicationDelegate {
         }
 
         var paddleProduct: PADProduct?
-        // var paddleProductID = ""
-        // var paddleProductInfo = [String: String]()
     #endif
 
     func applicationWillFinishLaunching(_: Notification) {

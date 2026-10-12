@@ -304,29 +304,11 @@ class OutlineDocument: NSDocument {
 
     // MARK: - Printing
 
-    fileprivate var setUpPrintInfoDefaults = false
-
-    override var printInfo: NSPrintInfo {
-        get {
-            let printInfo = super.printInfo
-            if !setUpPrintInfoDefaults {
-                setUpPrintInfoDefaults = true
-            }
-            return printInfo
-        }
-        set(printInfo) {
-            super.printInfo = printInfo
-        }
-    }
-
     override func printOperation(withSettings printSettings: [NSPrintInfo.AttributeKey: Any]) throws -> NSPrintOperation {
-        // Local variable inserted by Swift 4.2 migrator.
-        let printSettings = convertFromNSPrintInfoAttributeKeyDictionary(printSettings)
-
         let accessoryController = PrintAccessoryViewController(nibName: "PrintAccessoryViewController", bundle: Bundle(for: OutlineDocument.self))
 
         let printInfoCopy = printInfo.copy() as! NSPrintInfo
-        printInfoCopy.dictionary().addEntries(from: printSettings)
+        printInfoCopy.dictionary().addEntries(from: Dictionary(uniqueKeysWithValues: printSettings.map { ($0.key.rawValue, $0.value) }))
 
         let imagableBounds = printInfoCopy.imageablePageBounds
         let paperSize = printInfoCopy.paperSize
@@ -414,9 +396,4 @@ class OutlineDocument: NSDocument {
         }
         return nil
     }
-}
-
-// Helper function inserted by Swift 4.2 migrator.
-private func convertFromNSPrintInfoAttributeKeyDictionary(_ input: [NSPrintInfo.AttributeKey: Any]) -> [String: Any] {
-    return Dictionary(uniqueKeysWithValues: input.map { key, value in (key.rawValue, value) })
 }
