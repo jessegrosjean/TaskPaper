@@ -61,6 +61,8 @@ struct TaskPaperCommand {
             }
         case "methods":
             print(Help.methodList(try Environment.current().script.describe()))
+        case "mcp":
+            MCPServer(environment: try Environment.current()).run()
         case "--version":
             print(try Environment.current().appVersion)
         default:

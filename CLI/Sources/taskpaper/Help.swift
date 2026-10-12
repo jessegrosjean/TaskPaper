@@ -12,6 +12,7 @@ enum Help {
         Usage: taskpaper <method> [--option value ...] [--document <path|id>] [--params <json|->] [--raw]
                taskpaper methods          List methods
                taskpaper help <method>    Describe a method's options
+               taskpaper mcp              Run an MCP server on stdin/stdout
 
         Calls go to TaskPaper when it has the document open, or when the method
         needs the app (marked "app"). Otherwise they run directly on the file.

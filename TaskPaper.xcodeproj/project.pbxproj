@@ -472,6 +472,7 @@
 		3BFD273F5C1589886034A6D0 /* AutomationClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54DFB91FB17FD9E05EA23432 /* AutomationClient.swift */; };
 		140F16878AC5583245617D3B /* FileSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1475E2376A14ED07391CA308 /* FileSession.swift */; };
 		BB009A686E20A2C27911E6CE /* Help.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8738D4B20A8E7B302D561EEB /* Help.swift */; };
+		29D3DBD30E1898A96804D6F2 /* MCPServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9693B06FC5AE5A4802A9A34 /* MCPServer.swift */; };
 		546EEAC6C5F2BD496D508937 /* AutomationProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAC94E3A6A3DF7D55CF8EED1 /* AutomationProtocol.swift */; };
 		0807E125A745302F8F73663C /* taskpaper in Embed Command Line Tool */ = {isa = PBXBuildFile; fileRef = 68AE68036DF1FF96852B3031 /* taskpaper */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 		65EDC15E5E75EEBFED7EB1BE /* taskpaper in Embed Command Line Tool */ = {isa = PBXBuildFile; fileRef = 68AE68036DF1FF96852B3031 /* taskpaper */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
@@ -846,6 +847,7 @@
 		54DFB91FB17FD9E05EA23432 /* AutomationClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutomationClient.swift; sourceTree = "<group>"; };
 		1475E2376A14ED07391CA308 /* FileSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileSession.swift; sourceTree = "<group>"; };
 		8738D4B20A8E7B302D561EEB /* Help.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Help.swift; sourceTree = "<group>"; };
+		C9693B06FC5AE5A4802A9A34 /* MCPServer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCPServer.swift; sourceTree = "<group>"; };
 		68AE68036DF1FF96852B3031 /* taskpaper */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = taskpaper; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -1370,6 +1372,7 @@
 				54DFB91FB17FD9E05EA23432 /* AutomationClient.swift */,
 				1475E2376A14ED07391CA308 /* FileSession.swift */,
 				8738D4B20A8E7B302D561EEB /* Help.swift */,
+				C9693B06FC5AE5A4802A9A34 /* MCPServer.swift */,
 			);
 			name = taskpaper;
 			path = CLI/Sources/taskpaper;
@@ -2235,6 +2238,7 @@
 				3BFD273F5C1589886034A6D0 /* AutomationClient.swift in Sources */,
 				140F16878AC5583245617D3B /* FileSession.swift in Sources */,
 				BB009A686E20A2C27911E6CE /* Help.swift in Sources */,
+				29D3DBD30E1898A96804D6F2 /* MCPServer.swift in Sources */,
 				546EEAC6C5F2BD496D508937 /* AutomationProtocol.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

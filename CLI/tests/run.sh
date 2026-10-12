@@ -23,6 +23,8 @@ if [ -z "$APP" ]; then
     APP="$PRODUCTS/TaskPaper.app"
 fi
 export TP="$APP/Contents/Helpers/taskpaper"
+# Debug builds are coverage-instrumented; don't leave default.profraw files behind.
+export LLVM_PROFILE_FILE=/dev/null
 [ -x "$TP" ] || { echo "error: no CLI at $TP; build the app first" >&2; exit 2; }
 
 status=0

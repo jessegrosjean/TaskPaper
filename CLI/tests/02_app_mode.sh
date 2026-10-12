@@ -45,6 +45,13 @@ expect_contains "@selection" "- call bob @done" "$(json "$out" 'r["items"][0]["b
 out=$("$TP" editor.evaluateScript --document "$DOC" --script '(editor) => editor.outline.evaluateItemPath("/project *").length')
 expect_eq "editor.evaluateScript" "2" "$(json "$out" 'r["result"]')"
 
+echo "app mode: mcp"
+args="{\"document\":\"$DOC\"}"
+request="{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"taskpaper_editor_get\",\"arguments\":$args}}"
+out=$(printf '%s\n' "$request" | "$TP" mcp)
+expect_eq "mcp tools reach the app" "False" "$(json "$out" 'str(r["result"].get("isError", False))')"
+expect_contains "with editor state" "displayedCount" "$out"
+
 echo "app mode: save and close"
 "$TP" document.save --document "$DOC" >/dev/null
 expect_contains "save writes the app's changes" "- buy milk! @today" "$(cat "$DOC")"

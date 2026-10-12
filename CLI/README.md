@@ -16,6 +16,31 @@ a command here with no CLI changes. Options are parsed from each method's
 params schema; results print as JSON. `taskpaper itemPath.check --raw` prints
 the item path guide.
 
+## MCP
+
+`taskpaper mcp` runs a [Model Context Protocol](https://modelcontextprotocol.io)
+server on stdin/stdout, with a tool per method (`items.find` becomes
+`taskpaper_items_find`) routed exactly like CLI calls. Tool annotations mark
+read-only and destructive methods; the server's instructions explain
+documents, item refs and item paths to the client.
+
+```bash
+claude mcp add taskpaper -- /Applications/TaskPaper.app/Contents/Helpers/taskpaper mcp
+```
+
+Claude Desktop (`~/Library/Application Support/Claude/claude_desktop_config.json`):
+
+```json
+{
+  "mcpServers": {
+    "taskpaper": {
+      "command": "/Applications/TaskPaper.app/Contents/Helpers/taskpaper",
+      "args": ["mcp"]
+    }
+  }
+}
+```
+
 ## Where calls run
 
 - **In the app**, over a Unix socket (newline-delimited JSON-RPC 2.0), when
@@ -57,12 +82,12 @@ directly.
 | `BirchEditor/BirchEditor.swift/BirchEditor/AutomationProtocol.swift` | Shared by app and CLI: socket paths, error codes, host method schemas, `AutomationScript` (the JS registry in a JSContext) |
 | `BirchEditor/BirchEditor.swift/BirchEditor/AutomationHost.swift` | App: resolves `document`, implements `document.*`, dispatches to the editor |
 | `BirchEditor/BirchEditor.swift/BirchEditor/AutomationServer.swift` | App: socket server and peer verification |
-| `CLI/Sources/taskpaper/` | The `taskpaper-cli` target: argument parsing, routing, client, file mode |
+| `CLI/Sources/taskpaper/` | The `taskpaper-cli` target: argument parsing, routing, client, file mode, MCP server (`MCPServer.swift`) |
 
 ## Tests
 
 ```bash
-CLI/tests/run.sh                 # file mode, against the Debug "TaskPaper Direct" build
+CLI/tests/run.sh                 # file mode and MCP, against the Debug "TaskPaper Direct" build
 CLI/tests/run.sh --app           # also app mode: launches that TaskPaper and opens scratch files
 CLI/tests/run.sh --app path/to/TaskPaper.app
 ```
