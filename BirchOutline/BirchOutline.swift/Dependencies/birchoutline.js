@@ -23175,7 +23175,16 @@ var birchoutline = (() => {
       return { parent: anchor.parent, nextSibling: before2 != null ? anchor : anchor.nextSibling };
     }
     const parentItem = parent != null ? resolveOne(parent, context, "parent") : context.outline.root;
-    return { parent: parentItem, nextSibling: position === "first" ? parentItem.firstChild : null };
+    return { parent: parentItem, nextSibling: position === "first" ? parentItem.firstChild : trailingBlankLines(parentItem) };
+  }
+  function trailingBlankLines(parent) {
+    let first2 = null;
+    let each2 = parent.lastChild;
+    while (each2 && !each2.hasChildren && each2.bodyString === "") {
+      first2 = each2;
+      each2 = each2.previousSibling;
+    }
+    return first2;
   }
   function inOutlineOrder(items, outline) {
     const order = /* @__PURE__ */ new Map();

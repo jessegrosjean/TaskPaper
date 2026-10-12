@@ -59,6 +59,19 @@ open class OutlineEditorAppDelegate: NSObject, NSApplicationDelegate {
         styleSheetsSetup()
         checkForUpdatesSetup()
         licenseSetup()
+        automationSetup()
+    }
+
+    open func applicationWillTerminate(_: Notification) {
+        AutomationServer.shared.stop()
+    }
+
+    func automationSetup() {
+        // Test runs host the app; they must not take over a running TaskPaper's socket.
+        guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else {
+            return
+        }
+        AutomationServer.shared.start()
     }
 
     func appVersionSetup() {

@@ -142,6 +142,9 @@
 		4338162B1DB93DB900120078 /* OutlineEditorWindowController-TaskPaper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402C251D6A2BB4001F6A2B /* OutlineEditorWindowController-TaskPaper.swift */; };
 		4338162C1DB93DB900120078 /* ChoicePaletteWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B141D69FB96001F6A2B /* ChoicePaletteWindowController.swift */; };
 		4338162D1DB93DB900120078 /* Debouncer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B171D69FB96001F6A2B /* Debouncer.swift */; };
+		067A80D4F2539EC8641F01E7 /* AutomationServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCBA2314834B026BF550BB6D /* AutomationServer.swift */; };
+		9D6D4FF2977F51345A163C81 /* AutomationProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAC94E3A6A3DF7D55CF8EED1 /* AutomationProtocol.swift */; };
+		8AB279B270851CABF425FA80 /* AutomationHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73DB1262566B3AC4C16656C0 /* AutomationHost.swift */; };
 		433816301DB93DB900120078 /* codecs.m in Sources */ = {isa = PBXBuildFile; fileRef = 43402BBE1D69FC09001F6A2B /* codecs.m */; settings = {COMPILER_FLAGS = "-fno-objc-arc"; }; };
 		433816311DB93DB900120078 /* test.m in Sources */ = {isa = PBXBuildFile; fileRef = 43402BC41D69FC09001F6A2B /* test.m */; settings = {COMPILER_FLAGS = "-fno-objc-arc"; }; };
 		433816321DB93DB900120078 /* SearchBarViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B571D69FB96001F6A2B /* SearchBarViewController.swift */; };
@@ -184,6 +187,7 @@
 		433EDC501E45142A00878456 /* ItemView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 433EDC4E1E45142A00878456 /* ItemView.swift */; };
 		433EDC511E45142A00878456 /* ItemView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 433EDC4E1E45142A00878456 /* ItemView.swift */; };
 		43402AB91D69F841001F6A2B /* TaskPaperTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402AB81D69F841001F6A2B /* TaskPaperTests.swift */; };
+		4C014FBB8A1BA2069ECEDDAC /* AutomationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D428BC840A41A4ED6BFE939 /* AutomationTests.swift */; };
 		43402ADF1D69F984001F6A2B /* BirchOutline.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 43402AD81D69F970001F6A2B /* BirchOutline.framework */; };
 		43402AE01D69F984001F6A2B /* BirchOutline.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 43402AD81D69F970001F6A2B /* BirchOutline.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		43402B5E1D69FB96001F6A2B /* BirchEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B091D69FB96001F6A2B /* BirchEditor.swift */; };
@@ -200,6 +204,9 @@
 		43402B6A1D69FB96001F6A2B /* Commands.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B151D69FB96001F6A2B /* Commands.swift */; };
 		43402B6B1D69FB96001F6A2B /* ComputedStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B161D69FB96001F6A2B /* ComputedStyle.swift */; };
 		43402B6C1D69FB96001F6A2B /* Debouncer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B171D69FB96001F6A2B /* Debouncer.swift */; };
+		A57598E517FD9E4911D11196 /* AutomationServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCBA2314834B026BF550BB6D /* AutomationServer.swift */; };
+		4078178ADDAD2D8411CE006B /* AutomationProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAC94E3A6A3DF7D55CF8EED1 /* AutomationProtocol.swift */; };
+		4665A525DA2E5C09F931C192 /* AutomationHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73DB1262566B3AC4C16656C0 /* AutomationHost.swift */; };
 		43402B6D1D69FB96001F6A2B /* delay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B181D69FB96001F6A2B /* delay.swift */; };
 		AA00000000000000000A0003 /* assumeMainActor.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000A0001 /* assumeMainActor.swift */; };
 		43402B6F1D69FB96001F6A2B /* Font.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B1A1D69FB96001F6A2B /* Font.swift */; };
@@ -429,6 +436,9 @@
 		43B6AE1B1D6CE91600ACA66C /* OutlineEditorWindowController-TaskPaper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402C251D6A2BB4001F6A2B /* OutlineEditorWindowController-TaskPaper.swift */; };
 		43B6AE1D1D6CE91600ACA66C /* ChoicePaletteWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B141D69FB96001F6A2B /* ChoicePaletteWindowController.swift */; };
 		43B6AE1E1D6CE91600ACA66C /* Debouncer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B171D69FB96001F6A2B /* Debouncer.swift */; };
+		F0640A496ADA3D0AF5A3ECE0 /* AutomationServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCBA2314834B026BF550BB6D /* AutomationServer.swift */; };
+		CE81F42E4A556F7229CA704E /* AutomationProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAC94E3A6A3DF7D55CF8EED1 /* AutomationProtocol.swift */; };
+		5DCBB3D912C6A05E092626CF /* AutomationHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73DB1262566B3AC4C16656C0 /* AutomationHost.swift */; };
 		43B6AE1F1D6CE91600ACA66C /* codecs.m in Sources */ = {isa = PBXBuildFile; fileRef = 43402BBE1D69FC09001F6A2B /* codecs.m */; settings = {COMPILER_FLAGS = "-fno-objc-arc"; }; };
 		43B6AE201D6CE91600ACA66C /* test.m in Sources */ = {isa = PBXBuildFile; fileRef = 43402BC41D69FC09001F6A2B /* test.m */; settings = {COMPILER_FLAGS = "-fno-objc-arc"; }; };
 		43B6AE211D6CE91600ACA66C /* SearchBarViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B571D69FB96001F6A2B /* SearchBarViewController.swift */; };
@@ -454,6 +464,18 @@
 		43F2E3C8290303C800B75CDF /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 43402C161D6A2BB4001F6A2B /* Assets.xcassets */; };
 		43F2E3C9290303C900B75CDF /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 43402C161D6A2BB4001F6A2B /* Assets.xcassets */; };
 		43F2E3CA290303CA00B75CDF /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 43402C161D6A2BB4001F6A2B /* Assets.xcassets */; };
+		2601FC14ED29696929622BE9 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77E8CB362B7335777DA0EF5A /* main.swift */; };
+		BF7AB70F50EC9C8671F5F98A /* TaskPaperCommand.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7119D25E73330878E993C51 /* TaskPaperCommand.swift */; };
+		F39CDCE5444C06FBA80C606B /* Environment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A65127CAB64D95B7A9C95D8 /* Environment.swift */; };
+		409155BFEF6AF3E3B8D68966 /* Arguments.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7AC0FD4021F06D18AC887463 /* Arguments.swift */; };
+		839A03815A443AA69CEA60C0 /* Router.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52484A2C718E9C4F255819D1 /* Router.swift */; };
+		3BFD273F5C1589886034A6D0 /* AutomationClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54DFB91FB17FD9E05EA23432 /* AutomationClient.swift */; };
+		140F16878AC5583245617D3B /* FileSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1475E2376A14ED07391CA308 /* FileSession.swift */; };
+		BB009A686E20A2C27911E6CE /* Help.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8738D4B20A8E7B302D561EEB /* Help.swift */; };
+		546EEAC6C5F2BD496D508937 /* AutomationProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAC94E3A6A3DF7D55CF8EED1 /* AutomationProtocol.swift */; };
+		0807E125A745302F8F73663C /* taskpaper in Embed Command Line Tool */ = {isa = PBXBuildFile; fileRef = 68AE68036DF1FF96852B3031 /* taskpaper */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
+		65EDC15E5E75EEBFED7EB1BE /* taskpaper in Embed Command Line Tool */ = {isa = PBXBuildFile; fileRef = 68AE68036DF1FF96852B3031 /* taskpaper */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
+		2305726B7DA68747362F2B7A /* taskpaper in Embed Command Line Tool */ = {isa = PBXBuildFile; fileRef = 68AE68036DF1FF96852B3031 /* taskpaper */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -520,6 +542,27 @@
 			remoteGlobalIDString = 436C0D6F1D1D56D50089FA7A;
 			remoteInfo = BirchOutline;
 		};
+		16470B9251C7846505F87B3F /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 43402A971D69F80F001F6A2B /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A7FEC90E36319A5ED223F29F;
+			remoteInfo = "taskpaper-cli";
+		};
+		9F5BC8144E1274A8FDDBF69E /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 43402A971D69F80F001F6A2B /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A7FEC90E36319A5ED223F29F;
+			remoteInfo = "taskpaper-cli";
+		};
+		967EA87B1EB088E31BEAF1D5 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 43402A971D69F80F001F6A2B /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A7FEC90E36319A5ED223F29F;
+			remoteInfo = "taskpaper-cli";
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -566,6 +609,39 @@
 			name = "Embed Frameworks";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		3B458E36D6EB1D763C2C6313 /* Embed Command Line Tool */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = Contents/Helpers;
+			dstSubfolderSpec = 1;
+			files = (
+				0807E125A745302F8F73663C /* taskpaper in Embed Command Line Tool */,
+			);
+			name = "Embed Command Line Tool";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4A6455DC9973E0DFE015E7F8 /* Embed Command Line Tool */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = Contents/Helpers;
+			dstSubfolderSpec = 1;
+			files = (
+				65EDC15E5E75EEBFED7EB1BE /* taskpaper in Embed Command Line Tool */,
+			);
+			name = "Embed Command Line Tool";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E6961FA7E3945B366B68C3D0 /* Embed Command Line Tool */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = Contents/Helpers;
+			dstSubfolderSpec = 1;
+			files = (
+				2305726B7DA68747362F2B7A /* taskpaper in Embed Command Line Tool */,
+			);
+			name = "Embed Command Line Tool";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
@@ -601,6 +677,7 @@
 		43402AA11D69F841001F6A2B /* TaskPaper.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TaskPaper.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		43402AB41D69F841001F6A2B /* TaskPaperTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TaskPaperTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		43402AB81D69F841001F6A2B /* TaskPaperTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskPaperTests.swift; sourceTree = "<group>"; };
+		7D428BC840A41A4ED6BFE939 /* AutomationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutomationTests.swift; sourceTree = "<group>"; };
 		43402ABA1D69F841001F6A2B /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		43402AD01D69F970001F6A2B /* BirchOutline.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; name = BirchOutline.xcodeproj; path = BirchOutline/BirchOutline.swift/BirchOutline.xcodeproj; sourceTree = "<group>"; };
 		43402B091D69FB96001F6A2B /* BirchEditor.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = BirchEditor.swift; sourceTree = "<group>"; };
@@ -617,6 +694,9 @@
 		43402B151D69FB96001F6A2B /* Commands.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Commands.swift; sourceTree = "<group>"; };
 		43402B161D69FB96001F6A2B /* ComputedStyle.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ComputedStyle.swift; sourceTree = "<group>"; };
 		43402B171D69FB96001F6A2B /* Debouncer.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Debouncer.swift; sourceTree = "<group>"; };
+		CCBA2314834B026BF550BB6D /* AutomationServer.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AutomationServer.swift; sourceTree = "<group>"; };
+		AAC94E3A6A3DF7D55CF8EED1 /* AutomationProtocol.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AutomationProtocol.swift; sourceTree = "<group>"; };
+		73DB1262566B3AC4C16656C0 /* AutomationHost.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AutomationHost.swift; sourceTree = "<group>"; };
 		43402B181D69FB96001F6A2B /* delay.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = delay.swift; sourceTree = "<group>"; };
 		AA00000000000000000A0001 /* assumeMainActor.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = assumeMainActor.swift; sourceTree = "<group>"; };
 		43402B1A1D69FB96001F6A2B /* Font.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Font.swift; sourceTree = "<group>"; };
@@ -758,6 +838,15 @@
 		43BA53E61D9ADBEB00D6D50E /* NSMenu-Markdown.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "NSMenu-Markdown.swift"; sourceTree = "<group>"; };
 		43E8BD7029E8816000E530D4 /* setappPublicKey.pem */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = setappPublicKey.pem; sourceTree = "<group>"; };
 		43F2E3E82903110100B75CDF /* SetappAppIcon.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = SetappAppIcon.png; sourceTree = "<group>"; };
+		77E8CB362B7335777DA0EF5A /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
+		B7119D25E73330878E993C51 /* TaskPaperCommand.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskPaperCommand.swift; sourceTree = "<group>"; };
+		4A65127CAB64D95B7A9C95D8 /* Environment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Environment.swift; sourceTree = "<group>"; };
+		7AC0FD4021F06D18AC887463 /* Arguments.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Arguments.swift; sourceTree = "<group>"; };
+		52484A2C718E9C4F255819D1 /* Router.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Router.swift; sourceTree = "<group>"; };
+		54DFB91FB17FD9E05EA23432 /* AutomationClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutomationClient.swift; sourceTree = "<group>"; };
+		1475E2376A14ED07391CA308 /* FileSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileSession.swift; sourceTree = "<group>"; };
+		8738D4B20A8E7B302D561EEB /* Help.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Help.swift; sourceTree = "<group>"; };
+		68AE68036DF1FF96852B3031 /* taskpaper */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = taskpaper; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -792,6 +881,13 @@
 				435F931E2AB38C0500A3ECE1 /* Sparkle in Frameworks */,
 				431A482921401B760044E755 /* Paddle.framework in Frameworks */,
 				43B6AE331D6CE91600ACA66C /* BirchOutline.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C671833E12901816507B811C /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -887,6 +983,7 @@
 				43402AB71D69F841001F6A2B /* TaskPaperTests */,
 				43402C141D6A2B18001F6A2B /* Frameworks */,
 				43402AA21D69F841001F6A2B /* Products */,
+				7AB8C786E9B7D364927DD0DD /* taskpaper */,
 			);
 			sourceTree = "<group>";
 		};
@@ -897,6 +994,7 @@
 				43402AB41D69F841001F6A2B /* TaskPaperTests.xctest */,
 				43B6AE3C1D6CE91600ACA66C /* TaskPaper.app */,
 				433816611DB93DB900120078 /* TaskPaper.app */,
+				68AE68036DF1FF96852B3031 /* taskpaper */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -921,6 +1019,7 @@
 			children = (
 				43402C3D1D6A33E5001F6A2B /* BirchEditorTests */,
 				43402AB81D69F841001F6A2B /* TaskPaperTests.swift */,
+				7D428BC840A41A4ED6BFE939 /* AutomationTests.swift */,
 				43402ABA1D69F841001F6A2B /* Info.plist */,
 			);
 			path = TaskPaperTests;
@@ -1057,6 +1156,9 @@
 				AA00000000000000000A0001 /* assumeMainActor.swift */,
 				43402B1F1D69FB96001F6A2B /* JSON.swift */,
 				43402B171D69FB96001F6A2B /* Debouncer.swift */,
+				CCBA2314834B026BF550BB6D /* AutomationServer.swift */,
+				AAC94E3A6A3DF7D55CF8EED1 /* AutomationProtocol.swift */,
+				73DB1262566B3AC4C16656C0 /* AutomationHost.swift */,
 				431D9C831D77795900CB4F8E /* getMACAddress.swift */,
 				431D9C7B1D77591400CB4F8E /* Checkers.h */,
 				431D9C7C1D77591400CB4F8E /* Checkers.m */,
@@ -1257,6 +1359,22 @@
 			name = SplitView;
 			sourceTree = "<group>";
 		};
+		7AB8C786E9B7D364927DD0DD /* taskpaper */ = {
+			isa = PBXGroup;
+			children = (
+				77E8CB362B7335777DA0EF5A /* main.swift */,
+				B7119D25E73330878E993C51 /* TaskPaperCommand.swift */,
+				4A65127CAB64D95B7A9C95D8 /* Environment.swift */,
+				7AC0FD4021F06D18AC887463 /* Arguments.swift */,
+				52484A2C718E9C4F255819D1 /* Router.swift */,
+				54DFB91FB17FD9E05EA23432 /* AutomationClient.swift */,
+				1475E2376A14ED07391CA308 /* FileSession.swift */,
+				8738D4B20A8E7B302D561EEB /* Help.swift */,
+			);
+			name = taskpaper;
+			path = CLI/Sources/taskpaper;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -1270,10 +1388,12 @@
 				433816421DB93DB900120078 /* Frameworks */,
 				433816461DB93DB900120078 /* Resources */,
 				4338165C1DB93DB900120078 /* Embed Frameworks */,
+				E6961FA7E3945B366B68C3D0 /* Embed Command Line Tool */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				0C520F75588902A6CB66E0B8 /* PBXTargetDependency */,
 				433815D91DB93DB900120078 /* PBXTargetDependency */,
 			);
 			name = "TaskPaper Setapp";
@@ -1294,10 +1414,12 @@
 				43402A9E1D69F841001F6A2B /* Frameworks */,
 				43402A9F1D69F841001F6A2B /* Resources */,
 				43402AE31D69F984001F6A2B /* Embed Frameworks */,
+				3B458E36D6EB1D763C2C6313 /* Embed Command Line Tool */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				76FEBF1229CDE0A23B9C1B02 /* PBXTargetDependency */,
 				43402AE21D69F984001F6A2B /* PBXTargetDependency */,
 			);
 			name = TaskPaper;
@@ -1336,10 +1458,12 @@
 				43B6AE2F1D6CE91600ACA66C /* Frameworks */,
 				43B6ADC91D6CE91600ACA66C /* Resources */,
 				43B6AE341D6CE91600ACA66C /* Embed Frameworks */,
+				4A6455DC9973E0DFE015E7F8 /* Embed Command Line Tool */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				2463B567AC1EB9D87FEBA9D8 /* PBXTargetDependency */,
 				43B6ADC61D6CE91600ACA66C /* PBXTargetDependency */,
 			);
 			name = "TaskPaper Direct";
@@ -1349,6 +1473,22 @@
 			productName = TaskPaper;
 			productReference = 43B6AE3C1D6CE91600ACA66C /* TaskPaper.app */;
 			productType = "com.apple.product-type.application";
+		};
+		A7FEC90E36319A5ED223F29F /* taskpaper-cli */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E0146BA63C512DE9CDA2D83E /* Build configuration list for PBXNativeTarget "taskpaper-cli" */;
+			buildPhases = (
+				D2952287CB398FB0CD05557F /* Sources */,
+				C671833E12901816507B811C /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "taskpaper-cli";
+			productName = taskpaper;
+			productReference = 68AE68036DF1FF96852B3031 /* taskpaper */;
+			productType = "com.apple.product-type.tool";
 		};
 /* End PBXNativeTarget section */
 
@@ -1444,6 +1584,7 @@
 				43B6ADC51D6CE91600ACA66C /* TaskPaper Direct */,
 				433815D81DB93DB900120078 /* TaskPaper Setapp */,
 				43402AB31D69F841001F6A2B /* TaskPaperTests */,
+				A7FEC90E36319A5ED223F29F /* taskpaper-cli */,
 			);
 		};
 /* End PBXProject section */
@@ -1776,6 +1917,9 @@
 				431DEEEB1E43BB6000C1546F /* OutlineEditorCollectionViewLayout.swift in Sources */,
 				438E938F1DC7B6EE00952638 /* OutlineEditorViewController-TaskPaper.swift in Sources */,
 				4338162D1DB93DB900120078 /* Debouncer.swift in Sources */,
+				067A80D4F2539EC8641F01E7 /* AutomationServer.swift in Sources */,
+				9D6D4FF2977F51345A163C81 /* AutomationProtocol.swift in Sources */,
+				8AB279B270851CABF425FA80 /* AutomationHost.swift in Sources */,
 				433816301DB93DB900120078 /* codecs.m in Sources */,
 				431DEEF11E43C04400C1546F /* ItemViewController.swift in Sources */,
 				433816311DB93DB900120078 /* test.m in Sources */,
@@ -1904,6 +2048,9 @@
 				431DEEE91E43BB6000C1546F /* OutlineEditorCollectionViewLayout.swift in Sources */,
 				438E938D1DC7B6EE00952638 /* OutlineEditorViewController-TaskPaper.swift in Sources */,
 				43402B6C1D69FB96001F6A2B /* Debouncer.swift in Sources */,
+				A57598E517FD9E4911D11196 /* AutomationServer.swift in Sources */,
+				4078178ADDAD2D8411CE006B /* AutomationProtocol.swift in Sources */,
+				4665A525DA2E5C09F931C192 /* AutomationHost.swift in Sources */,
 				43402C531D6B5C02001F6A2B /* codecs.m in Sources */,
 				431DEEEF1E43C04400C1546F /* ItemViewController.swift in Sources */,
 				43402C561D6B5C0A001F6A2B /* test.m in Sources */,
@@ -1936,6 +2083,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				43402AB91D69F841001F6A2B /* TaskPaperTests.swift in Sources */,
+				4C014FBB8A1BA2069ECEDDAC /* AutomationTests.swift in Sources */,
 				43402C4B1D6A359A001F6A2B /* OutlineEditorStorageTests.swift in Sources */,
 				43402C491D6A3467001F6A2B /* StyleSheetTests.swift in Sources */,
 				43402C4A1D6A358D001F6A2B /* OutlineEditorTests.swift in Sources */,
@@ -2045,6 +2193,9 @@
 				431DEEEA1E43BB6000C1546F /* OutlineEditorCollectionViewLayout.swift in Sources */,
 				438E938E1DC7B6EE00952638 /* OutlineEditorViewController-TaskPaper.swift in Sources */,
 				43B6AE1E1D6CE91600ACA66C /* Debouncer.swift in Sources */,
+				F0640A496ADA3D0AF5A3ECE0 /* AutomationServer.swift in Sources */,
+				CE81F42E4A556F7229CA704E /* AutomationProtocol.swift in Sources */,
+				5DCBB3D912C6A05E092626CF /* AutomationHost.swift in Sources */,
 				43B6AE1F1D6CE91600ACA66C /* codecs.m in Sources */,
 				431DEEF01E43C04400C1546F /* ItemViewController.swift in Sources */,
 				43B6AE201D6CE91600ACA66C /* test.m in Sources */,
@@ -2069,6 +2220,22 @@
 				434DA1F91E4E28E200513DCC /* String-RangeExtensions.swift in Sources */,
 				43B6AE2E1D6CE91600ACA66C /* SearchBarSegmentedCell.swift in Sources */,
 				434DA1F11E4E28E200513DCC /* CoreText-Extensions.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D2952287CB398FB0CD05557F /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2601FC14ED29696929622BE9 /* main.swift in Sources */,
+				BF7AB70F50EC9C8671F5F98A /* TaskPaperCommand.swift in Sources */,
+				F39CDCE5444C06FBA80C606B /* Environment.swift in Sources */,
+				409155BFEF6AF3E3B8D68966 /* Arguments.swift in Sources */,
+				839A03815A443AA69CEA60C0 /* Router.swift in Sources */,
+				3BFD273F5C1589886034A6D0 /* AutomationClient.swift in Sources */,
+				140F16878AC5583245617D3B /* FileSession.swift in Sources */,
+				BB009A686E20A2C27911E6CE /* Help.swift in Sources */,
+				546EEAC6C5F2BD496D508937 /* AutomationProtocol.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -2099,6 +2266,21 @@
 			isa = PBXTargetDependency;
 			name = BirchOutline;
 			targetProxy = 43B6ADC71D6CE91600ACA66C /* PBXContainerItemProxy */;
+		};
+		76FEBF1229CDE0A23B9C1B02 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A7FEC90E36319A5ED223F29F /* taskpaper-cli */;
+			targetProxy = 16470B9251C7846505F87B3F /* PBXContainerItemProxy */;
+		};
+		2463B567AC1EB9D87FEBA9D8 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A7FEC90E36319A5ED223F29F /* taskpaper-cli */;
+			targetProxy = 9F5BC8144E1274A8FDDBF69E /* PBXContainerItemProxy */;
+		};
+		0C520F75588902A6CB66E0B8 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A7FEC90E36319A5ED223F29F /* taskpaper-cli */;
+			targetProxy = 967EA87B1EB088E31BEAF1D5 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -2803,6 +2985,45 @@
 			};
 			name = Release;
 		};
+		E1102DC04B13150CBE25D944 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CREATE_INFOPLIST_SECTION_IN_BINARY = YES;
+				DEAD_CODE_STRIPPING = YES;
+				DEVELOPMENT_TEAM = 64A5CLJP5W;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.hogbaysoftware.TaskPaper3.taskpaper;
+				PRODUCT_MODULE_NAME = TaskPaperCLI;
+				PRODUCT_NAME = taskpaper;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		CEECEE29EE8CC522406E0CE6 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CREATE_INFOPLIST_SECTION_IN_BINARY = YES;
+				DEAD_CODE_STRIPPING = YES;
+				DEVELOPMENT_TEAM = 64A5CLJP5W;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.hogbaysoftware.TaskPaper3.taskpaper;
+				PRODUCT_MODULE_NAME = TaskPaperCLI;
+				PRODUCT_NAME = taskpaper;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -2847,6 +3068,15 @@
 			buildConfigurations = (
 				43B6AE3A1D6CE91600ACA66C /* Debug */,
 				43B6AE3B1D6CE91600ACA66C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		E0146BA63C512DE9CDA2D83E /* Build configuration list for PBXNativeTarget "taskpaper-cli" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E1102DC04B13150CBE25D944 /* Debug */,
+				CEECEE29EE8CC522406E0CE6 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

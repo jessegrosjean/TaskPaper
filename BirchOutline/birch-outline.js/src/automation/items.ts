@@ -322,7 +322,19 @@ export function resolveDestination(params: DestinationParams, context: OutlineCo
   }
 
   const parentItem = parent != null ? resolveOne(parent, context, 'parent') : context.outline.root;
-  return { parent: parentItem, nextSibling: position === 'first' ? parentItem.firstChild : null };
+  return { parent: parentItem, nextSibling: position === 'first' ? parentItem.firstChild : trailingBlankLines(parentItem) };
+}
+
+// The first of parent's trailing empty, childless items, so items added
+// "last" go before them. A file ending in a newline loads with one.
+function trailingBlankLines(parent: Item): Item | null {
+  let first: Item | null = null;
+  let each = parent.lastChild;
+  while (each && !each.hasChildren && each.bodyString === '') {
+    first = each;
+    each = each.previousSibling;
+  }
+  return first;
 }
 
 // Sorts items into outline order.

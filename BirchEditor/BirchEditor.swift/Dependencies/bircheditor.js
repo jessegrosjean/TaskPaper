@@ -25460,7 +25460,16 @@ var bircheditor = (() => {
       return { parent: anchor.parent, nextSibling: before3 != null ? anchor : anchor.nextSibling };
     }
     const parentItem = parent != null ? resolveOne(parent, context, "parent") : context.outline.root;
-    return { parent: parentItem, nextSibling: position === "first" ? parentItem.firstChild : null };
+    return { parent: parentItem, nextSibling: position === "first" ? parentItem.firstChild : trailingBlankLines(parentItem) };
+  }
+  function trailingBlankLines(parent) {
+    let first3 = null;
+    let each3 = parent.lastChild;
+    while (each3 && !each3.hasChildren && each3.bodyString === "") {
+      first3 = each3;
+      each3 = each3.previousSibling;
+    }
+    return first3;
   }
   function inOutlineOrder(items, outline) {
     const order = /* @__PURE__ */ new Map();

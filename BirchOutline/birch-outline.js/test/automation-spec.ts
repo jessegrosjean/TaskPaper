@@ -348,6 +348,12 @@ describe('Automation', function() {
         .should.eql(['buy milk', 'before', 'call bob', 'after', 'Note about inbox']);
     });
 
+    it('inserts last before trailing blank lines', function() {
+      ok('outline.setText', { text: '- x\n' });
+      ok('items.create', { text: '- y' });
+      outline.serialize().should.equal('- x\n- y\n');
+    });
+
     it('rejects conflicting destinations', function() {
       fails('items.create', { text: 'x', before: '//bob', parent: '/Inbox' }, ErrorCode.InvalidParams);
       fails('items.create', { text: 'x', before: '//bob', after: '//bob' }, ErrorCode.InvalidParams);
@@ -506,6 +512,27 @@ describe('Automation', function() {
       ok('items.duplicate', { items: ['//milk'], parent: '/Work', position: 'first' });
       ok('items.find', { text: 'milk' }).total!.should.equal(2);
       lines()[5].should.equal('\t- buy milk @today');
+    });
+
+    it('copies items before or after an item', function() {
+      ok('items.duplicate', { items: ['//report'], before: '//Meetings' });
+      ok('items.duplicate', { items: ['//milk'], after: '//bob' });
+      ok('items.get', { query: '/Work', relation: 'children' }).items!.map((each) => each.text)
+        .should.eql(['write report', 'write report', 'Meetings']);
+      ok('items.get', { query: '/Inbox', relation: 'children' }).items!.map((each) => each.text)
+        .should.eql(['buy milk', 'call bob', 'buy milk', 'Note about inbox']);
+    });
+
+    it('copies branches once when items are nested', function() {
+      const copies = ok('items.duplicate', { items: ['/Work', '//standup'] }).items!;
+      copies.map((each) => each.text).should.eql(['Work']);
+      ok('items.find', { text: 'standup' }).total!.should.equal(2);
+    });
+
+    it('is one undo step', function() {
+      ok('items.duplicate', { query: '//task' });
+      outline.undo();
+      outline.serialize().should.equal(content);
     });
   });
 

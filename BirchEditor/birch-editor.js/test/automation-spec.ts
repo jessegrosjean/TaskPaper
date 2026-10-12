@@ -191,6 +191,13 @@ describe('Editor automation', function() {
       editor.isDisplayed(item('//standup')).should.equal(true);
     });
 
+    it('reveals selected items hidden by the filter', function() {
+      ok('editor.update', { filter: '//@today' });
+      editor.isDisplayed(item('//bob')).should.equal(false);
+      ok<EditorState>('editor.update', { select: ['//bob'] }).selection.items.map((each) => each.text).should.eql(['call bob']);
+      editor.isDisplayed(item('//bob')).should.equal(true);
+    });
+
     it('reports missing items', () => fails('editor.update', { focus: 'nope' }, ErrorCode.ItemNotFound));
   });
 
@@ -247,6 +254,15 @@ describe('Editor automation', function() {
     it('reports commands still waiting for input', function() {
       disposable = Birch.commands.add('outline-editor', 'test:wait', (_detail, _completed) => undefined);
       ok('command.perform', { name: 'test:wait' }).should.eql({ completed: false, handled: null });
+    });
+
+    it('passes details to commands', function() {
+      let received: unknown;
+      disposable = Birch.commands.add('outline-editor', 'test:details', (detail) => {
+        received = detail;
+      });
+      ok('command.perform', { name: 'test:details', details: { level: 2 } }).should.eql({ completed: true, handled: true });
+      received!.should.eql({ level: 2 });
     });
 
     it('rejects unknown commands', () => fails('command.perform', { name: 'outline-editor:frob' }, ErrorCode.InvalidParams));
