@@ -66,15 +66,25 @@ extension OutlineEditorViewController: NSTextViewDelegate {
         }
 
         if let document = view.window?.windowController?.document as? OutlineDocument,
-           let textStorage = view.textStorage, charIndex < textStorage.length,
-           let link = textStorage.attribute(.link, at: charIndex, effectiveRange: nil) as? String,
-           link.hasPrefix("path:"),
-           let name = document.attachmentName(forLinkPath: String(link.dropFirst("path:".count))) {
-            let item = NSMenuItem(title: String(localized: "Rename Attachment…"), action: #selector(OutlineDocument.renameAttachment(_:)), keyEquivalent: "")
-            item.target = document
-            item.representedObject = name
-            menu.insertItem(item, at: 0)
-            menu.insertItem(.separator(), at: 1)
+           let textStorage = view.textStorage, charIndex < textStorage.length {
+            let link = textStorage.attribute(.link, at: charIndex, effectiveRange: nil)
+            if let name = document.attachmentName(forLink: link) {
+                var items: [NSMenuItem] = []
+                if let url = document.attachmentURL(forLink: link) {
+                    let quickLook = NSMenuItem(title: String(localized: "Quick Look “\(name)”"), action: #selector(NSResponder.quickLookPreviewItems(_:)), keyEquivalent: "")
+                    quickLook.target = view
+                    quickLook.representedObject = [url]
+                    items.append(quickLook)
+                }
+                let rename = NSMenuItem(title: String(localized: "Rename Attachment…"), action: #selector(OutlineDocument.renameAttachment(_:)), keyEquivalent: "")
+                rename.target = document
+                rename.representedObject = name
+                items.append(rename)
+                items.append(.separator())
+                for (index, item) in items.enumerated() {
+                    menu.insertItem(item, at: index)
+                }
+            }
         }
         return menu
     }

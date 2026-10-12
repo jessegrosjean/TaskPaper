@@ -211,6 +211,23 @@ extension OutlineDocument {
         return name
     }
 
+    /// The asset a link attribute value names: a `path:` link into this bundle's assets.
+    func attachmentName(forLink link: Any?) -> String? {
+        guard let link = link as? String, link.hasPrefix("path:") else {
+            return nil
+        }
+        return attachmentName(forLinkPath: String(link.dropFirst("path:".count)))
+    }
+
+    /// The linked attachment's file in the saved package; nil before the first save.
+    func attachmentURL(forLink link: Any?) -> URL? {
+        guard let name = attachmentName(forLink: link), let fileURL else {
+            return nil
+        }
+        let url = fileURL.appendingPathComponent("assets", isDirectory: true).appendingPathComponent(name)
+        return FileManager.default.fileExists(atPath: url.path) ? url : nil
+    }
+
     /// Renames an attachment and rewrites the links to it; returns the new
     /// file name. Undo restores the links but not the file name.
     func renameAttachment(named name: String, to preferredName: String) -> String? {

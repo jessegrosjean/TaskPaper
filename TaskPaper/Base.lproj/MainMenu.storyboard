@@ -162,6 +162,12 @@
                                                 <action selector="showDocumentInfo:" target="Ady-hI-5gd" id="tpD-in-a01"/>
                                             </connections>
                                         </menuItem>
+                                        <menuItem title="Quick Look Attachments" keyEquivalent="y" id="tpD-ql-i01">
+                                            <modifierMask key="keyEquivalentModifierMask" option="YES" command="YES"/>
+                                            <connections>
+                                                <action selector="quickLookPreviewItems:" target="Ady-hI-5gd" id="tpD-ql-a01"/>
+                                            </connections>
+                                        </menuItem>
                                         <menuItem isSeparatorItem="YES" id="3zM-wi-Ytl"/>
                                         <menuItem title="Import Reminders…" id="eKX-Ov-Tpk">
                                             <modifierMask key="keyEquivalentModifierMask"/>

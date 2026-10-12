@@ -509,6 +509,9 @@ class OutlineEditorView: TagCompletionTextView {
     }
 
     override func validateUserInterfaceItem(_ anItem: NSValidatedUserInterfaceItem) -> Bool {
+        if anItem.action == #selector(quickLookPreviewItems(_:)) {
+            return canQuickLook(anItem)
+        }
         if !isRichText {
             if let action = anItem.action {
                 switch action {
@@ -846,6 +849,9 @@ class OutlineEditorView: TagCompletionTextView {
 
     // True while performing a link drag of files, which inserts paths instead of attaching.
     private var isLinkDrop = false
+
+    /// Attachment files shown in the Quick Look panel.
+    var quickLookURLs: [URL] = []
 
     var dropTargetIndicatorColor: NSColor = NSColor.black {
         didSet {}

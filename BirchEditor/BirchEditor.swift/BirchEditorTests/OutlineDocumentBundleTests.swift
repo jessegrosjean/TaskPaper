@@ -109,6 +109,20 @@ final class OutlineDocumentBundleTests: XCTestCase {
         XCTAssertEqual(matches.map(\.body), ["see ./assets/x.png", "again ./assets/x.png @today"].map { "- " + $0 })
     }
 
+    func testFindsAttachmentFilesForQuickLook() async throws {
+        let url = try makePackage(text: "one:\n\t- see ./assets/x.png\n\t- missing ./assets/gone.png\n\t- again ./assets/x.png\n")
+        let document = try await open(url)
+        XCTAssertEqual(document.attachmentURL(forLink: "path:./assets/x.png")?.lastPathComponent, "x.png")
+        XCTAssertNil(document.attachmentURL(forLink: "path:./assets/gone.png"))
+        XCTAssertNil(document.attachmentURL(forLink: "https://example.com/x.png"))
+
+        let view = try XCTUnwrap(document.outlineEditorForSheet?.outlineEditorViewController?.outlineEditorView)
+        let textStorage = try XCTUnwrap(view.textStorage)
+        XCTAssertEqual(view.attachmentURLs(inItemsOf: NSRange(location: 0, length: textStorage.length)).map(\.lastPathComponent), ["x.png"])
+        let missingItem = (textStorage.string as NSString).range(of: "missing")
+        XCTAssertEqual(view.attachmentURLs(inItemsOf: NSRange(location: missingItem.location, length: 0)), [])
+    }
+
     func testTrashingAnUnsavedAttachmentRemovesIt() throws {
         let document = try XCTUnwrap(NSDocumentController.shared.makeUntitledDocument(ofType: "com.taskpaper.text") as? Document)
         documents.append(document)
