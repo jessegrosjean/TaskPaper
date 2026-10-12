@@ -1,12 +1,12 @@
 import './outline-methods';
 import { call, describe, dispatch, register } from './registry';
 import { AutomationError, ErrorCode } from './errors';
-import { evaluateScript } from './outline-methods';
+import { evaluateScript, scriptResultToJSON } from './outline-methods';
 import { archiveDone, archivableDoneItems } from './archive';
 import { itemPathCookbook } from './cookbook';
 
-export type { AutomationContext, AutomationPreferences, MethodDefinition, MethodDescription, OutlineContext } from './registry';
-export type { ItemRef, ItemSnapshot } from './items';
+export type { AutomationContext, AutomationPreferences, MethodDefinition, MethodDescription, MethodScope, OutlineContext } from './registry';
+export type { ItemRef, ItemSnapshot, SelectionParams } from './items';
 export type { Schema, ObjectSchema } from './schema';
 
 // The automation API shared by App Intents, AppleScript, the CLI and MCP.
@@ -18,6 +18,7 @@ export const Automation = {
   call,
   dispatch,
   evaluateScript,
+  scriptResultToJSON,
   archiveDone,
   archivableDoneItems,
   itemPathCookbook,

@@ -25168,6 +25168,1060 @@ var bircheditor = (() => {
     }
   });
 
+  // ../../BirchOutline/birch-outline.js/src/automation/archive.ts
+  function archivableDoneItems(outline) {
+    return Item.getCommonAncestors(outline.evaluateItemPath("//@done except //@text = Archive://@done"));
+  }
+  function archiveDone(outline, options2 = {}) {
+    let archive = outline.evaluateItemPath("//@text = Archive:")[0];
+    const doneItems = archivableDoneItems(outline);
+    outline.groupUndoAndChanges(function() {
+      if (!archive) {
+        outline.root.appendChildren(archive = outline.createItem("Archive:"));
+      }
+      for (const each3 of doneItems) {
+        if (options2.removeExtraTags) {
+          for (const eachName of each3.attributeNames) {
+            if (eachName.indexOf("data-") === 0 && eachName !== "data-type" && eachName !== "data-done") {
+              each3.removeAttribute(eachName);
+            }
+          }
+        }
+        if (options2.addProjectTag) {
+          const projects = outline.evaluateItemPath("ancestor::@type=project", each3).map((eachProject) => eachProject.bodyContentString).join(" / ");
+          if (projects) {
+            each3.setAttribute("data-project", projects);
+          }
+        }
+      }
+      archive.insertChildrenBefore(doneItems, archive.firstChild);
+    });
+    return doneItems;
+  }
+  var init_archive = __esm({
+    "../../BirchOutline/birch-outline.js/src/automation/archive.ts"() {
+      "use strict";
+      init_esbuild_process_shim();
+      init_item();
+    }
+  });
+
+  // ../../BirchOutline/birch-outline.js/src/automation/cookbook.ts
+  var itemPathExamples, itemPathCookbook;
+  var init_cookbook = __esm({
+    "../../BirchOutline/birch-outline.js/src/automation/cookbook.ts"() {
+      "use strict";
+      init_esbuild_process_shim();
+      itemPathExamples = [
+        { query: "//@today", meaning: "items tagged @today, anywhere" },
+        { query: "//not @done", meaning: "items not tagged @done" },
+        { query: "//@due <[d] today", meaning: "@due date before today" },
+        { query: "//@due <=[d] +7 days", meaning: "@due within the next week" },
+        { query: "//@priority >=[n] 2", meaning: "numeric comparison" },
+        { query: "//@type = task and not @done", meaning: "unfinished tasks (attribute form)" },
+        { query: "//task not @done", meaning: "unfinished tasks (type shortcut)" },
+        { query: "/project Inbox", meaning: 'top-level project whose text contains "Inbox"' },
+        { query: "/project Inbox//task", meaning: "all tasks inside that project" },
+        { query: "/project Inbox/*", meaning: "direct children of that project" },
+        { query: "//project *//@today", meaning: "@today items inside any project" },
+        { query: "//milk", meaning: 'text contains "milk" (case-insensitive)' },
+        { query: '//"buy milk"', meaning: "quote text with spaces or keywords" },
+        { query: '//@text beginswith[s] "Buy"', meaning: "case-sensitive prefix match" },
+        { query: '//@text matches "\\\\d+ apples"', meaning: "regular expression match (escape backslashes)" },
+        { query: "//@tags contains[l] home", meaning: 'list modifier: comma-separated value contains "home"' },
+        { query: "//@done except //@text = Archive://@done", meaning: "done items outside Archive" },
+        { query: "//@today union //@flag", meaning: "either tag (also intersect, except)" },
+        { query: "//task[0]", meaning: "first task (slices: [0], [-1], [1:3])" },
+        { query: "//@today/ancestor::project", meaning: "projects containing @today items" },
+        { query: "//@today/parent::*", meaning: "parents of @today items" }
+      ];
+      itemPathCookbook = [
+        "TaskPaper item paths select items like XPath selects XML nodes.",
+        "",
+        'Steps: "/" searches children, "//" searches all descendants. Axes: ancestor::, ancestor-or-self::, parent::, child::, descendant::, descendant-or-self::, following-sibling::, following::, preceding-sibling::, preceding::, self::.',
+        'Type shortcuts after a step: project, task, note. "*" matches any item.',
+        "Predicates: [@attribute] [relation[modifier]] value. Without an attribute the predicate tests @text, the full line. Relations: contains (default), beginswith, endswith, matches, =, !=, <, <=, >, >=. Modifiers: [i] case-insensitive (default), [s] case-sensitive, [n] number, [d] date, [l] comma-separated list.",
+        "Attributes: @text, @type, and tags by name (@due, @done). Combine predicates with and, or, not, and parentheses. Combine paths with union, intersect, except.",
+        'Date values with [d]: today, tomorrow, yesterday, 2026-10-12, "+7 days", "next monday".',
+        "",
+        "Examples:",
+        ...itemPathExamples.map((each3) => `  ${each3.query}    ${each3.meaning}`)
+      ].join("\n");
+    }
+  });
+
+  // ../../BirchOutline/birch-outline.js/src/automation/errors.ts
+  var ErrorCode, AutomationError;
+  var init_errors = __esm({
+    "../../BirchOutline/birch-outline.js/src/automation/errors.ts"() {
+      "use strict";
+      init_esbuild_process_shim();
+      ErrorCode = {
+        ParseError: -32700,
+        MethodNotFound: -32601,
+        InvalidParams: -32602,
+        InternalError: -32603,
+        ItemNotFound: -32001,
+        AmbiguousItem: -32002,
+        InvalidQuery: -32003,
+        InvalidOperation: -32004,
+        ScriptError: -32005,
+        Unsupported: -32006
+      };
+      AutomationError = class extends Error {
+        constructor(code, message, data) {
+          super(message);
+          this.name = "AutomationError";
+          this.code = code;
+          this.data = data;
+        }
+        toJSON() {
+          const json = { code: this.code, message: this.message };
+          if (this.data !== void 0) {
+            json.data = this.data;
+          }
+          return json;
+        }
+      };
+    }
+  });
+
+  // ../../BirchOutline/birch-outline.js/src/automation/items.ts
+  function itemType(item) {
+    const type = item.getAttribute("data-type");
+    return type === "project" || type === "task" ? type : "note";
+  }
+  function itemTags(item) {
+    const tags2 = {};
+    for (const each3 of item.attributeNames) {
+      if (encodesAttributeName(each3)) {
+        tags2[each3.slice(5)] = item.getAttribute(each3) ?? "";
+      }
+    }
+    return tags2;
+  }
+  function quoteItemPathString(string) {
+    return '"' + string.replace(/\\/g, "\\\\").replace(/"/g, '\\"') + '"';
+  }
+  function stablePath(item) {
+    const segments = [];
+    let each3 = item;
+    while (each3.parent) {
+      const text = each3.bodyContentString.trim();
+      if (!text || /[\x00-\x1f\x7f]/.test(text)) {
+        return void 0;
+      }
+      const lowercase = text.toLowerCase();
+      let sibling = each3.parent.firstChild;
+      while (sibling) {
+        if (sibling !== each3 && sibling.bodyString.toLowerCase().indexOf(lowercase) !== -1) {
+          return void 0;
+        }
+        sibling = sibling.nextSibling;
+      }
+      segments.push(quoteItemPathString(text));
+      each3 = each3.parent;
+    }
+    return "/" + segments.reverse().join("/");
+  }
+  function snapshot(item, options2 = {}) {
+    const result4 = {
+      id: item.id,
+      type: itemType(item),
+      text: item.bodyContentString,
+      body: item.bodyString,
+      tags: itemTags(item),
+      depth: item.depth,
+      childCount: 0
+    };
+    const path = stablePath(item);
+    if (path) {
+      result4.path = path;
+    }
+    if (item.parent && !item.parent.isOutlineRoot) {
+      result4.parent = item.parent.id;
+    }
+    let child = item.firstChild;
+    while (child) {
+      result4.childCount++;
+      child = child.nextSibling;
+    }
+    if (options2.branches) {
+      result4.children = item.children.map((each3) => snapshot(each3, options2));
+    }
+    return result4;
+  }
+  function itemPathTypes3(outline) {
+    return ItemSerializer.getSerializationsForType(outline.type)[0].itemPathTypes;
+  }
+  function checkQuery(query, outline) {
+    const types = outline ? itemPathTypes3(outline) : { project: true, task: true, note: true };
+    const { error } = ItemPath.parse(query, void 0, types);
+    if (error) {
+      throw new AutomationError(ErrorCode.InvalidQuery, `Invalid item path "${query}": ${error.message}`, queryErrorData(error));
+    }
+  }
+  function queryErrorData(error) {
+    const start = error.location?.start;
+    return start ? { offset: start.offset, line: start.line, column: start.column } : void 0;
+  }
+  function evaluateQuery(query, outline) {
+    checkQuery(query, outline);
+    return outline.evaluateItemPath(query);
+  }
+  function describeRef(ref) {
+    return typeof ref === "string" ? ref : JSON.stringify(ref);
+  }
+  function resolvePath(path, outline, ref) {
+    const matches = evaluateQuery(path, outline);
+    if (matches.length === 0) {
+      throw new AutomationError(ErrorCode.ItemNotFound, `No item matches ${describeRef(ref)}`);
+    } else if (matches.length > 1) {
+      throw new AutomationError(ErrorCode.AmbiguousItem, `${matches.length} items match ${describeRef(ref)}; use an id or a more specific path`);
+    }
+    return matches[0];
+  }
+  function liveItem(id, outline) {
+    const item = outline.getItemForID(id);
+    return item && item.isInOutline ? item : void 0;
+  }
+  function resolveRef(ref, context) {
+    const { outline } = context;
+    if (typeof ref === "string") {
+      if (ref.startsWith("@")) {
+        const items = context.resolveSymbol?.(ref);
+        if (!items) {
+          throw new AutomationError(ErrorCode.Unsupported, `${ref} is only available when TaskPaper's editor is the target`);
+        }
+        return items;
+      } else if (ref.startsWith("/")) {
+        return [resolvePath(ref, outline, ref)];
+      } else {
+        const item = liveItem(ref, outline);
+        if (!item) {
+          throw new AutomationError(ErrorCode.ItemNotFound, `No item with id ${ref}; ids change when a document is reopened, so find the item again`);
+        }
+        return [item];
+      }
+    } else {
+      const item = ref.id != null ? liveItem(ref.id, outline) : void 0;
+      if (item) {
+        return [item];
+      } else if (ref.path) {
+        return [resolvePath(ref.path, outline, ref)];
+      } else {
+        throw new AutomationError(ErrorCode.ItemNotFound, `No item matches ${describeRef(ref)}`);
+      }
+    }
+  }
+  function resolveOne(ref, context, name) {
+    const items = resolveRef(ref, context);
+    if (items.length !== 1) {
+      throw new AutomationError(ErrorCode.InvalidParams, `${name} must name exactly one item, but ${describeRef(ref)} names ${items.length}`);
+    }
+    return items[0];
+  }
+  function resolveSelection(params, context) {
+    const { items, query } = params;
+    if (items != null && query != null) {
+      throw new AutomationError(ErrorCode.InvalidParams, "Pass items or query, not both");
+    } else if (items == null && query == null) {
+      throw new AutomationError(ErrorCode.InvalidParams, "Pass items or query");
+    }
+    let resolved;
+    if (query != null) {
+      resolved = evaluateQuery(query, context.outline);
+    } else {
+      resolved = [];
+      for (const each3 of items) {
+        resolved.push(...resolveRef(each3, context));
+      }
+    }
+    const seen = /* @__PURE__ */ new Set();
+    return resolved.filter((each3) => {
+      if (each3.isOutlineRoot || seen.has(each3.id)) {
+        return false;
+      }
+      seen.add(each3.id);
+      return true;
+    });
+  }
+  function resolveDestination(params, context) {
+    const { parent, position, before: before3, after: after3 } = params;
+    const anchors = [before3, after3].filter((each3) => each3 != null).length;
+    if (anchors > 1 || anchors === 1 && (parent != null || position != null)) {
+      throw new AutomationError(ErrorCode.InvalidParams, "Pass before, after, or parent/position, not a combination");
+    }
+    if (before3 != null || after3 != null) {
+      const anchor = resolveOne(before3 ?? after3, context, before3 != null ? "before" : "after");
+      if (anchor.isOutlineRoot) {
+        throw new AutomationError(ErrorCode.InvalidParams, "Cannot insert before or after the outline root");
+      }
+      return { parent: anchor.parent, nextSibling: before3 != null ? anchor : anchor.nextSibling };
+    }
+    const parentItem = parent != null ? resolveOne(parent, context, "parent") : context.outline.root;
+    return { parent: parentItem, nextSibling: position === "first" ? parentItem.firstChild : null };
+  }
+  function inOutlineOrder(items, outline) {
+    const order = /* @__PURE__ */ new Map();
+    outline.root.descendants.forEach((each3, index) => order.set(each3.id, index));
+    return items.slice().sort((a, b2) => (order.get(a.id) ?? 0) - (order.get(b2.id) ?? 0));
+  }
+  function branchRoots(items, outline) {
+    return inOutlineOrder(Item.getCommonAncestors(items), outline);
+  }
+  function tagAttributeName(name) {
+    const tag = name.startsWith("@") ? name.slice(1) : name;
+    if (!tag || !tagNameRegex.test(tag)) {
+      throw new AutomationError(ErrorCode.InvalidParams, `Invalid tag name "${name}"`);
+    }
+    if (reservedTagNames.has(tag)) {
+      throw new AutomationError(ErrorCode.InvalidParams, `@${tag} is reserved and can't be used as a tag${tag === "type" ? "; use the type param" : ""}`);
+    }
+    return `data-${tag}`;
+  }
+  function doneValue(context) {
+    if (!context.preferences?.includeDateWhenTaggingDone) {
+      return "";
+    }
+    const now = context.now ?? /* @__PURE__ */ new Date();
+    const pad = (n) => String(n).padStart(2, "0");
+    return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+  }
+  var itemRefSchema, selectionProperties, destinationProperties, branchesProperty, itemSnapshotSchema, itemsResultSchema, tagNameRegex, reservedTagNames;
+  var init_items = __esm({
+    "../../BirchOutline/birch-outline.js/src/automation/items.ts"() {
+      "use strict";
+      init_esbuild_process_shim();
+      init_item();
+      init_item_path();
+      init_item_serializer();
+      init_tags();
+      init_errors();
+      itemRefSchema = {
+        anyOf: [
+          { type: "string", minLength: 1 },
+          {
+            type: "object",
+            properties: { id: { type: "string" }, path: { type: "string" } },
+            additionalProperties: false
+          }
+        ],
+        description: 'Item id, item path starting with "/" that matches one item, "@selection"/"@focused" (app only), or {id, path} with path used when id is gone.'
+      };
+      selectionProperties = {
+        items: { type: "array", items: itemRefSchema, description: "Items to act on. Pass items or query, not both." },
+        query: { type: "string", description: "Item path selecting the items to act on. Pass items or query, not both." }
+      };
+      destinationProperties = {
+        parent: { ...itemRefSchema, description: "New parent item. Defaults to the top level." },
+        position: { type: "string", enum: ["first", "last"], description: "Place among parent's children. Defaults to last." },
+        before: { ...itemRefSchema, description: "Insert before this item instead of using parent/position." },
+        after: { ...itemRefSchema, description: "Insert after this item instead of using parent/position." }
+      };
+      branchesProperty = {
+        type: "boolean",
+        description: "Include each item's descendants as nested children."
+      };
+      itemSnapshotSchema = {
+        type: "object",
+        description: "An item. `id` is valid while the document stays open; `path`, when present, is an item path that matches only this item and survives reloads.",
+        properties: {
+          id: { type: "string" },
+          path: { type: "string" },
+          type: { type: "string", enum: ["project", "task", "note"] },
+          text: { type: "string", description: "Text without type syntax and trailing tags." },
+          body: { type: "string", description: "Full line text in TaskPaper format." },
+          tags: { type: "object", additionalProperties: { type: "string" }, description: 'Tag names (without @) to values; "" when a tag has no value.' },
+          depth: { type: "integer", description: "1 for top-level items." },
+          parent: { type: "string", description: "Parent item id; absent for top-level items." },
+          childCount: { type: "integer" },
+          children: { type: "array", description: "Present when branches is requested." }
+        }
+      };
+      itemsResultSchema = {
+        type: "object",
+        properties: { items: { type: "array", items: itemSnapshotSchema } }
+      };
+      tagNameRegex = new RegExp(`^${tagWordRegexString}$`);
+      reservedTagNames = /* @__PURE__ */ new Set(["id", "type", "text"]);
+    }
+  });
+
+  // ../../BirchOutline/birch-outline.js/src/automation/schema.ts
+  function typeOf(value) {
+    if (value === null) {
+      return "null";
+    } else if (Array.isArray(value)) {
+      return "array";
+    } else if (typeof value === "number") {
+      return Number.isInteger(value) ? "integer" : "number";
+    } else {
+      return typeof value;
+    }
+  }
+  function matchesType(value, type) {
+    const actual = typeOf(value);
+    return actual === type || type === "number" && actual === "integer";
+  }
+  function check(value, schema, path) {
+    if (schema.anyOf) {
+      const messages = [];
+      for (const each3 of schema.anyOf) {
+        const message = check(value, each3, path);
+        if (message == null) {
+          return null;
+        }
+        messages.push(message);
+      }
+      return messages.length === 1 ? messages[0] : `${path} must match one of: ${messages.join("; ")}`;
+    }
+    if (schema.type && !matchesType(value, schema.type)) {
+      return `${path} must be ${schema.type === "integer" ? "an integer" : `a ${schema.type}`}`;
+    }
+    if (schema.enum && !schema.enum.includes(value)) {
+      return `${path} must be one of ${schema.enum.map((each3) => JSON.stringify(each3)).join(", ")}`;
+    }
+    if (typeof value === "string" && schema.minLength != null && value.length < schema.minLength) {
+      return `${path} must not be empty`;
+    }
+    if (typeof value === "number" && schema.minimum != null && value < schema.minimum) {
+      return `${path} must be at least ${schema.minimum}`;
+    }
+    if (Array.isArray(value) && schema.items) {
+      for (let i = 0; i < value.length; i++) {
+        const message = check(value[i], schema.items, `${path}[${i}]`);
+        if (message != null) {
+          return message;
+        }
+      }
+    }
+    if (typeOf(value) === "object") {
+      const object3 = value;
+      for (const each3 of schema.required ?? []) {
+        if (object3[each3] === void 0) {
+          return `${path}.${each3} is required`;
+        }
+      }
+      for (const [key, eachValue] of Object.entries(object3)) {
+        if (eachValue === void 0) {
+          continue;
+        }
+        const propertySchema = schema.properties?.[key];
+        if (propertySchema) {
+          const message = check(eachValue, propertySchema, `${path}.${key}`);
+          if (message != null) {
+            return message;
+          }
+        } else if (schema.additionalProperties === false) {
+          return `${path}.${key} is not a known parameter`;
+        } else if (typeof schema.additionalProperties === "object") {
+          const message = check(eachValue, schema.additionalProperties, `${path}.${key}`);
+          if (message != null) {
+            return message;
+          }
+        }
+      }
+    }
+    return null;
+  }
+  function validate(value, schema, path = "params") {
+    const message = check(value, schema, path);
+    if (message != null) {
+      throw new AutomationError(ErrorCode.InvalidParams, message);
+    }
+  }
+  var init_schema = __esm({
+    "../../BirchOutline/birch-outline.js/src/automation/schema.ts"() {
+      "use strict";
+      init_esbuild_process_shim();
+      init_errors();
+    }
+  });
+
+  // ../../BirchOutline/birch-outline.js/src/automation/registry.ts
+  function register(definition) {
+    methods.set(definition.name, definition);
+  }
+  function describe() {
+    return Array.from(methods.values()).map((each3) => {
+      const params = each3.scope !== "global" ? { ...each3.params, properties: { document: documentParam, ...each3.params.properties } } : each3.params;
+      const description = {
+        name: each3.name,
+        description: each3.description,
+        scope: each3.scope,
+        mutates: each3.mutates ?? false,
+        params
+      };
+      if (each3.result) {
+        description.result = each3.result;
+      }
+      return description;
+    });
+  }
+  function call(name, params, context) {
+    const method = methods.get(name);
+    if (!method) {
+      throw new AutomationError(ErrorCode.MethodNotFound, `Unknown method: ${name}`);
+    }
+    if (params == null) {
+      params = {};
+    }
+    if (typeof params !== "object" || Array.isArray(params)) {
+      throw new AutomationError(ErrorCode.InvalidParams, "params must be an object");
+    }
+    if (method.scope !== "global") {
+      const { document: _document, ...rest3 } = params;
+      params = rest3;
+    }
+    validate(params, method.params);
+    const { outline } = context;
+    if (method.scope !== "global" && !outline) {
+      throw new AutomationError(ErrorCode.InvalidOperation, `${name} needs a document`);
+    }
+    if (method.scope === "editor" && !context.editor) {
+      throw new AutomationError(ErrorCode.Unsupported, `${name} needs TaskPaper's editor, so it only runs in the app`);
+    }
+    if (method.mutates && outline) {
+      outline.beginUndoGrouping();
+      outline.beginChanges();
+      try {
+        return method.run(params, context);
+      } finally {
+        outline.endChanges();
+        outline.endUndoGrouping();
+      }
+    } else {
+      return method.run(params, context);
+    }
+  }
+  function dispatch(name, params, context) {
+    try {
+      if (typeof params === "string") {
+        try {
+          params = params.length ? JSON.parse(params) : {};
+        } catch (e) {
+          throw new AutomationError(ErrorCode.ParseError, `Invalid JSON params: ${e.message}`);
+        }
+      }
+      const result4 = call(name, params, context ?? {});
+      return JSON.stringify({ result: result4 === void 0 ? null : result4 });
+    } catch (e) {
+      const error = e instanceof AutomationError ? e : new AutomationError(ErrorCode.InternalError, String(e?.message ?? e));
+      return JSON.stringify({ error });
+    }
+  }
+  var documentParam, methods;
+  var init_registry = __esm({
+    "../../BirchOutline/birch-outline.js/src/automation/registry.ts"() {
+      "use strict";
+      init_esbuild_process_shim();
+      init_errors();
+      init_schema();
+      documentParam = {
+        type: "string",
+        description: "Document file path or id. Defaults to the frontmost document."
+      };
+      methods = /* @__PURE__ */ new Map();
+    }
+  });
+
+  // ../../BirchOutline/birch-outline.js/src/automation/outline-methods.ts
+  function rejectNewlines(name, value) {
+    if (value != null && /[\n\r]/.test(value)) {
+      throw new AutomationError(ErrorCode.InvalidParams, `${name} must be a single line; use items.create to add items`);
+    }
+  }
+  function uniqueItems(items) {
+    const seen = /* @__PURE__ */ new Set();
+    return items.filter((each3) => {
+      if (each3.isOutlineRoot || seen.has(each3.id)) {
+        return false;
+      }
+      seen.add(each3.id);
+      return true;
+    });
+  }
+  function scriptResultToJSON(value) {
+    let json;
+    try {
+      json = JSON.stringify(value, (_key, each3) => {
+        if (each3 instanceof Item) {
+          return snapshot(each3);
+        } else if (each3 instanceof Outline) {
+          return { type: "outline", id: each3.id };
+        } else if (each3 instanceof Set) {
+          return Array.from(each3);
+        } else if (each3 instanceof Map) {
+          return Object.fromEntries(each3);
+        }
+        return each3;
+      });
+    } catch (e) {
+      throw new AutomationError(ErrorCode.ScriptError, `Script result can't be converted to JSON: ${e.message}`);
+    }
+    return json === void 0 ? null : JSON.parse(json);
+  }
+  function evaluateScript(script2, target, input, globals = {}) {
+    let result4;
+    try {
+      const scope = { ...scriptGlobals, ...globals };
+      const func2 = new Function(...Object.keys(scope), `return (${script2});`)(...Object.values(scope));
+      if (typeof func2 !== "function") {
+        throw new TypeError("script must be a function, such as (outline, input) => input");
+      }
+      result4 = func2(target, input);
+    } catch (e) {
+      const error = e;
+      throw new AutomationError(ErrorCode.ScriptError, String(error?.message ?? error), { stack: error?.stack });
+    }
+    if (result4 != null && typeof result4.then === "function") {
+      throw new AutomationError(ErrorCode.ScriptError, "Scripts must return their result directly, not a promise");
+    }
+    return scriptResultToJSON(result4);
+  }
+  var itemTypeSchema, scriptGlobals;
+  var init_outline_methods = __esm({
+    "../../BirchOutline/birch-outline.js/src/automation/outline-methods.ts"() {
+      "use strict";
+      init_esbuild_process_shim();
+      init_item();
+      init_item_path();
+      init_outline();
+      init_date_time();
+      init_tags();
+      init_archive();
+      init_cookbook();
+      init_errors();
+      init_items();
+      init_registry();
+      itemTypeSchema = { type: "string", enum: ["project", "task", "note"] };
+      register({
+        name: "outline.getText",
+        description: "Get the whole document as TaskPaper text.",
+        scope: "outline",
+        params: { type: "object", properties: {}, additionalProperties: false },
+        result: { type: "object", properties: { text: { type: "string" } } },
+        run(_params, { outline }) {
+          return { text: outline.serialize() };
+        }
+      });
+      register({
+        name: "outline.setText",
+        description: "Replace the whole document with TaskPaper text. Undoable; all item ids change.",
+        scope: "outline",
+        mutates: true,
+        params: {
+          type: "object",
+          properties: { text: { type: "string", description: "TaskPaper text." } },
+          required: ["text"],
+          additionalProperties: false
+        },
+        run({ text }, { outline }) {
+          const items = outline.deserializeItems(text);
+          if (!items) {
+            throw new AutomationError(ErrorCode.InvalidParams, "text could not be read as TaskPaper");
+          }
+          outline.root.removeChildren(outline.root.children);
+          outline.root.appendChildren(items);
+          return {};
+        }
+      });
+      register({
+        name: "outline.archiveDone",
+        description: `Move @done items into the "Archive:" project, creating it if needed. Follows the app's archive preferences.`,
+        scope: "outline",
+        mutates: true,
+        params: { type: "object", properties: {}, additionalProperties: false },
+        result: { type: "object", properties: { count: { type: "integer", description: "Archived branches." } } },
+        run(_params, { outline, preferences }) {
+          const archived = archiveDone(outline, {
+            removeExtraTags: preferences?.removeExtraTagsWhenArchivingDone,
+            addProjectTag: preferences?.includeProjectWhenArchivingDone
+          });
+          return { count: archived.length };
+        }
+      });
+      register({
+        name: "tags.list",
+        description: "List the tags used in the document with their distinct values.",
+        scope: "outline",
+        params: { type: "object", properties: {}, additionalProperties: false },
+        result: {
+          type: "object",
+          properties: {
+            tags: {
+              type: "array",
+              items: {
+                type: "object",
+                properties: { name: { type: "string" }, values: { type: "array", items: { type: "string" } } }
+              }
+            }
+          }
+        },
+        run(_params, { outline }) {
+          const tags2 = outline.getTagAttributeNamesToValues().filter(([name]) => encodesAttributeName(name)).map(([name, values3]) => ({
+            name: name.slice(5),
+            values: Array.from(values3).map((each3) => String(each3)).filter((each3) => each3.length > 0).sort()
+          }));
+          return { tags: tags2 };
+        }
+      });
+      register({
+        name: "items.find",
+        description: "Find items with an item path and optional filters. Call itemPath.check without a query for item path syntax.",
+        scope: "outline",
+        params: {
+          type: "object",
+          properties: {
+            query: { type: "string", description: 'Item path. Defaults to all items ("//*").' },
+            type: { ...itemTypeSchema, description: "Only items of this type." },
+            tag: { type: "string", description: "Only items with this tag (name with or without @)." },
+            text: { type: "string", description: "Only items whose text contains this, ignoring case." },
+            done: { type: "boolean", description: "Only items with (true) or without (false) @done." },
+            limit: { type: "integer", minimum: 0, description: "Maximum items to return. Defaults to 200." },
+            branches: branchesProperty
+          },
+          additionalProperties: false
+        },
+        result: {
+          type: "object",
+          properties: {
+            items: { type: "array", items: itemSnapshotSchema },
+            total: { type: "integer", description: "Matches before limit." }
+          }
+        },
+        run(params, { outline }) {
+          let items = evaluateQuery(params.query ?? "//*", outline);
+          if (params.type != null) {
+            items = items.filter((each3) => itemType(each3) === params.type);
+          }
+          if (params.tag != null) {
+            const attribute = tagAttributeName(params.tag);
+            items = items.filter((each3) => each3.hasAttribute(attribute));
+          }
+          if (params.text != null) {
+            const text = params.text.toLowerCase();
+            items = items.filter((each3) => each3.bodyContentString.toLowerCase().indexOf(text) !== -1);
+          }
+          if (params.done != null) {
+            items = items.filter((each3) => each3.hasAttribute("data-done") === params.done);
+          }
+          items = uniqueItems(items);
+          const total = items.length;
+          const limited = items.slice(0, params.limit ?? 200);
+          return { items: limited.map((each3) => snapshot(each3, params)), total };
+        }
+      });
+      register({
+        name: "items.get",
+        description: "Get items by reference, or items related to them.",
+        scope: "outline",
+        params: {
+          type: "object",
+          properties: {
+            ...selectionProperties,
+            relation: {
+              type: "string",
+              enum: ["self", "children", "descendants", "ancestors", "parent", "project"],
+              description: 'Return these relatives instead of the items themselves. "project" is the nearest containing project.'
+            },
+            limit: { type: "integer", minimum: 0, description: "Maximum items to return." },
+            branches: branchesProperty
+          },
+          additionalProperties: false
+        },
+        result: itemsResultSchema,
+        run(params, context) {
+          const selected = resolveSelection(params, context);
+          let items = [];
+          switch (params.relation ?? "self") {
+            case "self":
+              items = selected;
+              break;
+            case "children":
+              items = selected.flatMap((each3) => each3.children);
+              break;
+            case "descendants":
+              items = selected.flatMap((each3) => each3.descendants);
+              break;
+            case "ancestors":
+              items = selected.flatMap((each3) => each3.ancestors);
+              break;
+            case "parent":
+              items = selected.map((each3) => each3.parent);
+              break;
+            case "project":
+              for (const each3 of selected) {
+                const project = each3.ancestors.reverse().find((ancestor) => itemType(ancestor) === "project");
+                if (project) {
+                  items.push(project);
+                }
+              }
+              break;
+          }
+          items = uniqueItems(items);
+          if (params.limit != null) {
+            items = items.slice(0, params.limit);
+          }
+          return { items: items.map((each3) => snapshot(each3, params)) };
+        }
+      });
+      register({
+        name: "items.create",
+        description: 'Add items from TaskPaper text: "- " starts a task, a trailing ":" makes a project, @tags are parsed, tab indentation nests. Returns the top-level created items.',
+        scope: "outline",
+        mutates: true,
+        params: {
+          type: "object",
+          properties: {
+            text: { type: "string", description: "TaskPaper text. Each line becomes an item." },
+            ...destinationProperties
+          },
+          required: ["text"],
+          additionalProperties: false
+        },
+        result: itemsResultSchema,
+        run(params, context) {
+          const text = params.text.replace(/[\r\n]+$/, "");
+          if (!text.trim()) {
+            throw new AutomationError(ErrorCode.InvalidParams, "text must not be empty");
+          }
+          const destination = resolveDestination(params, context);
+          const items = context.outline.deserializeItems(text);
+          if (!items || !items.length) {
+            throw new AutomationError(ErrorCode.InvalidParams, "text could not be read as TaskPaper");
+          }
+          destination.parent.insertChildrenBefore(items, destination.nextSibling);
+          return { items: items.map((each3) => snapshot(each3)) };
+        }
+      });
+      register({
+        name: "items.update",
+        description: "Change items' text, type, tags or done state. Changes apply in parameter order: body, text, prependText, appendText, type, clearTags, setTags, removeTags, toggleTags, done.",
+        scope: "outline",
+        mutates: true,
+        params: {
+          type: "object",
+          properties: {
+            ...selectionProperties,
+            body: { type: "string", description: "Replace the full line, including type syntax and tags." },
+            text: { type: "string", description: "Replace the text, keeping type syntax and trailing tags." },
+            prependText: { type: "string", description: "Insert at the start of the text." },
+            appendText: { type: "string", description: "Insert at the end of the text, before trailing tags." },
+            type: { ...itemTypeSchema, description: "Change the item type." },
+            setTags: {
+              type: "object",
+              additionalProperties: { type: "string" },
+              description: 'Tags to add or change, as name to value. Use "" for a tag without a value.'
+            },
+            removeTags: { type: "array", items: { type: "string" }, description: "Tag names to remove." },
+            toggleTags: {
+              type: "array",
+              items: { type: "string" },
+              description: "Tag names to toggle: removed if every item has the tag, otherwise added to the items without it."
+            },
+            clearTags: { type: "boolean", description: "Remove every tag." },
+            done: {
+              anyOf: [{ type: "boolean" }, { type: "string", enum: ["toggle"] }],
+              description: `Mark done (true), not done (false), or "toggle" (done unless every item is already done). Follows the app's done date preference.`
+            }
+          },
+          additionalProperties: false
+        },
+        result: itemsResultSchema,
+        run(params, context) {
+          if (params.body != null && params.text != null) {
+            throw new AutomationError(ErrorCode.InvalidParams, "Pass body or text, not both");
+          }
+          rejectNewlines("body", params.body);
+          rejectNewlines("text", params.text);
+          rejectNewlines("prependText", params.prependText);
+          rejectNewlines("appendText", params.appendText);
+          const setTags = Object.entries(params.setTags ?? {}).map(([name, value]) => [tagAttributeName(name), value]);
+          const removeTags = (params.removeTags ?? []).map(tagAttributeName);
+          const toggleTags = (params.toggleTags ?? []).map(tagAttributeName);
+          const items = resolveSelection(params, context);
+          for (const each3 of items) {
+            if (params.body != null) {
+              each3.bodyString = params.body;
+            }
+            if (params.text != null) {
+              each3.bodyContentString = params.text;
+            }
+            if (params.prependText != null) {
+              each3.bodyContentString = params.prependText + each3.bodyContentString;
+            }
+            if (params.appendText != null) {
+              each3.bodyContentString = each3.bodyContentString + params.appendText;
+            }
+            if (params.type != null) {
+              each3.setAttribute("data-type", params.type);
+            }
+            if (params.clearTags) {
+              for (const name of each3.attributeNames) {
+                if (encodesAttributeName(name)) {
+                  each3.removeAttribute(name);
+                }
+              }
+            }
+            for (const [name, value] of setTags) {
+              each3.setAttribute(name, value);
+            }
+            for (const name of removeTags) {
+              each3.removeAttribute(name);
+            }
+          }
+          const toggle = (name, value) => {
+            if (items.every((each3) => each3.hasAttribute(name))) {
+              items.forEach((each3) => each3.removeAttribute(name));
+            } else {
+              items.filter((each3) => !each3.hasAttribute(name)).forEach((each3) => each3.setAttribute(name, value));
+            }
+          };
+          for (const name of toggleTags) {
+            toggle(name, "");
+          }
+          if (params.done === "toggle") {
+            toggle("data-done", doneValue(context));
+          } else if (params.done === true) {
+            const value = doneValue(context);
+            items.filter((each3) => !each3.hasAttribute("data-done")).forEach((each3) => each3.setAttribute("data-done", value));
+          } else if (params.done === false) {
+            items.forEach((each3) => each3.removeAttribute("data-done"));
+          }
+          return { items: items.map((each3) => snapshot(each3)) };
+        }
+      });
+      register({
+        name: "items.move",
+        description: "Move items, with their children, to a new place.",
+        scope: "outline",
+        mutates: true,
+        params: {
+          type: "object",
+          properties: { ...selectionProperties, ...destinationProperties },
+          additionalProperties: false
+        },
+        result: itemsResultSchema,
+        run(params, context) {
+          const roots = branchRoots(resolveSelection(params, context), context.outline);
+          const destination = resolveDestination(params, context);
+          for (const each3 of roots) {
+            if (each3 === destination.parent || each3.contains(destination.parent)) {
+              throw new AutomationError(ErrorCode.InvalidOperation, "Cannot move an item into itself or its descendants");
+            }
+          }
+          let { nextSibling: nextSibling2 } = destination;
+          while (nextSibling2 && roots.includes(nextSibling2)) {
+            nextSibling2 = nextSibling2.nextSibling;
+          }
+          Item.removeItemsFromParents(roots);
+          destination.parent.insertChildrenBefore(roots, nextSibling2);
+          return { items: roots.map((each3) => snapshot(each3)) };
+        }
+      });
+      register({
+        name: "items.duplicate",
+        description: "Duplicate items with their children. Copies go after the last item unless a destination is given.",
+        scope: "outline",
+        mutates: true,
+        params: {
+          type: "object",
+          properties: { ...selectionProperties, ...destinationProperties },
+          additionalProperties: false
+        },
+        result: itemsResultSchema,
+        run(params, context) {
+          const roots = branchRoots(resolveSelection(params, context), context.outline);
+          if (!roots.length) {
+            return { items: [] };
+          }
+          const hasDestination = [params.parent, params.position, params.before, params.after].some((each3) => each3 != null);
+          const last3 = roots[roots.length - 1];
+          const destination = hasDestination ? resolveDestination(params, context) : { parent: last3.parent, nextSibling: last3.nextSibling };
+          const copies = roots.map((each3) => context.outline.cloneItem(each3, true));
+          destination.parent.insertChildrenBefore(copies, destination.nextSibling);
+          return { items: copies.map((each3) => snapshot(each3)) };
+        }
+      });
+      register({
+        name: "items.delete",
+        description: "Delete items with their children. With keepChildren, delete only the items; their children take their places.",
+        scope: "outline",
+        mutates: true,
+        params: {
+          type: "object",
+          properties: {
+            ...selectionProperties,
+            keepChildren: { type: "boolean", description: "Keep children, moving them up into the deleted items' places." }
+          },
+          additionalProperties: false
+        },
+        result: { type: "object", properties: { count: { type: "integer", description: "Items deleted, including children." } } },
+        run(params, context) {
+          const { outline } = context;
+          const items = resolveSelection(params, context);
+          if (params.keepChildren) {
+            for (const each3 of inOutlineOrder(items, outline)) {
+              const parent = each3.parent;
+              if (each3.firstChild) {
+                parent.insertChildrenBefore(each3.children, each3);
+              }
+              parent.removeChildren(each3);
+            }
+            return { count: items.length };
+          }
+          const roots = branchRoots(items, outline);
+          const count = roots.reduce((total, each3) => total + 1 + each3.descendants.length, 0);
+          Item.removeItemsFromParents(roots);
+          return { count };
+        }
+      });
+      register({
+        name: "itemPath.check",
+        description: "Check item path syntax. Without a query, returns an item path syntax guide with examples.",
+        scope: "global",
+        params: {
+          type: "object",
+          properties: { query: { type: "string", description: "Item path to check. Counts matches when a document is open." } },
+          additionalProperties: false
+        },
+        run({ query }, { outline }) {
+          if (query == null || query === "") {
+            return { guide: itemPathCookbook, examples: itemPathExamples };
+          }
+          const types = outline ? itemPathTypes3(outline) : { project: true, task: true, note: true };
+          const { error } = ItemPath.parse(query, void 0, types);
+          if (error) {
+            return { valid: false, error: { message: error.message, ...queryErrorData(error) } };
+          }
+          return outline ? { valid: true, count: outline.evaluateItemPath(query).length } : { valid: true };
+        }
+      });
+      scriptGlobals = { Outline, Item, ItemPath, DateTime };
+      register({
+        name: "script.evaluate",
+        description: "Run a JavaScript function against the document: (outline, input) => result. Outline, Item, ItemPath and DateTime are in scope. Returned items become item snapshots. Changes are one undo step.",
+        scope: "outline",
+        mutates: true,
+        params: {
+          type: "object",
+          properties: {
+            script: { type: "string", minLength: 1, description: "Source of a JavaScript function." },
+            input: { description: "Any JSON value, passed as the function's second argument." }
+          },
+          required: ["script"],
+          additionalProperties: false
+        },
+        result: { type: "object", properties: { result: { description: "The function's return value as JSON." } } },
+        run({ script: script2, input }, { outline }) {
+          return { result: evaluateScript(script2, outline, input) };
+        }
+      });
+    }
+  });
+
   // src/outline-editor-native.ts
   var OutlineEditorNative;
   var init_outline_editor_native = __esm({
@@ -40404,1055 +41458,6 @@ var bircheditor = (() => {
     }
   });
 
-  // ../../BirchOutline/birch-outline.js/src/automation/archive.ts
-  function archivableDoneItems(outline) {
-    return Item.getCommonAncestors(outline.evaluateItemPath("//@done except //@text = Archive://@done"));
-  }
-  function archiveDone(outline, options2 = {}) {
-    let archive = outline.evaluateItemPath("//@text = Archive:")[0];
-    const doneItems = archivableDoneItems(outline);
-    outline.groupUndoAndChanges(function() {
-      if (!archive) {
-        outline.root.appendChildren(archive = outline.createItem("Archive:"));
-      }
-      for (const each3 of doneItems) {
-        if (options2.removeExtraTags) {
-          for (const eachName of each3.attributeNames) {
-            if (eachName.indexOf("data-") === 0 && eachName !== "data-type" && eachName !== "data-done") {
-              each3.removeAttribute(eachName);
-            }
-          }
-        }
-        if (options2.addProjectTag) {
-          const projects = outline.evaluateItemPath("ancestor::@type=project", each3).map((eachProject) => eachProject.bodyContentString).join(" / ");
-          if (projects) {
-            each3.setAttribute("data-project", projects);
-          }
-        }
-      }
-      archive.insertChildrenBefore(doneItems, archive.firstChild);
-    });
-    return doneItems;
-  }
-  var init_archive = __esm({
-    "../../BirchOutline/birch-outline.js/src/automation/archive.ts"() {
-      "use strict";
-      init_esbuild_process_shim();
-      init_item();
-    }
-  });
-
-  // ../../BirchOutline/birch-outline.js/src/automation/cookbook.ts
-  var itemPathExamples, itemPathCookbook;
-  var init_cookbook = __esm({
-    "../../BirchOutline/birch-outline.js/src/automation/cookbook.ts"() {
-      "use strict";
-      init_esbuild_process_shim();
-      itemPathExamples = [
-        { query: "//@today", meaning: "items tagged @today, anywhere" },
-        { query: "//not @done", meaning: "items not tagged @done" },
-        { query: "//@due <[d] today", meaning: "@due date before today" },
-        { query: "//@due <=[d] +7 days", meaning: "@due within the next week" },
-        { query: "//@priority >=[n] 2", meaning: "numeric comparison" },
-        { query: "//@type = task and not @done", meaning: "unfinished tasks (attribute form)" },
-        { query: "//task not @done", meaning: "unfinished tasks (type shortcut)" },
-        { query: "/project Inbox", meaning: 'top-level project whose text contains "Inbox"' },
-        { query: "/project Inbox//task", meaning: "all tasks inside that project" },
-        { query: "/project Inbox/*", meaning: "direct children of that project" },
-        { query: "//project *//@today", meaning: "@today items inside any project" },
-        { query: "//milk", meaning: 'text contains "milk" (case-insensitive)' },
-        { query: '//"buy milk"', meaning: "quote text with spaces or keywords" },
-        { query: '//@text beginswith[s] "Buy"', meaning: "case-sensitive prefix match" },
-        { query: '//@text matches "\\\\d+ apples"', meaning: "regular expression match (escape backslashes)" },
-        { query: "//@tags contains[l] home", meaning: 'list modifier: comma-separated value contains "home"' },
-        { query: "//@done except //@text = Archive://@done", meaning: "done items outside Archive" },
-        { query: "//@today union //@flag", meaning: "either tag (also intersect, except)" },
-        { query: "//task[0]", meaning: "first task (slices: [0], [-1], [1:3])" },
-        { query: "//@today/ancestor::project", meaning: "projects containing @today items" },
-        { query: "//@today/parent::*", meaning: "parents of @today items" }
-      ];
-      itemPathCookbook = [
-        "TaskPaper item paths select items like XPath selects XML nodes.",
-        "",
-        'Steps: "/" searches children, "//" searches all descendants. Axes: ancestor::, ancestor-or-self::, parent::, child::, descendant::, descendant-or-self::, following-sibling::, following::, preceding-sibling::, preceding::, self::.',
-        'Type shortcuts after a step: project, task, note. "*" matches any item.',
-        "Predicates: [@attribute] [relation[modifier]] value. Without an attribute the predicate tests @text, the full line. Relations: contains (default), beginswith, endswith, matches, =, !=, <, <=, >, >=. Modifiers: [i] case-insensitive (default), [s] case-sensitive, [n] number, [d] date, [l] comma-separated list.",
-        "Attributes: @text, @type, and tags by name (@due, @done). Combine predicates with and, or, not, and parentheses. Combine paths with union, intersect, except.",
-        'Date values with [d]: today, tomorrow, yesterday, 2026-10-12, "+7 days", "next monday".',
-        "",
-        "Examples:",
-        ...itemPathExamples.map((each3) => `  ${each3.query}    ${each3.meaning}`)
-      ].join("\n");
-    }
-  });
-
-  // ../../BirchOutline/birch-outline.js/src/automation/errors.ts
-  var ErrorCode, AutomationError;
-  var init_errors = __esm({
-    "../../BirchOutline/birch-outline.js/src/automation/errors.ts"() {
-      "use strict";
-      init_esbuild_process_shim();
-      ErrorCode = {
-        ParseError: -32700,
-        MethodNotFound: -32601,
-        InvalidParams: -32602,
-        InternalError: -32603,
-        ItemNotFound: -32001,
-        AmbiguousItem: -32002,
-        InvalidQuery: -32003,
-        InvalidOperation: -32004,
-        ScriptError: -32005,
-        Unsupported: -32006
-      };
-      AutomationError = class extends Error {
-        constructor(code, message, data) {
-          super(message);
-          this.name = "AutomationError";
-          this.code = code;
-          this.data = data;
-        }
-        toJSON() {
-          const json = { code: this.code, message: this.message };
-          if (this.data !== void 0) {
-            json.data = this.data;
-          }
-          return json;
-        }
-      };
-    }
-  });
-
-  // ../../BirchOutline/birch-outline.js/src/automation/items.ts
-  function itemType(item) {
-    const type = item.getAttribute("data-type");
-    return type === "project" || type === "task" ? type : "note";
-  }
-  function itemTags(item) {
-    const tags2 = {};
-    for (const each3 of item.attributeNames) {
-      if (encodesAttributeName(each3)) {
-        tags2[each3.slice(5)] = item.getAttribute(each3) ?? "";
-      }
-    }
-    return tags2;
-  }
-  function quoteItemPathString(string) {
-    return '"' + string.replace(/\\/g, "\\\\").replace(/"/g, '\\"') + '"';
-  }
-  function stablePath(item) {
-    const segments = [];
-    let each3 = item;
-    while (each3.parent) {
-      const text = each3.bodyContentString.trim();
-      if (!text || /[\x00-\x1f\x7f]/.test(text)) {
-        return void 0;
-      }
-      const lowercase = text.toLowerCase();
-      let sibling = each3.parent.firstChild;
-      while (sibling) {
-        if (sibling !== each3 && sibling.bodyString.toLowerCase().indexOf(lowercase) !== -1) {
-          return void 0;
-        }
-        sibling = sibling.nextSibling;
-      }
-      segments.push(quoteItemPathString(text));
-      each3 = each3.parent;
-    }
-    return "/" + segments.reverse().join("/");
-  }
-  function snapshot(item, options2 = {}) {
-    const result4 = {
-      id: item.id,
-      type: itemType(item),
-      text: item.bodyContentString,
-      body: item.bodyString,
-      tags: itemTags(item),
-      depth: item.depth,
-      childCount: 0
-    };
-    const path = stablePath(item);
-    if (path) {
-      result4.path = path;
-    }
-    if (item.parent && !item.parent.isOutlineRoot) {
-      result4.parent = item.parent.id;
-    }
-    let child = item.firstChild;
-    while (child) {
-      result4.childCount++;
-      child = child.nextSibling;
-    }
-    if (options2.branches) {
-      result4.children = item.children.map((each3) => snapshot(each3, options2));
-    }
-    return result4;
-  }
-  function itemPathTypes3(outline) {
-    return ItemSerializer.getSerializationsForType(outline.type)[0].itemPathTypes;
-  }
-  function checkQuery(query, outline) {
-    const types = outline ? itemPathTypes3(outline) : { project: true, task: true, note: true };
-    const { error } = ItemPath.parse(query, void 0, types);
-    if (error) {
-      throw new AutomationError(ErrorCode.InvalidQuery, `Invalid item path "${query}": ${error.message}`, queryErrorData(error));
-    }
-  }
-  function queryErrorData(error) {
-    const start = error.location?.start;
-    return start ? { offset: start.offset, line: start.line, column: start.column } : void 0;
-  }
-  function evaluateQuery(query, outline) {
-    checkQuery(query, outline);
-    return outline.evaluateItemPath(query);
-  }
-  function describeRef(ref) {
-    return typeof ref === "string" ? ref : JSON.stringify(ref);
-  }
-  function resolvePath(path, outline, ref) {
-    const matches = evaluateQuery(path, outline);
-    if (matches.length === 0) {
-      throw new AutomationError(ErrorCode.ItemNotFound, `No item matches ${describeRef(ref)}`);
-    } else if (matches.length > 1) {
-      throw new AutomationError(ErrorCode.AmbiguousItem, `${matches.length} items match ${describeRef(ref)}; use an id or a more specific path`);
-    }
-    return matches[0];
-  }
-  function liveItem(id, outline) {
-    const item = outline.getItemForID(id);
-    return item && item.isInOutline ? item : void 0;
-  }
-  function resolveRef(ref, context) {
-    const { outline } = context;
-    if (typeof ref === "string") {
-      if (ref.startsWith("@")) {
-        const items = context.resolveSymbol?.(ref);
-        if (!items) {
-          throw new AutomationError(ErrorCode.Unsupported, `${ref} is only available when TaskPaper's editor is the target`);
-        }
-        return items;
-      } else if (ref.startsWith("/")) {
-        return [resolvePath(ref, outline, ref)];
-      } else {
-        const item = liveItem(ref, outline);
-        if (!item) {
-          throw new AutomationError(ErrorCode.ItemNotFound, `No item with id ${ref}; ids change when a document is reopened, so find the item again`);
-        }
-        return [item];
-      }
-    } else {
-      const item = ref.id != null ? liveItem(ref.id, outline) : void 0;
-      if (item) {
-        return [item];
-      } else if (ref.path) {
-        return [resolvePath(ref.path, outline, ref)];
-      } else {
-        throw new AutomationError(ErrorCode.ItemNotFound, `No item matches ${describeRef(ref)}`);
-      }
-    }
-  }
-  function resolveOne(ref, context, name) {
-    const items = resolveRef(ref, context);
-    if (items.length !== 1) {
-      throw new AutomationError(ErrorCode.InvalidParams, `${name} must name exactly one item, but ${describeRef(ref)} names ${items.length}`);
-    }
-    return items[0];
-  }
-  function resolveSelection(params, context) {
-    const { items, query } = params;
-    if (items != null && query != null) {
-      throw new AutomationError(ErrorCode.InvalidParams, "Pass items or query, not both");
-    } else if (items == null && query == null) {
-      throw new AutomationError(ErrorCode.InvalidParams, "Pass items or query");
-    }
-    let resolved;
-    if (query != null) {
-      resolved = evaluateQuery(query, context.outline);
-    } else {
-      resolved = [];
-      for (const each3 of items) {
-        resolved.push(...resolveRef(each3, context));
-      }
-    }
-    const seen = /* @__PURE__ */ new Set();
-    return resolved.filter((each3) => {
-      if (each3.isOutlineRoot || seen.has(each3.id)) {
-        return false;
-      }
-      seen.add(each3.id);
-      return true;
-    });
-  }
-  function resolveDestination(params, context) {
-    const { parent, position, before: before3, after: after3 } = params;
-    const anchors = [before3, after3].filter((each3) => each3 != null).length;
-    if (anchors > 1 || anchors === 1 && (parent != null || position != null)) {
-      throw new AutomationError(ErrorCode.InvalidParams, "Pass before, after, or parent/position, not a combination");
-    }
-    if (before3 != null || after3 != null) {
-      const anchor = resolveOne(before3 ?? after3, context, before3 != null ? "before" : "after");
-      if (anchor.isOutlineRoot) {
-        throw new AutomationError(ErrorCode.InvalidParams, "Cannot insert before or after the outline root");
-      }
-      return { parent: anchor.parent, nextSibling: before3 != null ? anchor : anchor.nextSibling };
-    }
-    const parentItem = parent != null ? resolveOne(parent, context, "parent") : context.outline.root;
-    return { parent: parentItem, nextSibling: position === "first" ? parentItem.firstChild : null };
-  }
-  function inOutlineOrder(items, outline) {
-    const order = /* @__PURE__ */ new Map();
-    outline.root.descendants.forEach((each3, index) => order.set(each3.id, index));
-    return items.slice().sort((a, b2) => (order.get(a.id) ?? 0) - (order.get(b2.id) ?? 0));
-  }
-  function branchRoots(items, outline) {
-    return inOutlineOrder(Item.getCommonAncestors(items), outline);
-  }
-  function tagAttributeName(name) {
-    const tag = name.startsWith("@") ? name.slice(1) : name;
-    if (!tag || !tagNameRegex.test(tag)) {
-      throw new AutomationError(ErrorCode.InvalidParams, `Invalid tag name "${name}"`);
-    }
-    if (reservedTagNames.has(tag)) {
-      throw new AutomationError(ErrorCode.InvalidParams, `@${tag} is reserved and can't be used as a tag${tag === "type" ? "; use the type param" : ""}`);
-    }
-    return `data-${tag}`;
-  }
-  function doneValue(context) {
-    if (!context.preferences?.includeDateWhenTaggingDone) {
-      return "";
-    }
-    const now = context.now ?? /* @__PURE__ */ new Date();
-    const pad = (n) => String(n).padStart(2, "0");
-    return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-  }
-  var itemRefSchema, selectionProperties, destinationProperties, branchesProperty, itemSnapshotSchema, itemsResultSchema, tagNameRegex, reservedTagNames;
-  var init_items = __esm({
-    "../../BirchOutline/birch-outline.js/src/automation/items.ts"() {
-      "use strict";
-      init_esbuild_process_shim();
-      init_item();
-      init_item_path();
-      init_item_serializer();
-      init_tags();
-      init_errors();
-      itemRefSchema = {
-        anyOf: [
-          { type: "string", minLength: 1 },
-          {
-            type: "object",
-            properties: { id: { type: "string" }, path: { type: "string" } },
-            additionalProperties: false
-          }
-        ],
-        description: 'Item id, item path starting with "/" that matches one item, "@selection"/"@focused" (app only), or {id, path} with path used when id is gone.'
-      };
-      selectionProperties = {
-        items: { type: "array", items: itemRefSchema, description: "Items to act on. Pass items or query, not both." },
-        query: { type: "string", description: "Item path selecting the items to act on. Pass items or query, not both." }
-      };
-      destinationProperties = {
-        parent: { ...itemRefSchema, description: "New parent item. Defaults to the top level." },
-        position: { type: "string", enum: ["first", "last"], description: "Place among parent's children. Defaults to last." },
-        before: { ...itemRefSchema, description: "Insert before this item instead of using parent/position." },
-        after: { ...itemRefSchema, description: "Insert after this item instead of using parent/position." }
-      };
-      branchesProperty = {
-        type: "boolean",
-        description: "Include each item's descendants as nested children."
-      };
-      itemSnapshotSchema = {
-        type: "object",
-        description: "An item. `id` is valid while the document stays open; `path`, when present, is an item path that matches only this item and survives reloads.",
-        properties: {
-          id: { type: "string" },
-          path: { type: "string" },
-          type: { type: "string", enum: ["project", "task", "note"] },
-          text: { type: "string", description: "Text without type syntax and trailing tags." },
-          body: { type: "string", description: "Full line text in TaskPaper format." },
-          tags: { type: "object", additionalProperties: { type: "string" }, description: 'Tag names (without @) to values; "" when a tag has no value.' },
-          depth: { type: "integer", description: "1 for top-level items." },
-          parent: { type: "string", description: "Parent item id; absent for top-level items." },
-          childCount: { type: "integer" },
-          children: { type: "array", description: "Present when branches is requested." }
-        }
-      };
-      itemsResultSchema = {
-        type: "object",
-        properties: { items: { type: "array", items: itemSnapshotSchema } }
-      };
-      tagNameRegex = new RegExp(`^${tagWordRegexString}$`);
-      reservedTagNames = /* @__PURE__ */ new Set(["id", "type", "text"]);
-    }
-  });
-
-  // ../../BirchOutline/birch-outline.js/src/automation/schema.ts
-  function typeOf(value) {
-    if (value === null) {
-      return "null";
-    } else if (Array.isArray(value)) {
-      return "array";
-    } else if (typeof value === "number") {
-      return Number.isInteger(value) ? "integer" : "number";
-    } else {
-      return typeof value;
-    }
-  }
-  function matchesType(value, type) {
-    const actual = typeOf(value);
-    return actual === type || type === "number" && actual === "integer";
-  }
-  function check(value, schema, path) {
-    if (schema.anyOf) {
-      const messages = [];
-      for (const each3 of schema.anyOf) {
-        const message = check(value, each3, path);
-        if (message == null) {
-          return null;
-        }
-        messages.push(message);
-      }
-      return messages.length === 1 ? messages[0] : `${path} must match one of: ${messages.join("; ")}`;
-    }
-    if (schema.type && !matchesType(value, schema.type)) {
-      return `${path} must be ${schema.type === "integer" ? "an integer" : `a ${schema.type}`}`;
-    }
-    if (schema.enum && !schema.enum.includes(value)) {
-      return `${path} must be one of ${schema.enum.map((each3) => JSON.stringify(each3)).join(", ")}`;
-    }
-    if (typeof value === "string" && schema.minLength != null && value.length < schema.minLength) {
-      return `${path} must not be empty`;
-    }
-    if (typeof value === "number" && schema.minimum != null && value < schema.minimum) {
-      return `${path} must be at least ${schema.minimum}`;
-    }
-    if (Array.isArray(value) && schema.items) {
-      for (let i = 0; i < value.length; i++) {
-        const message = check(value[i], schema.items, `${path}[${i}]`);
-        if (message != null) {
-          return message;
-        }
-      }
-    }
-    if (typeOf(value) === "object") {
-      const object3 = value;
-      for (const each3 of schema.required ?? []) {
-        if (object3[each3] === void 0) {
-          return `${path}.${each3} is required`;
-        }
-      }
-      for (const [key, eachValue] of Object.entries(object3)) {
-        if (eachValue === void 0) {
-          continue;
-        }
-        const propertySchema = schema.properties?.[key];
-        if (propertySchema) {
-          const message = check(eachValue, propertySchema, `${path}.${key}`);
-          if (message != null) {
-            return message;
-          }
-        } else if (schema.additionalProperties === false) {
-          return `${path}.${key} is not a known parameter`;
-        } else if (typeof schema.additionalProperties === "object") {
-          const message = check(eachValue, schema.additionalProperties, `${path}.${key}`);
-          if (message != null) {
-            return message;
-          }
-        }
-      }
-    }
-    return null;
-  }
-  function validate(value, schema, path = "params") {
-    const message = check(value, schema, path);
-    if (message != null) {
-      throw new AutomationError(ErrorCode.InvalidParams, message);
-    }
-  }
-  var init_schema = __esm({
-    "../../BirchOutline/birch-outline.js/src/automation/schema.ts"() {
-      "use strict";
-      init_esbuild_process_shim();
-      init_errors();
-    }
-  });
-
-  // ../../BirchOutline/birch-outline.js/src/automation/registry.ts
-  function register(definition) {
-    methods.set(definition.name, definition);
-  }
-  function describe() {
-    return Array.from(methods.values()).map((each3) => {
-      const params = each3.scope === "outline" ? { ...each3.params, properties: { document: documentParam, ...each3.params.properties } } : each3.params;
-      const description = {
-        name: each3.name,
-        description: each3.description,
-        scope: each3.scope,
-        mutates: each3.mutates ?? false,
-        params
-      };
-      if (each3.result) {
-        description.result = each3.result;
-      }
-      return description;
-    });
-  }
-  function call(name, params, context) {
-    const method = methods.get(name);
-    if (!method) {
-      throw new AutomationError(ErrorCode.MethodNotFound, `Unknown method: ${name}`);
-    }
-    if (params == null) {
-      params = {};
-    }
-    if (typeof params !== "object" || Array.isArray(params)) {
-      throw new AutomationError(ErrorCode.InvalidParams, "params must be an object");
-    }
-    if (method.scope === "outline") {
-      const { document: _document, ...rest3 } = params;
-      params = rest3;
-    }
-    validate(params, method.params);
-    const { outline } = context;
-    if (method.scope === "outline" && !outline) {
-      throw new AutomationError(ErrorCode.InvalidOperation, `${name} needs a document`);
-    }
-    if (method.mutates && outline) {
-      outline.beginUndoGrouping();
-      outline.beginChanges();
-      try {
-        return method.run(params, context);
-      } finally {
-        outline.endChanges();
-        outline.endUndoGrouping();
-      }
-    } else {
-      return method.run(params, context);
-    }
-  }
-  function dispatch(name, params, context) {
-    try {
-      if (typeof params === "string") {
-        try {
-          params = params.length ? JSON.parse(params) : {};
-        } catch (e) {
-          throw new AutomationError(ErrorCode.ParseError, `Invalid JSON params: ${e.message}`);
-        }
-      }
-      const result4 = call(name, params, context ?? {});
-      return JSON.stringify({ result: result4 === void 0 ? null : result4 });
-    } catch (e) {
-      const error = e instanceof AutomationError ? e : new AutomationError(ErrorCode.InternalError, String(e?.message ?? e));
-      return JSON.stringify({ error });
-    }
-  }
-  var documentParam, methods;
-  var init_registry = __esm({
-    "../../BirchOutline/birch-outline.js/src/automation/registry.ts"() {
-      "use strict";
-      init_esbuild_process_shim();
-      init_errors();
-      init_schema();
-      documentParam = {
-        type: "string",
-        description: "Document file path or id. Defaults to the frontmost document."
-      };
-      methods = /* @__PURE__ */ new Map();
-    }
-  });
-
-  // ../../BirchOutline/birch-outline.js/src/automation/outline-methods.ts
-  function rejectNewlines(name, value) {
-    if (value != null && /[\n\r]/.test(value)) {
-      throw new AutomationError(ErrorCode.InvalidParams, `${name} must be a single line; use items.create to add items`);
-    }
-  }
-  function uniqueItems(items) {
-    const seen = /* @__PURE__ */ new Set();
-    return items.filter((each3) => {
-      if (each3.isOutlineRoot || seen.has(each3.id)) {
-        return false;
-      }
-      seen.add(each3.id);
-      return true;
-    });
-  }
-  function scriptResultToJSON(value) {
-    let json;
-    try {
-      json = JSON.stringify(value, (_key, each3) => {
-        if (each3 instanceof Item) {
-          return snapshot(each3);
-        } else if (each3 instanceof Outline) {
-          return { type: "outline", id: each3.id };
-        } else if (each3 instanceof Set) {
-          return Array.from(each3);
-        } else if (each3 instanceof Map) {
-          return Object.fromEntries(each3);
-        }
-        return each3;
-      });
-    } catch (e) {
-      throw new AutomationError(ErrorCode.ScriptError, `Script result can't be converted to JSON: ${e.message}`);
-    }
-    return json === void 0 ? null : JSON.parse(json);
-  }
-  function evaluateScript(script2, target, input) {
-    let result4;
-    try {
-      const func2 = new Function("Outline", "Item", "ItemPath", "DateTime", `return (${script2});`)(Outline, Item, ItemPath, DateTime);
-      if (typeof func2 !== "function") {
-        throw new TypeError("script must be a function, such as (outline, input) => outline.root.children.length");
-      }
-      result4 = func2(target, input);
-    } catch (e) {
-      const error = e;
-      throw new AutomationError(ErrorCode.ScriptError, String(error?.message ?? error), { stack: error?.stack });
-    }
-    if (result4 != null && typeof result4.then === "function") {
-      throw new AutomationError(ErrorCode.ScriptError, "Scripts must return their result directly, not a promise");
-    }
-    return scriptResultToJSON(result4);
-  }
-  var itemTypeSchema;
-  var init_outline_methods = __esm({
-    "../../BirchOutline/birch-outline.js/src/automation/outline-methods.ts"() {
-      "use strict";
-      init_esbuild_process_shim();
-      init_item();
-      init_item_path();
-      init_outline();
-      init_date_time();
-      init_tags();
-      init_archive();
-      init_cookbook();
-      init_errors();
-      init_items();
-      init_registry();
-      itemTypeSchema = { type: "string", enum: ["project", "task", "note"] };
-      register({
-        name: "outline.getText",
-        description: "Get the whole document as TaskPaper text.",
-        scope: "outline",
-        params: { type: "object", properties: {}, additionalProperties: false },
-        result: { type: "object", properties: { text: { type: "string" } } },
-        run(_params, { outline }) {
-          return { text: outline.serialize() };
-        }
-      });
-      register({
-        name: "outline.setText",
-        description: "Replace the whole document with TaskPaper text. Undoable; all item ids change.",
-        scope: "outline",
-        mutates: true,
-        params: {
-          type: "object",
-          properties: { text: { type: "string", description: "TaskPaper text." } },
-          required: ["text"],
-          additionalProperties: false
-        },
-        run({ text }, { outline }) {
-          const items = outline.deserializeItems(text);
-          if (!items) {
-            throw new AutomationError(ErrorCode.InvalidParams, "text could not be read as TaskPaper");
-          }
-          outline.root.removeChildren(outline.root.children);
-          outline.root.appendChildren(items);
-          return {};
-        }
-      });
-      register({
-        name: "outline.archiveDone",
-        description: `Move @done items into the "Archive:" project, creating it if needed. Follows the app's archive preferences.`,
-        scope: "outline",
-        mutates: true,
-        params: { type: "object", properties: {}, additionalProperties: false },
-        result: { type: "object", properties: { count: { type: "integer", description: "Archived branches." } } },
-        run(_params, { outline, preferences }) {
-          const archived = archiveDone(outline, {
-            removeExtraTags: preferences?.removeExtraTagsWhenArchivingDone,
-            addProjectTag: preferences?.includeProjectWhenArchivingDone
-          });
-          return { count: archived.length };
-        }
-      });
-      register({
-        name: "tags.list",
-        description: "List the tags used in the document with their distinct values.",
-        scope: "outline",
-        params: { type: "object", properties: {}, additionalProperties: false },
-        result: {
-          type: "object",
-          properties: {
-            tags: {
-              type: "array",
-              items: {
-                type: "object",
-                properties: { name: { type: "string" }, values: { type: "array", items: { type: "string" } } }
-              }
-            }
-          }
-        },
-        run(_params, { outline }) {
-          const tags2 = outline.getTagAttributeNamesToValues().filter(([name]) => encodesAttributeName(name)).map(([name, values3]) => ({
-            name: name.slice(5),
-            values: Array.from(values3).map((each3) => String(each3)).filter((each3) => each3.length > 0).sort()
-          }));
-          return { tags: tags2 };
-        }
-      });
-      register({
-        name: "items.find",
-        description: "Find items with an item path and optional filters. Call itemPath.check without a query for item path syntax.",
-        scope: "outline",
-        params: {
-          type: "object",
-          properties: {
-            query: { type: "string", description: 'Item path. Defaults to all items ("//*").' },
-            type: { ...itemTypeSchema, description: "Only items of this type." },
-            tag: { type: "string", description: "Only items with this tag (name with or without @)." },
-            text: { type: "string", description: "Only items whose text contains this, ignoring case." },
-            done: { type: "boolean", description: "Only items with (true) or without (false) @done." },
-            limit: { type: "integer", minimum: 0, description: "Maximum items to return. Defaults to 200." },
-            branches: branchesProperty
-          },
-          additionalProperties: false
-        },
-        result: {
-          type: "object",
-          properties: {
-            items: { type: "array", items: itemSnapshotSchema },
-            total: { type: "integer", description: "Matches before limit." }
-          }
-        },
-        run(params, { outline }) {
-          let items = evaluateQuery(params.query ?? "//*", outline);
-          if (params.type != null) {
-            items = items.filter((each3) => itemType(each3) === params.type);
-          }
-          if (params.tag != null) {
-            const attribute = tagAttributeName(params.tag);
-            items = items.filter((each3) => each3.hasAttribute(attribute));
-          }
-          if (params.text != null) {
-            const text = params.text.toLowerCase();
-            items = items.filter((each3) => each3.bodyContentString.toLowerCase().indexOf(text) !== -1);
-          }
-          if (params.done != null) {
-            items = items.filter((each3) => each3.hasAttribute("data-done") === params.done);
-          }
-          items = uniqueItems(items);
-          const total = items.length;
-          const limited = items.slice(0, params.limit ?? 200);
-          return { items: limited.map((each3) => snapshot(each3, params)), total };
-        }
-      });
-      register({
-        name: "items.get",
-        description: "Get items by reference, or items related to them.",
-        scope: "outline",
-        params: {
-          type: "object",
-          properties: {
-            ...selectionProperties,
-            relation: {
-              type: "string",
-              enum: ["self", "children", "descendants", "ancestors", "parent", "project"],
-              description: 'Return these relatives instead of the items themselves. "project" is the nearest containing project.'
-            },
-            limit: { type: "integer", minimum: 0, description: "Maximum items to return." },
-            branches: branchesProperty
-          },
-          additionalProperties: false
-        },
-        result: itemsResultSchema,
-        run(params, context) {
-          const selected = resolveSelection(params, context);
-          let items = [];
-          switch (params.relation ?? "self") {
-            case "self":
-              items = selected;
-              break;
-            case "children":
-              items = selected.flatMap((each3) => each3.children);
-              break;
-            case "descendants":
-              items = selected.flatMap((each3) => each3.descendants);
-              break;
-            case "ancestors":
-              items = selected.flatMap((each3) => each3.ancestors);
-              break;
-            case "parent":
-              items = selected.map((each3) => each3.parent);
-              break;
-            case "project":
-              for (const each3 of selected) {
-                const project = each3.ancestors.reverse().find((ancestor) => itemType(ancestor) === "project");
-                if (project) {
-                  items.push(project);
-                }
-              }
-              break;
-          }
-          items = uniqueItems(items);
-          if (params.limit != null) {
-            items = items.slice(0, params.limit);
-          }
-          return { items: items.map((each3) => snapshot(each3, params)) };
-        }
-      });
-      register({
-        name: "items.create",
-        description: 'Add items from TaskPaper text: "- " starts a task, a trailing ":" makes a project, @tags are parsed, tab indentation nests. Returns the top-level created items.',
-        scope: "outline",
-        mutates: true,
-        params: {
-          type: "object",
-          properties: {
-            text: { type: "string", description: "TaskPaper text. Each line becomes an item." },
-            ...destinationProperties
-          },
-          required: ["text"],
-          additionalProperties: false
-        },
-        result: itemsResultSchema,
-        run(params, context) {
-          const text = params.text.replace(/[\r\n]+$/, "");
-          if (!text.trim()) {
-            throw new AutomationError(ErrorCode.InvalidParams, "text must not be empty");
-          }
-          const destination = resolveDestination(params, context);
-          const items = context.outline.deserializeItems(text);
-          if (!items || !items.length) {
-            throw new AutomationError(ErrorCode.InvalidParams, "text could not be read as TaskPaper");
-          }
-          destination.parent.insertChildrenBefore(items, destination.nextSibling);
-          return { items: items.map((each3) => snapshot(each3)) };
-        }
-      });
-      register({
-        name: "items.update",
-        description: "Change items' text, type, tags or done state. Changes apply in parameter order: body, text, prependText, appendText, type, clearTags, setTags, removeTags, toggleTags, done.",
-        scope: "outline",
-        mutates: true,
-        params: {
-          type: "object",
-          properties: {
-            ...selectionProperties,
-            body: { type: "string", description: "Replace the full line, including type syntax and tags." },
-            text: { type: "string", description: "Replace the text, keeping type syntax and trailing tags." },
-            prependText: { type: "string", description: "Insert at the start of the text." },
-            appendText: { type: "string", description: "Insert at the end of the text, before trailing tags." },
-            type: { ...itemTypeSchema, description: "Change the item type." },
-            setTags: {
-              type: "object",
-              additionalProperties: { type: "string" },
-              description: 'Tags to add or change, as name to value. Use "" for a tag without a value.'
-            },
-            removeTags: { type: "array", items: { type: "string" }, description: "Tag names to remove." },
-            toggleTags: {
-              type: "array",
-              items: { type: "string" },
-              description: "Tag names to toggle: removed if every item has the tag, otherwise added to the items without it."
-            },
-            clearTags: { type: "boolean", description: "Remove every tag." },
-            done: {
-              anyOf: [{ type: "boolean" }, { type: "string", enum: ["toggle"] }],
-              description: `Mark done (true), not done (false), or "toggle" (done unless every item is already done). Follows the app's done date preference.`
-            }
-          },
-          additionalProperties: false
-        },
-        result: itemsResultSchema,
-        run(params, context) {
-          if (params.body != null && params.text != null) {
-            throw new AutomationError(ErrorCode.InvalidParams, "Pass body or text, not both");
-          }
-          rejectNewlines("body", params.body);
-          rejectNewlines("text", params.text);
-          rejectNewlines("prependText", params.prependText);
-          rejectNewlines("appendText", params.appendText);
-          const setTags = Object.entries(params.setTags ?? {}).map(([name, value]) => [tagAttributeName(name), value]);
-          const removeTags = (params.removeTags ?? []).map(tagAttributeName);
-          const toggleTags = (params.toggleTags ?? []).map(tagAttributeName);
-          const items = resolveSelection(params, context);
-          for (const each3 of items) {
-            if (params.body != null) {
-              each3.bodyString = params.body;
-            }
-            if (params.text != null) {
-              each3.bodyContentString = params.text;
-            }
-            if (params.prependText != null) {
-              each3.bodyContentString = params.prependText + each3.bodyContentString;
-            }
-            if (params.appendText != null) {
-              each3.bodyContentString = each3.bodyContentString + params.appendText;
-            }
-            if (params.type != null) {
-              each3.setAttribute("data-type", params.type);
-            }
-            if (params.clearTags) {
-              for (const name of each3.attributeNames) {
-                if (encodesAttributeName(name)) {
-                  each3.removeAttribute(name);
-                }
-              }
-            }
-            for (const [name, value] of setTags) {
-              each3.setAttribute(name, value);
-            }
-            for (const name of removeTags) {
-              each3.removeAttribute(name);
-            }
-          }
-          const toggle = (name, value) => {
-            if (items.every((each3) => each3.hasAttribute(name))) {
-              items.forEach((each3) => each3.removeAttribute(name));
-            } else {
-              items.filter((each3) => !each3.hasAttribute(name)).forEach((each3) => each3.setAttribute(name, value));
-            }
-          };
-          for (const name of toggleTags) {
-            toggle(name, "");
-          }
-          if (params.done === "toggle") {
-            toggle("data-done", doneValue(context));
-          } else if (params.done === true) {
-            const value = doneValue(context);
-            items.filter((each3) => !each3.hasAttribute("data-done")).forEach((each3) => each3.setAttribute("data-done", value));
-          } else if (params.done === false) {
-            items.forEach((each3) => each3.removeAttribute("data-done"));
-          }
-          return { items: items.map((each3) => snapshot(each3)) };
-        }
-      });
-      register({
-        name: "items.move",
-        description: "Move items, with their children, to a new place.",
-        scope: "outline",
-        mutates: true,
-        params: {
-          type: "object",
-          properties: { ...selectionProperties, ...destinationProperties },
-          additionalProperties: false
-        },
-        result: itemsResultSchema,
-        run(params, context) {
-          const roots = branchRoots(resolveSelection(params, context), context.outline);
-          const destination = resolveDestination(params, context);
-          for (const each3 of roots) {
-            if (each3 === destination.parent || each3.contains(destination.parent)) {
-              throw new AutomationError(ErrorCode.InvalidOperation, "Cannot move an item into itself or its descendants");
-            }
-          }
-          let { nextSibling: nextSibling2 } = destination;
-          while (nextSibling2 && roots.includes(nextSibling2)) {
-            nextSibling2 = nextSibling2.nextSibling;
-          }
-          Item.removeItemsFromParents(roots);
-          destination.parent.insertChildrenBefore(roots, nextSibling2);
-          return { items: roots.map((each3) => snapshot(each3)) };
-        }
-      });
-      register({
-        name: "items.duplicate",
-        description: "Duplicate items with their children. Copies go after the last item unless a destination is given.",
-        scope: "outline",
-        mutates: true,
-        params: {
-          type: "object",
-          properties: { ...selectionProperties, ...destinationProperties },
-          additionalProperties: false
-        },
-        result: itemsResultSchema,
-        run(params, context) {
-          const roots = branchRoots(resolveSelection(params, context), context.outline);
-          if (!roots.length) {
-            return { items: [] };
-          }
-          const hasDestination = [params.parent, params.position, params.before, params.after].some((each3) => each3 != null);
-          const last3 = roots[roots.length - 1];
-          const destination = hasDestination ? resolveDestination(params, context) : { parent: last3.parent, nextSibling: last3.nextSibling };
-          const copies = roots.map((each3) => context.outline.cloneItem(each3, true));
-          destination.parent.insertChildrenBefore(copies, destination.nextSibling);
-          return { items: copies.map((each3) => snapshot(each3)) };
-        }
-      });
-      register({
-        name: "items.delete",
-        description: "Delete items with their children. With keepChildren, delete only the items; their children take their places.",
-        scope: "outline",
-        mutates: true,
-        params: {
-          type: "object",
-          properties: {
-            ...selectionProperties,
-            keepChildren: { type: "boolean", description: "Keep children, moving them up into the deleted items' places." }
-          },
-          additionalProperties: false
-        },
-        result: { type: "object", properties: { count: { type: "integer", description: "Items deleted, including children." } } },
-        run(params, context) {
-          const { outline } = context;
-          const items = resolveSelection(params, context);
-          if (params.keepChildren) {
-            for (const each3 of inOutlineOrder(items, outline)) {
-              const parent = each3.parent;
-              if (each3.firstChild) {
-                parent.insertChildrenBefore(each3.children, each3);
-              }
-              parent.removeChildren(each3);
-            }
-            return { count: items.length };
-          }
-          const roots = branchRoots(items, outline);
-          const count = roots.reduce((total, each3) => total + 1 + each3.descendants.length, 0);
-          Item.removeItemsFromParents(roots);
-          return { count };
-        }
-      });
-      register({
-        name: "itemPath.check",
-        description: "Check item path syntax. Without a query, returns an item path syntax guide with examples.",
-        scope: "global",
-        params: {
-          type: "object",
-          properties: { query: { type: "string", description: "Item path to check. Counts matches when a document is open." } },
-          additionalProperties: false
-        },
-        run({ query }, { outline }) {
-          if (query == null || query === "") {
-            return { guide: itemPathCookbook, examples: itemPathExamples };
-          }
-          const types = outline ? itemPathTypes3(outline) : { project: true, task: true, note: true };
-          const { error } = ItemPath.parse(query, void 0, types);
-          if (error) {
-            return { valid: false, error: { message: error.message, ...queryErrorData(error) } };
-          }
-          return outline ? { valid: true, count: outline.evaluateItemPath(query).length } : { valid: true };
-        }
-      });
-      register({
-        name: "script.evaluate",
-        description: "Run a JavaScript function against the document: (outline, input) => result. Outline, Item, ItemPath and DateTime are in scope. Returned items become item snapshots. Changes are one undo step.",
-        scope: "outline",
-        mutates: true,
-        params: {
-          type: "object",
-          properties: {
-            script: { type: "string", minLength: 1, description: "Source of a JavaScript function." },
-            input: { description: "Any JSON value, passed as the function's second argument." }
-          },
-          required: ["script"],
-          additionalProperties: false
-        },
-        result: { type: "object", properties: { result: { description: "The function's return value as JSON." } } },
-        run({ script: script2, input }, { outline }) {
-          return { result: evaluateScript(script2, outline, input) };
-        }
-      });
-    }
-  });
-
   // ../../BirchOutline/birch-outline.js/src/automation/index.ts
   var Automation;
   var init_automation = __esm({
@@ -41471,6 +41476,7 @@ var bircheditor = (() => {
         call,
         dispatch,
         evaluateScript,
+        scriptResultToJSON,
         archiveDone,
         archivableDoneItems,
         itemPathCookbook,
@@ -41529,10 +41535,10 @@ var bircheditor = (() => {
       init_preferences();
       init_commands();
       var BirchOutline = require_src();
-      var Birch5 = BirchOutline;
-      Birch5.preferences = new Preferences();
-      Birch5.commands = new Commands();
-      module.exports = Birch5;
+      var Birch6 = BirchOutline;
+      Birch6.preferences = new Preferences();
+      Birch6.commands = new Commands();
+      module.exports = Birch6;
     }
   });
 
@@ -46761,6 +46767,7 @@ var bircheditor = (() => {
       import_shortid2 = __toESM(require_shortid2());
       init_util();
       init_run_span();
+      init_outline_methods();
       import_event_kit9 = __toESM(require_event_kit2());
       init_outline_editor_native();
       init_style_sheet();
@@ -46926,14 +46933,14 @@ var bircheditor = (() => {
         get editorState() {
           return this.itemBuffer.bufferState;
         }
-        set editorState(editorState) {
+        set editorState(editorState2) {
           if (this.itemPathFilter) {
             this.editorStyleElement.attributes["searching"] = null;
           } else {
             this.editorStyleElement.attributes["searching"] = "true";
           }
           this.maintainScrollPoint(() => {
-            this.itemBuffer.bufferState = editorState;
+            this.itemBuffer.bufferState = editorState2;
           });
           this.moveSelectionToRange(0, 0);
           this.scrollRangeToVisible();
@@ -49167,11 +49174,7 @@ var bircheditor = (() => {
             const func = eval(`(${script})`);
             const API_VERSION = { major: 0, minor: 9, patch: 0 };
             void API_VERSION;
-            let r = func(this, options);
-            if (r === void 0) {
-              r = null;
-            }
-            result._wrappedValue = r;
+            result._wrappedValue = scriptResultToJSON(func(this, options));
           } catch (e) {
             const error = e;
             result._wrappedValue = `${error.toString()}
@@ -49430,6 +49433,216 @@ ${error.stack}
     }
   });
 
+  // src/automation.ts
+  function editorContext(editor, options2 = {}) {
+    return {
+      outline: editor.outline,
+      editor,
+      now: options2.now,
+      preferences: {
+        includeDateWhenTaggingDone: Boolean(import_birch6.default.preferences.get("BIncludeDateWhenTaggingDone")),
+        removeExtraTagsWhenArchivingDone: Boolean(import_birch6.default.preferences.get("BRemoveExtraTagsWhenArchivingDone")),
+        includeProjectWhenArchivingDone: Boolean(import_birch6.default.preferences.get("BIncludeProjectWhenArchivingDone"))
+      },
+      resolveSymbol(name) {
+        switch (name) {
+          case "@selection":
+            return editor.selection.displayedSelectedItems;
+          case "@focused":
+            return editor.focusedItem ? [editor.focusedItem] : [];
+          case "@hoisted":
+            return editor.hoistedItem.isOutlineRoot ? [] : [editor.hoistedItem];
+          default:
+            return void 0;
+        }
+      }
+    };
+  }
+  function dispatchForEditor(editor, method, params) {
+    return Automation.dispatch(method, params, editorContext(editor));
+  }
+  function editorState(editor) {
+    const { selection, hoistedItem, focusedItem } = editor;
+    const endpoint = (item, offset) => item ? { item: item.id, offset: offset ?? 0 } : null;
+    return {
+      hoisted: hoistedItem.isOutlineRoot ? null : snapshot(hoistedItem),
+      focused: focusedItem ? snapshot(focusedItem) : null,
+      filter: editor.itemPathFilter ?? "",
+      selection: {
+        items: selection.displayedSelectedItems.map((each3) => snapshot(each3)),
+        text: selection.location != null ? editor.getTextInRange(selection.location, selection.length) : "",
+        start: endpoint(selection.startItem, selection.startOffset),
+        end: endpoint(selection.endItem, selection.endOffset)
+      },
+      displayedCount: editor.numberOfDisplayedItems
+    };
+  }
+  var import_birch6, ErrorCode2, register2, optionalRefSchema, editorStateSchema, EditorAutomation;
+  var init_automation2 = __esm({
+    "src/automation.ts"() {
+      "use strict";
+      init_esbuild_process_shim();
+      init_automation();
+      init_errors();
+      init_items();
+      import_birch6 = __toESM(require_birch());
+      init_outline_editor();
+      ({ ErrorCode: ErrorCode2, register: register2 } = Automation);
+      optionalRefSchema = { anyOf: [itemRefSchema, { type: "null" }] };
+      editorStateSchema = {
+        type: "object",
+        description: "Hoisted and focused items (null for none), the search filter, the selection, and the number of displayed items."
+      };
+      register2({
+        name: "editor.get",
+        description: "Get the document window's editor state: hoisted and focused items, search filter, and selection.",
+        scope: "editor",
+        params: { type: "object", properties: {}, additionalProperties: false },
+        result: editorStateSchema,
+        run(_params, { editor }) {
+          return editorState(editor);
+        }
+      });
+      register2({
+        name: "editor.update",
+        description: "Change what the document window shows. Applies hoist, focus, filter, expansion, then selection. Returns the new editor state.",
+        scope: "editor",
+        params: {
+          type: "object",
+          properties: {
+            hoist: { ...optionalRefSchema, description: "Show only this item's children; null shows the whole document." },
+            focus: { ...optionalRefSchema, description: "Focus on this item, like choosing a project in the sidebar; null for Home. Focusing hoists the item's parent, so it overrides hoist." },
+            filter: { anyOf: [{ type: "string" }, { type: "null" }], description: 'Item path search filter; "" or null clears it. Unless the app is set to keep focus when searching, a filter without focus or hoist resets them.' },
+            expand: { type: "array", items: itemRefSchema, description: "Items to expand." },
+            collapse: { type: "array", items: itemRefSchema, description: "Items to collapse." },
+            completely: { type: "boolean", description: "Expand or collapse descendants too." },
+            expansionLevel: { type: "integer", minimum: 1, description: "Expand items above this depth and collapse the rest." },
+            select: { type: "array", items: itemRefSchema, description: "Select these items, from the first to the last, revealing them if needed." }
+          },
+          additionalProperties: false
+        },
+        result: editorStateSchema,
+        run(params, context) {
+          const { editor, outline } = context;
+          const resolveAll = (refs) => refs.flatMap((each3) => resolveRef(each3, context));
+          const hoist = params.hoist != null ? resolveOne(params.hoist, context, "hoist") : params.hoist;
+          const focus = params.focus != null ? resolveOne(params.focus, context, "focus") : params.focus;
+          if (params.filter) {
+            checkQuery(params.filter, outline);
+          }
+          const expand = resolveAll(params.expand ?? []);
+          const collapse = resolveAll(params.collapse ?? []);
+          const select = inOutlineOrder(resolveAll(params.select ?? []), outline);
+          const state = {};
+          if (hoist !== void 0) {
+            state.hoistedItem = hoist ?? outline.root;
+          }
+          if (focus !== void 0) {
+            state.focusedItem = focus;
+          }
+          if (params.filter !== void 0) {
+            state.itemPathFilter = params.filter ?? "";
+          }
+          if (Object.keys(state).length) {
+            editor.editorState = state;
+          }
+          if (params.expansionLevel != null) {
+            editor.setExpansionLevel(params.expansionLevel);
+          }
+          if (expand.length) {
+            editor.expand(expand, params.completely, false);
+          }
+          if (collapse.length) {
+            editor.collapse(collapse, params.completely, false);
+          }
+          if (select.length) {
+            const first3 = select[0];
+            const last3 = select[select.length - 1];
+            editor.forceDisplayed(select, true);
+            editor.moveSelectionToItems(last3, last3.bodyString.length, first3, 0);
+            editor.scrollRangeToVisible();
+          }
+          return editorState(editor);
+        }
+      });
+      register2({
+        name: "command.list",
+        description: "List the editor commands that command.perform can run.",
+        scope: "editor",
+        params: { type: "object", properties: {}, additionalProperties: false },
+        result: {
+          type: "object",
+          properties: {
+            commands: {
+              type: "array",
+              items: { type: "object", properties: { name: { type: "string" }, title: { type: "string" } } }
+            }
+          }
+        },
+        run(_params, { editor }) {
+          return {
+            commands: import_birch6.default.commands.findCommands(editor).map((each3) => ({ name: each3.command, title: each3.displayName }))
+          };
+        }
+      });
+      register2({
+        name: "command.perform",
+        description: "Run an editor command on the current selection, like choosing it from a menu. Commands that ask for input (such as a date) finish after the user answers: completed is then false.",
+        scope: "editor",
+        params: {
+          type: "object",
+          properties: {
+            name: { type: "string", minLength: 1, description: 'Command name from command.list, such as "outline-editor:toggle-done".' },
+            details: { description: "Command-specific details." }
+          },
+          required: ["name"],
+          additionalProperties: false
+        },
+        result: {
+          type: "object",
+          properties: {
+            completed: { type: "boolean", description: "False while the command waits for user input." },
+            handled: { anyOf: [{ type: "boolean" }, { type: "null" }], description: "Whether the command ran; null until completed." }
+          }
+        },
+        run({ name, details }, { editor }) {
+          if (!import_birch6.default.commands.hasCommand(editor, name)) {
+            throw new AutomationError(ErrorCode2.InvalidParams, `Unknown command: ${name}; see command.list`);
+          }
+          let handled;
+          editor.performCommand(name, details, (result4) => {
+            handled = Boolean(result4);
+          });
+          return { completed: handled !== void 0, handled: handled ?? null };
+        }
+      });
+      register2({
+        name: "editor.evaluateScript",
+        description: "Run a JavaScript function against the document window's editor: (editor, input) => result. editor.outline is the document. Outline, Item, ItemPath, DateTime, Birch and OutlineEditor are in scope. Returned items become item snapshots. Changes are one undo step.",
+        scope: "editor",
+        mutates: true,
+        params: {
+          type: "object",
+          properties: {
+            script: { type: "string", minLength: 1, description: "Source of a JavaScript function." },
+            input: { description: "Any JSON value, passed as the function's second argument." }
+          },
+          required: ["script"],
+          additionalProperties: false
+        },
+        result: { type: "object", properties: { result: { description: "The function's return value as JSON." } } },
+        run({ script: script2, input }, { editor }) {
+          return { result: Automation.evaluateScript(script2, editor, input, { Birch: import_birch6.default, OutlineEditor }) };
+        }
+      });
+      EditorAutomation = {
+        ...Automation,
+        editorContext,
+        dispatchForEditor
+      };
+    }
+  });
+
   // src/plugins/taskpaper.ts
   var require_taskpaper = __commonJS({
     "src/plugins/taskpaper.ts"(exports, module) {
@@ -49437,7 +49650,7 @@ ${error.stack}
       init_esbuild_process_shim();
       init_archive();
       var import_moment3 = __toESM(require_moment2());
-      var import_birch6 = __toESM(require_birch());
+      var import_birch7 = __toESM(require_birch());
       var archiveDone2 = function(editor) {
         const {
           outline
@@ -49455,8 +49668,8 @@ ${error.stack}
           }
         }
         archiveDone(outline, {
-          removeExtraTags: Boolean(import_birch6.default.preferences.get("BRemoveExtraTagsWhenArchivingDone")),
-          addProjectTag: Boolean(import_birch6.default.preferences.get("BIncludeProjectWhenArchivingDone"))
+          removeExtraTags: Boolean(import_birch7.default.preferences.get("BRemoveExtraTagsWhenArchivingDone")),
+          addProjectTag: Boolean(import_birch7.default.preferences.get("BIncludeProjectWhenArchivingDone"))
         });
         editor.moveSelectionToItems(selection);
       };
@@ -49469,7 +49682,7 @@ ${error.stack}
         } else {
           return editor.getDateFromUser(placeholder, `@${tag}(%@)`, function(date) {
             if (date) {
-              editor.toggleAttribute(attributeName, import_birch6.default.DateTime.format(date, false, false), items);
+              editor.toggleAttribute(attributeName, import_birch7.default.DateTime.format(date, false, false), items);
               return typeof completedCallback === "function" ? completedCallback(true) : void 0;
             } else {
               return typeof completedCallback === "function" ? completedCallback(false) : void 0;
@@ -49497,7 +49710,7 @@ ${error.stack}
       var exportToReminders = (editor, completedCallback) => editor.nativeEditor.exportToRemindersWithCallback(completedCallback);
       var exportCopyToReminders = (editor, completedCallback) => editor.nativeEditor.exportCopyToRemindersWithCallback(completedCallback);
       var taskPaperPluginInitFunction = function() {
-        import_birch6.default.commands.override(
+        import_birch7.default.commands.override(
           "outline-editor",
           {
             // This doesn't seem right ... insert-Tab command should "insert tab"?
@@ -49519,7 +49732,7 @@ ${error.stack}
             }
           }
         );
-        return import_birch6.default.commands.add(
+        return import_birch7.default.commands.add(
           "outline-editor",
           {
             "outline-editor:format-project"(_e) {
@@ -49533,7 +49746,7 @@ ${error.stack}
             },
             "outline-editor:toggle-done"(_e) {
               let value;
-              if (import_birch6.default.preferences.get("BIncludeDateWhenTaggingDone")) {
+              if (import_birch7.default.preferences.get("BIncludeDateWhenTaggingDone")) {
                 value = (0, import_moment3.default)().format("YYYY-MM-DD");
               }
               return this.toggleAttribute("data-done", value);
@@ -49592,9 +49805,9 @@ ${error.stack}
     "src/plugins/writeroom.ts"(exports, module) {
       "use strict";
       init_esbuild_process_shim();
-      var import_birch6 = __toESM(require_birch());
+      var import_birch7 = __toESM(require_birch());
       var writeRoomPluginInitFunction = function() {
-        return import_birch6.default.commands.add(
+        return import_birch7.default.commands.add(
           "outline-editor",
           {
             "outline-editor:toggle-bold"(_e) {
@@ -49624,11 +49837,12 @@ ${error.stack}
       init_outline_editor();
       init_choice_palette();
       init_style_sheet();
-      var import_birch6 = __toESM(require_birch());
+      var import_birch7 = __toESM(require_birch());
+      init_automation2();
       var import_taskpaper = __toESM(require_taskpaper());
       var import_writeroom = __toESM(require_writeroom());
       module.exports = {
-        Birch: import_birch6.default,
+        Birch: import_birch7.default,
         OutlineSidebar,
         OutlineEditor,
         ChoicePalette,
@@ -49638,6 +49852,7 @@ ${error.stack}
         Outline,
         Item,
         Mutation,
+        Automation: EditorAutomation,
         searchesConfigurationOutline: searches,
         tagsConfigurationOutline: tags,
         taskPaperPluginInitFunction: import_taskpaper.default,

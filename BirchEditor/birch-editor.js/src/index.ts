@@ -13,6 +13,7 @@ import { OutlineEditor } from './outline-editor';
 import { ChoicePalette } from './choice-palette';
 import { StyleSheet } from './style-sheet';
 import Birch from './birch';
+import { EditorAutomation } from './automation';
 
 import taskPaperPluginInitFunction from './plugins/taskpaper';
 import writeRoomPluginInitFunction from './plugins/writeroom';
@@ -28,6 +29,7 @@ export = {
   Outline,
   Item,
   Mutation,
+  Automation: EditorAutomation,
   searchesConfigurationOutline: configurationOutlines.searches,
   tagsConfigurationOutline: configurationOutlines.tags,
   taskPaperPluginInitFunction,

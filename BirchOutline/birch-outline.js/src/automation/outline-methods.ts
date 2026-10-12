@@ -530,7 +530,7 @@ Section: Scripts
 */
 
 // Converts a script result to plain JSON. Items become snapshots.
-function scriptResultToJSON(value: unknown): unknown {
+export function scriptResultToJSON(value: unknown): unknown {
   let json: string | undefined;
   try {
     json = JSON.stringify(value, (_key, each) => {
@@ -551,12 +551,17 @@ function scriptResultToJSON(value: unknown): unknown {
   return json === undefined ? null : JSON.parse(json);
 }
 
-export function evaluateScript(script: string, target: unknown, input: unknown): unknown {
+const scriptGlobals: Record<string, unknown> = { Outline, Item, ItemPath, DateTime };
+
+// Calls the function in `script` with (target, input). `globals` are in
+// scope for the script, in addition to Outline, Item, ItemPath and DateTime.
+export function evaluateScript(script: string, target: unknown, input: unknown, globals: Record<string, unknown> = {}): unknown {
   let result: unknown;
   try {
-    const func = new Function('Outline', 'Item', 'ItemPath', 'DateTime', `return (${script});`)(Outline, Item, ItemPath, DateTime);
+    const scope = { ...scriptGlobals, ...globals };
+    const func = new Function(...Object.keys(scope), `return (${script});`)(...Object.values(scope));
     if (typeof func !== 'function') {
-      throw new TypeError('script must be a function, such as (outline, input) => outline.root.children.length');
+      throw new TypeError('script must be a function, such as (outline, input) => input');
     }
     result = func(target, input);
   } catch (e) {

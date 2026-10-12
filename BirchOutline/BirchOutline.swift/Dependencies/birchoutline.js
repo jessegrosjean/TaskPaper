@@ -23360,7 +23360,7 @@ var birchoutline = (() => {
   }
   function describe() {
     return Array.from(methods.values()).map((each2) => {
-      const params = each2.scope === "outline" ? { ...each2.params, properties: { document: documentParam, ...each2.params.properties } } : each2.params;
+      const params = each2.scope !== "global" ? { ...each2.params, properties: { document: documentParam, ...each2.params.properties } } : each2.params;
       const description = {
         name: each2.name,
         description: each2.description,
@@ -23385,14 +23385,17 @@ var birchoutline = (() => {
     if (typeof params !== "object" || Array.isArray(params)) {
       throw new AutomationError(ErrorCode.InvalidParams, "params must be an object");
     }
-    if (method.scope === "outline") {
+    if (method.scope !== "global") {
       const { document: _document, ...rest2 } = params;
       params = rest2;
     }
     validate(params, method.params);
     const { outline } = context;
-    if (method.scope === "outline" && !outline) {
+    if (method.scope !== "global" && !outline) {
       throw new AutomationError(ErrorCode.InvalidOperation, `${name} needs a document`);
+    }
+    if (method.scope === "editor" && !context.editor) {
+      throw new AutomationError(ErrorCode.Unsupported, `${name} needs TaskPaper's editor, so it only runs in the app`);
     }
     if (method.mutates && outline) {
       outline.beginUndoGrouping();
@@ -23474,12 +23477,13 @@ var birchoutline = (() => {
     }
     return json === void 0 ? null : JSON.parse(json);
   }
-  function evaluateScript(script, target, input) {
+  function evaluateScript(script, target, input, globals = {}) {
     let result2;
     try {
-      const func = new Function("Outline", "Item", "ItemPath", "DateTime", `return (${script});`)(Outline, Item, ItemPath, DateTime);
+      const scope = { ...scriptGlobals, ...globals };
+      const func = new Function(...Object.keys(scope), `return (${script});`)(...Object.values(scope));
       if (typeof func !== "function") {
-        throw new TypeError("script must be a function, such as (outline, input) => outline.root.children.length");
+        throw new TypeError("script must be a function, such as (outline, input) => input");
       }
       result2 = func(target, input);
     } catch (e) {
@@ -23491,7 +23495,7 @@ var birchoutline = (() => {
     }
     return scriptResultToJSON(result2);
   }
-  var itemTypeSchema;
+  var itemTypeSchema, scriptGlobals;
   var init_outline_methods = __esm({
     "src/automation/outline-methods.ts"() {
       "use strict";
@@ -23910,6 +23914,7 @@ var birchoutline = (() => {
           return outline ? { valid: true, count: outline.evaluateItemPath(query).length } : { valid: true };
         }
       });
+      scriptGlobals = { Outline, Item, ItemPath, DateTime };
       register({
         name: "script.evaluate",
         description: "Run a JavaScript function against the document: (outline, input) => result. Outline, Item, ItemPath and DateTime are in scope. Returned items become item snapshots. Changes are one undo step.",
@@ -23950,6 +23955,7 @@ var birchoutline = (() => {
         call,
         dispatch,
         evaluateScript,
+        scriptResultToJSON,
         archiveDone,
         archivableDoneItems,
         itemPathCookbook,

@@ -18,10 +18,16 @@ export interface AutomationContext {
   preferences?: AutomationPreferences;
   // Defaults to the current date; set by tests.
   now?: Date;
+  // The outline's editor, when the app hosts the call. Typed by birch-editor.
+  editor?: unknown;
   // Resolves symbolic item refs such as `@selection`. Only hosts with an
   // editor provide it.
   resolveSymbol?: (name: string) => Item[] | undefined;
 }
+
+// 'outline' methods need a target outline; 'editor' methods also need its
+// editor, so only the app can run them; 'global' methods need neither.
+export type MethodScope = 'outline' | 'editor' | 'global';
 
 export interface OutlineContext extends AutomationContext {
   outline: Outline;
@@ -30,8 +36,7 @@ export interface OutlineContext extends AutomationContext {
 export interface MethodDefinition<P = Record<string, unknown>, C extends AutomationContext = OutlineContext> {
   name: string;
   description: string;
-  // 'outline' methods need a target outline; 'global' methods don't.
-  scope: 'outline' | 'global';
+  scope: MethodScope;
   // Mutating methods run inside one undo group and change group.
   mutates?: boolean;
   params: ObjectSchema;
@@ -42,13 +47,13 @@ export interface MethodDefinition<P = Record<string, unknown>, C extends Automat
 export interface MethodDescription {
   name: string;
   description: string;
-  scope: 'outline' | 'global';
+  scope: MethodScope;
   mutates: boolean;
   params: ObjectSchema;
   result?: Schema;
 }
 
-// Every outline-scoped method accepts `document`. The host consumes it to
+// Every outline and editor method accepts `document`. The host consumes it to
 // pick the outline; it never reaches the method.
 const documentParam: Schema = {
   type: 'string',
@@ -63,7 +68,7 @@ export function register<P, C extends AutomationContext>(definition: MethodDefin
 
 export function describe(): MethodDescription[] {
   return Array.from(methods.values()).map((each) => {
-    const params: ObjectSchema = each.scope === 'outline'
+    const params: ObjectSchema = each.scope !== 'global'
       ? { ...each.params, properties: { document: documentParam, ...each.params.properties } }
       : each.params;
     const description: MethodDescription = {
@@ -93,15 +98,18 @@ export function call(name: string, params: unknown, context: AutomationContext):
   if (typeof params !== 'object' || Array.isArray(params)) {
     throw new AutomationError(ErrorCode.InvalidParams, 'params must be an object');
   }
-  if (method.scope === 'outline') {
+  if (method.scope !== 'global') {
     const { document: _document, ...rest } = params as Record<string, unknown>;
     params = rest;
   }
   validate(params, method.params);
 
   const { outline } = context;
-  if (method.scope === 'outline' && !outline) {
+  if (method.scope !== 'global' && !outline) {
     throw new AutomationError(ErrorCode.InvalidOperation, `${name} needs a document`);
+  }
+  if (method.scope === 'editor' && !context.editor) {
+    throw new AutomationError(ErrorCode.Unsupported, `${name} needs TaskPaper's editor, so it only runs in the app`);
   }
 
   if (method.mutates && outline) {

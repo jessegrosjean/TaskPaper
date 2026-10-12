@@ -10,6 +10,7 @@ import { assert } from 'birch-outline/src/util';
 import type { Range } from 'birch-outline/src/types';
 import type { SerializationOptions } from 'birch-outline/src/types';
 import { RunSpan } from 'birch-outline/src/run-buffer/run-span';
+import { scriptResultToJSON } from 'birch-outline/src/automation/outline-methods';
 import { Emitter, CompositeDisposable, Disposable } from 'event-kit';
 import { OutlineEditorNative } from './outline-editor-native';
 import { StyleSheet } from './style-sheet';
@@ -2696,11 +2697,9 @@ class OutlineEditor {
       // Referenced by evaluated scripts through the eval closure — not dead.
       const API_VERSION = {major: 0, minor: 9, patch: 0};
       void API_VERSION;
-      let r = func(this, options);
-      if (r === undefined) {
-        r = null; // survive JSON round trip
-      }
-      result._wrappedValue = r;
+      // Converted inside the try so an unconvertible result is reported, not
+      // thrown into the JSContext exception handler, which quits the app.
+      result._wrappedValue = scriptResultToJSON(func(this, options));
     } catch (e) {
       const error = e as Error;
       result._wrappedValue = `${error.toString()}\n\n${error.stack}\n\n\tUse the Help > SDKRunner to debug`;

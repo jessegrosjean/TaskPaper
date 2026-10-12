@@ -67,7 +67,7 @@ describe('Automation', function() {
 
   describe('Registry', function() {
     it('describes every method with params schemas', function() {
-      const descriptions = Automation.describe();
+      const descriptions = Automation.describe().filter((each) => !each.name.startsWith('test.'));
       descriptions.map((each) => each.name).sort().should.eql([
         'itemPath.check',
         'items.create',
@@ -146,6 +146,19 @@ describe('Automation', function() {
         run() { throw new Error('boom'); },
       });
       fails('test.throw', {}, ErrorCode.InternalError).should.equal('boom');
+    });
+
+    it('requires an editor for editor methods', function() {
+      Automation.register({
+        name: 'test.editor',
+        description: 'Needs an editor.',
+        scope: 'editor',
+        params: { type: 'object', properties: {} },
+        run() { return 'ran'; },
+      });
+      should.exist(Automation.describe().find((each) => each.name === 'test.editor')!.params.properties.document);
+      fails('test.editor', { document: 'x' }, ErrorCode.Unsupported).should.contain('only runs in the app');
+      ok('test.editor', {}, { ...context, editor: {} }).should.equal('ran');
     });
 
     it('call throws AutomationError', function() {
