@@ -6,6 +6,7 @@
 //  Copyright © 2005–2018 Jesse Grosjean. All rights reserved.
 //
 
+import BirchEditorCore
 import BirchOutline
 
 #if DIRECT
@@ -41,7 +42,7 @@ class OutlineEditorAppDelegate: NSObject, NSApplicationDelegate {
     #endif
 
     func applicationWillFinishLaunching(_: Notification) {
-        BirchOutline.sharedContext = BirchScriptContext(scriptPath: Bundle(for: BirchEditor.self).path(forResource: "bircheditor", ofType: "js"))
+        BirchOutline.sharedContext = BirchScriptContext(scriptPath: Bundle.main.path(forResource: "bircheditor", ofType: "js"))
         Preferences.setup()
     }
 

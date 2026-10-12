@@ -7,6 +7,7 @@
 //  Copyright © 2005–2018 Jesse Grosjean. All rights reserved.
 //
 
+@testable import BirchEditorCore
 import BirchOutline
 import JavaScriptCore
 @testable import TaskPaper
@@ -28,7 +29,7 @@ class OutlineEditorTests: XCTestCase {
         outlineEditor = BirchEditor.createOutlineEditor(outline)
         weakOutlineEditor = outlineEditor
 
-        let path = Bundle(for: BirchScriptContext.self).path(forResource: "OutlineFixture", ofType: "bml")!
+        let path = Bundle(for: Self.self).path(forResource: "OutlineFixture", ofType: "bml")!
         let textContents = try! NSString(contentsOfFile: path, encoding: String.Encoding.utf8.rawValue)
         outline.reloadSerialization(textContents as String, options: ["type": "text/bml+html"])
 

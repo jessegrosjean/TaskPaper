@@ -3,6 +3,7 @@
 //  TaskPaperTests
 //
 
+@testable import BirchEditorCore
 @testable import TaskPaper
 import XCTest
 

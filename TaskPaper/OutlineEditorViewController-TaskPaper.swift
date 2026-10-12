@@ -6,6 +6,8 @@
 //
 //
 
+import BirchEditorCore
+
 extension OutlineEditorViewController {
     @IBAction func toggleDone(_: Any?) {
         outlineEditor?.performCommand("outline-editor:toggle-done", options: nil)

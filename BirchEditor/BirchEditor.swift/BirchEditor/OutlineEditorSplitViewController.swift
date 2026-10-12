@@ -6,7 +6,8 @@
 //  Copyright © 2005–2018 Jesse Grosjean. All rights reserved.
 //
 
-let BUserFontSizeDefaultsKey = "BUserFontSizeDefaultsKey"
+import BirchEditorCore
+
 let BUserFontDefaultSize = 14
 
 class OutlineEditorSplitViewController: NSSplitViewController, OutlineEditorHolderType, StylesheetHolder {

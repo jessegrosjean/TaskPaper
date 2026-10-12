@@ -6,6 +6,7 @@
 //  Copyright © 2005–2018 Jesse Grosjean. All rights reserved.
 //
 
+import BirchEditorCore
 import Cocoa
 
 let choicePaletteBundle = Bundle(for: ChoicePaletteWindowController.self)

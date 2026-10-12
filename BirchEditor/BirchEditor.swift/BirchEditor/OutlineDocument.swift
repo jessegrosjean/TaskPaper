@@ -6,6 +6,7 @@
 //  Copyright © 2005–2018 Jesse Grosjean. All rights reserved.
 //
 
+import BirchEditorCore
 import BirchOutline
 import Cocoa
 
@@ -508,5 +509,35 @@ class OutlineDocument: NSDocument {
             }
         }
         return nil
+    }
+}
+
+extension ChangeKind {
+    init?(changeKind: NSDocument.ChangeType) {
+        switch changeKind {
+        case .changeDone:
+            self = .done
+        case .changeUndone:
+            self = .undone
+        case .changeRedone:
+            self = .redone
+        case .changeCleared:
+            self = .cleared
+        default:
+            return nil
+        }
+    }
+
+    func toCocoaChangeKind() -> NSDocument.ChangeType {
+        switch self {
+        case .done:
+            return .changeDone
+        case .undone:
+            return .changeUndone
+        case .redone:
+            return .changeRedone
+        case .cleared:
+            return .changeCleared
+        }
     }
 }

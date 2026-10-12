@@ -6,8 +6,10 @@
 //  Copyright © 2005–2018 Jesse Grosjean. All rights reserved.
 //
 
+import BirchEditorCore
 import BirchOutline
 import Cocoa
+import JavaScriptCore
 import UniformTypeIdentifiers
 
 extension NSPasteboard.PasteboardType {

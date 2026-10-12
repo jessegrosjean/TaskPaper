@@ -3,6 +3,7 @@
 //  BirchEditor
 //
 
+import BirchEditorCore
 import Cocoa
 import QuickLookUI
 

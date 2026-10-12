@@ -3,6 +3,7 @@
 //  BirchEditor
 //
 
+import BirchEditorCore
 import SwiftUI
 
 // Hosts the find panel below the editor and returns focus to the editor

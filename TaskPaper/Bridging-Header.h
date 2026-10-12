@@ -6,10 +6,10 @@
 //
 //
 
-#import "NSTextStorageBase.h"
-#import "NSTextStorage-Performance.h"
-#import "NSMutableAttributedString-Performance.h"
+#import <Cocoa/Cocoa.h>
+
 #import "getFileDescriptorPath.h"
+#import "ObjC.h"
 
 #if SETAPP
 #import "Setapp.h"

@@ -2,7 +2,7 @@
 
 # Keeps the shipped JS bundles in sync with their TypeScript sources.
 #
-# The committed files BirchOutline/BirchOutline.swift/Dependencies/birchoutline.js and
+# The committed files BirchOutline/BirchOutline.swift/Sources/BirchOutline/Resources/birchoutline.js and
 # BirchEditor/BirchEditor.swift/Dependencies/bircheditor.js are the canonical build
 # inputs — a fresh clone builds the app from them with no JS toolchain installed.
 # Next to each bundle lives a committed .sha256 manifest recording (a) a hash of the
@@ -24,12 +24,12 @@ ROOT="$(cd "$(dirname "$0")" && pwd)"
 
 OUTLINE_PKG="$ROOT/BirchOutline/birch-outline.js"
 EDITOR_PKG="$ROOT/BirchEditor/birch-editor.js"
-OUTLINE_DEP="$ROOT/BirchOutline/BirchOutline.swift/Dependencies/birchoutline.js"
+OUTLINE_DEP="$ROOT/BirchOutline/BirchOutline.swift/Sources/BirchOutline/Resources/birchoutline.js"
 EDITOR_DEP="$ROOT/BirchEditor/BirchEditor.swift/Dependencies/bircheditor.js"
 OUTLINE_MANIFEST="$OUTLINE_DEP.sha256"
 EDITOR_MANIFEST="$EDITOR_DEP.sha256"
 
-REBUILD_HINT="rebuild with: ./javascript.sh (Node >= 20 on PATH or installed via nvm), then commit the updated Dependencies/*.js and *.sha256 files"
+REBUILD_HINT="rebuild with: ./javascript.sh (Node >= 20 on PATH or installed via nvm), then commit the updated bundles and their .sha256 manifests"
 
 fail() {
     echo "error: $1" >&2

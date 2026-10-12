@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Workspace
+   version = "1.0">
+   <FileRef
+      location = "group:TaskPaper.xcodeproj">
+   </FileRef>
+   <FileRef
+      location = "group:TaskPaperiOS/TaskPaperiOS.xcodeproj">
+   </FileRef>
+   <FileRef
+      location = "group:BirchOutline/BirchOutline.swift">
+   </FileRef>
+   <FileRef
+      location = "group:BirchEditor/BirchEditorCore">
+   </FileRef>
+</Workspace>

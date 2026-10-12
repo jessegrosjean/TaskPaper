@@ -6,6 +6,7 @@
 //  Copyright © 2005–2018 Jesse Grosjean. All rights reserved.
 //
 
+import BirchEditorCore
 import BirchOutline
 import Cocoa
 
@@ -93,7 +94,7 @@ class OutlineEditorViewController: NSViewController, OutlineEditorHolderType, St
                 outlineEditorView?.replaceTextContainer(NSTextContainer(size: NSZeroSize))
             }
 
-            outlineEditor?.outlineEditorViewController = nil
+            outlineEditor?.host = nil
             outlineEditorView.outlineEditor = nil
 
             if let textStorage = outlineEditor?.textStorage {
@@ -108,7 +109,7 @@ class OutlineEditorViewController: NSViewController, OutlineEditorHolderType, St
                 let layoutManager = OutlineEditorLayoutManager(outlineEditor: outlineEditor!)
                 outlineEditorView.textContainer?.replaceLayoutManager(layoutManager)
                 outlineEditorView.layoutManager?.replaceTextStorage(textStorage)
-                outlineEditor?.outlineEditorViewController = self
+                outlineEditor?.host = self
                 outlineEditorView.outlineEditor = outlineEditor
 
                 if let scrollView = outlineEditorView.enclosingScrollView {

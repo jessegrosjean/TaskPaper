@@ -6,6 +6,7 @@
 //
 //
 
+import BirchEditorCore
 import BirchOutline
 @preconcurrency import EventKit
 

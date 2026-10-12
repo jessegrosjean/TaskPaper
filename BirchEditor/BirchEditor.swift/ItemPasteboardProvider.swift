@@ -6,6 +6,7 @@
 //
 //
 
+import BirchEditorCore
 import BirchOutline
 import Cocoa
 

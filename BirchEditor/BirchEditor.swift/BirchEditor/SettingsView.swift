@@ -3,6 +3,7 @@
 //  BirchEditor
 //
 
+import BirchEditorCore
 import SwiftUI
 
 /// The Settings window's one pane. Each toggle writes its defaults key, so

@@ -3,6 +3,7 @@
 //  BirchEditor
 //
 
+import BirchEditorCore
 import AppKit
 import BirchOutline
 import JavaScriptCore

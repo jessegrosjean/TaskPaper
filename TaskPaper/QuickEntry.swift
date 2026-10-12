@@ -6,6 +6,7 @@
 //  app, shown with File ▸ Quick Entry or a global shortcut set in Settings.
 //
 
+import BirchEditorCore
 import BirchOutline
 import Carbon.HIToolbox
 import Cocoa

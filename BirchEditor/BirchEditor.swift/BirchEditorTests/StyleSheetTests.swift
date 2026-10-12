@@ -6,6 +6,7 @@
 //  Copyright © 2005–2018 Jesse Grosjean. All rights reserved.
 //
 
+@testable import BirchEditorCore
 import BirchOutline
 import JavaScriptCore
 @testable import TaskPaper

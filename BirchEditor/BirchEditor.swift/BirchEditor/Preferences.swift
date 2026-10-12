@@ -6,6 +6,7 @@
 //  Copyright © 2005–2018 Jesse Grosjean. All rights reserved.
 //
 
+import BirchEditorCore
 import BirchOutline
 import Cocoa
 import JavaScriptCore
@@ -16,8 +17,6 @@ let BHideSearchbarWhenEmpty = "BHideSearchbarWhenEmpty"
 let BIncludeDateWhenTaggingDone = "BIncludeDateWhenTaggingDone"
 let BRemoveExtraTagsWhenArchivingDone = "BRemoveExtraTagsWhenArchivingDone"
 let BIncludeProjectWhenArchivingDone = "BIncludeProjectWhenArchivingDone"
-let BShowTaskCheckboxes = "BShowTaskCheckboxes"
-let BShowAttachmentPreviews = "BShowAttachmentPreviews"
 let BSidebarFontSizeFollowsSystemPreferences = "BSidebarFontSizeFollowsSystemPreferences"
 let BMaintainWindowSizeWhenTogglingSidebar = "BMaintainWindowSizeWhenTogglingSidebar"
 let BMaintainItemPathFilterWhenHoisting = "BMaintainItemPathFilterWhenHoisting"
@@ -54,11 +53,6 @@ extension UserDefaults {
 }
 let BShowWelcomeText = "BShowWelcomeText"
 let BShowPreviewBadge = "ShowPreviewBadge"
-
-@objc protocol PreferencesStoreType: JSExport {
-    func getPreference(_ key: String) -> Any?
-    func storePreference(_ key: String, _ value: JSValue?)
-}
 
 @MainActor
 enum Preferences {
@@ -118,15 +112,5 @@ enum ScriptsFolder {
                 }
             })
         }
-    }
-}
-
-extension UserDefaults: @retroactive JSExport, PreferencesStoreType {
-    func getPreference(_ key: String) -> Any? {
-        return object(forKey: key)
-    }
-
-    func storePreference(_ key: String, _ value: JSValue?) {
-        set(value?.selfOrNil()?.toObject(), forKey: key)
     }
 }
