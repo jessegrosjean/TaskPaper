@@ -298,6 +298,16 @@ class OutlineSidebar {
     }
   }
 
+  // Title of the saved search whose query is the editor's filter, shown in
+  // place of the query while the search bar isn't focused.
+  get itemPathFilterLabel(): string | undefined {
+    const item = this.validatedSelectedItem;
+    if ((item != null) && (item.type === 'search') && (item.representedObject === this.outlineEditor.itemPathFilter)) {
+      return item.title;
+    }
+    return undefined;
+  }
+
   updateSelectionIfNeeded(): void {
     const {
       validatedSelectedItem

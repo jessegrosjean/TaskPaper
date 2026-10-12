@@ -31,6 +31,13 @@ class SearchBarViewController: NSViewController, OutlineEditorHolderType, Styles
     @IBOutlet var noMatchesLabel: NSTextField!
 
     var itemPathFilterSubscription: DisposableType?
+    var sidebarSubscriptions: [DisposableType] = []
+    private lazy var labelCapsule = SearchLabelCapsule { [weak self] in
+        guard let self else {
+            return
+        }
+        view.window?.makeFirstResponder(searchField)
+    }
     var processingAutocomplete = false
     var searchFieldEditorString = ""
     var searchFieldTextColor = NSColor.black
@@ -45,6 +52,7 @@ class SearchBarViewController: NSViewController, OutlineEditorHolderType, Styles
         // thread with their window hierarchy.
         MainActor.assumeIsolated {
             itemPathFilterSubscription?.dispose()
+            sidebarSubscriptions.forEach { $0.dispose() }
         }
         if let isTabbedWindowObserver = isTabbedWindowObserver {
             NotificationCenter.default.removeObserver(isTabbedWindowObserver)
@@ -70,6 +78,17 @@ class SearchBarViewController: NSViewController, OutlineEditorHolderType, Styles
         }
         // Hidden, the divider still anchors the bar below the titlebar.
         topDividerLine.isHidden = true
+
+        searchField.firstResponderDidChange = { [weak self] in
+            self?.updateSearchLabel()
+        }
+        labelCapsule.isHidden = true
+        view.addSubview(labelCapsule)
+        NSLayoutConstraint.activate([
+            labelCapsule.leadingAnchor.constraint(equalTo: searchField.leadingAnchor),
+            labelCapsule.trailingAnchor.constraint(lessThanOrEqualTo: searchField.trailingAnchor),
+            labelCapsule.centerYAnchor.constraint(equalTo: searchField.centerYAnchor),
+        ])
     }
     
     override func viewWillAppear() {
@@ -170,6 +189,12 @@ class SearchBarViewController: NSViewController, OutlineEditorHolderType, Styles
             itemPathFilterSubscription = outlineEditor?.onDidChangeItemPathFilter { [weak self] in
                 self?.updateSearchFieldVisibility()
             }
+            sidebarSubscriptions.forEach { $0.dispose() }
+            sidebarSubscriptions = []
+            if let sidebar = outlineEditor?.outlineSidebar {
+                let update: () -> Void = { [weak self] in self?.updateSearchLabel() }
+                sidebarSubscriptions = [sidebar.onDidChangeSelection(update), sidebar.onDidChangeItems(update)]
+            }
             updateSearchFieldVisibility()
         }
     }
@@ -236,6 +261,19 @@ class SearchBarViewController: NSViewController, OutlineEditorHolderType, Styles
                 setBarHidden(true)
             }
         }
+        updateSearchLabel()
+    }
+
+    // Shows a saved search's title in place of its query while the field
+    // isn't being edited (see OutlineSidebar.itemPathFilterLabel).
+    func updateSearchLabel() {
+        let label = outlineEditor?.outlineSidebar?.itemPathFilterLabel ?? ""
+        let showLabel = !label.isEmpty && searchField.currentEditor() == nil
+        labelCapsule.title = label
+        labelCapsule.font = searchField.font
+        labelCapsule.textColor = searchFieldTextColor
+        labelCapsule.isHidden = !showLabel
+        searchField.alphaValue = showLabel ? 0 : 1
     }
 
     func updateJSSearch(_ search: String) {
@@ -348,6 +386,62 @@ extension SearchBarViewController: FirstResponderDelegate, NSSearchFieldDelegate
         }
 
         return false
+    }
+}
+
+/// A saved search's title in a capsule, shown over the search field while it
+/// isn't being edited. Clicking it edits the query.
+private final class SearchLabelCapsule: NSView {
+    private let label = NSTextField(labelWithString: "")
+    private let action: () -> Void
+
+    var title: String {
+        get { label.stringValue }
+        set { label.stringValue = newValue }
+    }
+
+    var font: NSFont? {
+        get { label.font }
+        set { label.font = newValue }
+    }
+
+    var textColor: NSColor? {
+        get { label.textColor }
+        set { label.textColor = newValue }
+    }
+
+    init(action: @escaping () -> Void) {
+        self.action = action
+        super.init(frame: .zero)
+        translatesAutoresizingMaskIntoConstraints = false
+        label.translatesAutoresizingMaskIntoConstraints = false
+        label.lineBreakMode = .byTruncatingTail
+        label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        addSubview(label)
+        NSLayoutConstraint.activate([
+            label.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 8),
+            label.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -8),
+            label.topAnchor.constraint(equalTo: topAnchor, constant: 1),
+            label.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -1),
+        ])
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override func draw(_: NSRect) {
+        let rect = bounds.insetBy(dx: 0.5, dy: 0.5)
+        let path = NSBezierPath(roundedRect: rect, xRadius: rect.height / 2, yRadius: rect.height / 2)
+        NSColor.selectedContentBackgroundColor.withAlphaComponent(0.12).setFill()
+        path.fill()
+        NSColor.selectedContentBackgroundColor.withAlphaComponent(0.7).setStroke()
+        path.lineWidth = 1
+        path.stroke()
+    }
+
+    override func mouseDown(with _: NSEvent) {
+        action()
     }
 }
 

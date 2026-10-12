@@ -20,6 +20,7 @@ public protocol OutlineSidebarType: AnyObject {
 
     func shouldSelectItem(_ item: OutlineSidebarItem) -> Bool
     var selectedItem: OutlineSidebarItem! { get set }
+    var itemPathFilterLabel: String? { get }
 
     func onDidChangeSelection(_ callback: @escaping () -> Void) -> DisposableType
     func onDidChangeItems(_ callback: @escaping () -> Void) -> DisposableType
@@ -92,6 +93,10 @@ final class OutlineSidebar: NSObject, OutlineSidebarType, OutlineSidebarItemFact
         set(value) {
             jsOutlineSidebar.setValue(value.id, forProperty: "selectedItem")
         }
+    }
+
+    var itemPathFilterLabel: String? {
+        jsOutlineSidebar.forProperty("itemPathFilterLabel").selfOrNil()?.toString()
     }
 
     func vendOutlineSidebarItem(_ jsOutlineSidebarItem: JSValue) -> OutlineSidebarItem {

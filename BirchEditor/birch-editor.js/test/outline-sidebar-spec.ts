@@ -58,6 +58,26 @@ describe('OutlineSidebar', function() {
 
   it('should not include in sidebar unless is project', () => should.not.exist(sidebar.idsToSidebarItemsMap.get(three.id)));
 
+  it('should label the filter with its saved search title', function() {
+    should.not.exist(sidebar.itemPathFilterLabel);
+
+    sidebar.selectedItem = `search-${six.id}`;
+    editor.itemPathFilter.should.equal('//not @done');
+    sidebar.itemPathFilterLabel!.should.equal('six');
+
+    editor.itemPathFilter = '//@done';
+    should.not.exist(sidebar.itemPathFilterLabel);
+
+    editor.itemPathFilter = '//not @done';
+    sidebar.itemPathFilterLabel!.should.equal('six');
+
+    six.replaceBodyRange(0, 3, 'Undone');
+    sidebar.itemPathFilterLabel!.should.equal('Undone');
+
+    editor.itemPathFilter = '';
+    should.not.exist(sidebar.itemPathFilterLabel);
+  });
+
   return it('should update hoistedItem and filter on user selection change', function() {
     sidebar.selectedItem = outline.root.id;
     sidebar.selectedItem!.title.should.equal('Home');
