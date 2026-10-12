@@ -603,7 +603,7 @@ class OutlineEditorView: TagCompletionTextView {
     override func menu(for event: NSEvent) -> NSMenu? {
         let menu = super.menu(for: event)
 
-        if let removeItem = menu?.submenuItem(withAction: NSSelectorFromString("orderFrontColorPanel:"))?.parent {
+        if let removeItem = menu?.submenuItem(withAction: #selector(NSApplication.orderFrontColorPanel(_:)))?.parent {
             removeItem.menu?.removeItem(removeItem)
         }
         if let removeItem = menu?.submenuItem(withAction: #selector(changeLayoutOrientation))?.parent {

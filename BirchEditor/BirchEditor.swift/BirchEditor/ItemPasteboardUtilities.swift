@@ -8,10 +8,10 @@
 
 import BirchOutline
 import Cocoa
+import UniformTypeIdentifiers
 
 extension NSPasteboard.PasteboardType {
     static let itemReference: NSPasteboard.PasteboardType = NSPasteboard.PasteboardType("com.hogbaysoftware.ItemReferencePboardType")
-    static let backwardsCompatibleFileURL: NSPasteboard.PasteboardType = .fileURL
 }
 
 @MainActor
@@ -19,12 +19,10 @@ class ItemPasteboardUtilities {
     class var readablePasteboardTypes: [NSPasteboard.PasteboardType] {
         return [
             .itemReference,
-            .backwardsCompatibleFileURL,
-            NSPasteboard.PasteboardType(kUTTypeURL as String),
-            NSPasteboard.PasteboardType(kUTTypeUTF8PlainText as String),
-            NSPasteboard.PasteboardType(kUTTypePlainText as String),
-            // NSPasteboardTypeString
-            // NSPasteboard.PasteboardType(NSStringPboardType as String),
+            .fileURL,
+            .URL,
+            .string,
+            NSPasteboard.PasteboardType(UTType.plainText.identifier),
         ]
     }
 
@@ -61,8 +59,8 @@ class ItemPasteboardUtilities {
 
     class var writablePasteboardTypes: [NSPasteboard.PasteboardType] {
         return [
-            NSPasteboard.PasteboardType(kUTTypeUTF8PlainText as String),
-            NSPasteboard.PasteboardType(kUTTypePlainText as String),
+            .string,
+            NSPasteboard.PasteboardType(UTType.plainText.identifier),
         ]
     }
 

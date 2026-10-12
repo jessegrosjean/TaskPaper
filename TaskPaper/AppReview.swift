@@ -1,6 +1,8 @@
 // Mezhevikin Alexey: https://github.com/mezhevikin/AppReview
+import AppKit
 import StoreKit
 
+@MainActor
 class AppReview {
     
     let minLaunches: Int
@@ -71,20 +73,11 @@ class AppReview {
     }
     
     private func request() {
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
-            #if os(iOS)
-            if #available(iOS 14.0, *) {
-                if let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene {
-                    SKStoreReviewController.requestReview(in: scene)
-                }
-            } else {
-                SKStoreReviewController.requestReview()
+        Task {
+            try? await Task.sleep(for: .seconds(1))
+            if let viewController = NSApp.keyWindow?.contentViewController ?? NSApp.mainWindow?.contentViewController {
+                AppStore.requestReview(in: viewController)
             }
-            #else
-            if #available(macOS 10.14, *) {
-                SKStoreReviewController.requestReview()
-            }
-            #endif
         }
     }
     

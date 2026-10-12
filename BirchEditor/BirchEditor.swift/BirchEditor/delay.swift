@@ -9,11 +9,7 @@
 import Foundation
 
 func delay(_ delay: Double, closure: @escaping @MainActor () -> Void) {
-    // Handed to the main queue and only invoked there under assumeIsolated.
-    nonisolated(unsafe) let closure = closure
-    DispatchQueue.main.asyncAfter(
-        deadline: DispatchTime.now() + Double(Int64(delay * Double(NSEC_PER_SEC))) / Double(NSEC_PER_SEC)
-    ) {
+    DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
         MainActor.assumeIsolated { closure() }
     }
 }

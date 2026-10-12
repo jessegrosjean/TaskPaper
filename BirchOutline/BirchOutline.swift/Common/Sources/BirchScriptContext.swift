@@ -48,7 +48,7 @@ open class BirchScriptContext {
         
         let bundle = Bundle(for: BirchScriptContext.self)
         let path = scriptPath ?? bundle.path(forResource: "birchoutline", ofType: "js")!
-        let script = try! String(contentsOfFile: path)
+        let script = try! String(contentsOfFile: path, encoding: .utf8)
         let birchExportsName = path.lastPathComponent.stringByDeletingPathExtension
         
         context.evaluateScript(script, withSourceURL: URL(fileURLWithPath: path))

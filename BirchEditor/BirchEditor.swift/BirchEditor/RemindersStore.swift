@@ -46,9 +46,7 @@ class RemindersStore {
     }
 
     static func fetchReminderCalendars(callback: @escaping @MainActor ([EKCalendar]?, Error?) -> Void) {
-        // Handed to the main queue and only invoked there; the EK objects are
-        // handed off, never accessed concurrently.
-        nonisolated(unsafe) let callback = callback
+        // The EK objects are handed off to the main queue, never accessed concurrently.
         RemindersStore.requestFullAccess { granted, error in
             if granted {
                 nonisolated(unsafe) let calendars = self.eventStore.calendars(for: .reminder)
@@ -64,9 +62,7 @@ class RemindersStore {
     }
 
     static func fetchReminders(useDefaultList: Bool = false, allowCompletedReminders: Bool = false, callback: @escaping @MainActor ([EKReminder]?, Error?) -> Void) {
-        // Handed to the main queue and only invoked there; the EK objects are
-        // handed off, never accessed concurrently.
-        nonisolated(unsafe) let callback = callback
+        // The EK objects are handed off to the main queue, never accessed concurrently.
         RemindersStore.requestFullAccess { granted, error in
             if granted {
                 let calendar = NSCalendar.current

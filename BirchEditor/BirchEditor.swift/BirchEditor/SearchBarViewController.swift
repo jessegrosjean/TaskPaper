@@ -56,7 +56,6 @@ class SearchBarViewController: NSViewController, OutlineEditorHolderType, Styles
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        searchField.centersPlaceholder = false
         searchField.drawsBackground = true
         searchField.backgroundColor = .clear
         (searchField.cell as? NSSearchFieldCell)?.searchButtonCell = nil
