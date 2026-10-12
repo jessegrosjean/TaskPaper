@@ -36,3 +36,5 @@ lib
 .DS_Store
 npm-debug.log
 *.swp
+# LLVM coverage output
+*.profraw
