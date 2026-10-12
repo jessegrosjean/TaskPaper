@@ -98,7 +98,7 @@ extension OutlineEditorViewController: NSTextViewDelegate {
             } else {
                 let alert = NSAlert()
                 alert.messageText = NSLocalizedString("File not found", comment: "")
-                alert.informativeText = NSLocalizedString("Could not find file to open at path: \(url.path)", comment: "")
+                alert.informativeText = String(localized: "Could not find file to open at path: \(url.path)", comment: "")
                 alert.addButton(withTitle: NSLocalizedString("OK", comment: ""))
                 alert.beginSheetModal(for: view.window!, completionHandler: nil)
             }

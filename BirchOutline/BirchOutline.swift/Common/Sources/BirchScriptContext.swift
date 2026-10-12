@@ -72,7 +72,7 @@ func setExceptionHandler(_ context: JSContext) {
         let message = NSLocalizedString("Uncaught JavaScript Exception", tableName: "JavascriptException", comment: "message text")
         let description = exception?.toString() ?? "Unknown exception"
         let stack = exception?.forProperty("stack")?.toString() ?? "No stack trace"
-        let informativeText = NSLocalizedString("\(description)\n\n\(stack)", tableName: "JavascriptException", comment: "informative text")
+        let informativeText = "\(description)\n\n\(stack)"
         cpAlert(message, informativeText: informativeText)
         exit(EXIT_FAILURE)
     }

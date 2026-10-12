@@ -113,15 +113,7 @@ class SearchBarViewController: NSViewController, OutlineEditorHolderType, Styles
         titleBarConstraint?.isActive = false
 
         if let topAnchor = (window.contentLayoutGuide as? NSLayoutGuide)?.topAnchor {
-            if #available(OSX 11.0, *) {
-                if window.isTabbedWindow {
-                    titleBarConstraint = topDividerLine.topAnchor.constraint(equalTo: topAnchor, constant: -1)
-                } else {
-                    titleBarConstraint = topDividerLine.topAnchor.constraint(equalTo: topAnchor, constant: 0)
-                }
-            } else {
-                titleBarConstraint = topDividerLine.topAnchor.constraint(equalTo: topAnchor, constant: -1)
-            }
+            titleBarConstraint = topDividerLine.topAnchor.constraint(equalTo: topAnchor, constant: window.isTabbedWindow ? -1 : 0)
             
             titleBarConstraint?.isActive = true
         }

@@ -119,13 +119,13 @@ extension OutlineEditorAppDelegate {
         var paddleLicensed = false
 
         #if SETAPP
-            informativeText = NSLocalizedString("\(appName) is licensed through setapp.com", tableName: "LicenseAlerts", comment: "setapp informative text")
+            informativeText = String(localized: "\(appName) is licensed through setapp.com", table: "LicenseAlerts", comment: "setapp informative text")
         #endif
 
         #if DIRECT
             if let activated = paddleProduct?.activated, let licenseEmail = paddleProduct?.activationEmail, let licenseCode = paddleProduct?.licenseCode, activated == true {
                 paddleLicensed = true
-                informativeText = NSLocalizedString("\(appName) is licensed through Paddle.com to \(licenseEmail) with license code \(licenseCode)", tableName: "LicenseAlerts", comment: "paddle informative text")
+                informativeText = String(localized: "\(appName) is licensed through Paddle.com to \(licenseEmail) with license code \(licenseCode)", table: "LicenseAlerts", comment: "paddle informative text")
             } else if !isAppStoreLicensed {
                 paddle?.showLicenseActivationDialog(for: paddleProduct!, email: nil, licenseCode: nil)
                 return
@@ -133,11 +133,11 @@ extension OutlineEditorAppDelegate {
         #endif
 
         if informativeText == nil {
-            informativeText = NSLocalizedString("\(appName) is licensed through the Mac App Store.", tableName: "LicenseAlerts", comment: "appstore informative text")
+            informativeText = String(localized: "\(appName) is licensed through the Mac App Store.", table: "LicenseAlerts", comment: "appstore informative text")
         }
 
         let alert = NSAlert()
-        alert.messageText = NSLocalizedString("\(appName) License", tableName: "LicenseAlerts", comment: "message text")
+        alert.messageText = String(localized: "\(appName) License", table: "LicenseAlerts", comment: "message text")
         alert.informativeText = informativeText ?? ""
         alert.addButton(withTitle: NSLocalizedString("OK", tableName: "LicenseAlerts", comment: "button"))
 
@@ -330,7 +330,7 @@ extension OutlineEditorAppDelegate {
             let appName = ProcessInfo.processInfo.processName
             let alert = NSAlert()
             alert.messageText = NSLocalizedString("Deactivate License?", tableName: "LicenseAlerts", comment: "message text")
-            alert.informativeText = NSLocalizedString("Deactivating this \(appName) license will remove it from this computer and make it available for use on another computer.", tableName: "LicenseAlerts", comment: "infromative text")
+            alert.informativeText = String(localized: "Deactivating this \(appName) license will remove it from this computer and make it available for use on another computer.", table: "LicenseAlerts", comment: "infromative text")
             _ = alert.addButton(withTitle: NSLocalizedString("OK", tableName: "LicenseAlerts", comment: "button"))
             _ = alert.addButton(withTitle: NSLocalizedString("Cancel", tableName: "LicenseAlerts", comment: "button"))
             if alert.runModal() == NSApplication.ModalResponse.alertFirstButtonReturn {

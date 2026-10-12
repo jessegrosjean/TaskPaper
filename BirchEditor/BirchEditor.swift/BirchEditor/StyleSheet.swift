@@ -75,22 +75,9 @@ class StyleSheet {
             lessText += "\n\n\(styleSheetLess)"
         }
 
-        var appearance = "light"
-
-        if #available(OSX 10.14, *) {
-            let name = NSApp.effectiveAppearance.name
-            if name.rawValue.lowercased().contains("dark") {
-                appearance = "dark"
-            }
-        }
-
-        var controlAccentColor = NSColor(hexString: "D24C4A")
-        var selectedContentBackgroundColor = NSColor(hexString: "D24C4A")
-
-        if #available(OSX 10.14, *) {
-            controlAccentColor = NSColor.controlAccentColor
-            selectedContentBackgroundColor = NSColor.selectedContentBackgroundColor
-        }
+        let appearance = NSApp.effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? "dark" : "light"
+        let controlAccentColor = NSColor.controlAccentColor
+        let selectedContentBackgroundColor = NSColor.selectedContentBackgroundColor
 
         let userFontSize = max(8, userDefaults.integer(forKey: BUserFontSizeDefaultsKey))
         let showTaskCheckboxes = userDefaults.bool(forKey: BShowTaskCheckboxes)
