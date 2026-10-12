@@ -26,21 +26,6 @@
 		431AB8101DC12C550039E092 /* RemindersStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 431AB80D1DC12C550039E092 /* RemindersStore.swift */; };
 		431D9C841D77795900CB4F8E /* getMACAddress.swift in Sources */ = {isa = PBXBuildFile; fileRef = 431D9C831D77795900CB4F8E /* getMACAddress.swift */; };
 		431D9C851D77795900CB4F8E /* getMACAddress.swift in Sources */ = {isa = PBXBuildFile; fileRef = 431D9C831D77795900CB4F8E /* getMACAddress.swift */; };
-		431DEEE41E43BAF200C1546F /* OutlineEditorCollectionViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 431DEEE31E43BAF200C1546F /* OutlineEditorCollectionViewController.swift */; };
-		431DEEE51E43BAF200C1546F /* OutlineEditorCollectionViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 431DEEE31E43BAF200C1546F /* OutlineEditorCollectionViewController.swift */; };
-		431DEEE61E43BAF200C1546F /* OutlineEditorCollectionViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 431DEEE31E43BAF200C1546F /* OutlineEditorCollectionViewController.swift */; };
-		431DEEE91E43BB6000C1546F /* OutlineEditorCollectionViewLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 431DEEE81E43BB6000C1546F /* OutlineEditorCollectionViewLayout.swift */; };
-		431DEEEA1E43BB6000C1546F /* OutlineEditorCollectionViewLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 431DEEE81E43BB6000C1546F /* OutlineEditorCollectionViewLayout.swift */; };
-		431DEEEB1E43BB6000C1546F /* OutlineEditorCollectionViewLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 431DEEE81E43BB6000C1546F /* OutlineEditorCollectionViewLayout.swift */; };
-		431DEEEF1E43C04400C1546F /* ItemViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 431DEEED1E43C04400C1546F /* ItemViewController.swift */; };
-		431DEEF01E43C04400C1546F /* ItemViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 431DEEED1E43C04400C1546F /* ItemViewController.swift */; };
-		431DEEF11E43C04400C1546F /* ItemViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 431DEEED1E43C04400C1546F /* ItemViewController.swift */; };
-		431DEEF31E43C04400C1546F /* ItemViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = 431DEEEE1E43C04400C1546F /* ItemViewController.xib */; };
-		431DEEF41E43C04400C1546F /* ItemViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = 431DEEEE1E43C04400C1546F /* ItemViewController.xib */; };
-		431DEEF51E43C04400C1546F /* ItemViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = 431DEEEE1E43C04400C1546F /* ItemViewController.xib */; };
-		431DEEF81E43C18C00C1546F /* OutlineEditorCollectionView.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 431DEEF71E43C18C00C1546F /* OutlineEditorCollectionView.storyboard */; };
-		431DEEF91E43C18C00C1546F /* OutlineEditorCollectionView.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 431DEEF71E43C18C00C1546F /* OutlineEditorCollectionView.storyboard */; };
-		431DEEFA1E43C18C00C1546F /* OutlineEditorCollectionView.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 431DEEF71E43C18C00C1546F /* OutlineEditorCollectionView.storyboard */; };
 		4337B5FF1DC3A6C5001C0F42 /* PaletteWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4337B5FE1DC3A6C5001C0F42 /* PaletteWindow.swift */; };
 		4337B6001DC3A6C5001C0F42 /* PaletteWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4337B5FE1DC3A6C5001C0F42 /* PaletteWindow.swift */; };
 		4337B6011DC3A6C5001C0F42 /* PaletteWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4337B5FE1DC3A6C5001C0F42 /* PaletteWindow.swift */; };
@@ -172,9 +157,6 @@
 		433816591DB93DB900120078 /* base-stylesheet.less in Resources */ = {isa = PBXBuildFile; fileRef = 43402C171D6A2BB4001F6A2B /* base-stylesheet.less */; };
 		4338165A1DB93DB900120078 /* Default.less in Resources */ = {isa = PBXBuildFile; fileRef = 43402C191D6A2BB4001F6A2B /* Default.less */; };
 		4338165D1DB93DB900120078 /* BirchOutline.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 43402AD81D69F970001F6A2B /* BirchOutline.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
-		433EDC4F1E45142A00878456 /* ItemView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 433EDC4E1E45142A00878456 /* ItemView.swift */; };
-		433EDC501E45142A00878456 /* ItemView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 433EDC4E1E45142A00878456 /* ItemView.swift */; };
-		433EDC511E45142A00878456 /* ItemView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 433EDC4E1E45142A00878456 /* ItemView.swift */; };
 		43402AB91D69F841001F6A2B /* TaskPaperTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402AB81D69F841001F6A2B /* TaskPaperTests.swift */; };
 		971144670A434DF786B1EF79 /* OutlineEditorViewSettingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF4D29305F2AB38A383B3E64 /* OutlineEditorViewSettingsTests.swift */; };
 		50BF7CC111BAA5D010C5B0A7 /* TagCompletionTextViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A269740890284EA817C13BFD /* TagCompletionTextViewTests.swift */; };
@@ -283,9 +265,6 @@
 		4348F3B61E2FE308004752CC /* TaskPaperInfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 4348F3B51E2FE308004752CC /* TaskPaperInfoPlist.strings */; };
 		4348F3B71E2FE308004752CC /* TaskPaperInfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 4348F3B51E2FE308004752CC /* TaskPaperInfoPlist.strings */; };
 		4348F3B81E2FE308004752CC /* TaskPaperInfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 4348F3B51E2FE308004752CC /* TaskPaperInfoPlist.strings */; };
-		434DA1DF1E4E288000513DCC /* OutlineEditorCollectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 434DA1DE1E4E288000513DCC /* OutlineEditorCollectionView.swift */; };
-		434DA1E01E4E288000513DCC /* OutlineEditorCollectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 434DA1DE1E4E288000513DCC /* OutlineEditorCollectionView.swift */; };
-		434DA1E11E4E288000513DCC /* OutlineEditorCollectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 434DA1DE1E4E288000513DCC /* OutlineEditorCollectionView.swift */; };
 		434DA1E81E4E28E200513DCC /* CoreFoundation-Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 434DA1E31E4E28E200513DCC /* CoreFoundation-Extensions.swift */; };
 		434DA1E91E4E28E200513DCC /* CoreFoundation-Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 434DA1E31E4E28E200513DCC /* CoreFoundation-Extensions.swift */; };
 		434DA1EA1E4E28E200513DCC /* CoreFoundation-Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 434DA1E31E4E28E200513DCC /* CoreFoundation-Extensions.swift */; };
@@ -638,11 +617,6 @@
 		431A482821401B760044E755 /* Paddle.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Paddle.framework; path = "Carthage/Checkouts/Mac-Framework-V4/Paddle.framework"; sourceTree = SOURCE_ROOT; };
 		431AB80D1DC12C550039E092 /* RemindersStore.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = RemindersStore.swift; sourceTree = "<group>"; };
 		431D9C831D77795900CB4F8E /* getMACAddress.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = getMACAddress.swift; sourceTree = "<group>"; };
-		431DEEE31E43BAF200C1546F /* OutlineEditorCollectionViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = OutlineEditorCollectionViewController.swift; sourceTree = "<group>"; };
-		431DEEE81E43BB6000C1546F /* OutlineEditorCollectionViewLayout.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = OutlineEditorCollectionViewLayout.swift; sourceTree = "<group>"; };
-		431DEEED1E43C04400C1546F /* ItemViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ItemViewController.swift; sourceTree = "<group>"; };
-		431DEEEE1E43C04400C1546F /* ItemViewController.xib */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.xib; path = ItemViewController.xib; sourceTree = "<group>"; };
-		431DEEF71E43C18C00C1546F /* OutlineEditorCollectionView.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; path = OutlineEditorCollectionView.storyboard; sourceTree = "<group>"; };
 		4337B5FE1DC3A6C5001C0F42 /* PaletteWindow.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PaletteWindow.swift; sourceTree = "<group>"; };
 		4337B6041DC3A6F1001C0F42 /* PaletteWindowController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PaletteWindowController.swift; sourceTree = "<group>"; };
 		4337B6091DC3A83B001C0F42 /* PaletteViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PaletteViewController.swift; sourceTree = "<group>"; };
@@ -652,7 +626,6 @@
 		433815CD1DB67FA800120078 /* DatePickerWindowController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = DatePickerWindowController.swift; sourceTree = "<group>"; };
 		433816611DB93DB900120078 /* TaskPaper.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TaskPaper.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		433816631DB93E6500120078 /* TaskPaper-Setapp-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "TaskPaper-Setapp-Info.plist"; sourceTree = "<group>"; };
-		433EDC4E1E45142A00878456 /* ItemView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ItemView.swift; sourceTree = "<group>"; };
 		43402AA11D69F841001F6A2B /* TaskPaper.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TaskPaper.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		43402AB41D69F841001F6A2B /* TaskPaperTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TaskPaperTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		43402AB81D69F841001F6A2B /* TaskPaperTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskPaperTests.swift; sourceTree = "<group>"; };
@@ -768,7 +741,6 @@
 		4347CCE328F715F00094A3F0 /* AppReview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppReview.swift; sourceTree = "<group>"; };
 		4347CDA728F98C320094A3F0 /* BirchError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BirchError.swift; sourceTree = "<group>"; };
 		4348F3B51E2FE308004752CC /* TaskPaperInfoPlist.strings */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.strings; path = TaskPaperInfoPlist.strings; sourceTree = "<group>"; };
-		434DA1DE1E4E288000513DCC /* OutlineEditorCollectionView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = OutlineEditorCollectionView.swift; sourceTree = "<group>"; };
 		434DA1E31E4E28E200513DCC /* CoreFoundation-Extensions.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "CoreFoundation-Extensions.swift"; sourceTree = "<group>"; };
 		434DA1E41E4E28E200513DCC /* CoreGraphics-Extensions.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "CoreGraphics-Extensions.swift"; sourceTree = "<group>"; };
 		434DA1E51E4E28E200513DCC /* CoreText-Extensions.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "CoreText-Extensions.swift"; sourceTree = "<group>"; };
@@ -888,21 +860,6 @@
 				43402C0A1D6A2992001F6A2B /* Text System Objects */,
 			);
 			name = "Text View Implementation";
-			sourceTree = "<group>";
-		};
-		431DEEE21E43BA8C00C1546F /* Collection View Implementation */ = {
-			isa = PBXGroup;
-			children = (
-				431DEEE31E43BAF200C1546F /* OutlineEditorCollectionViewController.swift */,
-				431DEEE81E43BB6000C1546F /* OutlineEditorCollectionViewLayout.swift */,
-				434DA1DE1E4E288000513DCC /* OutlineEditorCollectionView.swift */,
-				431DEEED1E43C04400C1546F /* ItemViewController.swift */,
-				433EDC4E1E45142A00878456 /* ItemView.swift */,
-				431DEEF71E43C18C00C1546F /* OutlineEditorCollectionView.storyboard */,
-				431DEEEE1E43C04400C1546F /* ItemViewController.xib */,
-				434DA1FC1E4E28E700513DCC /* Extensions */,
-			);
-			name = "Collection View Implementation";
 			sourceTree = "<group>";
 		};
 		4337B6031DC3A6CB001C0F42 /* Palette */ = {
@@ -1121,7 +1078,7 @@
 				43402B481D69FB96001F6A2B /* OutlineEditorWeakProxy.swift */,
 				43402C061D6A290C001F6A2B /* Searchbar */,
 				431DEEE11E43BA6C00C1546F /* Text View Implementation */,
-				431DEEE21E43BA8C00C1546F /* Collection View Implementation */,
+				434DA1FC1E4E28E700513DCC /* Extensions */,
 			);
 			name = "Outline Editor";
 			sourceTree = "<group>";
@@ -1570,7 +1527,6 @@
 				4338164E1DB93DB900120078 /* Welcome.txt in Resources */,
 				4338164F1DB93DB900120078 /* Preferences.storyboard in Resources */,
 				433816501DB93DB900120078 /* OutlineSplitView.storyboard in Resources */,
-				431DEEFA1E43C18C00C1546F /* OutlineEditorCollectionView.storyboard in Resources */,
 				433816521DB93DB900120078 /* searches.taskpaper in Resources */,
 				433816531DB93DB900120078 /* OutlineSidebarView.storyboard in Resources */,
 				43E8BD7129E8816000E530D4 /* setappPublicKey.pem in Resources */,
@@ -1582,7 +1538,6 @@
 				433816581DB93DB900120078 /* TaskPaper.sdef in Resources */,
 				433816591DB93DB900120078 /* base-stylesheet.less in Resources */,
 				4338165A1DB93DB900120078 /* Default.less in Resources */,
-				431DEEF51E43C04400C1546F /* ItemViewController.xib in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1600,7 +1555,6 @@
 				43402C371D6A2BB4001F6A2B /* Welcome.txt in Resources */,
 				438706AB1DB1A42E009161E0 /* Preferences.storyboard in Resources */,
 				438706BA1DB1A54E009161E0 /* OutlineSplitView.storyboard in Resources */,
-				431DEEF81E43C18C00C1546F /* OutlineEditorCollectionView.storyboard in Resources */,
 				431673E11D9C3C2700A84EC6 /* searches.taskpaper in Resources */,
 				438706BF1DB1A553009161E0 /* OutlineSidebarView.storyboard in Resources */,
 				438706C41DB1A558009161E0 /* OutlineEditorView.storyboard in Resources */,
@@ -1611,7 +1565,6 @@
 				43402C331D6A2BB4001F6A2B /* TaskPaper.sdef in Resources */,
 				43402C291D6A2BB4001F6A2B /* base-stylesheet.less in Resources */,
 				43402C2B1D6A2BB4001F6A2B /* Default.less in Resources */,
-				431DEEF31E43C04400C1546F /* ItemViewController.xib in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1636,7 +1589,6 @@
 				43B6ADCF1D6CE91600ACA66C /* Welcome.txt in Resources */,
 				438706AC1DB1A42E009161E0 /* Preferences.storyboard in Resources */,
 				438706BB1DB1A54E009161E0 /* OutlineSplitView.storyboard in Resources */,
-				431DEEF91E43C18C00C1546F /* OutlineEditorCollectionView.storyboard in Resources */,
 				431673E21D9C3C2700A84EC6 /* searches.taskpaper in Resources */,
 				438706C01DB1A553009161E0 /* OutlineSidebarView.storyboard in Resources */,
 				438706C51DB1A558009161E0 /* OutlineEditorView.storyboard in Resources */,
@@ -1647,7 +1599,6 @@
 				43B6ADD51D6CE91600ACA66C /* TaskPaper.sdef in Resources */,
 				43B6ADD61D6CE91600ACA66C /* base-stylesheet.less in Resources */,
 				43B6ADD71D6CE91600ACA66C /* Default.less in Resources */,
-				431DEEF41E43C04400C1546F /* ItemViewController.xib in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1706,7 +1657,6 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				433EDC511E45142A00878456 /* ItemView.swift in Sources */,
 				433815DE1DB93DB900120078 /* OutlineEditorTextStorage.swift in Sources */,
 				433815DF1DB93DB900120078 /* ComputedStyle.swift in Sources */,
 				433815E01DB93DB900120078 /* ChoicePaletteTableCellView.swift in Sources */,
@@ -1775,7 +1725,6 @@
 				4338161A1DB93DB900120078 /* Font.swift in Sources */,
 				434DA1EE1E4E28E200513DCC /* CoreGraphics-Extensions.swift in Sources */,
 				431713FB1DD677CD00B9F605 /* OutlineEditorHandleClickGestureRecognizer.swift in Sources */,
-				431DEEE61E43BAF200C1546F /* OutlineEditorCollectionViewController.swift in Sources */,
 				4338161C1DB93DB900120078 /* StyleSheet.swift in Sources */,
 				4338161D1DB93DB900120078 /* PathMonitor.swift in Sources */,
 				4338161E1DB93DB900120078 /* NSTextView.swift in Sources */,
@@ -1794,7 +1743,6 @@
 				4338162A1DB93DB900120078 /* OutlineEditorWindowController.swift in Sources */,
 				4338162B1DB93DB900120078 /* OutlineEditorWindowController-TaskPaper.swift in Sources */,
 				4338162C1DB93DB900120078 /* ChoicePaletteWindowController.swift in Sources */,
-				431DEEEB1E43BB6000C1546F /* OutlineEditorCollectionViewLayout.swift in Sources */,
 				438E938F1DC7B6EE00952638 /* OutlineEditorViewController-TaskPaper.swift in Sources */,
 				4338162D1DB93DB900120078 /* Debouncer.swift in Sources */,
 				1727C7F4A39514FE6724F725 /* TagCompletionTextView.swift in Sources */,
@@ -1802,7 +1750,6 @@
 				067A80D4F2539EC8641F01E7 /* AutomationServer.swift in Sources */,
 				9D6D4FF2977F51345A163C81 /* AutomationProtocol.swift in Sources */,
 				8AB279B270851CABF425FA80 /* AutomationHost.swift in Sources */,
-				431DEEF11E43C04400C1546F /* ItemViewController.swift in Sources */,
 				433816321DB93DB900120078 /* SearchBarViewController.swift in Sources */,
 				4356001A2D4FBC31008F0483 /* DatePicker.swift in Sources */,
 				433816331DB93DB900120078 /* OutlineEditorLayoutManager.swift in Sources */,
@@ -1810,7 +1757,6 @@
 				433816351DB93DB900120078 /* OutlineSidebarItem.swift in Sources */,
 				433816361DB93DB900120078 /* DatePickerViewController.swift in Sources */,
 				433816371DB93DB900120078 /* delay.swift in Sources */,
-				434DA1E11E4E288000513DCC /* OutlineEditorCollectionView.swift in Sources */,
 				433816391DB93DB900120078 /* PreferencesWindowController.swift in Sources */,
 				4338163A1DB93DB900120078 /* ItemPasteboardUtilities.swift in Sources */,
 				4338163B1DB93DB900120078 /* NSTextStorage-Performance.m in Sources */,
@@ -1830,7 +1776,6 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				433EDC4F1E45142A00878456 /* ItemView.swift in Sources */,
 				43402B8E1D69FB96001F6A2B /* OutlineEditorTextStorage.swift in Sources */,
 				43402B6B1D69FB96001F6A2B /* ComputedStyle.swift in Sources */,
 				43402B641D69FB96001F6A2B /* ChoicePaletteTableCellView.swift in Sources */,
@@ -1899,7 +1844,6 @@
 				43402B6F1D69FB96001F6A2B /* Font.swift in Sources */,
 				434DA1EC1E4E28E200513DCC /* CoreGraphics-Extensions.swift in Sources */,
 				431713F91DD677CD00B9F605 /* OutlineEditorHandleClickGestureRecognizer.swift in Sources */,
-				431DEEE41E43BAF200C1546F /* OutlineEditorCollectionViewController.swift in Sources */,
 				43402BAB1D69FB96001F6A2B /* StyleSheet.swift in Sources */,
 				43402B991D69FB96001F6A2B /* PathMonitor.swift in Sources */,
 				43402B7E1D69FB96001F6A2B /* NSTextView.swift in Sources */,
@@ -1918,7 +1862,6 @@
 				43402B981D69FB96001F6A2B /* OutlineEditorWindowController.swift in Sources */,
 				43402C361D6A2BB4001F6A2B /* OutlineEditorWindowController-TaskPaper.swift in Sources */,
 				43402B691D69FB96001F6A2B /* ChoicePaletteWindowController.swift in Sources */,
-				431DEEE91E43BB6000C1546F /* OutlineEditorCollectionViewLayout.swift in Sources */,
 				438E938D1DC7B6EE00952638 /* OutlineEditorViewController-TaskPaper.swift in Sources */,
 				43402B6C1D69FB96001F6A2B /* Debouncer.swift in Sources */,
 				B3642F889D06FA24E056E4D1 /* TagCompletionTextView.swift in Sources */,
@@ -1926,7 +1869,6 @@
 				A57598E517FD9E4911D11196 /* AutomationServer.swift in Sources */,
 				4078178ADDAD2D8411CE006B /* AutomationProtocol.swift in Sources */,
 				4665A525DA2E5C09F931C192 /* AutomationHost.swift in Sources */,
-				431DEEEF1E43C04400C1546F /* ItemViewController.swift in Sources */,
 				43402BA51D69FB96001F6A2B /* SearchBarViewController.swift in Sources */,
 				4356001C2D4FBC31008F0483 /* DatePicker.swift in Sources */,
 				43402B871D69FB96001F6A2B /* OutlineEditorLayoutManager.swift in Sources */,
@@ -1934,7 +1876,6 @@
 				43402BA61D69FB96001F6A2B /* OutlineSidebarItem.swift in Sources */,
 				433815C31DB67EE900120078 /* DatePickerViewController.swift in Sources */,
 				43402B6D1D69FB96001F6A2B /* delay.swift in Sources */,
-				434DA1DF1E4E288000513DCC /* OutlineEditorCollectionView.swift in Sources */,
 				43402B9B1D69FB96001F6A2B /* PreferencesWindowController.swift in Sources */,
 				43402B711D69FB96001F6A2B /* ItemPasteboardUtilities.swift in Sources */,
 				43402B7B1D69FB96001F6A2B /* NSTextStorage-Performance.m in Sources */,
@@ -1971,7 +1912,6 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				433EDC501E45142A00878456 /* ItemView.swift in Sources */,
 				43B6ADDA1D6CE91600ACA66C /* OutlineEditorTextStorage.swift in Sources */,
 				43B6ADDB1D6CE91600ACA66C /* ComputedStyle.swift in Sources */,
 				43B6ADDC1D6CE91600ACA66C /* ChoicePaletteTableCellView.swift in Sources */,
@@ -2040,7 +1980,6 @@
 				43B6AE0C1D6CE91600ACA66C /* Font.swift in Sources */,
 				434DA1ED1E4E28E200513DCC /* CoreGraphics-Extensions.swift in Sources */,
 				431713FA1DD677CD00B9F605 /* OutlineEditorHandleClickGestureRecognizer.swift in Sources */,
-				431DEEE51E43BAF200C1546F /* OutlineEditorCollectionViewController.swift in Sources */,
 				43B6AE0E1D6CE91600ACA66C /* StyleSheet.swift in Sources */,
 				43B6AE0F1D6CE91600ACA66C /* PathMonitor.swift in Sources */,
 				43B6AE101D6CE91600ACA66C /* NSTextView.swift in Sources */,
@@ -2059,7 +1998,6 @@
 				43B6AE1A1D6CE91600ACA66C /* OutlineEditorWindowController.swift in Sources */,
 				43B6AE1B1D6CE91600ACA66C /* OutlineEditorWindowController-TaskPaper.swift in Sources */,
 				43B6AE1D1D6CE91600ACA66C /* ChoicePaletteWindowController.swift in Sources */,
-				431DEEEA1E43BB6000C1546F /* OutlineEditorCollectionViewLayout.swift in Sources */,
 				438E938E1DC7B6EE00952638 /* OutlineEditorViewController-TaskPaper.swift in Sources */,
 				43B6AE1E1D6CE91600ACA66C /* Debouncer.swift in Sources */,
 				58355F194C02365D0DD62148 /* TagCompletionTextView.swift in Sources */,
@@ -2067,7 +2005,6 @@
 				F0640A496ADA3D0AF5A3ECE0 /* AutomationServer.swift in Sources */,
 				CE81F42E4A556F7229CA704E /* AutomationProtocol.swift in Sources */,
 				5DCBB3D912C6A05E092626CF /* AutomationHost.swift in Sources */,
-				431DEEF01E43C04400C1546F /* ItemViewController.swift in Sources */,
 				43B6AE211D6CE91600ACA66C /* SearchBarViewController.swift in Sources */,
 				4356001B2D4FBC31008F0483 /* DatePicker.swift in Sources */,
 				43B6AE221D6CE91600ACA66C /* OutlineEditorLayoutManager.swift in Sources */,
@@ -2075,7 +2012,6 @@
 				43B6AE241D6CE91600ACA66C /* OutlineSidebarItem.swift in Sources */,
 				433815C41DB67EE900120078 /* DatePickerViewController.swift in Sources */,
 				43B6AE251D6CE91600ACA66C /* delay.swift in Sources */,
-				434DA1E01E4E288000513DCC /* OutlineEditorCollectionView.swift in Sources */,
 				43B6AE261D6CE91600ACA66C /* PreferencesWindowController.swift in Sources */,
 				43B6AE271D6CE91600ACA66C /* ItemPasteboardUtilities.swift in Sources */,
 				43B6AE281D6CE91600ACA66C /* NSTextStorage-Performance.m in Sources */,

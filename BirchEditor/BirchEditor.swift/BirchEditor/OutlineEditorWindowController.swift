@@ -163,22 +163,6 @@ class OutlineEditorWindowController: NSWindowController, OutlineEditorHolderType
         }
     }
 
-    @IBAction func showCollectionViewEditor(_: Any?) {
-        if let outlineEditor = outlineEditor {
-            let popover = NSPopover()
-            let storyboard = NSStoryboard(name: "OutlineEditorCollectionView", bundle: Bundle(for: OutlineSidebarViewController.self))
-            let viewController = storyboard.instantiateController(withIdentifier: "Outline Editor Collection View Controller") as? OutlineEditorCollectionViewController
-
-            viewController?.outlineEditor = outlineEditor
-
-            popover.contentSize = NSMakeSize(400, 800)
-            popover.behavior = .applicationDefined
-            popover.contentViewController = viewController
-
-            popover.show(relativeTo: contentViewController!.view.bounds, of: contentViewController!.view, preferredEdge: .maxY)
-        }
-    }
-
     // MARK: - Find
 
     // Here rather than in the split view controller, which isn't in the

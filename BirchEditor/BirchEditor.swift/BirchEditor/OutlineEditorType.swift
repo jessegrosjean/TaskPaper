@@ -35,14 +35,6 @@ protocol OutlineEditorType: AnyObject, StylesheetHolder {
     var firstDisplayedItem: ItemType? { get }
     var lastDisplayedItem: ItemType? { get }
 
-    var numberOfDisplayedItems: Int { get }
-    var heightOfDisplayedItems: CGFloat { get }
-
-    func displayedItem(at index: Int) -> ItemType
-    func displayedItemYOffset(at index: Int) -> CGFloat
-    func displayedItemIndexAtYOffset(at yOffset: CGFloat) -> Int
-    func setDisplayedItemHeight(_ height: CGFloat, at index: Int)
-
     func toggleAttribute(_ attribute: String)
 
     func onDidChangeHoistedItem(_ callback: @escaping () -> Void) -> DisposableType
@@ -216,30 +208,6 @@ final class OutlineEditor: NSObject, OutlineEditorType {
 
     var lastDisplayedItem: ItemType? {
         return jsOutlineEditor.forProperty("lastDisplayedItem").selfOrNil()
-    }
-
-    var numberOfDisplayedItems: Int {
-        return Int(jsOutlineEditor.forProperty("numberOfDisplayedItems").toInt32())
-    }
-
-    var heightOfDisplayedItems: CGFloat {
-        return CGFloat(jsOutlineEditor.forProperty("heightOfDisplayedItems").toDouble())
-    }
-
-    func displayedItem(at index: Int) -> ItemType {
-        return jsOutlineEditor.invokeMethod("getDisplayedItemAtIndex", withArguments: [index])
-    }
-
-    func displayedItemYOffset(at index: Int) -> CGFloat {
-        return CGFloat(jsOutlineEditor.invokeMethod("getDisplayedItemYOffsetAtIndex", withArguments: [index]).toDouble())
-    }
-
-    func displayedItemIndexAtYOffset(at yOffset: CGFloat) -> Int {
-        return Int(jsOutlineEditor.invokeMethod("getDisplayedItemIndexAtYOffset", withArguments: [yOffset]).toInt32())
-    }
-
-    func setDisplayedItemHeight(_ height: CGFloat, at index: Int) {
-        jsOutlineEditor.invokeMethod("setDisplayedItemHeightAtIndex", withArguments: [height, index])
     }
 
     func toggleAttribute(_ attribute: String) {
