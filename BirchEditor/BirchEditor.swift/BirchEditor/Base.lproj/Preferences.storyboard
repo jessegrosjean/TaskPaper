@@ -432,9 +432,12 @@
                                                             <font key="font" metaFont="system"/>
                                                         </buttonCell>
                                                     </button>
+                                                    <customView translatesAutoresizingMaskIntoConstraints="NO" id="qEi-Fd-0v1" customClass="QuickEntryInboxField" customModule="TaskPaper" customModuleProvider="target">
+                                                        <rect key="frame" x="0.0" y="36" width="250" height="21"/>
+                                                    </customView>
                                                     <textField verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" translatesAutoresizingMaskIntoConstraints="NO" id="qEt-Tx-0t1">
                                                         <rect key="frame" x="-2" y="3" width="373" height="28"/>
-                                                        <textFieldCell key="cell" controlSize="small" sendsActionOnEndEditing="YES" title="Shows Quick Entry from any app. While recording, Delete clears the shortcut. Choose the inbox with File &gt; Use as Quick Entry Inbox." id="qEt-Ce-0l1">
+                                                        <textFieldCell key="cell" controlSize="small" sendsActionOnEndEditing="YES" title="The shortcut shows Quick Entry from any app; while recording, Delete clears it. Quick Entry adds to the Inbox project of the inbox document." id="qEt-Ce-0l1">
                                                             <font key="font" metaFont="controlContent" size="11"/>
                                                             <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
                                                             <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
@@ -445,8 +448,10 @@
                                                 <visibilityPriorities>
                                                     <integer value="1000"/>
                                                     <integer value="1000"/>
+                                                    <integer value="1000"/>
                                                 </visibilityPriorities>
                                                 <customSpacing>
+                                                    <real value="3.4028234663852886e+38"/>
                                                     <real value="3.4028234663852886e+38"/>
                                                     <real value="3.4028234663852886e+38"/>
                                                 </customSpacing>

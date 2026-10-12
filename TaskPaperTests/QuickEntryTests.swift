@@ -83,12 +83,13 @@ final class QuickEntryTests: XCTestCase {
         XCTAssertNil(QuickEntryShortcut(event: keyEvent(kVK_ANSI_K, "K", [.shift])))
     }
 
-    func testSettingsHaveTheShortcutRecorder() throws {
+    func testSettingsHaveQuickEntryControls() throws {
         let view = try XCTUnwrap(preferencesWindowController.contentViewController?.view)
-        func recorders(in view: NSView) -> [QuickEntryShortcutRecorder] {
-            view.subviews.flatMap { ($0 as? QuickEntryShortcutRecorder).map { [$0] } ?? recorders(in: $0) }
+        func descendants(of view: NSView) -> [NSView] {
+            view.subviews + view.subviews.flatMap(descendants)
         }
-        XCTAssertEqual(recorders(in: view).count, 1)
+        XCTAssertEqual(descendants(of: view).filter { $0 is QuickEntryShortcutRecorder }.count, 1)
+        XCTAssertEqual(descendants(of: view).filter { $0 is QuickEntryInboxField }.count, 1)
     }
 
     func testDraftOutlivesThePanel() throws {
