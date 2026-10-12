@@ -34,6 +34,18 @@ final class TagCompletionTextViewTests: XCTestCase {
         XCTAssertEqual(completionRange("buy @to now", caret: 7), NSRange(location: 4, length: 3))
     }
 
+    func testSearchFieldEditorMatchesTheStandardFieldEditor() throws {
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 300, height: 100), styleMask: [.titled], backing: .buffered, defer: true)
+        let standard = try XCTUnwrap(window.fieldEditor(true, for: nil) as? NSTextView)
+        let controller = OutlineEditorWindowController()
+        let searchEditor = try XCTUnwrap(controller.windowWillReturnFieldEditor(window, to: SearchBarSearchField()) as? TagCompletionTextView)
+        XCTAssertTrue(searchEditor.isFieldEditor)
+        XCTAssertEqual(searchEditor.textContainer?.lineFragmentPadding, standard.textContainer?.lineFragmentPadding)
+        XCTAssertEqual(searchEditor.textContainer?.widthTracksTextView, standard.textContainer?.widthTracksTextView)
+        XCTAssertEqual(searchEditor.textContainer?.size, standard.textContainer?.size)
+        XCTAssertNil(controller.windowWillReturnFieldEditor(window, to: NSTextField()), "other fields keep the standard editor")
+    }
+
     func testEditorHidesLinksAndAttachmentsFromAccessibility() {
         let editorView = OutlineEditorView(frame: .zero, textContainer: nil)
         for name in ["accessibilityTextLinks", "accessibilityAttachments"] {

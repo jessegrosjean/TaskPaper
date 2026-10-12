@@ -195,6 +195,12 @@ extension OutlineEditorWindowController: NSWindowDelegate {
             let editor = TagCompletionTextView(frame: .zero)
             editor.isFieldEditor = true
             editor.wordRangeLeadExtensionCharacters = CharacterSet(charactersIn: "@")
+            // Match the window's standard field editor, so text sits where it did.
+            if let container = editor.textContainer {
+                container.lineFragmentPadding = 2
+                container.widthTracksTextView = false
+                container.size = NSSize(width: 9_000_000, height: 9_000_000)
+            }
             searchFieldEditor = editor
         }
         return searchFieldEditor
