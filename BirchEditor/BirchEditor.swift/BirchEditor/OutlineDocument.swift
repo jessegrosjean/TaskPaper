@@ -403,9 +403,9 @@ class OutlineDocument: NSDocument {
         let evaluatedArguments = command.evaluatedArguments
         if let script = evaluatedArguments?["Script"] as? String {
             let options = evaluatedArguments?["WithOptions"] as? NSAppleEventDescriptor
-            let unpackedOptions = options?.unpack()
+            let unpackedOptions = options.map(AppleScriptValue.value)
             if let result = outlineEditorForSheet?.evaluateScript(script, withOptions: unpackedOptions) {
-                return NSAppleEventDescriptor.pack(result)
+                return AppleScriptValue.descriptor(result)
             }
         }
         return nil
@@ -420,12 +420,12 @@ class OutlineDocument: NSDocument {
             command.scriptErrorString = "automate needs a method name"
             return nil
         }
-        let params = (arguments["WithParams"] as? NSAppleEventDescriptor)?.unpack() ?? arguments["WithParams"]
+        let params = (arguments["WithParams"] as? NSAppleEventDescriptor).map(AppleScriptValue.value) ?? arguments["WithParams"]
         command.suspendExecution()
         Task { @MainActor in
             do {
                 let result = try await AutomationHost.shared.automate(method: method, params: params, document: self)
-                command.resumeExecution(withResult: NSAppleEventDescriptor.pack(result))
+                command.resumeExecution(withResult: AppleScriptValue.descriptor(result))
             } catch {
                 let failure = error as? AutomationFailure ?? AutomationFailure(code: AutomationErrorCode.internalError, message: error.localizedDescription)
                 command.scriptErrorNumber = failure.code

@@ -13,7 +13,6 @@
 #import "NSMutableAttributedString-Performance.h"
 #import "NSTextView-RangeForUserCompletionAdditions.h"
 #import "NSTextView-AccessibilityPerformanceHacks.h"
-#import "NSAppleEventDescriptor-AEM.h"
 #import "getFileDescriptorPath.h"
 
 #if SETAPP

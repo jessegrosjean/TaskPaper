@@ -220,21 +220,42 @@ final class AutomationTests: XCTestCase {
         XCTAssertEqual(items?.map { $0["text"] as? String }, ["b"])
     }
 
-    // Synchronous: the AEM codecs raise Objective-C exceptions, which corrupt
-    // Swift task state when thrown inside an async test.
-    func testAppleScriptPacking() throws {
-        XCTAssertEqual(NSAppleEventDescriptor.pack(true)?.descriptorType, typeBoolean, "booleans pack as AppleScript booleans")
-        XCTAssertEqual(NSAppleEventDescriptor(boolean: true).unpack() as? Bool, true, "and unpack as booleans")
+    func testAppleScriptValuePacking() throws {
+        XCTAssertEqual(AppleScriptValue.descriptor(true).descriptorType, typeBoolean)
+        XCTAssertEqual(AppleScriptValue.descriptor(5).descriptorType, typeSInt32)
+        XCTAssertEqual(AppleScriptValue.descriptor(2.5).descriptorType, typeIEEE64BitFloatingPoint)
+        XCTAssertEqual(AppleScriptValue.descriptor(NSNull()).typeCodeValue, AppleScriptValue.code("msng"), "null is missing value")
+        XCTAssertEqual(AppleScriptValue.value(NSAppleEventDescriptor(boolean: true)) as? Bool, true)
 
-        let record = try XCTUnwrap(NSAppleEventDescriptor.pack(["type": "task", "done": false, "limit": 5]))
-        let params = try XCTUnwrap(record.unpack() as? [String: Any])
-        XCTAssertEqual(params["done"] as? Bool, false)
-        XCTAssertEqual(String(decoding: try JSONSerialization.data(withJSONObject: params, options: .sortedKeys), as: UTF8.self), #"{"done":false,"limit":5,"type":"task"}"#)
-
-        let result: [String: Any] = ["items": [["text": "b", "tags": [String: Any](), "parent": NSNull(), "depth": 1]], "total": 1]
-        let packed = try XCTUnwrap(NSAppleEventDescriptor.pack(result))
-        let unpacked = try XCTUnwrap(packed.unpack() as? [String: Any])
+        let result: [String: Any] = ["items": [["text": "b", "tags": [String: Any](), "parent": NSNull(), "depth": 1, "done": false]], "total": 1, "ratio": 0.5]
+        let unpacked = try XCTUnwrap(AppleScriptValue.value(AppleScriptValue.descriptor(result)) as? [String: Any])
         XCTAssertEqual(unpacked["total"] as? Int, 1)
+        XCTAssertEqual(unpacked["ratio"] as? Double, 0.5)
+        let item = try XCTUnwrap((unpacked["items"] as? [[String: Any]])?.first)
+        XCTAssertEqual(item["text"] as? String, "b")
+        XCTAssertTrue(item["parent"] is NSNull)
+        XCTAssertEqual(item["done"] as? Bool, false)
+        XCTAssertEqual(item["tags"] as? [String: String], [:], "empty records round trip")
+        XCTAssertNoThrow(try JSONSerialization.data(withJSONObject: unpacked))
+    }
+
+    func testAppleScriptRecordKeysCompiledToCodes() throws {
+        // Inside `tell application "TaskPaper"`, {items:…, name:…, query:…}
+        // compiles items and name to codes; query stays a user field.
+        let record = NSAppleEventDescriptor.record()
+        let list = NSAppleEventDescriptor.list()
+        list.insert(NSAppleEventDescriptor(string: "/Inbox"), at: 1)
+        record.setDescriptor(list, forKeyword: AppleScriptValue.code("cobj"))
+        record.setDescriptor(NSAppleEventDescriptor(string: "x"), forKeyword: AppleScriptValue.code("pnam"))
+        let fields = NSAppleEventDescriptor.list()
+        fields.insert(NSAppleEventDescriptor(string: "query"), at: 1)
+        fields.insert(NSAppleEventDescriptor(string: "//*"), at: 2)
+        record.setDescriptor(fields, forKeyword: AppleScriptValue.code("usrf"))
+
+        let value = try XCTUnwrap(AppleScriptValue.value(record) as? [String: Any])
+        XCTAssertEqual(value["items"] as? [String], ["/Inbox"])
+        XCTAssertEqual(value["name"] as? String, "x")
+        XCTAssertEqual(value["query"] as? String, "//*")
     }
 
     func testAppleScriptParamConversion() async throws {
