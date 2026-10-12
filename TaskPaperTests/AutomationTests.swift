@@ -161,6 +161,14 @@ final class AutomationTests: XCTestCase {
         XCTAssertEqual(methods.filter { $0["name"] as? String == "document.list" }.count, 1)
     }
 
+    func testInstallCommandLineToolMenuItem() throws {
+        let appMenu = try XCTUnwrap(NSApp.mainMenu?.items.first?.submenu)
+        let item = try XCTUnwrap(appMenu.items.first { $0.action == #selector(TaskPaperAppDelegate.installCommandLineTool(_:)) })
+        XCTAssertEqual(item.title, "Install Command Line Tool…")
+        XCTAssertTrue(NSApp.delegate?.responds(to: item.action!) == true)
+        XCTAssertTrue(FileManager.default.isExecutableFile(atPath: Bundle.main.bundleURL.appendingPathComponent("Contents/Helpers/taskpaper").path))
+    }
+
     func testSocketPaths() {
         let sandboxed = AutomationProtocol.socketPath(bundleIdentifier: "com.hogbaysoftware.TaskPaper3", sandboxed: true)
         XCTAssertTrue(sandboxed.hasSuffix("Library/Containers/com.hogbaysoftware.TaskPaper3/Data/cli.sock"))

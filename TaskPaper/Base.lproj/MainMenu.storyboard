@@ -58,6 +58,12 @@
                                                 <action selector="showPreferences:" target="Ady-hI-5gd" id="cMx-za-fdD"/>
                                             </connections>
                                         </menuItem>
+                                        <menuItem title="Install Command Line Tool…" id="IcL-Tl-mnu">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <connections>
+                                                <action selector="installCommandLineTool:" target="Ady-hI-5gd" id="IcL-Tl-act"/>
+                                            </connections>
+                                        </menuItem>
                                         <menuItem isSeparatorItem="YES" id="wFC-TO-SCJ"/>
                                         <menuItem title="Services" id="NMo-om-nkz">
                                             <modifierMask key="keyEquivalentModifierMask"/>

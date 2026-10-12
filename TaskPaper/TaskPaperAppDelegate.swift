@@ -74,3 +74,32 @@ class TaskPaperAppDelegate: OutlineEditorAppDelegate {
         NSWorkspace.shared.open(URL(string: "http://support.hogbaysoftware.com/c/taskpaper")!)
     }
 }
+
+extension TaskPaperAppDelegate {
+    /// Shows the command that links the embedded `taskpaper` tool into
+    /// /usr/local/bin. The link points into this app, so it stays current
+    /// across updates; moving the app breaks it.
+    @IBAction func installCommandLineTool(_: Any?) {
+        let source = Bundle.main.bundleURL.appendingPathComponent("Contents/Helpers/taskpaper").path
+        let target = "/usr/local/bin/taskpaper"
+        let alert = NSAlert()
+
+        if (try? FileManager.default.destinationOfSymbolicLink(atPath: target)) == source {
+            alert.messageText = NSLocalizedString("The taskpaper command-line tool is installed", tableName: "CommandLineTool", comment: "alert title")
+            alert.informativeText = String(format: NSLocalizedString("%@ links to this copy of TaskPaper. Run “taskpaper help” in Terminal to get started.", tableName: "CommandLineTool", comment: "informative text; the argument is the install path"), target)
+            alert.addButton(withTitle: NSLocalizedString("OK", tableName: "CommandLineTool", comment: "button"))
+            alert.runModal()
+            return
+        }
+
+        let command = "sudo mkdir -p /usr/local/bin && sudo ln -sf \"\(source)\" \(target)"
+        alert.messageText = NSLocalizedString("Install the taskpaper command-line tool", tableName: "CommandLineTool", comment: "alert title")
+        alert.informativeText = String(format: NSLocalizedString("Use taskpaper to search and change TaskPaper documents from Terminal and scripts, and “taskpaper mcp” to let AI assistants work with them.\n\nTo install it, run this command in Terminal:\n\n%@\n\nThe command links to this copy of TaskPaper. If you move TaskPaper, run it again.", tableName: "CommandLineTool", comment: "informative text; the argument is a shell command"), command)
+        alert.addButton(withTitle: NSLocalizedString("Copy Install Command", tableName: "CommandLineTool", comment: "button"))
+        alert.addButton(withTitle: NSLocalizedString("Close", tableName: "CommandLineTool", comment: "button"))
+        if alert.runModal() == .alertFirstButtonReturn {
+            NSPasteboard.general.clearContents()
+            NSPasteboard.general.setString(command, forType: .string)
+        }
+    }
+}

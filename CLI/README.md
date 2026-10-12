@@ -9,6 +9,10 @@ taskpaper methods
 taskpaper help <method>
 ```
 
+To put `taskpaper` on your PATH, choose TaskPaper > Install Command Line
+Tool…, which shows (and copies) the command that links
+`/usr/local/bin/taskpaper` to the app's copy.
+
 Every method comes from the JS automation registry
 (`BirchOutline/birch-outline.js/src/automation/`, plus the editor methods in
 `BirchEditor/birch-editor.js/src/automation.ts`), so a method added there is
