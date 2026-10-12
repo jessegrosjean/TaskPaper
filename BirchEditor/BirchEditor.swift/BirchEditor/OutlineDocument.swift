@@ -9,8 +9,8 @@
 import BirchOutline
 import Cocoa
 
-open class OutlineDocument: NSDocument {
-    open var outline: OutlineType!
+class OutlineDocument: NSDocument {
+    var outline: OutlineType!
     var presentedItemDidChangeDebouncer: Debouncer?
     var editorDefaultRestorableState: String?
     var isUpdatingChangeCountFromOutline = false
@@ -18,7 +18,7 @@ open class OutlineDocument: NSDocument {
     var windowForSheetHack: NSWindow?
     var isReverting = false
 
-    public convenience init(type typeName: String) throws {
+    convenience init(type typeName: String) throws {
         self.init()
         fileType = typeName
         if userDefaults.bool(forKey: BShowWelcomeText) {
@@ -38,7 +38,7 @@ open class OutlineDocument: NSDocument {
         return "notype"
     }
 
-    override public init() {
+    override init() {
         super.init()
         undoManager = nil
         outline = BirchOutline.sharedContext.createOutline(outlineRuntimeType, content: nil)
@@ -80,15 +80,15 @@ open class OutlineDocument: NSDocument {
 
     // MARK: - Data
 
-    override open class var autosavesInPlace: Bool {
+    override class var autosavesInPlace: Bool {
         return true
     }
 
-    override open class func canConcurrentlyReadDocuments(ofType _: String) -> Bool {
+    override class func canConcurrentlyReadDocuments(ofType _: String) -> Bool {
         return false
     }
 
-    override open func updateChangeCount(withToken changeCountToken: Any, for saveOperation: NSDocument.SaveOperationType) {
+    override func updateChangeCount(withToken changeCountToken: Any, for saveOperation: NSDocument.SaveOperationType) {
         super.updateChangeCount(withToken: changeCountToken, for: saveOperation)
 
         // Must bread undo coalescing after save so that future edits aren't just coalested into the previous mutation. If that happens then
@@ -98,7 +98,7 @@ open class OutlineDocument: NSDocument {
         outline.breakUndoCoalescing()
     }
 
-    override open func updateChangeCount(_ changeType: NSDocument.ChangeType) {
+    override func updateChangeCount(_ changeType: NSDocument.ChangeType) {
         super.updateChangeCount(changeType)
 
         if !isUpdatingChangeCountFromOutline {
@@ -110,7 +110,7 @@ open class OutlineDocument: NSDocument {
         }
     }
 
-    override open func canAsynchronouslyWrite(to _: URL, ofType _: String, for _: NSDocument.SaveOperationType) -> Bool {
+    override func canAsynchronouslyWrite(to _: URL, ofType _: String, for _: NSDocument.SaveOperationType) -> Bool {
         return false
     }
 
@@ -118,7 +118,7 @@ open class OutlineDocument: NSDocument {
     // can opt into concurrent I/O; this document opts out
     // (canConcurrentlyReadDocuments/canAsynchronouslyWrite are false), so they
     // run on the main thread and may assert isolation.
-    override open func write(to url: URL, ofType typeName: String) throws {
+    override func write(to url: URL, ofType typeName: String) throws {
         try super.write(to: url, ofType: typeName)
         MainActor.assumeIsolated {
             _ = url.setExtendedAttribute(string: outline.serializedMetadata, forName: "com.taskpaper.outline.metadata")
@@ -128,7 +128,7 @@ open class OutlineDocument: NSDocument {
         }
     }
 
-    override open func data(ofType typeName: String) throws -> Data {
+    override func data(ofType typeName: String) throws -> Data {
         let options: [String: Any] = ["type": typeName]
         // Eventaully need to be smarter hear... handle case where we want to embed metadata inside
         // document format... so must past in as options?
@@ -142,13 +142,13 @@ open class OutlineDocument: NSDocument {
         }
     }
 
-    override open func revert(toContentsOf url: URL, ofType typeName: String) throws {
+    override func revert(toContentsOf url: URL, ofType typeName: String) throws {
         isReverting = true
         try super.revert(toContentsOf: url, ofType: typeName)
         isReverting = false
     }
 
-    override open func read(from url: URL, ofType typeName: String) throws {
+    override func read(from url: URL, ofType typeName: String) throws {
         try super.read(from: url, ofType: typeName)
 
         MainActor.assumeIsolated {
@@ -166,7 +166,7 @@ open class OutlineDocument: NSDocument {
         }
     }
 
-    override open func read(from data: Data, ofType typeName: String) throws {
+    override func read(from data: Data, ofType typeName: String) throws {
         guard let string = NSString(data: data, encoding: String.Encoding.utf8.rawValue) else {
             throw BirchError.runtimeError("Failed to decode string as utf8")
         }
@@ -178,7 +178,7 @@ open class OutlineDocument: NSDocument {
     // MARK: - File Refresh
 
     // NSFilePresenter callback; arrives off-main and hops to the main queue.
-    override open func presentedItemDidChange() {
+    override func presentedItemDidChange() {
         super.presentedItemDidChange()
         OperationQueue.main.addOperation { [weak self] in
             MainActor.assumeIsolated {
@@ -232,7 +232,7 @@ open class OutlineDocument: NSDocument {
 
     // MARK: - Window Controllers
 
-    override open var windowForSheet: NSWindow? {
+    override var windowForSheet: NSWindow? {
         // In a roundabout way windowForSheet is responsible for determining if new windows should show autosave button
         // which is the button used to indicate "Edited" status. Default machinery seems to always favor first document for that
         // other documents are expected to be panels I guess. This hack is used to make sure window freshkty added to document reports
@@ -269,7 +269,7 @@ open class OutlineDocument: NSDocument {
         return (windowForSheet?.windowController as? OutlineEditorWindowController)?.outlineEditor
     }
 
-    @IBAction open func newWindowController(_ sender: Any?) {
+    @IBAction func newWindowController(_ sender: Any?) {
         let windowController = makeWindowController()
 
         addWindowController(windowController)
@@ -283,22 +283,22 @@ open class OutlineDocument: NSDocument {
         windowController.window?.makeKeyAndOrderFront(sender)
     }
 
-    override open func makeWindowControllers() {
+    override func makeWindowControllers() {
         addWindowController(makeWindowController())
     }
 
-    open func makeWindowController() -> OutlineEditorWindowController {
+    func makeWindowController() -> OutlineEditorWindowController {
         let windowController = instantiateWindowController()
         windowController.outlineEditorSerializedRestorableState = outlineEditorForSheet?.serializedRestorableState ?? editorDefaultRestorableState
         return windowController
     }
 
-    open func instantiateWindowController() -> OutlineEditorWindowController {
+    func instantiateWindowController() -> OutlineEditorWindowController {
         assertionFailure("Subclass responsibility")
         return OutlineEditorWindowController()
     }
 
-    override open func addWindowController(_ windowController: NSWindowController) {
+    override func addWindowController(_ windowController: NSWindowController) {
         if let outlineEditorWindowController = windowController as? OutlineEditorWindowController {
             // Round about Hack so that all windows assocaited with document will show "Edited" status, not just the first.
             windowForSheetHack = outlineEditorWindowController.window
@@ -307,12 +307,12 @@ open class OutlineDocument: NSDocument {
         windowForSheetHack = nil
     }
 
-    override open func close() {
+    override func close() {
         super.close()
         BirchOutline.sharedContext.garbageCollect()
     }
 
-    override open func restoreWindow(withIdentifier identifier: NSUserInterfaceItemIdentifier, state: NSCoder, completionHandler: @escaping @Sendable (NSWindow?, Error?) -> Void) {
+    override func restoreWindow(withIdentifier identifier: NSUserInterfaceItemIdentifier, state: NSCoder, completionHandler: @escaping @Sendable (NSWindow?, Error?) -> Void) {
         if identifier == NSUserInterfaceItemIdentifier(rawValue: "OutlineEditorWindow") {
             // Must do this manually because we can have mutliple windows with same identifier and appkit doesn't handle that case
             let outlineEditorWindowController = makeWindowController()
@@ -327,7 +327,7 @@ open class OutlineDocument: NSDocument {
 
     fileprivate var setUpPrintInfoDefaults = false
 
-    override open var printInfo: NSPrintInfo {
+    override var printInfo: NSPrintInfo {
         get {
             let printInfo = super.printInfo
             if !setUpPrintInfoDefaults {
@@ -340,7 +340,7 @@ open class OutlineDocument: NSDocument {
         }
     }
 
-    override open func printOperation(withSettings printSettings: [NSPrintInfo.AttributeKey: Any]) throws -> NSPrintOperation {
+    override func printOperation(withSettings printSettings: [NSPrintInfo.AttributeKey: Any]) throws -> NSPrintOperation {
         // Local variable inserted by Swift 4.2 migrator.
         let printSettings = convertFromNSPrintInfoAttributeKeyDictionary(printSettings)
 

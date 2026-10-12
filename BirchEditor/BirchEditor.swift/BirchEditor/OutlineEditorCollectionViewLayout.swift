@@ -63,7 +63,7 @@ class OutlineEditorCollectionViewLayout: NSCollectionViewLayout {
         return 0
     }
 
-    override open func layoutAttributesForItem(at indexPath: IndexPath) -> NSCollectionViewLayoutAttributes? {
+    override func layoutAttributesForItem(at indexPath: IndexPath) -> NSCollectionViewLayoutAttributes? {
         let attributes = NSCollectionViewLayoutAttributes(forItemWith: indexPath)
 
         guard
@@ -89,7 +89,7 @@ class OutlineEditorCollectionViewLayout: NSCollectionViewLayout {
         return attributes
     }
 
-    override open func layoutAttributesForElements(in rect: NSRect) -> [NSCollectionViewLayoutAttributes] {
+    override func layoutAttributesForElements(in rect: NSRect) -> [NSCollectionViewLayoutAttributes] {
         var attributes = [NSCollectionViewLayoutAttributes]()
 
         if itemCount > 0 {
@@ -106,7 +106,7 @@ class OutlineEditorCollectionViewLayout: NSCollectionViewLayout {
         return attributes
     }
 
-    override open var collectionViewContentSize: NSSize {
+    override var collectionViewContentSize: NSSize {
         return NSSize(width: collectionView?.bounds.width ?? 0, height: outlineEditor?.heightOfDisplayedItems ?? 0)
     }
 }

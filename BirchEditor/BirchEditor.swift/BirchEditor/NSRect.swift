@@ -25,14 +25,14 @@ extension NSRect {
         return NSMakePoint(maxX, maxY)
     }
 
-    public func rectByCenteringInRect(_ outerRect: NSRect) -> NSRect {
+    func rectByCenteringInRect(_ outerRect: NSRect) -> NSRect {
         var centeredRect = self
         centeredRect.origin.x = outerRect.origin.x + (outerRect.size.width - centeredRect.size.width) / 2.0
         centeredRect.origin.y = outerRect.origin.y + (outerRect.size.height - centeredRect.size.height) / 2.0
         return centeredRect
     }
 
-    public func rectByTranslating(_ delta: NSPoint) -> NSRect {
+    func rectByTranslating(_ delta: NSPoint) -> NSRect {
         var translatedRect = self
         translatedRect.origin.x += delta.x
         translatedRect.origin.y += delta.y

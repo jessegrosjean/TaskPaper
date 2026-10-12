@@ -10,11 +10,11 @@ import BirchOutline
 import Cocoa
 
 extension OutlineEditorViewController: NSTextViewDelegate {
-    public func undoManager(for _: NSTextView) -> UndoManager? {
+    func undoManager(for _: NSTextView) -> UndoManager? {
         return nil
     }
 
-    public func textView(_ textView: NSTextView, completions words: [String], forPartialWordRange charRange: NSRange, indexOfSelectedItem _: UnsafeMutablePointer<Int>?) -> [String] {
+    func textView(_ textView: NSTextView, completions words: [String], forPartialWordRange charRange: NSRange, indexOfSelectedItem _: UnsafeMutablePointer<Int>?) -> [String] {
         guard let textStorage = textView.textStorage, let outlineEditor = outlineEditor else {
             return words
         }
@@ -27,7 +27,7 @@ extension OutlineEditorViewController: NSTextViewDelegate {
         return words
     }
 
-    public func textView(_ textView: NSTextView, doCommandBy commandSelector: Selector) -> Bool {
+    func textView(_ textView: NSTextView, doCommandBy commandSelector: Selector) -> Bool {
         switch commandSelector {
         case #selector(NSTextView.insertTab):
             outlineEditor?.performCommand("outline-editor:insert-tab", options: nil)
@@ -50,7 +50,7 @@ extension OutlineEditorViewController: NSTextViewDelegate {
         return true
     }
     
-    public func textView(_ view: NSTextView, menu: NSMenu, for event: NSEvent, at charIndex: Int) -> NSMenu? {
+    func textView(_ view: NSTextView, menu: NSMenu, for event: NSEvent, at charIndex: Int) -> NSMenu? {
         if let outlineEditorView = view as? OutlineEditorView {
             let localPoint = outlineEditorView.convert(event.locationInWindow, from: nil)
             
@@ -66,13 +66,13 @@ extension OutlineEditorViewController: NSTextViewDelegate {
         return menu
     }
 
-    public func textViewDidChangeSelection(_: Notification) {
+    func textViewDidChangeSelection(_: Notification) {
         selectionStack = []
         let range = outlineEditorView.selectedRange()
         outlineEditor?.moveSelectionToRange(range.location, anchorLocation: range.location + range.length)
     }
     
-    public func textView(_ textView: NSTextView, clickedOnLink link: Any, at charIndex: Int) -> Bool {
+    func textView(_ textView: NSTextView, clickedOnLink link: Any, at charIndex: Int) -> Bool {
         if let currentEvent = NSApp.currentEvent {
             if currentEvent.modifierFlags.contains(.option) {
                 textView.setSelectedRange(NSMakeRange(charIndex, 0))

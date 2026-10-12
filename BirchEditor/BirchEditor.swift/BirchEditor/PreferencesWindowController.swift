@@ -44,7 +44,7 @@ let BShowWelcomeText = "BShowWelcomeText"
 let BShowPreviewBadge = "ShowPreviewBadge"
 let SUFeedURL = "SUFeedURL"
 
-@objc public protocol PreferencesStoreType: JSExport {
+@objc protocol PreferencesStoreType: JSExport {
     func getPreference(_ key: String) -> Any?
     func storePreference(_ key: String, _ value: JSValue?)
 }
@@ -114,11 +114,11 @@ class PreferencesWindowController: NSWindowController {
 }
 
 extension UserDefaults: @retroactive JSExport, PreferencesStoreType {
-    public func getPreference(_ key: String) -> Any? {
+    func getPreference(_ key: String) -> Any? {
         return object(forKey: key)
     }
 
-    public func storePreference(_ key: String, _ value: JSValue?) {
+    func storePreference(_ key: String, _ value: JSValue?) {
         set(value?.selfOrNil()?.toObject(), forKey: key)
     }
 }

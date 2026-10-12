@@ -10,22 +10,22 @@ import BirchOutline
 import Foundation
 
 extension OutlineEditorTextStorage {
-    public func itemAtIndex(_ location: Int) -> ItemType? {
+    func itemAtIndex(_ location: Int) -> ItemType? {
         return storageItemAtIndex(location)?.item
     }
 
-    public func itemForID(_ id: String) -> ItemType {
+    func itemForID(_ id: String) -> ItemType {
         return storageItemForID(id).item
     }
 
-    public func storageItemAtIndex(_ location: Int, effectiveRange: NSRangePointer? = nil) -> OutlineEditorTextStorageItem? {
+    func storageItemAtIndex(_ location: Int, effectiveRange: NSRangePointer? = nil) -> OutlineEditorTextStorageItem? {
         if let id = attributes(at: location, effectiveRange: effectiveRange ?? nil)[.storageItemIDAttributeName] as? String {
             return storageItemForID(id)
         }
         return nil
     }
 
-    public func storageItemsInRange(_ range: NSRange) -> [OutlineEditorTextStorageItem] {
+    func storageItemsInRange(_ range: NSRange) -> [OutlineEditorTextStorageItem] {
         let itemIDs = itemIDsInRange(range)
         var items: [OutlineEditorTextStorageItem] = []
         cacheStorageItemsForIDs(itemIDs)
@@ -35,7 +35,7 @@ extension OutlineEditorTextStorage {
         return items
     }
 
-    public func storageItemForID(_ id: String) -> OutlineEditorTextStorageItem {
+    func storageItemForID(_ id: String) -> OutlineEditorTextStorageItem {
         if let item = idsToStorageItems[id] {
             return item
         }

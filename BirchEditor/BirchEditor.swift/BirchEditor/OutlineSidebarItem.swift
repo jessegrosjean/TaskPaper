@@ -9,7 +9,7 @@
 import Cocoa
 import JavaScriptCore
 
-open class OutlineSidebarItem: ChoicePaletteItem {
+class OutlineSidebarItem: ChoicePaletteItem {
     let id: String
 
     var attributesHash: UInt32 = 0
@@ -77,7 +77,7 @@ open class OutlineSidebarItem: ChoicePaletteItem {
         becameParent = !hadChildren && children.count > 0
     }
 
-    override open func cloneItem() -> ChoicePaletteItemType {
+    override func cloneItem() -> ChoicePaletteItemType {
         let clone = OutlineSidebarItem(id: id, type: type, title: title)
         clone.representedObject = representedObject
         return clone

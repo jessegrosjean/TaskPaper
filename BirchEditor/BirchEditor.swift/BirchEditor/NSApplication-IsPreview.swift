@@ -9,7 +9,7 @@
 import Cocoa
 
 extension NSApplication {
-    public var isPreview: Bool {
+    var isPreview: Bool {
         let bundleInfo = Bundle.main.infoDictionary!
         let currentShortVersion = bundleInfo["CFBundleShortVersionString"] as! String
         return currentShortVersion.range(of: "Preview") != nil

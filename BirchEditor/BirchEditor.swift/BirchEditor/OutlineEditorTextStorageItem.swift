@@ -19,16 +19,16 @@ extension NSAttributedString.Key {
     static let storageItemIDAttributeName = NSAttributedString.Key("StorageItemID")
 }
 
-@MainActor public let SharedHandlePath = NSBezierPath()
+@MainActor let SharedHandlePath = NSBezierPath()
 
-public struct ItemGeometry {
+struct ItemGeometry {
     let itemRect: NSRect
     let itemUsedRect: NSRect
     let handleRect: NSRect
 }
 
 @MainActor
-public struct OutlineEditorTextStorageItem {
+struct OutlineEditorTextStorageItem {
     struct RunStyle {
         let styleKeyPath: String
         let link: String?
@@ -42,7 +42,7 @@ public struct OutlineEditorTextStorageItem {
     let runStyles: [RunStyle]
     weak var outlineEditor: OutlineEditorType?
 
-    public var item: ItemType {
+    var item: ItemType {
         return (outlineEditor as? OutlineEditor)!.jsOutlineEditor.forProperty("outline").invokeMethod("getItemForID", withArguments: [id])!
     }
 
@@ -58,7 +58,7 @@ public struct OutlineEditorTextStorageItem {
         return (outlineEditor as? OutlineEditor)!.jsOutlineEditor.invokeMethod("getDisplayedBranchCharacterRange", withArguments: [id]).toRange()
     }
 
-    public func renderIntoAttributedString(_ attributedString: NSMutableAttributedString, atItemRange itemRange: NSRange) {
+    func renderIntoAttributedString(_ attributedString: NSMutableAttributedString, atItemRange itemRange: NSRange) {
         attributedString.addAttribute(.storageItemIDAttributeName, value: id, range: itemRange)
 
         if let outlineEditor = outlineEditor, let styleSheet = outlineEditor.styleSheet {
@@ -100,7 +100,7 @@ public struct OutlineEditorTextStorageItem {
         }
     }
 
-    public func renderIntoLayoutManager(_ layoutManager: NSLayoutManager, atItemRange itemRange: NSRange, atPoint point: CGPoint) {
+    func renderIntoLayoutManager(_ layoutManager: NSLayoutManager, atItemRange itemRange: NSRange, atPoint point: CGPoint) {
         if let itemStyle = itemComputedStyle {
             if let handleSize = itemStyle.allValues[.handleSize] as? CGFloat {
                 let geometry = itemGeometryFromRange(itemRange, layoutManager: layoutManager, origin: point)
@@ -159,11 +159,11 @@ public struct OutlineEditorTextStorageItem {
         }
     }
 
-    public func itemGeometry(_ layoutManager: NSLayoutManager) -> ItemGeometry {
+    func itemGeometry(_ layoutManager: NSLayoutManager) -> ItemGeometry {
         return itemGeometryFromRange(bodyRange, layoutManager: layoutManager, origin: layoutManager.firstTextView?.textContainerOrigin ?? NSZeroPoint)
     }
 
-    public func itemGeometryFromRange(_ range: NSRange, layoutManager: NSLayoutManager, origin _: NSPoint) -> ItemGeometry {
+    func itemGeometryFromRange(_ range: NSRange, layoutManager: NSLayoutManager, origin _: NSPoint) -> ItemGeometry {
         let itemIndent = CGFloat(outlineEditor?.computedItemIndent ?? 17)
         let textContainer = layoutManager.textContainers[0]
         let lineFragmentPadding = textContainer.lineFragmentPadding

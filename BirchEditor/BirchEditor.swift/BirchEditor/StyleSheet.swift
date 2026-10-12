@@ -20,13 +20,13 @@ let baseStyleSheetLESS = (try? String(contentsOf: baseStyleSheetURL, encoding: S
 let DefaultStyleSheetURL = "DefaultStyleSheetURL"
 
 @MainActor
-open class StyleSheet {
-    public static let sharedInstance = BirchEditor.createStyleSheet(nil)
+class StyleSheet {
+    static let sharedInstance = BirchEditor.createStyleSheet(nil)
 
     let jsStyleSheet: JSValue
     var styleKeysToCocoaStyles: [String: ComputedStyle] = [:]
 
-    public static var styleSheetsURLs: [URL] {
+    static var styleSheetsURLs: [URL] {
         let fileManager = FileManager.default
 
         if let url = try? fileManager.URLForApplicationsStyleSheetsDirectory(inDomain: .userDomainMask, appropriateForURL: nil, create: true) {
@@ -40,7 +40,7 @@ open class StyleSheet {
         return [URL]()
     }
 
-    public static var defaultStyleSheetURL: URL {
+    static var defaultStyleSheetURL: URL {
         // Occasionally this returns nil even when I'm sure that DefaultStyleSheetURL is set. The times I've been able to reproduce this
         // are when both
         //   - Automatically Show Web Inspector for JSContexts
@@ -61,7 +61,7 @@ open class StyleSheet {
         return baseStyleSheetURL
     }
 
-    public static func makeDefault(_ styleSheet: StyleSheet) {
+    static func makeDefault(_ styleSheet: StyleSheet) {
         userDefaults.set(styleSheet.source, forKey: DefaultStyleSheetURL)
     }
 
@@ -105,7 +105,7 @@ open class StyleSheet {
         jsStyleSheet = scriptContext.jsStyleSheetClass.construct(withArguments: [processedLessText])
     }
 
-    public let source: URL
+    let source: URL
 
     // MARK: - Computed Styles
 
@@ -419,7 +419,7 @@ func paragraphStyleFromJSStyle(_ jsStyle: [String: Any]) -> NSParagraphStyle? {
 }
 
 @MainActor
-public protocol StylesheetHolder {
+protocol StylesheetHolder {
     var styleSheet: StyleSheet? { get set }
 }
 

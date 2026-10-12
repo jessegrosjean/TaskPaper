@@ -20,15 +20,15 @@ import JavaScriptCore
 // context. NSTextStorage itself is nonisolated in the SDK, so overrides below
 // stay nonisolated and assert main-actor isolation at runtime.
 @MainActor
-open class OutlineEditorTextStorage: NSTextStorageBase {
-    open weak var outlineEditor: OutlineEditor?
+class OutlineEditorTextStorage: NSTextStorageBase {
+    weak var outlineEditor: OutlineEditor?
 
     var isEditingCount: UInt = 0
     var isUpdatingNativeCount: UInt = 0
     var idsToStorageItems: [String: OutlineEditorTextStorageItem] = [:]
     var unnormalizedLineEnding = try! NSRegularExpression(pattern: "\\r\\n?|[\\f\\u2B7F\\u2029]", options: [])
 
-    override public init() {
+    override init() {
         super.init()
 
         NotificationCenter.default.addObserver(
@@ -39,11 +39,11 @@ open class OutlineEditorTextStorage: NSTextStorageBase {
         )
     }
 
-    public required init?(coder _: NSCoder) {
+    required init?(coder _: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
 
-    public required init?(pasteboardPropertyList _: Any, ofType _: NSPasteboard.PasteboardType) {
+    required init?(pasteboardPropertyList _: Any, ofType _: NSPasteboard.PasteboardType) {
         fatalError("init(pasteboardPropertyList:ofType:) has not been implemented")
     }
 
@@ -67,7 +67,7 @@ open class OutlineEditorTextStorage: NSTextStorageBase {
         return true
     }
 
-    override open func replaceCharacters(in range: NSRange, with str: String) {
+    override func replaceCharacters(in range: NSRange, with str: String) {
         // Safe: assumeIsolated traps unless already on the main thread.
         nonisolated(unsafe) let this = self
         MainActor.assumeIsolated {
@@ -135,30 +135,30 @@ open class OutlineEditorTextStorage: NSTextStorageBase {
         backingStorage.endEditing()
     }
 
-    override open func invalidateAttributes(in range: NSRange) {
+    override func invalidateAttributes(in range: NSRange) {
         backingStorage.invalidateAttributes(in: paragraphRange(for: range))
     }
 
-    override open func ensureAttributesAreFixed(in range: NSRange) {
+    override func ensureAttributesAreFixed(in range: NSRange) {
         backingStorage.ensureAttributesAreFixed(in: range)
     }
 
-    override open func setAttributes(_ attrs: [NSAttributedString.Key: Any]?, range: NSRange) {
+    override func setAttributes(_ attrs: [NSAttributedString.Key: Any]?, range: NSRange) {
         backingStorage.setAttributes(attrs, range: range)
         edited(.editedAttributes, range: range, changeInLength: 0)
     }
 
-    override open func addAttribute(_ name: NSAttributedString.Key, value: Any, range: NSRange) {
+    override func addAttribute(_ name: NSAttributedString.Key, value: Any, range: NSRange) {
         backingStorage.addAttribute(name, value: value, range: range)
         edited(.editedAttributes, range: range, changeInLength: 0)
     }
 
-    override open func addAttributes(_ attrs: [NSAttributedString.Key: Any], range: NSRange) {
+    override func addAttributes(_ attrs: [NSAttributedString.Key: Any], range: NSRange) {
         backingStorage.addAttributes(attrs, range: range)
         edited(.editedAttributes, range: range, changeInLength: 0)
     }
 
-    override open var fixesAttributesLazily: Bool {
+    override var fixesAttributesLazily: Bool {
         return backingStorage.fixesAttributesLazily
     }
 
@@ -172,7 +172,7 @@ open class OutlineEditorTextStorage: NSTextStorageBase {
         return isUpdatingNativeCount > 0
     }
 
-    override open func beginEditing() {
+    override func beginEditing() {
         nonisolated(unsafe) let this = self
         MainActor.assumeIsolated {
             this.isEditingCount += 1
@@ -184,7 +184,7 @@ open class OutlineEditorTextStorage: NSTextStorageBase {
         }
     }
 
-    override open func endEditing() {
+    override func endEditing() {
         nonisolated(unsafe) let this = self
         MainActor.assumeIsolated {
             this.isEditingCount -= 1

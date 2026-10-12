@@ -9,13 +9,13 @@
 let BUserFontSizeDefaultsKey = "BUserFontSizeDefaultsKey"
 let BUserFontDefaultSize = 14
 
-open class OutlineEditorSplitViewController: NSSplitViewController, /* TitleLayoutLocator, */ OutlineEditorHolderType, StylesheetHolder {
+class OutlineEditorSplitViewController: NSSplitViewController, /* TitleLayoutLocator, */ OutlineEditorHolderType, StylesheetHolder {
     @IBOutlet var sidebarSplitViewItem: NSSplitViewItem!
     @IBOutlet var outlineEditorSplitViewItem: NSSplitViewItem!
 
     let findPanelController = FindPanelController()
 
-    open var outlineEditor: OutlineEditorType? {
+    var outlineEditor: OutlineEditorType? {
         didSet {
             findPanelController.outlineEditor = outlineEditor
             if
@@ -39,7 +39,7 @@ open class OutlineEditorSplitViewController: NSSplitViewController, /* TitleLayo
         }
     }
 
-    open var styleSheet: StyleSheet? {
+    var styleSheet: StyleSheet? {
         didSet {
             // view.window?.updateTitleLayout(self)
         }
@@ -55,14 +55,14 @@ open class OutlineEditorSplitViewController: NSSplitViewController, /* TitleLayo
 
     // MARK: - Restorable State
 
-    override open func encodeRestorableState(with coder: NSCoder) {
+    override func encodeRestorableState(with coder: NSCoder) {
         super.encodeRestorableState(with: coder)
         if let serializedRestorableState = outlineEditor?.serializedRestorableState {
             coder.encode(serializedRestorableState, forKey: "serializedRestorableState")
         }
     }
 
-    override open func restoreState(with coder: NSCoder) {
+    override func restoreState(with coder: NSCoder) {
         super.restoreState(with: coder)
         if let serializedRestorableState = coder.decodeObject(forKey: "serializedRestorableState") as? String {
             outlineEditor?.serializedRestorableState = serializedRestorableState
@@ -71,7 +71,7 @@ open class OutlineEditorSplitViewController: NSSplitViewController, /* TitleLayo
 
     // MARK: - View Events
 
-    override open func viewDidLoad() {
+    override func viewDidLoad() {
         super.viewDidLoad()
         splitView.autosaveName = "OutlineEditorSplitView"
         outlineEditorSplitViewItem.minimumThickness = 300
@@ -93,15 +93,15 @@ open class OutlineEditorSplitViewController: NSSplitViewController, /* TitleLayo
         outlineEditorSplitViewItem.addBottomAlignedAccessoryViewController(findPanelController)
     }
 
-    override open func viewWillAppear() {
+    override func viewWillAppear() {
         view.window?.initialFirstResponder = outlineEditorViewController.outlineEditorView // hack, but don't know how else to set
     }
 
-    override open func viewDidAppear() {
+    override func viewDidAppear() {
         // view.window?.updateTitleLayout(self)
     }
 
-    override open func viewWillDisappear() {
+    override func viewWillDisappear() {
         // view.window?.updateTitleLayout(nil)
     }
 
@@ -141,14 +141,14 @@ open class OutlineEditorSplitViewController: NSSplitViewController, /* TitleLayo
         searchBarViewController?.closeSearch(sender)
     }
 
-    @IBAction override open func centerSelectionInVisibleArea(_ sender: Any?) {
+    @IBAction override func centerSelectionInVisibleArea(_ sender: Any?) {
         if let editorView = outlineEditorViewController.outlineEditorView {
             editorView.window?.makeFirstResponder(editorView)
             editorView.centerSelectionInVisibleArea(sender)
         }
     }
 
-    @IBAction open func showCommandsPalette(_: Any?) {
+    @IBAction func showCommandsPalette(_: Any?) {
         var choices = [ChoicePaletteItem]()
         var namesToGroups = [String: ChoicePaletteItem]()
 
@@ -182,7 +182,7 @@ open class OutlineEditorSplitViewController: NSSplitViewController, /* TitleLayo
         })
     }
 
-    @IBAction open func showGoToPalette(_: Any?) {
+    @IBAction func showGoToPalette(_: Any?) {
         guard let sidebar = outlineEditor?.outlineSidebar else {
             return
         }
@@ -200,7 +200,7 @@ open class OutlineEditorSplitViewController: NSSplitViewController, /* TitleLayo
         })
     }
 
-    @IBAction open func showProjectsPalette(_: Any?) {
+    @IBAction func showProjectsPalette(_: Any?) {
         guard let sidebar = outlineEditor?.outlineSidebar else {
             return
         }
@@ -216,7 +216,7 @@ open class OutlineEditorSplitViewController: NSSplitViewController, /* TitleLayo
         })
     }
 
-    @IBAction open func showSearchesPalette(_: Any?) {
+    @IBAction func showSearchesPalette(_: Any?) {
         guard let sidebar = outlineEditor?.outlineSidebar else {
             return
         }
@@ -232,7 +232,7 @@ open class OutlineEditorSplitViewController: NSSplitViewController, /* TitleLayo
         })
     }
 
-    @IBAction open func showTagsPalette(_: Any?) {
+    @IBAction func showTagsPalette(_: Any?) {
         guard let sidebar = outlineEditor?.outlineSidebar else {
             return
         }
@@ -248,7 +248,7 @@ open class OutlineEditorSplitViewController: NSSplitViewController, /* TitleLayo
         })
     }
 
-    @IBAction override open func toggleSidebar(_: Any?) {
+    @IBAction override func toggleSidebar(_: Any?) {
         var sizeChange = sidebarSplitViewItem.viewController.view.frame.size.width + splitView.dividerThickness
         if sidebarSplitViewItem.isCollapsed {
             sidebarSplitViewItem.isCollapsed = false
@@ -273,7 +273,7 @@ open class OutlineEditorSplitViewController: NSSplitViewController, /* TitleLayo
         }
     }
 
-    @IBAction open func showSidebarAndExpandCompletely(_: Any?) {
+    @IBAction func showSidebarAndExpandCompletely(_: Any?) {
         if sidebarSplitViewItem.isCollapsed {
             toggleSidebar(nil)
         }
@@ -310,7 +310,7 @@ open class OutlineEditorSplitViewController: NSSplitViewController, /* TitleLayo
         sidebarViewController.deleteSearch(sender)
     }
 
-    @objc open func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
+    @objc func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
         if let action = menuItem.action {
             switch action {
             case #selector(editSidebarSearch(_:)):
@@ -334,7 +334,7 @@ open class OutlineEditorSplitViewController: NSSplitViewController, /* TitleLayo
 
     // MARK: - Delegate
 
-    override open func splitView(_: NSSplitView, constrainSplitPosition proposedPosition: CGFloat, ofSubviewAt _: Int) -> CGFloat {
+    override func splitView(_: NSSplitView, constrainSplitPosition proposedPosition: CGFloat, ofSubviewAt _: Int) -> CGFloat {
         return round(proposedPosition)
     }
 }
@@ -349,7 +349,7 @@ open class OutlineEditorSplitViewController: NSSplitViewController, /* TitleLayo
 // MARK: - Title Layout (abandoing this idea I think)
 
 /*
- public func locateTitleCenter() -> CGFloat {
+ func locateTitleCenter() -> CGFloat {
  if let center = view.window?.titlebarAppearsTransparent {
  if center {
  let contentView = outlineEditorSplitViewItem.viewController.view
@@ -361,6 +361,6 @@ open class OutlineEditorSplitViewController: NSSplitViewController, /* TitleLayo
  return -1
  }
 
- public override func splitViewDidResizeSubviews(notification: Notification) {
+ override func splitViewDidResizeSubviews(notification: Notification) {
  view.window?.updateTitleLayout(self)
  }*/

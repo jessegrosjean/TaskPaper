@@ -49,7 +49,7 @@ class ItemView: NSView {
         }
     }
 
-    public func replaceCharacters(in range: NSRange, with string: Any) {
+    func replaceCharacters(in range: NSRange, with string: Any) {
         _backingStore.beginEditing()
         _backingStore.replaceCharacters(in: range, with: string)
 

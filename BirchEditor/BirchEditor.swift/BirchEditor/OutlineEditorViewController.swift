@@ -14,7 +14,7 @@ protocol OutlineEditorViewHandleDelegate {
     func outlineEditor(_ outlineEditor: OutlineEditorView, clickedItemHandle: ItemType) -> Bool
 }
 
-open class OutlineEditorViewController: NSViewController, OutlineEditorHolderType, StylesheetHolder {
+class OutlineEditorViewController: NSViewController, OutlineEditorHolderType, StylesheetHolder {
     @IBOutlet var outlineEditorView: OutlineEditorView! // Can't have a weak outlet because NSTextView can't have weak references.
     @IBOutlet var searchToolbarContainerView: NSView!
     @IBOutlet var handleClickGestureRecognizer: NSClickGestureRecognizer!
@@ -30,7 +30,7 @@ open class OutlineEditorViewController: NSViewController, OutlineEditorHolderTyp
         }
     }
 
-    override open func viewDidLoad() {
+    override func viewDidLoad() {
         super.viewDidLoad()
         outlineEditorView.delegate = self
         outlineEditorView.wordRangeLeadExtensionCharacters = CharacterSet(charactersIn: "@")
@@ -66,11 +66,11 @@ open class OutlineEditorViewController: NSViewController, OutlineEditorHolderTyp
         findPanelSeparator?.isSuppressed = isHidden
     }
 
-    override open func viewWillAppear() {
+    override func viewWillAppear() {
         super.viewWillAppear()
     }
     
-    open var outlineEditor: OutlineEditorType? {
+    var outlineEditor: OutlineEditorType? {
         didSet {
             if !isViewLoaded {
                 loadView()
@@ -127,7 +127,7 @@ open class OutlineEditorViewController: NSViewController, OutlineEditorHolderTyp
         }
     }
 
-    open var styleSheet: StyleSheet? {
+    var styleSheet: StyleSheet? {
         didSet {
             outlineEditor?.styleSheet = styleSheet
             if let computedStyle = outlineEditor?.computedStyle {
@@ -189,7 +189,7 @@ extension OutlineEditorViewController: NSGestureRecognizerDelegate {
         }
     }
 
-    public func gestureRecognizer(_: NSGestureRecognizer, shouldAttemptToRecognizeWith event: NSEvent) -> Bool {
+    func gestureRecognizer(_: NSGestureRecognizer, shouldAttemptToRecognizeWith event: NSEvent) -> Bool {
         let location = outlineEditorView.convert(event.locationInWindow, from: nil)
         let pick = outlineEditorView.pickItem(location)
         if let handleContainsPoint = pick?.handleContainsPoint, handleContainsPoint {

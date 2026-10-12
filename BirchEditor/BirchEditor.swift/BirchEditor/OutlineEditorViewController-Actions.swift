@@ -174,7 +174,7 @@ extension OutlineEditorViewController {
         outlineEditor?.performCommand("outline-editor:select-sentence", options: nil)
     }
 
-    @IBAction override open func selectParagraph(_: Any?) {
+    @IBAction override func selectParagraph(_: Any?) {
         outlineEditor?.performCommand("outline-editor:select-item", options: nil)
     }
 

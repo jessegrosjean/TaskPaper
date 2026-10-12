@@ -10,10 +10,10 @@ import BirchOutline
 import Cocoa
 import JavaScriptCore
 
-public typealias OutlineEditorState = (hoistedItem: ItemType?, focusedItem: ItemType?, itemPathFilter: String?)
+typealias OutlineEditorState = (hoistedItem: ItemType?, focusedItem: ItemType?, itemPathFilter: String?)
 
 @MainActor
-public protocol OutlineEditorType: AnyObject, StylesheetHolder {
+protocol OutlineEditorType: AnyObject, StylesheetHolder {
     var outline: OutlineType { get }
     var outlineSidebar: OutlineSidebarType? { get }
 
@@ -78,17 +78,17 @@ public protocol OutlineEditorType: AnyObject, StylesheetHolder {
 }
 
 @MainActor
-public protocol OutlineEditorHolderType {
+protocol OutlineEditorHolderType {
     var outlineEditor: OutlineEditorType? { get set }
 }
 
 @MainActor
-public final class OutlineEditor: NSObject, OutlineEditorType {
-    public let outline: OutlineType
-    public var outlineSidebar: OutlineSidebarType?
-    public let textStorage: OutlineEditorTextStorage
-    public weak var outlineEditorViewController: OutlineEditorViewController?
-    public var styleSheet: StyleSheet? {
+final class OutlineEditor: NSObject, OutlineEditorType {
+    let outline: OutlineType
+    var outlineSidebar: OutlineSidebarType?
+    let textStorage: OutlineEditorTextStorage
+    weak var outlineEditorViewController: OutlineEditorViewController?
+    var styleSheet: StyleSheet? {
         didSet {
             jsOutlineEditor.setValue(styleSheet?.jsStyleSheet ?? JSValue(undefinedIn: jsOutlineEditor.context)!, forProperty: "styleSheet")
             computedStyle = styleSheet?.computedStyleForElement(jsOutlineEditor.forProperty("editorStyleElement") as Any)
@@ -100,7 +100,7 @@ public final class OutlineEditor: NSObject, OutlineEditorType {
     var styleSheetListener: DisposableType?
     var pasteboardItems = [NSPasteboardItem]()
 
-    public init(outline: OutlineType, styleSheet: StyleSheet, scriptContext: BirchScriptContext) {
+    init(outline: OutlineType, styleSheet: StyleSheet, scriptContext: BirchScriptContext) {
         self.outline = outline
         let textStorage = OutlineEditorTextStorage()
         self.textStorage = textStorage
@@ -127,7 +127,7 @@ public final class OutlineEditor: NSObject, OutlineEditorType {
         }
     }
 
-    public var selectedRange: NSRange {
+    var selectedRange: NSRange {
         get {
             let jsSelection = jsOutlineEditor.forProperty("selection")
             let location = Int(truncating: (jsSelection?.forProperty("location").toNumber())!)
@@ -139,15 +139,15 @@ public final class OutlineEditor: NSObject, OutlineEditorType {
         }
     }
 
-    public var selectedItems: [ItemType] {
+    var selectedItems: [ItemType] {
         return jsOutlineEditor.forProperty("selection").forProperty("selectedItems").toItemTypeArray()
     }
 
-    public var displayedSelectedItems: [ItemType] {
+    var displayedSelectedItems: [ItemType] {
         return jsOutlineEditor.forProperty("selection").forProperty("displayedSelectedItems").toItemTypeArray()
     }
 
-    public func moveSelectionToItems(_ headItem: ItemType, headOffset: Int?, anchorItem: ItemType?, anchorOffset: Int?) {
+    func moveSelectionToItems(_ headItem: ItemType, headOffset: Int?, anchorItem: ItemType?, anchorOffset: Int?) {
         let undefined = JSValue(undefinedIn: jsOutlineEditor.context)!
         let ho = headOffset ?? undefined as Any
         let ai = anchorItem ?? undefined as Any
@@ -161,7 +161,7 @@ public final class OutlineEditor: NSObject, OutlineEditorType {
         ])
     }
 
-    public func moveSelectionToRange(_ headLocation: Int, anchorLocation: Int?) {
+    func moveSelectionToRange(_ headLocation: Int, anchorLocation: Int?) {
         let undefined = JSValue(undefinedIn: jsOutlineEditor.context)!
         jsOutlineEditor.invokeMethod("moveSelectionToRange", withArguments: [
             headLocation,
@@ -169,11 +169,11 @@ public final class OutlineEditor: NSObject, OutlineEditorType {
         ])
     }
 
-    public func focus() {
+    func focus() {
         jsOutlineEditor.invokeMethod("focus", withArguments: [])
     }
 
-    public var hoistedItem: ItemType {
+    var hoistedItem: ItemType {
         get {
             return jsOutlineEditor.forProperty("hoistedItem")
         }
@@ -182,7 +182,7 @@ public final class OutlineEditor: NSObject, OutlineEditorType {
         }
     }
 
-    public var focusedItem: ItemType? {
+    var focusedItem: ItemType? {
         get {
             return jsOutlineEditor.forProperty("focusedItem").selfOrNil()
         }
@@ -191,7 +191,7 @@ public final class OutlineEditor: NSObject, OutlineEditorType {
         }
     }
 
-    public var itemPathFilter: String {
+    var itemPathFilter: String {
         get {
             return jsOutlineEditor.forProperty("itemPathFilter").toString()
         }
@@ -200,7 +200,7 @@ public final class OutlineEditor: NSObject, OutlineEditorType {
         }
     }
 
-    public var editorState: OutlineEditorState {
+    var editorState: OutlineEditorState {
         get {
             return (hoistedItem: hoistedItem, focusedItem: focusedItem, itemPathFilter: itemPathFilter)
         }
@@ -214,66 +214,66 @@ public final class OutlineEditor: NSObject, OutlineEditorType {
         }
     }
 
-    public var firstDisplayedItem: ItemType? {
+    var firstDisplayedItem: ItemType? {
         return jsOutlineEditor.forProperty("firstDisplayedItem").selfOrNil()
     }
 
-    public var lastDisplayedItem: ItemType? {
+    var lastDisplayedItem: ItemType? {
         return jsOutlineEditor.forProperty("lastDisplayedItem").selfOrNil()
     }
 
-    public var numberOfDisplayedItems: Int {
+    var numberOfDisplayedItems: Int {
         return Int(jsOutlineEditor.forProperty("numberOfDisplayedItems").toInt32())
     }
 
-    public var heightOfDisplayedItems: CGFloat {
+    var heightOfDisplayedItems: CGFloat {
         return CGFloat(jsOutlineEditor.forProperty("heightOfDisplayedItems").toDouble())
     }
 
-    public func displayedItem(at index: Int) -> ItemType {
+    func displayedItem(at index: Int) -> ItemType {
         return jsOutlineEditor.invokeMethod("getDisplayedItemAtIndex", withArguments: [index])
     }
 
-    public func displayedItemYOffset(at index: Int) -> CGFloat {
+    func displayedItemYOffset(at index: Int) -> CGFloat {
         return CGFloat(jsOutlineEditor.invokeMethod("getDisplayedItemYOffsetAtIndex", withArguments: [index]).toDouble())
     }
 
-    public func displayedItemIndexAtYOffset(at yOffset: CGFloat) -> Int {
+    func displayedItemIndexAtYOffset(at yOffset: CGFloat) -> Int {
         return Int(jsOutlineEditor.invokeMethod("getDisplayedItemIndexAtYOffset", withArguments: [yOffset]).toInt32())
     }
 
-    public func setDisplayedItemHeight(_ height: CGFloat, at index: Int) {
+    func setDisplayedItemHeight(_ height: CGFloat, at index: Int) {
         jsOutlineEditor.invokeMethod("setDisplayedItemHeightAtIndex", withArguments: [height, index])
     }
 
-    public func toggleAttribute(_ attribute: String) {
+    func toggleAttribute(_ attribute: String) {
         jsOutlineEditor.invokeMethod("toggleAttribute", withArguments: [attribute])
     }
 
     // JSC invokes these blocks on the thread that evaluates JS (always main);
     // assumeIsolated enforces that invariant at runtime.
-    public func onDidChangeHoistedItem(_ callback: @escaping () -> Void) -> DisposableType {
+    func onDidChangeHoistedItem(_ callback: @escaping () -> Void) -> DisposableType {
         let callbackWrapper: @convention(block) () -> Void = {
             MainActor.assumeIsolated { callback() }
         }
         return jsOutlineEditor.invokeMethod("onDidChangeHoistedItem", withArguments: [unsafeBitCast(callbackWrapper, to: AnyObject.self)])
     }
 
-    public func onDidChangeFocusedItem(_ callback: @escaping () -> Void) -> DisposableType {
+    func onDidChangeFocusedItem(_ callback: @escaping () -> Void) -> DisposableType {
         let callbackWrapper: @convention(block) () -> Void = {
             MainActor.assumeIsolated { callback() }
         }
         return jsOutlineEditor.invokeMethod("onDidChangeFocusedItem", withArguments: [unsafeBitCast(callbackWrapper, to: AnyObject.self)])
     }
 
-    public func onDidChangeItemPathFilter(_ callback: @escaping () -> Void) -> DisposableType {
+    func onDidChangeItemPathFilter(_ callback: @escaping () -> Void) -> DisposableType {
         let callbackWrapper: @convention(block) () -> Void = {
             MainActor.assumeIsolated { callback() }
         }
         return jsOutlineEditor.invokeMethod("onDidChangeItemPathFilter", withArguments: [unsafeBitCast(callbackWrapper, to: AnyObject.self)])
     }
 
-    public var restorableState: Any {
+    var restorableState: Any {
         get {
             return jsOutlineEditor.forProperty("restorableState") as Any
         }
@@ -282,7 +282,7 @@ public final class OutlineEditor: NSObject, OutlineEditorType {
         }
     }
 
-    public var serializedRestorableState: String {
+    var serializedRestorableState: String {
         get {
             return jsOutlineEditor.forProperty("serializedRestorableState").toString()
         }
@@ -291,29 +291,29 @@ public final class OutlineEditor: NSObject, OutlineEditorType {
         }
     }
 
-    public func serializeItems(_ items: [ItemType], options: [String: Any]?) -> String {
+    func serializeItems(_ items: [ItemType], options: [String: Any]?) -> String {
         let mapped: [Any] = items.map { $0 }
         return jsOutlineEditor.invokeMethod("serializeItems", withArguments: [mapped, options as Any]).toString()
     }
 
-    public func serializeRange(_ range: NSRange, options: [String: Any]?) -> String {
+    func serializeRange(_ range: NSRange, options: [String: Any]?) -> String {
         return jsOutlineEditor.invokeMethod("serializeRange", withArguments: [range.location, range.length, options as Any]).toString()
     }
 
-    public func deserializeItems(_ serializedItems: String, options: [String: Any]?) -> [ItemType]? {
+    func deserializeItems(_ serializedItems: String, options: [String: Any]?) -> [ItemType]? {
         return jsOutlineEditor.invokeMethod("deserializeItems", withArguments: [serializedItems, options as Any])?.selfOrNil()?.toItemTypeArray()
     }
 
-    public func replaceRangeWithString(_ range: NSRange, string: String) {
+    func replaceRangeWithString(_ range: NSRange, string: String) {
         jsOutlineEditor.invokeMethod("replaceRangeWithString", withArguments: [range.location, range.length, string])
     }
 
-    public func replaceRangeWithItems(_ range: NSRange, items: [ItemType]) {
+    func replaceRangeWithItems(_ range: NSRange, items: [ItemType]) {
         let mapped: [Any] = items.map { $0 }
         jsOutlineEditor.invokeMethod("replaceRangeWithItems", withArguments: [range.location, range.length, mapped])
     }
 
-    public func moveBranches(_ items: [ItemType]?, parent: ItemType, nextSibling: ItemType?, options: [String: Any]?) {
+    func moveBranches(_ items: [ItemType]?, parent: ItemType, nextSibling: ItemType?, options: [String: Any]?) {
         var jsItems: JSValue = JSValue(undefinedIn: jsOutlineEditor.context)!
         if let items = items {
             jsItems = JSValue.fromItemTypeArray(items, context: jsOutlineEditor.context)
@@ -322,11 +322,11 @@ public final class OutlineEditor: NSObject, OutlineEditorType {
         jsOutlineEditor.invokeMethod("moveBranches", withArguments: [jsItems, parent, jsNextSibling, options as Any])
     }
 
-    public func performCommand(_ command: String, options: Any? = nil) {
+    func performCommand(_ command: String, options: Any? = nil) {
         jsOutlineEditor.invokeMethod("performCommand", withArguments: [command, options as Any])
     }
 
-    public func evaluateScript(_ script: String, withOptions options: Any?) -> Any? {
+    func evaluateScript(_ script: String, withOptions options: Any?) -> Any? {
         guard let outlineEditor = jsOutlineEditor else {
             return nil
         }
@@ -348,10 +348,10 @@ public final class OutlineEditor: NSObject, OutlineEditorType {
 
     // MARK: - Computed Style
 
-    public var computedStyle: ComputedStyle?
-    public var computedItemIndent: Int = 17
+    var computedStyle: ComputedStyle?
+    var computedItemIndent: Int = 17
 
-    public var mouseOverItem: ItemType? {
+    var mouseOverItem: ItemType? {
         get {
             return jsOutlineEditor.forProperty("mouseOverItem").selfOrNil()
         }
@@ -360,7 +360,7 @@ public final class OutlineEditor: NSObject, OutlineEditorType {
         }
     }
 
-    public var mouseOverItemHandle: ItemType? {
+    var mouseOverItemHandle: ItemType? {
         get {
             return jsOutlineEditor.forProperty("mouseOverItemHandle").selfOrNil()
         }
@@ -369,7 +369,7 @@ public final class OutlineEditor: NSObject, OutlineEditorType {
         }
     }
 
-    public func guideRangesForVisibleRange(_ characterRange: NSRange) -> [NSRange] {
+    func guideRangesForVisibleRange(_ characterRange: NSRange) -> [NSRange] {
         guard let outlineEditor = jsOutlineEditor else {
             return []
         }
@@ -384,7 +384,7 @@ public final class OutlineEditor: NSObject, OutlineEditorType {
         return guideRanges
     }
 
-    public func gapLocationsForVisibleRange(_ characterRange: NSRange) -> [Int] {
+    func gapLocationsForVisibleRange(_ characterRange: NSRange) -> [Int] {
         guard let outlineEditor = jsOutlineEditor else {
             return []
         }
@@ -394,11 +394,11 @@ public final class OutlineEditor: NSObject, OutlineEditorType {
         return gapLocations as? [Int] ?? []
     }
 
-    public func clickedOnItem(_ item: ItemType, link: String) -> Bool {
+    func clickedOnItem(_ item: ItemType, link: String) -> Bool {
         return jsOutlineEditor.invokeMethod("clickedOnItemLink", withArguments: [item, link]).toBool()
     }
 
-    public func createPasteboardItem(_ item: ItemType) -> NSPasteboardItem {
+    func createPasteboardItem(_ item: ItemType) -> NSPasteboardItem {
         let pasteboardItem = NSPasteboardItem()
         let serializedReferences = serializeItems([item], options: ["type": NSPasteboard.PasteboardType.itemReference.rawValue])
         pasteboardItem.setString(serializedReferences, forType: .itemReference)
@@ -409,7 +409,7 @@ public final class OutlineEditor: NSObject, OutlineEditorType {
 }
 
 extension NSViewController {
-    public func sendToOutlineEditorToSelfAndDescendentHolders(_ outlineEditor: OutlineEditorType?) {
+    func sendToOutlineEditorToSelfAndDescendentHolders(_ outlineEditor: OutlineEditorType?) {
         for each in descendentViewControllersWithSelf {
             if var each = each as? OutlineEditorHolderType {
                 each.outlineEditor = outlineEditor

@@ -9,7 +9,7 @@
 import BirchOutline
 import Cocoa
 
-open class OutlineEditorWindowController: NSWindowController, OutlineEditorHolderType {
+class OutlineEditorWindowController: NSWindowController, OutlineEditorHolderType {
     
     var pathMonitor: PathMonitor?
     var styleSheetUpdateDebouncer: Debouncer?
@@ -19,7 +19,7 @@ open class OutlineEditorWindowController: NSWindowController, OutlineEditorHolde
     // var showTitlebarDebouncer: Debouncer?
     // var hideTitlebarDebouncer: Debouncer?
 
-    open var styleSheet: StyleSheet? = StyleSheet.sharedInstance {
+    var styleSheet: StyleSheet? = StyleSheet.sharedInstance {
         didSet {
             pathMonitor?.stopMonitoring()
             pathMonitor = nil
@@ -52,7 +52,7 @@ open class OutlineEditorWindowController: NSWindowController, OutlineEditorHolde
         }
     }
 
-    open var outlineEditor: OutlineEditorType? {
+    var outlineEditor: OutlineEditorType? {
         didSet {
             contentViewController?.sendToOutlineEditorToSelfAndDescendentHolders(outlineEditor)
             sidebarSelectionDisposable?.dispose()
@@ -63,7 +63,7 @@ open class OutlineEditorWindowController: NSWindowController, OutlineEditorHolde
         }
     }
 
-    override open var document: AnyObject? {
+    override var document: AnyObject? {
         didSet {
             if let document = document as? OutlineDocument {
                 let newStyleSheet = BirchEditor.createStyleSheet(nil)
@@ -75,7 +75,7 @@ open class OutlineEditorWindowController: NSWindowController, OutlineEditorHolde
         }
     }
 
-    override open func windowDidLoad() {
+    override func windowDidLoad() {
         super.windowDidLoad()
 
 
@@ -112,7 +112,7 @@ open class OutlineEditorWindowController: NSWindowController, OutlineEditorHolde
 
     // Nonisolated NSObject override; UserDefaults KVO fires on the thread
     // that set the value — always main here (preferences UI).
-    override open func observeValue(forKeyPath keyPath: String?, of object: Any?, change: [NSKeyValueChangeKey: Any]?, context: UnsafeMutableRawPointer?) {
+    override func observeValue(forKeyPath keyPath: String?, of object: Any?, change: [NSKeyValueChangeKey: Any]?, context: UnsafeMutableRawPointer?) {
         if keyPath == BUserFontSizeDefaultsKey || keyPath == BShowTaskCheckboxes {
             assumeMainActor {
                 if let currentStyleSheet = styleSheet {
@@ -124,7 +124,7 @@ open class OutlineEditorWindowController: NSWindowController, OutlineEditorHolde
         }
     }
 
-    override open func synchronizeWindowTitleWithDocumentName() {
+    override func synchronizeWindowTitleWithDocumentName() {
         super.synchronizeWindowTitleWithDocumentName()
 
         if let window = (window as? OutlineEditorWindow) {
@@ -137,7 +137,7 @@ open class OutlineEditorWindowController: NSWindowController, OutlineEditorHolde
         }
     }
 
-    override open func windowTitle(forDocumentDisplayName displayName: String) -> String {
+    override func windowTitle(forDocumentDisplayName displayName: String) -> String {
         return displayName
     }
 

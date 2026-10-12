@@ -23,35 +23,35 @@ extension BirchScriptContext {
         return jsBirch.forProperty("preferences")
     }
 
-    public var jsOutlineSidebarClass: JSValue {
+    var jsOutlineSidebarClass: JSValue {
         return jsBirchExports.forProperty("OutlineSidebar")
     }
 
-    public var jsOutlineEditorClass: JSValue {
+    var jsOutlineEditorClass: JSValue {
         return jsBirchExports.forProperty("OutlineEditor")
     }
 
-    public var jsChoicePaletteClass: JSValue {
+    var jsChoicePaletteClass: JSValue {
         return jsBirchExports.forProperty("ChoicePalette")
     }
 
-    public var jsStyleSheetClass: JSValue {
+    var jsStyleSheetClass: JSValue {
         return jsBirchExports.forProperty("StyleSheet")
     }
 
-    public var jsSearchesConfigurationOutline: JSValue {
+    var jsSearchesConfigurationOutline: JSValue {
         return jsBirchExports.forProperty("searchesConfigurationOutline")
     }
 
-    public var jsTagsConfigurationOutline: JSValue {
+    var jsTagsConfigurationOutline: JSValue {
         return jsBirchExports.forProperty("tagsConfigurationOutline")
     }
 
-    public var jsTaskPaperPluginInitFunction: JSValue {
+    var jsTaskPaperPluginInitFunction: JSValue {
         return jsBirchExports.forProperty("taskPaperPluginInitFunction")
     }
 
-    public var jsWriteRoomPluginInitFunction: JSValue {
+    var jsWriteRoomPluginInitFunction: JSValue {
         return jsBirchExports.forProperty("writeRoomPluginInitFunction")
     }
 }

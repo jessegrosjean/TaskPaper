@@ -16,7 +16,7 @@ class OutlineEditorCollectionViewController: NSViewController, OutlineEditorHold
         collectionView.collectionViewLayout = OutlineEditorCollectionViewLayout(outlineEditor: outlineEditor)
     }
 
-    open var outlineEditor: OutlineEditorType? {
+    var outlineEditor: OutlineEditorType? {
         didSet {
             if !isViewLoaded {
                 loadView()

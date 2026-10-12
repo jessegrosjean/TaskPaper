@@ -12,7 +12,7 @@ import JavaScriptCore
 // @MainActor on the @objc protocol leaves the ObjC metadata unchanged for
 // JSExport scraping.
 @MainActor
-@objc public protocol ChoicePaletteItemType: JSExport {
+@objc protocol ChoicePaletteItemType: JSExport {
     weak var parent: ChoicePaletteItemType? { get set }
     var children: [ChoicePaletteItemType] { get }
     var ancestors: [ChoicePaletteItemType] { get }
@@ -33,19 +33,19 @@ import JavaScriptCore
 }
 
 @MainActor
-open class ChoicePaletteItem: NSObject, ChoicePaletteItemType {
-    open var type: String
-    open var title: String
-    open var titleMatchIndexes: JSValue?
-    open var representedObject: Any?
-    open weak var parent: ChoicePaletteItemType?
-    open var children: [ChoicePaletteItemType]
+class ChoicePaletteItem: NSObject, ChoicePaletteItemType {
+    var type: String
+    var title: String
+    var titleMatchIndexes: JSValue?
+    var representedObject: Any?
+    weak var parent: ChoicePaletteItemType?
+    var children: [ChoicePaletteItemType]
 
-    open var isGroup: Bool {
+    var isGroup: Bool {
         return type == "group"
     }
 
-    open var isSelectable: Bool {
+    var isSelectable: Bool {
         return !(type == "group" || type == "label")
     }
 
@@ -55,7 +55,7 @@ open class ChoicePaletteItem: NSObject, ChoicePaletteItemType {
         children = []
     }
 
-    open var ancestors: [ChoicePaletteItemType] {
+    var ancestors: [ChoicePaletteItemType] {
         var ancestors = [ChoicePaletteItemType]()
         var eachParent = parent
         while let each = eachParent {
@@ -65,13 +65,13 @@ open class ChoicePaletteItem: NSObject, ChoicePaletteItemType {
         return ancestors
     }
 
-    open var ancestorsWithSelf: [ChoicePaletteItemType] {
+    var ancestorsWithSelf: [ChoicePaletteItemType] {
         var result = ancestors
         result.insert(self, at: 0)
         return result
     }
 
-    open var descendents: [ChoicePaletteItemType] {
+    var descendents: [ChoicePaletteItemType] {
         var descendants = [ChoicePaletteItemType]()
         func visit(_ item: ChoicePaletteItemType) {
             for each in item.children {
@@ -83,7 +83,7 @@ open class ChoicePaletteItem: NSObject, ChoicePaletteItemType {
         return descendants
     }
 
-    open var indentationLevel: Int {
+    var indentationLevel: Int {
         var level = 0
         var each = parent
         while each != nil {
@@ -93,12 +93,12 @@ open class ChoicePaletteItem: NSObject, ChoicePaletteItemType {
         return level
     }
 
-    open func appendChild(_ child: ChoicePaletteItemType) {
+    func appendChild(_ child: ChoicePaletteItemType) {
         child.parent = self
         children.append(child)
     }
 
-    open func cloneBranch() -> ChoicePaletteItemType {
+    func cloneBranch() -> ChoicePaletteItemType {
         func recursiveCloneItem(_ item: ChoicePaletteItemType) -> ChoicePaletteItemType {
             let clone = item.cloneItem()
             for each in item.children {
@@ -109,7 +109,7 @@ open class ChoicePaletteItem: NSObject, ChoicePaletteItemType {
         return recursiveCloneItem(self)
     }
 
-    open func cloneItem() -> ChoicePaletteItemType {
+    func cloneItem() -> ChoicePaletteItemType {
         let clone = ChoicePaletteItem(type: type, title: title)
         clone.representedObject = representedObject
         return clone

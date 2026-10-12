@@ -44,7 +44,7 @@ extension NSAttributedString.Key {
      */
 }
 
-public struct ComputedStyle {
+struct ComputedStyle {
     let allValues: [NSAttributedString.Key: Any]
     let attributedStringValues: [NSAttributedString.Key: Any]
     let inheritedAttributedStringValues: [NSAttributedString.Key: Any]

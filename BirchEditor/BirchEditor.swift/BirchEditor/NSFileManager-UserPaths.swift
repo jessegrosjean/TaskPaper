@@ -9,7 +9,7 @@
 import Foundation
 
 extension FileManager {
-    public func URLForApplicationsSupportDirectory(inDomain domain: FileManager.SearchPathDomainMask, appropriateForURL url: URL?, create shouldCreate: Bool) throws -> URL {
+    func URLForApplicationsSupportDirectory(inDomain domain: FileManager.SearchPathDomainMask, appropriateForURL url: URL?, create shouldCreate: Bool) throws -> URL {
         let supportDirectory = try self.url(for: .applicationSupportDirectory, in: domain, appropriateFor: url, create: shouldCreate)
         let applicationsSupportDirectory = supportDirectory.appendingPathComponent(ProcessInfo.processInfo.processName)
         if shouldCreate && !fileExists(atPath: applicationsSupportDirectory.absoluteString) {
@@ -18,7 +18,7 @@ extension FileManager {
         return applicationsSupportDirectory
     }
 
-    public func URLForApplicationsStyleSheetsDirectory(inDomain domain: FileManager.SearchPathDomainMask, appropriateForURL url: URL?, create shouldCreate: Bool) throws -> URL {
+    func URLForApplicationsStyleSheetsDirectory(inDomain domain: FileManager.SearchPathDomainMask, appropriateForURL url: URL?, create shouldCreate: Bool) throws -> URL {
         let supportDirectory = try self.url(for: .applicationSupportDirectory, in: domain, appropriateFor: url, create: shouldCreate)
         let applicationsSupportDirectory = supportDirectory.appendingPathComponent(ProcessInfo.processInfo.processName)
         let applicationStyleSheetsDirectory = applicationsSupportDirectory.appendingPathComponent("StyleSheets")
@@ -28,7 +28,7 @@ extension FileManager {
         return applicationStyleSheetsDirectory
     }
 
-    public func URLForApplicationsConfigurationsDirectory(inDomain domain: FileManager.SearchPathDomainMask, appropriateForURL url: URL?, create shouldCreate: Bool) throws -> URL {
+    func URLForApplicationsConfigurationsDirectory(inDomain domain: FileManager.SearchPathDomainMask, appropriateForURL url: URL?, create shouldCreate: Bool) throws -> URL {
         let supportDirectory = try self.url(for: .applicationSupportDirectory, in: domain, appropriateFor: url, create: shouldCreate)
         let applicationsSupportDirectory = supportDirectory.appendingPathComponent(ProcessInfo.processInfo.processName)
         let applicationConfigurationsDirectory = applicationsSupportDirectory.appendingPathComponent("Configurations")
@@ -38,7 +38,7 @@ extension FileManager {
         return applicationConfigurationsDirectory
     }
 
-    public func URLForApplicationsScriptsDirectory(inDomain domain: FileManager.SearchPathDomainMask, appropriateForURL url: URL?, create shouldCreate: Bool) throws -> URL {
+    func URLForApplicationsScriptsDirectory(inDomain domain: FileManager.SearchPathDomainMask, appropriateForURL url: URL?, create shouldCreate: Bool) throws -> URL {
         
         let scriptsDirectory = try self.url(for: .applicationScriptsDirectory, in: domain, appropriateFor: url, create: shouldCreate)
         if shouldCreate && !fileExists(atPath: scriptsDirectory.absoluteString) {

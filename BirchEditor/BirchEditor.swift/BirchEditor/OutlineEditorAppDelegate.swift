@@ -20,7 +20,7 @@ let BLastRunVersion = "BLastRunVersion"
 nonisolated(unsafe) let userDefaults = UserDefaults.standard
 
 @MainActor
-open class OutlineEditorAppDelegate: NSObject, NSApplicationDelegate {
+class OutlineEditorAppDelegate: NSObject, NSApplicationDelegate {
     @IBOutlet var newTab: NSMenuItem!
     @IBOutlet var styleSheetsMenu: NSMenu!
     @IBOutlet var pleaseRateMenuItem: NSMenuItem!
@@ -42,16 +42,16 @@ open class OutlineEditorAppDelegate: NSObject, NSApplicationDelegate {
         // var paddleProductInfo = [String: String]()
     #endif
 
-    open func applicationWillFinishLaunching(_: Notification) {
+    func applicationWillFinishLaunching(_: Notification) {
         BirchOutline.sharedContext = BirchScriptContext(scriptPath: Bundle(for: BirchEditor.self).path(forResource: "bircheditor", ofType: "js"))
         PreferencesWindowController.setupPreferencesStore()
     }
 
-    public func applicationShouldOpenUntitledFile(_ sender: NSApplication) -> Bool {
+    func applicationShouldOpenUntitledFile(_ sender: NSApplication) -> Bool {
         true
     }
         
-    open func applicationDidFinishLaunching(_: Notification) {
+    func applicationDidFinishLaunching(_: Notification) {
         appVersionSetup()
         ScriptCommands.initScriptCommands()
         ConfigurationOutlinesController.initConfigurationOutlines()
@@ -62,7 +62,7 @@ open class OutlineEditorAppDelegate: NSObject, NSApplicationDelegate {
         automationSetup()
     }
 
-    open func applicationWillTerminate(_: Notification) {
+    func applicationWillTerminate(_: Notification) {
         AutomationServer.shared.stop()
     }
 
@@ -193,7 +193,7 @@ extension OutlineEditorAppDelegate {
 }
 
 extension OutlineEditorAppDelegate: NSMenuDelegate {
-    public func menuNeedsUpdate(_ menu: NSMenu) {
+    func menuNeedsUpdate(_ menu: NSMenu) {
         if menu == styleSheetsMenu {
             menu.removeAllItems()
 
@@ -356,14 +356,14 @@ extension OutlineEditorAppDelegate {
              return nil
          }
 
-         public func didDismissPaddle(_ uiType: PADUIType, triggeredUIType: PADTriggeredUIType, product: PADProduct) {
+         func didDismissPaddle(_ uiType: PADUIType, triggeredUIType: PADTriggeredUIType, product: PADProduct) {
          }
 
-         public func willShowPaddle(_ alert: PADAlert) -> Bool {
+         func willShowPaddle(_ alert: PADAlert) -> Bool {
              return true
          } */
 
-        public func paddleDidError(_: Error) {
+        func paddleDidError(_: Error) {
             // Swift.print(error)
         }
     }

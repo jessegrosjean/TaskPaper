@@ -10,38 +10,38 @@ import BirchOutline
 import Cocoa
 
 @MainActor
-open class BirchEditor {
-    public static var semanticVersion: [Int] {
+class BirchEditor {
+    static var semanticVersion: [Int] {
         let shortVersionString = Bundle(for: BirchOutline.self).object(forInfoDictionaryKey: "CFBundleShortVersionString") as! String
         let components = shortVersionString.components(separatedBy: ".")
         return components.map { Int($0)! }
     }
 
-    public static var build: Int {
+    static var build: Int {
         return Int(Bundle(for: BirchOutline.self).object(forInfoDictionaryKey: kCFBundleVersionKey as String) as! String)!
     }
 
-    public static func createOutline(_ type: String?, content: String?) -> OutlineType {
+    static func createOutline(_ type: String?, content: String?) -> OutlineType {
         return BirchOutline.sharedContext.createOutline(type, content: content)
     }
 
-    public static func createTaskPaperOutline(_ content: String?) -> OutlineType {
+    static func createTaskPaperOutline(_ content: String?) -> OutlineType {
         return BirchOutline.sharedContext.createTaskPaperOutline(content)
     }
 
-    public static func createWriteRoomOutline(_ content: String?) -> OutlineType {
+    static func createWriteRoomOutline(_ content: String?) -> OutlineType {
         return BirchOutline.sharedContext.createWriteRoomOutline(content)
     }
 
-    public static func createStyleSheet(_ source: URL?) -> StyleSheet {
+    static func createStyleSheet(_ source: URL?) -> StyleSheet {
         return StyleSheet(source: source, scriptContext: BirchOutline.sharedContext)
     }
 
-    public static func createOutlineEditor(_ outline: OutlineType, styleSheet: StyleSheet? = nil) -> OutlineEditorType {
+    static func createOutlineEditor(_ outline: OutlineType, styleSheet: StyleSheet? = nil) -> OutlineEditorType {
         return OutlineEditor(outline: outline, styleSheet: styleSheet ?? StyleSheet.sharedInstance, scriptContext: BirchOutline.sharedContext)
     }
 
-    public static func syntaxHighlightItemPath(_ attributedString: NSMutableAttributedString, textColor: NSColor, secondaryTextColor: NSColor, errorTextColor: NSColor) {
+    static func syntaxHighlightItemPath(_ attributedString: NSMutableAttributedString, textColor: NSColor, secondaryTextColor: NSColor, errorTextColor: NSColor) {
         guard attributedString.length > 0 else {
             return
         }

@@ -11,7 +11,7 @@ import Foundation
 import JavaScriptCore
 
 @MainActor
-public protocol OutlineSidebarType: AnyObject {
+protocol OutlineSidebarType: AnyObject {
     var rootItem: OutlineSidebarItem! { get }
     var homeItem: OutlineSidebarItem { get }
     var projectsGroup: OutlineSidebarItem { get }
@@ -175,7 +175,7 @@ final class OutlineSidebar: NSObject, OutlineSidebarType, OutlineSidebarItemFact
         jsOutlineSidebar.invokeMethod("updateSearchItem", withArguments: [id, label, search, embedded])
     }
 
-    public func getTagAttributeNames() -> [String] {
+    func getTagAttributeNames() -> [String] {
         var tags = [String]()
         for each in tagsGroup.children {
             tags.append(each.title)
@@ -183,7 +183,7 @@ final class OutlineSidebar: NSObject, OutlineSidebarType, OutlineSidebarItemFact
         return tags
     }
 
-    public func getAutocompleteTagsForPartialTag(_ partialTagFilter: String?) -> [String] {
+    func getAutocompleteTagsForPartialTag(_ partialTagFilter: String?) -> [String] {
         let trimmedTags = getTagAttributeNames()
         if let partialTagFilter = partialTagFilter {
             return trimmedTags.filter { each in
