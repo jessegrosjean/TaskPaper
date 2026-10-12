@@ -33,10 +33,10 @@ class RemindersStore {
     // concurrently.
     nonisolated(unsafe) static let eventStore = EKEventStore()
 
-    static func requestAccess(to entityType: EKEntityType, completion: @escaping EKEventStoreRequestAccessCompletionHandler) {
+    static func requestFullAccess(completion: @escaping EKEventStoreRequestAccessCompletionHandler) {
         // Handed to EventKit's completion; invoked once, never shared.
         nonisolated(unsafe) let completion = completion
-        eventStore.requestAccess(to: entityType) { granted, error in
+        eventStore.requestFullAccessToReminders { granted, error in
             if granted {
                 completion(granted, error)
             } else {
@@ -49,7 +49,7 @@ class RemindersStore {
         // Handed to the main queue and only invoked there; the EK objects are
         // handed off, never accessed concurrently.
         nonisolated(unsafe) let callback = callback
-        RemindersStore.requestAccess(to: .reminder) { granted, error in
+        RemindersStore.requestFullAccess { granted, error in
             if granted {
                 nonisolated(unsafe) let calendars = self.eventStore.calendars(for: .reminder)
                 DispatchQueue.main.async {
@@ -67,7 +67,7 @@ class RemindersStore {
         // Handed to the main queue and only invoked there; the EK objects are
         // handed off, never accessed concurrently.
         nonisolated(unsafe) let callback = callback
-        RemindersStore.requestAccess(to: .reminder) { granted, error in
+        RemindersStore.requestFullAccess { granted, error in
             if granted {
                 let calendar = NSCalendar.current
                 var calendars = [self.eventStore.defaultCalendarForNewReminders()]

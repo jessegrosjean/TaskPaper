@@ -101,7 +101,7 @@
 	<string>MainMenu</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
-	<key>NSRemindersUsageDescription</key>
+	<key>NSRemindersFullAccessUsageDescription</key>
 	<string>TaskPaper needs access to your reminders to allow for importing and exporting reminders.</string>
 	<key>OSAScriptingDefinition</key>
 	<string>TaskPaper.sdef</string>
