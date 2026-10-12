@@ -58,6 +58,8 @@ class SearchBarViewController: NSViewController, OutlineEditorHolderType, Styles
         super.viewDidLoad()
         searchField.drawsBackground = true
         searchField.backgroundColor = .clear
+        // Filter on every keystroke rather than after AppKit's typing pause.
+        searchField.sendsSearchStringImmediately = true
         (searchField.cell as? NSSearchFieldCell)?.searchButtonCell = nil
         (searchField.cell as? NSSearchFieldCell)?.cancelButtonCell = nil
         // Match the Liquid Glass titlebar height, line the icon and text up
