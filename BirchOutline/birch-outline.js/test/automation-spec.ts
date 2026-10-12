@@ -70,6 +70,7 @@ describe('Automation', function() {
       const descriptions = Automation.describe().filter((each) => !each.name.startsWith('test.'));
       descriptions.map((each) => each.name).sort().should.eql([
         'itemPath.check',
+        'items.addToInbox',
         'items.create',
         'items.delete',
         'items.duplicate',
@@ -98,6 +99,7 @@ describe('Automation', function() {
     it('marks mutating methods', function() {
       const mutating = Automation.describe().filter((each) => each.mutates).map((each) => each.name).sort();
       mutating.should.eql([
+        'items.addToInbox',
         'items.create',
         'items.delete',
         'items.duplicate',
@@ -366,6 +368,35 @@ describe('Automation', function() {
       outline.undo();
       outline.serialize().should.equal(content);
     });
+  });
+
+  describe('items.addToInbox', function() {
+    it('appends to the Inbox project', function() {
+      ok('items.addToInbox', { text: '- new\n- newer' }).items!.map((each) => each.text).should.eql(['new', 'newer']);
+      ok('items.get', { query: '/Inbox', relation: 'children' }).items!.map((each) => each.text)
+        .should.eql(['buy milk', 'call bob', 'Note about inbox', 'new', 'newer']);
+    });
+
+    it('finds an Inbox project that has tags', function() {
+      ok('outline.setText', { text: 'Work:\nInbox: @focus\n\t- old' });
+      ok('items.addToInbox', { text: '- new' });
+      outline.serialize().should.equal('Work:\nInbox: @focus\n\t- old\n\t- new');
+    });
+
+    it('creates the Inbox project at the top', function() {
+      ok('outline.setText', { text: 'Work:\n\t- x\n' });
+      ok('items.addToInbox', { text: '- new\n\tnote' });
+      outline.serialize().should.equal('Inbox:\n\t- new\n\t\tnote\nWork:\n\t- x\n');
+    });
+
+    it('is one undo step', function() {
+      ok('outline.setText', { text: 'Work:' });
+      ok('items.addToInbox', { text: '- new' });
+      outline.undo();
+      outline.serialize().should.equal('Work:');
+    });
+
+    it('rejects empty text', () => fails('items.addToInbox', { text: ' \n' }, ErrorCode.InvalidParams));
   });
 
   describe('items.update', function() {

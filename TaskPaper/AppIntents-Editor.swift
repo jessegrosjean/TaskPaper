@@ -132,3 +132,30 @@ struct EvaluateScriptIntent: AppIntent {
         return .result(value: String(decoding: data, as: UTF8.self))
     }
 }
+
+struct ShowQuickEntryIntent: AppIntent {
+    static let title: LocalizedStringResource = "Show Quick Entry"
+    static let description = IntentDescription("Shows TaskPaper's Quick Entry panel over the current app, for adding items to your inbox.")
+    static let supportedModes: IntentModes = .background
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        QuickEntryController.shared.show()
+        return .result()
+    }
+}
+
+/// An app has one provider; add other App Shortcuts here.
+struct TaskPaperAppShortcuts: AppShortcutsProvider {
+    static var appShortcuts: [AppShortcut] {
+        AppShortcut(
+            intent: ShowQuickEntryIntent(),
+            phrases: [
+                "Show \(.applicationName) Quick Entry",
+                "Add to \(.applicationName)",
+            ],
+            shortTitle: "Quick Entry",
+            systemImageName: "square.and.pencil"
+        )
+    }
+}

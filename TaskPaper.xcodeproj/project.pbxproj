@@ -85,6 +85,9 @@
 		AEAE6672E7D1750E4034D99A /* AppIntents-Documents.swift in Sources */ = {isa = PBXBuildFile; fileRef = F93ED6F259A87AEF26A42F28 /* AppIntents-Documents.swift */; };
 		A53BB9026226C764E7C21C4C /* AppIntents-Entities.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2767DF30B59DEEDD04545DD5 /* AppIntents-Entities.swift */; };
 		8D17849C374B6566AB6BE73F /* AppIntents-Support.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B32C4542DBD5FF82E119CDC /* AppIntents-Support.swift */; };
+		00AF5B556631EA1C0312DE12 /* QuickEntryShortcut.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A42E2A6ACB434B51ECC03FC /* QuickEntryShortcut.swift */; };
+		543F7EFF867F290D0C5FB369 /* QuickEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE822B651F1BBF1DB79CB573 /* QuickEntry.swift */; };
+		7D9E9A391062059403651833 /* GlobalHotKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = C60856C1F1C65BBF56E1B397 /* GlobalHotKey.swift */; };
 		4338160A1DB93DB900120078 /* NSApplication-IsPreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B221D69FB96001F6A2B /* NSApplication-IsPreview.swift */; };
 		4338160B1DB93DB900120078 /* NSMutableAttributedString-Performance.m in Sources */ = {isa = PBXBuildFile; fileRef = 43402B261D69FB96001F6A2B /* NSMutableAttributedString-Performance.m */; };
 		4338160C1DB93DB900120078 /* OutlineEditorSplitViewController-TaskPaper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402C241D6A2BB4001F6A2B /* OutlineEditorSplitViewController-TaskPaper.swift */; };
@@ -155,6 +158,7 @@
 		971144670A434DF786B1EF79 /* OutlineEditorViewSettingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF4D29305F2AB38A383B3E64 /* OutlineEditorViewSettingsTests.swift */; };
 		50BF7CC111BAA5D010C5B0A7 /* TagCompletionTextViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A269740890284EA817C13BFD /* TagCompletionTextViewTests.swift */; };
 		C0DCC8F5A237C4B337EA658C /* AppIntentsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 181E12C24BED1AB86CD24FD0 /* AppIntentsTests.swift */; };
+		AB7F0853A0321B1FBC585271 /* QuickEntryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B16491500DBDD434F0E5FB6 /* QuickEntryTests.swift */; };
 		4C014FBB8A1BA2069ECEDDAC /* AutomationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D428BC840A41A4ED6BFE939 /* AutomationTests.swift */; };
 		43402ADF1D69F984001F6A2B /* BirchOutline.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 43402AD81D69F970001F6A2B /* BirchOutline.framework */; };
 		43402AE01D69F984001F6A2B /* BirchOutline.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 43402AD81D69F970001F6A2B /* BirchOutline.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
@@ -238,6 +242,9 @@
 		1F2B95C61CA16C51A647D6A7 /* AppIntents-Documents.swift in Sources */ = {isa = PBXBuildFile; fileRef = F93ED6F259A87AEF26A42F28 /* AppIntents-Documents.swift */; };
 		798706DE67423DACA9B9752D /* AppIntents-Entities.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2767DF30B59DEEDD04545DD5 /* AppIntents-Entities.swift */; };
 		5A35344A9A1F1ACC545C2C86 /* AppIntents-Support.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B32C4542DBD5FF82E119CDC /* AppIntents-Support.swift */; };
+		62960B91F13F381CB3BEE169 /* QuickEntryShortcut.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A42E2A6ACB434B51ECC03FC /* QuickEntryShortcut.swift */; };
+		67568070116CF0833F0B67AE /* QuickEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE822B651F1BBF1DB79CB573 /* QuickEntry.swift */; };
+		9BBCBA0A7AAF0CF64FC797A3 /* GlobalHotKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = C60856C1F1C65BBF56E1B397 /* GlobalHotKey.swift */; };
 		43402C351D6A2BB4001F6A2B /* OutlineEditorSplitViewController-TaskPaper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402C241D6A2BB4001F6A2B /* OutlineEditorSplitViewController-TaskPaper.swift */; };
 		43402C371D6A2BB4001F6A2B /* Welcome.txt in Resources */ = {isa = PBXBuildFile; fileRef = 43402C261D6A2BB4001F6A2B /* Welcome.txt */; };
 		43402C3C1D6A30D9001F6A2B /* bircheditor.js in Resources */ = {isa = PBXBuildFile; fileRef = 43402C3B1D6A30D9001F6A2B /* bircheditor.js */; };
@@ -360,6 +367,9 @@
 		5825AC953D456C6E2E2E5821 /* AppIntents-Documents.swift in Sources */ = {isa = PBXBuildFile; fileRef = F93ED6F259A87AEF26A42F28 /* AppIntents-Documents.swift */; };
 		76FB35F13EB1596C6478F9BF /* AppIntents-Entities.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2767DF30B59DEEDD04545DD5 /* AppIntents-Entities.swift */; };
 		EC467394D0D0AB89DAAF8B0C /* AppIntents-Support.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B32C4542DBD5FF82E119CDC /* AppIntents-Support.swift */; };
+		01D21E29BA09237D17B15C49 /* QuickEntryShortcut.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A42E2A6ACB434B51ECC03FC /* QuickEntryShortcut.swift */; };
+		2A602780C4DB1BC998D923C6 /* QuickEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE822B651F1BBF1DB79CB573 /* QuickEntry.swift */; };
+		46DD25026002C4D1476E9205 /* GlobalHotKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = C60856C1F1C65BBF56E1B397 /* GlobalHotKey.swift */; };
 		43B6ADFF1D6CE91600ACA66C /* NSApplication-IsPreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B221D69FB96001F6A2B /* NSApplication-IsPreview.swift */; };
 		43B6AE001D6CE91600ACA66C /* NSMutableAttributedString-Performance.m in Sources */ = {isa = PBXBuildFile; fileRef = 43402B261D69FB96001F6A2B /* NSMutableAttributedString-Performance.m */; };
 		43B6AE011D6CE91600ACA66C /* OutlineEditorSplitViewController-TaskPaper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402C241D6A2BB4001F6A2B /* OutlineEditorSplitViewController-TaskPaper.swift */; };
@@ -605,6 +615,7 @@
 		DF4D29305F2AB38A383B3E64 /* OutlineEditorViewSettingsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OutlineEditorViewSettingsTests.swift; sourceTree = "<group>"; };
 		A269740890284EA817C13BFD /* TagCompletionTextViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TagCompletionTextViewTests.swift; sourceTree = "<group>"; };
 		181E12C24BED1AB86CD24FD0 /* AppIntentsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppIntentsTests.swift; sourceTree = "<group>"; };
+		5B16491500DBDD434F0E5FB6 /* QuickEntryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickEntryTests.swift; sourceTree = "<group>"; };
 		7D428BC840A41A4ED6BFE939 /* AutomationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutomationTests.swift; sourceTree = "<group>"; };
 		43402ABA1D69F841001F6A2B /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		43402AD01D69F970001F6A2B /* BirchOutline.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; name = BirchOutline.xcodeproj; path = BirchOutline/BirchOutline.swift/BirchOutline.xcodeproj; sourceTree = "<group>"; };
@@ -698,6 +709,9 @@
 		F93ED6F259A87AEF26A42F28 /* AppIntents-Documents.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppIntents-Documents.swift; sourceTree = "<group>"; };
 		2767DF30B59DEEDD04545DD5 /* AppIntents-Entities.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppIntents-Entities.swift; sourceTree = "<group>"; };
 		8B32C4542DBD5FF82E119CDC /* AppIntents-Support.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppIntents-Support.swift; sourceTree = "<group>"; };
+		1A42E2A6ACB434B51ECC03FC /* QuickEntryShortcut.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = QuickEntryShortcut.swift; sourceTree = "<group>"; };
+		BE822B651F1BBF1DB79CB573 /* QuickEntry.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = QuickEntry.swift; sourceTree = "<group>"; };
+		C60856C1F1C65BBF56E1B397 /* GlobalHotKey.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = GlobalHotKey.swift; sourceTree = "<group>"; };
 		43402C241D6A2BB4001F6A2B /* OutlineEditorSplitViewController-TaskPaper.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "OutlineEditorSplitViewController-TaskPaper.swift"; sourceTree = "<group>"; };
 		43402C261D6A2BB4001F6A2B /* Welcome.txt */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = Welcome.txt; sourceTree = "<group>"; };
 		43402C3B1D6A30D9001F6A2B /* bircheditor.js */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.javascript; path = bircheditor.js; sourceTree = "<group>"; };
@@ -899,6 +913,9 @@
 				F93ED6F259A87AEF26A42F28 /* AppIntents-Documents.swift */,
 				2767DF30B59DEEDD04545DD5 /* AppIntents-Entities.swift */,
 				8B32C4542DBD5FF82E119CDC /* AppIntents-Support.swift */,
+				1A42E2A6ACB434B51ECC03FC /* QuickEntryShortcut.swift */,
+				BE822B651F1BBF1DB79CB573 /* QuickEntry.swift */,
+				C60856C1F1C65BBF56E1B397 /* GlobalHotKey.swift */,
 				43402C241D6A2BB4001F6A2B /* OutlineEditorSplitViewController-TaskPaper.swift */,
 				438E938C1DC7B6EE00952638 /* OutlineEditorViewController-TaskPaper.swift */,
 				43402C391D6A2D3A001F6A2B /* Resources */,
@@ -914,6 +931,7 @@
 				DF4D29305F2AB38A383B3E64 /* OutlineEditorViewSettingsTests.swift */,
 				A269740890284EA817C13BFD /* TagCompletionTextViewTests.swift */,
 				181E12C24BED1AB86CD24FD0 /* AppIntentsTests.swift */,
+				5B16491500DBDD434F0E5FB6 /* QuickEntryTests.swift */,
 				7D428BC840A41A4ED6BFE939 /* AutomationTests.swift */,
 				43402ABA1D69F841001F6A2B /* Info.plist */,
 			);
@@ -1668,6 +1686,9 @@
 				AEAE6672E7D1750E4034D99A /* AppIntents-Documents.swift in Sources */,
 				A53BB9026226C764E7C21C4C /* AppIntents-Entities.swift in Sources */,
 				8D17849C374B6566AB6BE73F /* AppIntents-Support.swift in Sources */,
+				00AF5B556631EA1C0312DE12 /* QuickEntryShortcut.swift in Sources */,
+				543F7EFF867F290D0C5FB369 /* QuickEntry.swift in Sources */,
+				7D9E9A391062059403651833 /* GlobalHotKey.swift in Sources */,
 				4338160A1DB93DB900120078 /* NSApplication-IsPreview.swift in Sources */,
 				4338160B1DB93DB900120078 /* NSMutableAttributedString-Performance.m in Sources */,
 				4338160C1DB93DB900120078 /* OutlineEditorSplitViewController-TaskPaper.swift in Sources */,
@@ -1781,6 +1802,9 @@
 				1F2B95C61CA16C51A647D6A7 /* AppIntents-Documents.swift in Sources */,
 				798706DE67423DACA9B9752D /* AppIntents-Entities.swift in Sources */,
 				5A35344A9A1F1ACC545C2C86 /* AppIntents-Support.swift in Sources */,
+				62960B91F13F381CB3BEE169 /* QuickEntryShortcut.swift in Sources */,
+				67568070116CF0833F0B67AE /* QuickEntry.swift in Sources */,
+				9BBCBA0A7AAF0CF64FC797A3 /* GlobalHotKey.swift in Sources */,
 				43402B751D69FB96001F6A2B /* NSApplication-IsPreview.swift in Sources */,
 				43402B781D69FB96001F6A2B /* NSMutableAttributedString-Performance.m in Sources */,
 				43402C351D6A2BB4001F6A2B /* OutlineEditorSplitViewController-TaskPaper.swift in Sources */,
@@ -1847,6 +1871,7 @@
 				971144670A434DF786B1EF79 /* OutlineEditorViewSettingsTests.swift in Sources */,
 				50BF7CC111BAA5D010C5B0A7 /* TagCompletionTextViewTests.swift in Sources */,
 				C0DCC8F5A237C4B337EA658C /* AppIntentsTests.swift in Sources */,
+				AB7F0853A0321B1FBC585271 /* QuickEntryTests.swift in Sources */,
 				4C014FBB8A1BA2069ECEDDAC /* AutomationTests.swift in Sources */,
 				43402C4B1D6A359A001F6A2B /* OutlineEditorStorageTests.swift in Sources */,
 				43402C491D6A3467001F6A2B /* StyleSheetTests.swift in Sources */,
@@ -1911,6 +1936,9 @@
 				5825AC953D456C6E2E2E5821 /* AppIntents-Documents.swift in Sources */,
 				76FB35F13EB1596C6478F9BF /* AppIntents-Entities.swift in Sources */,
 				EC467394D0D0AB89DAAF8B0C /* AppIntents-Support.swift in Sources */,
+				01D21E29BA09237D17B15C49 /* QuickEntryShortcut.swift in Sources */,
+				2A602780C4DB1BC998D923C6 /* QuickEntry.swift in Sources */,
+				46DD25026002C4D1476E9205 /* GlobalHotKey.swift in Sources */,
 				43B6ADFF1D6CE91600ACA66C /* NSApplication-IsPreview.swift in Sources */,
 				43B6AE001D6CE91600ACA66C /* NSMutableAttributedString-Performance.m in Sources */,
 				43B6AE011D6CE91600ACA66C /* OutlineEditorSplitViewController-TaskPaper.swift in Sources */,

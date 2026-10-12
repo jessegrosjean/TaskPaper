@@ -200,7 +200,9 @@ final class AutomationHost {
 
     func open(path: String) async throws -> OutlineDocument {
         let url = Self.canonicalURL(URL(fileURLWithPath: (path as NSString).expandingTildeInPath))
-        if let document = documents.first(where: { $0.fileURL.map(Self.canonicalURL) == url }) {
+        // Includes documents open without a window, such as Quick Entry's inbox.
+        let open = NSDocumentController.shared.documents.compactMap { $0 as? OutlineDocument }
+        if let document = open.first(where: { $0.fileURL.map(Self.canonicalURL) == url }) {
             return document
         }
         guard FileManager.default.fileExists(atPath: url.path) else {

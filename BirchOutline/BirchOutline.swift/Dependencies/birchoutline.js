@@ -23424,6 +23424,17 @@ var birchoutline = (() => {
       return true;
     });
   }
+  function deserializeText(text, outline) {
+    text = text.replace(/[\r\n]+$/, "");
+    if (!text.trim()) {
+      throw new AutomationError(ErrorCode.InvalidParams, "text must not be empty");
+    }
+    const items = outline.deserializeItems(text);
+    if (!items || !items.length) {
+      throw new AutomationError(ErrorCode.InvalidParams, "text could not be read as TaskPaper");
+    }
+    return items;
+  }
   function scriptResultToJSON(value) {
     let json;
     try {
@@ -23665,16 +23676,38 @@ var birchoutline = (() => {
         },
         result: itemsResultSchema,
         run(params, context) {
-          const text = params.text.replace(/[\r\n]+$/, "");
-          if (!text.trim()) {
-            throw new AutomationError(ErrorCode.InvalidParams, "text must not be empty");
-          }
           const destination = resolveDestination(params, context);
-          const items = context.outline.deserializeItems(text);
-          if (!items || !items.length) {
-            throw new AutomationError(ErrorCode.InvalidParams, "text could not be read as TaskPaper");
-          }
+          const items = deserializeText(params.text, context.outline);
           destination.parent.insertChildrenBefore(items, destination.nextSibling);
+          return { items: items.map((each2) => snapshot(each2)) };
+        }
+      });
+      register({
+        name: "items.addToInbox",
+        description: 'Add items from TaskPaper text to the end of the "Inbox:" project, creating it at the top of the document if needed. Returns the top-level created items.',
+        scope: "outline",
+        mutates: true,
+        params: {
+          type: "object",
+          properties: {
+            text: { type: "string", description: "TaskPaper text. Each line becomes an item." }
+          },
+          required: ["text"],
+          additionalProperties: false
+        },
+        result: itemsResultSchema,
+        run(params, context) {
+          const { outline } = context;
+          const items = deserializeText(params.text, outline);
+          outline.groupUndoAndChanges(() => {
+            let inbox = outline.root.descendants.find((each2) => itemType(each2) === "project" && each2.bodyContentString === "Inbox");
+            if (!inbox) {
+              inbox = outline.createItem("Inbox:");
+              outline.root.insertChildrenBefore([inbox], outline.root.firstChild);
+            }
+            const destination = resolveDestination({ parent: inbox.id }, context);
+            destination.parent.insertChildrenBefore(items, destination.nextSibling);
+          });
           return { items: items.map((each2) => snapshot(each2)) };
         }
       });
