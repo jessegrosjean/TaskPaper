@@ -64,9 +64,6 @@ open class BirchScriptContext {
         return Outline(jsOutline: jsOutlineClass.construct(withArguments: ["text/taskpaper", content ?? ""]))
     }
 
-    open func createWriteRoomOutline(_ content: String?) -> OutlineType {
-        return Outline(jsOutline: jsOutlineClass.construct(withArguments: ["text/writeroom", content ?? ""]))
-    }
 
 }
 

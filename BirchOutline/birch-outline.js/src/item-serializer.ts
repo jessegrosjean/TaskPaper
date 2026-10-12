@@ -9,7 +9,6 @@ import * as itemReferencesSerialization from './serializations/item-references';
 import * as bmlSerialization from './serializations/bml';
 import * as opmlSerialization from './serializations/opml';
 import * as taskpaperSerialization from './serializations/taskpaper';
-import * as writeroomSerialization from './serializations/writeroom';
 import * as pathsSerialization from './serializations/paths';
 import * as textSerialization from './serializations/text';
 
@@ -53,8 +52,6 @@ class ItemSerializer {
   static TaskPaperType = 'text/taskpaper';
   static TaskPaperMimeType = ItemSerializer.TaskPaperType;
 
-  static WriteRoomType = 'text/writeroom';
-  static WriteRoomMimeType = ItemSerializer.WriteRoomType;
 
   // Public: Plain text type constant.
   //
@@ -66,7 +63,6 @@ class ItemSerializer {
     'public.plain-text': ItemSerializer.TEXTType,
     'public.utf8-plain-text': ItemSerializer.TEXTType,
     'com.taskpaper.text': ItemSerializer.TaskPaperType,
-    'com.writeroom.text': ItemSerializer.WriteRoomType,
     'com.hogbaysoftware.ItemReferencePboardType': ItemSerializer.ItemReferencesType,
     'com.hogbaysoftware.BirchMarkupLanguagePboardType': ItemSerializer.BMLType
   };
@@ -264,13 +260,6 @@ ItemSerializer.registerSerialization({
   extensions: ['taskpaper'],
   types: [ItemSerializer.TaskPaperType],
   serialization: taskpaperSerialization
-});
-
-ItemSerializer.registerSerialization({
-  priority: 3,
-  extensions: ['writeroom'],
-  types: [ItemSerializer.WriteRoomType],
-  serialization: writeroomSerialization
 });
 
 ItemSerializer.registerSerialization({

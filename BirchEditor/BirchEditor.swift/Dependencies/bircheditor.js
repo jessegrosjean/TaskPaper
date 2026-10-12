@@ -17698,46 +17698,17 @@ var bircheditor = (() => {
     }
   });
 
-  // ../../BirchOutline/birch-outline.js/src/serializations/writeroom/index.ts
-  var writeroom_exports = {};
-  __export(writeroom_exports, {
-    beginSerialization: () => beginSerialization6,
-    beginSerializeItem: () => beginSerializeItem6,
-    deserializeItems: () => deserializeItems6,
-    emptyEncodeLastItem: () => emptyEncodeLastItem3,
-    endSerialization: () => endSerialization6,
-    endSerializeItem: () => endSerializeItem6,
-    itemPathTypes: () => itemPathTypes2,
-    serializeItemBody: () => serializeItemBody6
-  });
-  var beginSerialization6, beginSerializeItem6, serializeItemBody6, endSerializeItem6, endSerialization6, emptyEncodeLastItem3, deserializeItems6, itemPathTypes2;
-  var init_writeroom = __esm({
-    "../../BirchOutline/birch-outline.js/src/serializations/writeroom/index.ts"() {
-      "use strict";
-      init_esbuild_process_shim();
-      init_text();
-      beginSerialization6 = beginSerialization4;
-      beginSerializeItem6 = beginSerializeItem4;
-      serializeItemBody6 = serializeItemBody4;
-      endSerializeItem6 = endSerializeItem4;
-      endSerialization6 = endSerialization4;
-      emptyEncodeLastItem3 = emptyEncodeLastItem;
-      deserializeItems6 = deserializeItems4;
-      itemPathTypes2 = {};
-    }
-  });
-
   // ../../BirchOutline/birch-outline.js/src/serializations/paths.ts
   var paths_exports = {};
   __export(paths_exports, {
-    deserializeItems: () => deserializeItems7
+    deserializeItems: () => deserializeItems6
   });
-  var deserializeItems7;
+  var deserializeItems6;
   var init_paths = __esm({
     "../../BirchOutline/birch-outline.js/src/serializations/paths.ts"() {
       "use strict";
       init_esbuild_process_shim();
-      deserializeItems7 = function(pathList, outline, options2) {
+      deserializeItems6 = function(pathList, outline, options2) {
         let filenames = pathList.split("\n");
         if (options2.type === "public.file-url") {
           filenames = filenames.map((each3) => each3.replace("file://", ""));
@@ -17763,7 +17734,6 @@ var bircheditor = (() => {
       init_bml();
       init_opml();
       init_taskpaper();
-      init_writeroom();
       init_paths();
       init_text();
       _ItemSerializer = class _ItemSerializer {
@@ -17840,13 +17810,13 @@ var bircheditor = (() => {
           let {
             endOffset
           } = options2;
-          let emptyEncodeLastItem4 = false;
+          let emptyEncodeLastItem3 = false;
           const context = {};
           if (items.length > 1 && endOffset === 0) {
             items.pop();
             lastItem = items[items.length - 1];
             endOffset = lastItem.bodyString.length;
-            emptyEncodeLastItem4 = true;
+            emptyEncodeLastItem3 = true;
           }
           for (const each3 of items) {
             if (each3.depth < options2.baseDepth) {
@@ -17878,7 +17848,7 @@ var bircheditor = (() => {
               serialization.endSerializeItem(itemStack.pop(), options2, context);
             }
           }
-          if (emptyEncodeLastItem4) {
+          if (emptyEncodeLastItem3) {
             if (typeof serialization.emptyEncodeLastItem === "function") {
               serialization.emptyEncodeLastItem(options2, context);
             }
@@ -17934,8 +17904,6 @@ var bircheditor = (() => {
       // - Encode item `data-*` attributes with `tag(value)` pattern.
       _ItemSerializer.TaskPaperType = "text/taskpaper";
       _ItemSerializer.TaskPaperMimeType = _ItemSerializer.TaskPaperType;
-      _ItemSerializer.WriteRoomType = "text/writeroom";
-      _ItemSerializer.WriteRoomMimeType = _ItemSerializer.WriteRoomType;
       // Public: Plain text type constant.
       //
       // - Encode item structure with tabs.
@@ -17945,7 +17913,6 @@ var bircheditor = (() => {
         "public.plain-text": _ItemSerializer.TEXTType,
         "public.utf8-plain-text": _ItemSerializer.TEXTType,
         "com.taskpaper.text": _ItemSerializer.TaskPaperType,
-        "com.writeroom.text": _ItemSerializer.WriteRoomType,
         "com.hogbaysoftware.ItemReferencePboardType": _ItemSerializer.ItemReferencesType,
         "com.hogbaysoftware.BirchMarkupLanguagePboardType": _ItemSerializer.BMLType
       };
@@ -17980,12 +17947,6 @@ var bircheditor = (() => {
         extensions: ["taskpaper"],
         types: [ItemSerializer.TaskPaperType],
         serialization: taskpaper_exports
-      });
-      ItemSerializer.registerSerialization({
-        priority: 3,
-        extensions: ["writeroom"],
-        types: [ItemSerializer.WriteRoomType],
-        serialization: writeroom_exports
       });
       ItemSerializer.registerSerialization({
         priority: 4,
@@ -22118,9 +22079,6 @@ var bircheditor = (() => {
         static createTaskPaperOutline(content) {
           return new _Outline(ItemSerializer.TaskPaperType, content);
         }
-        static createWriteRoomOutline(content) {
-          return new _Outline(ItemSerializer.WriteRoomType, content);
-        }
         destroy() {
           if (!this.destroyed) {
             if (this.undoSubscriptions != null) {
@@ -25351,11 +25309,11 @@ var bircheditor = (() => {
     }
     return result4;
   }
-  function itemPathTypes3(outline) {
+  function itemPathTypes2(outline) {
     return ItemSerializer.getSerializationsForType(outline.type)[0].itemPathTypes;
   }
   function checkQuery(query, outline) {
-    const types = outline ? itemPathTypes3(outline) : { project: true, task: true, note: true };
+    const types = outline ? itemPathTypes2(outline) : { project: true, task: true, note: true };
     const { error } = ItemPath.parse(query, void 0, types);
     if (error) {
       throw new AutomationError(ErrorCode.InvalidQuery, `Invalid item path "${query}": ${error.message}`, queryErrorData(error));
@@ -26200,7 +26158,7 @@ var bircheditor = (() => {
           if (query == null || query === "") {
             return { guide: itemPathCookbook, examples: itemPathExamples };
           }
-          const types = outline ? itemPathTypes3(outline) : { project: true, task: true, note: true };
+          const types = outline ? itemPathTypes2(outline) : { project: true, task: true, note: true };
           const { error } = ItemPath.parse(query, void 0, types);
           if (error) {
             return { valid: false, error: { message: error.message, ...queryErrorData(error) } };
@@ -49809,29 +49767,6 @@ ${error.stack}
     }
   });
 
-  // src/plugins/writeroom.ts
-  var require_writeroom = __commonJS({
-    "src/plugins/writeroom.ts"(exports, module) {
-      "use strict";
-      init_esbuild_process_shim();
-      var import_birch7 = __toESM(require_birch());
-      var writeRoomPluginInitFunction = function() {
-        return import_birch7.default.commands.add(
-          "outline-editor",
-          {
-            "outline-editor:toggle-bold"(_e) {
-              return this.toggleTextAttribute("b");
-            },
-            "outline-editor:toggle-italic"(_e) {
-              return this.toggleTextAttribute("i");
-            }
-          }
-        );
-      };
-      module.exports = writeRoomPluginInitFunction;
-    }
-  });
-
   // src/index.ts
   var require_src2 = __commonJS({
     "src/index.ts"(exports, module) {
@@ -49849,7 +49784,6 @@ ${error.stack}
       var import_birch7 = __toESM(require_birch());
       init_automation2();
       var import_taskpaper = __toESM(require_taskpaper());
-      var import_writeroom = __toESM(require_writeroom());
       module.exports = {
         Birch: import_birch7.default,
         OutlineSidebar,
@@ -49864,8 +49798,7 @@ ${error.stack}
         Automation: EditorAutomation,
         searchesConfigurationOutline: searches,
         tagsConfigurationOutline: tags,
-        taskPaperPluginInitFunction: import_taskpaper.default,
-        writeRoomPluginInitFunction: import_writeroom.default
+        taskPaperPluginInitFunction: import_taskpaper.default
       };
     }
   });

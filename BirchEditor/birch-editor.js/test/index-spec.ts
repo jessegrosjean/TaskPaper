@@ -22,7 +22,6 @@ describe('index exports', () =>
       'searchesConfigurationOutline',
       'tagsConfigurationOutline',
       'taskPaperPluginInitFunction',
-      'writeRoomPluginInitFunction',
     ]);
     (typeof bircheditor.Automation.dispatchForEditor).should.equal('function');
   }));

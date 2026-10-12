@@ -225,99 +225,96 @@ extension OutlineEditorAppDelegate: NSMenuDelegate {
 
 extension OutlineEditorAppDelegate {
     func licenseSetup() {
-        #if WRITEROOM
-            // Hack since don't have writeroom keys yet
+        #if SETAPP
+            pleaseRateMenuItem.isHidden = true
+            recoverLicenseMenuItem.isHidden = true
             return
         #else
-            #if SETAPP
-                pleaseRateMenuItem.isHidden = true
-                recoverLicenseMenuItem.isHidden = true
+            let fileManager = FileManager.default
+            guard let applicationSupportDirectory = try? fileManager.URLForApplicationsSupportDirectory(inDomain: .userDomainMask, appropriateForURL: nil, create: true) else {
                 return
-            #else
-                let fileManager = FileManager.default
-                let applicationSupportDirectory = try! fileManager.URLForApplicationsSupportDirectory(inDomain: .userDomainMask, appropriateForURL: nil, create: true)
-                let receiptsFolder = applicationSupportDirectory.appendingPathComponent("Receipts")
-                let macAddress = GetMACAddress() ?? "receipt"
+            }
+            let receiptsFolder = applicationSupportDirectory.appendingPathComponent("Receipts")
+            let macAddress = GetMACAddress() ?? "receipt"
 
-                _ = try? fileManager.createDirectory(atPath: receiptsFolder.path, withIntermediateDirectories: true, attributes: nil)
-                let receiptDestinationURL = receiptsFolder.appendingPathComponent(macAddress)
+            _ = try? fileManager.createDirectory(atPath: receiptsFolder.path, withIntermediateDirectories: true, attributes: nil)
+            let receiptDestinationURL = receiptsFolder.appendingPathComponent(macAddress)
 
-                #if DIRECT
-                    let appName = ProcessInfo.processInfo.processName
-                    let appBundleID = Bundle.main.bundleIdentifier!
+            #if DIRECT
+                let appName = ProcessInfo.processInfo.processName
+                let appBundleID = Bundle.main.bundleIdentifier!
 
-                    assert(appBundleID.hasSuffix(".direct"))
+                assert(appBundleID.hasSuffix(".direct"))
 
-                    let appStoreBundleID = appBundleID.firstStringMatch("(.*)\\.direct$")!
-                    let appStoreReceiptPath = "~/Library/Containers/\(appStoreBundleID)/Data/Library/Application Support/\(appName)/Receipts/\(macAddress)"
-                    let appStoreReceiptURL = URL(fileURLWithPath: NSString(string: appStoreReceiptPath).expandingTildeInPath)
+                let appStoreBundleID = appBundleID.firstStringMatch("(.*)\\.direct$")!
+                let appStoreReceiptPath = "~/Library/Containers/\(appStoreBundleID)/Data/Library/Application Support/\(appName)/Receipts/\(macAddress)"
+                let appStoreReceiptURL = URL(fileURLWithPath: NSString(string: appStoreReceiptPath).expandingTildeInPath)
 
-                    if fileManager.fileExists(atPath: appStoreReceiptURL.path) {
-                        if fileManager.fileExists(atPath: receiptDestinationURL.path) {
-                            _ = try? fileManager.removeItem(at: receiptDestinationURL)
-                        }
-                        _ = try? fileManager.copyItem(at: appStoreReceiptURL, to: receiptDestinationURL)
+                if fileManager.fileExists(atPath: appStoreReceiptURL.path) {
+                    if fileManager.fileExists(atPath: receiptDestinationURL.path) {
+                        _ = try? fileManager.removeItem(at: receiptDestinationURL)
                     }
+                    _ = try? fileManager.copyItem(at: appStoreReceiptURL, to: receiptDestinationURL)
+                }
 
-                    var appStoreValidated = false
+                var appStoreValidated = false
 
-                    if let _ = try? Data(contentsOf: receiptDestinationURL) {
-                        //todo!!!
-                        //let receiptValidator = AppReceiptValidator()
-                        //let parameters = AppReceiptValidator.Parameters.default.with {
-                        //    $0.receiptOrigin = .data(receiptData)
-                        //    $0.propertyValidations = [
-                        //        .string(\.bundleIdentifier, expected: appStoreBundleID),
-                        //        .string(\.originalAppVersion, expected: "3.0"),
-                        //    ]
-                        //}
-                        //let result = receiptValidator.validateReceipt(parameters: parameters)
-                        //switch result {
-                        //case .success:
-                        //    appStoreValidated = true
-                        //case .error:
-                        //    appStoreValidated = false
-                        //}
-                        appStoreValidated = true
-                    }
-
-                    if appStoreValidated {
-                        isAppStoreLicensed = true
-                    } else {
-                        pleaseRateMenuItem.isHidden = true
-                    }
-
-                    let paddle = self.paddle!
-                    let paddleProduct = self.paddleProduct!
-
-                    if !paddleProduct.activated && !isAppStoreLicensed {
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                            paddle.showProductAccessDialog(with: paddleProduct)
-                        }
-                    }
-
-                #else
-
-                    checkForUpdateMenuItem.isHidden = true
-                    recoverLicenseMenuItem.isHidden = true
-
-                    if let receiptSourceURL = Bundle.main.appStoreReceiptURL, fileManager.fileExists(atPath: receiptSourceURL.path) {
-                        if fileManager.fileExists(atPath: receiptDestinationURL.path) {
-                            _ = try? fileManager.removeItem(at: receiptDestinationURL)
-                        }
-                        _ = try? fileManager.copyItem(at: receiptSourceURL, to: receiptDestinationURL)
-                    }
-
+                if let _ = try? Data(contentsOf: receiptDestinationURL) {
                     //todo!!!
                     //let receiptValidator = AppReceiptValidator()
-                    //let result = receiptValidator.validateReceipt()
+                    //let parameters = AppReceiptValidator.Parameters.default.with {
+                    //    $0.receiptOrigin = .data(receiptData)
+                    //    $0.propertyValidations = [
+                    //        .string(\.bundleIdentifier, expected: appStoreBundleID),
+                    //        .string(\.originalAppVersion, expected: "3.0"),
+                    //    ]
+                    //}
+                    //let result = receiptValidator.validateReceipt(parameters: parameters)
                     //switch result {
                     //case .success:
-                    //    break
+                    //    appStoreValidated = true
                     //case .error:
-                    //    exit(173)
+                    //    appStoreValidated = false
                     //}
-                #endif
+                    appStoreValidated = true
+                }
+
+                if appStoreValidated {
+                    isAppStoreLicensed = true
+                } else {
+                    pleaseRateMenuItem.isHidden = true
+                }
+
+                let paddle = self.paddle!
+                let paddleProduct = self.paddleProduct!
+
+                if !paddleProduct.activated && !isAppStoreLicensed {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                        paddle.showProductAccessDialog(with: paddleProduct)
+                    }
+                }
+
+            #else
+
+                checkForUpdateMenuItem.isHidden = true
+                recoverLicenseMenuItem.isHidden = true
+
+                if let receiptSourceURL = Bundle.main.appStoreReceiptURL, fileManager.fileExists(atPath: receiptSourceURL.path) {
+                    if fileManager.fileExists(atPath: receiptDestinationURL.path) {
+                        _ = try? fileManager.removeItem(at: receiptDestinationURL)
+                    }
+                    _ = try? fileManager.copyItem(at: receiptSourceURL, to: receiptDestinationURL)
+                }
+
+                //todo!!!
+                //let receiptValidator = AppReceiptValidator()
+                //let result = receiptValidator.validateReceipt()
+                //switch result {
+                //case .success:
+                //    break
+                //case .error:
+                //    exit(173)
+                //}
             #endif
         #endif
     }

@@ -16,7 +16,6 @@ import Birch from './birch';
 import { EditorAutomation } from './automation';
 
 import taskPaperPluginInitFunction from './plugins/taskpaper';
-import writeRoomPluginInitFunction from './plugins/writeroom';
 
 export = {
   Birch,
@@ -32,6 +31,5 @@ export = {
   Automation: EditorAutomation,
   searchesConfigurationOutline: configurationOutlines.searches,
   tagsConfigurationOutline: configurationOutlines.tags,
-  taskPaperPluginInitFunction,
-  writeRoomPluginInitFunction
+  taskPaperPluginInitFunction
 };

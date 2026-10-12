@@ -17698,46 +17698,17 @@ var birchoutline = (() => {
     }
   });
 
-  // src/serializations/writeroom/index.ts
-  var writeroom_exports = {};
-  __export(writeroom_exports, {
-    beginSerialization: () => beginSerialization6,
-    beginSerializeItem: () => beginSerializeItem6,
-    deserializeItems: () => deserializeItems6,
-    emptyEncodeLastItem: () => emptyEncodeLastItem3,
-    endSerialization: () => endSerialization6,
-    endSerializeItem: () => endSerializeItem6,
-    itemPathTypes: () => itemPathTypes2,
-    serializeItemBody: () => serializeItemBody6
-  });
-  var beginSerialization6, beginSerializeItem6, serializeItemBody6, endSerializeItem6, endSerialization6, emptyEncodeLastItem3, deserializeItems6, itemPathTypes2;
-  var init_writeroom = __esm({
-    "src/serializations/writeroom/index.ts"() {
-      "use strict";
-      init_esbuild_process_shim();
-      init_text();
-      beginSerialization6 = beginSerialization4;
-      beginSerializeItem6 = beginSerializeItem4;
-      serializeItemBody6 = serializeItemBody4;
-      endSerializeItem6 = endSerializeItem4;
-      endSerialization6 = endSerialization4;
-      emptyEncodeLastItem3 = emptyEncodeLastItem;
-      deserializeItems6 = deserializeItems4;
-      itemPathTypes2 = {};
-    }
-  });
-
   // src/serializations/paths.ts
   var paths_exports = {};
   __export(paths_exports, {
-    deserializeItems: () => deserializeItems7
+    deserializeItems: () => deserializeItems6
   });
-  var deserializeItems7;
+  var deserializeItems6;
   var init_paths = __esm({
     "src/serializations/paths.ts"() {
       "use strict";
       init_esbuild_process_shim();
-      deserializeItems7 = function(pathList, outline, options) {
+      deserializeItems6 = function(pathList, outline, options) {
         let filenames = pathList.split("\n");
         if (options.type === "public.file-url") {
           filenames = filenames.map((each2) => each2.replace("file://", ""));
@@ -17763,7 +17734,6 @@ var birchoutline = (() => {
       init_bml();
       init_opml();
       init_taskpaper();
-      init_writeroom();
       init_paths();
       init_text();
       _ItemSerializer = class _ItemSerializer {
@@ -17840,13 +17810,13 @@ var birchoutline = (() => {
           let {
             endOffset
           } = options;
-          let emptyEncodeLastItem4 = false;
+          let emptyEncodeLastItem3 = false;
           const context = {};
           if (items.length > 1 && endOffset === 0) {
             items.pop();
             lastItem = items[items.length - 1];
             endOffset = lastItem.bodyString.length;
-            emptyEncodeLastItem4 = true;
+            emptyEncodeLastItem3 = true;
           }
           for (const each2 of items) {
             if (each2.depth < options.baseDepth) {
@@ -17878,7 +17848,7 @@ var birchoutline = (() => {
               serialization.endSerializeItem(itemStack.pop(), options, context);
             }
           }
-          if (emptyEncodeLastItem4) {
+          if (emptyEncodeLastItem3) {
             if (typeof serialization.emptyEncodeLastItem === "function") {
               serialization.emptyEncodeLastItem(options, context);
             }
@@ -17934,8 +17904,6 @@ var birchoutline = (() => {
       // - Encode item `data-*` attributes with `tag(value)` pattern.
       _ItemSerializer.TaskPaperType = "text/taskpaper";
       _ItemSerializer.TaskPaperMimeType = _ItemSerializer.TaskPaperType;
-      _ItemSerializer.WriteRoomType = "text/writeroom";
-      _ItemSerializer.WriteRoomMimeType = _ItemSerializer.WriteRoomType;
       // Public: Plain text type constant.
       //
       // - Encode item structure with tabs.
@@ -17945,7 +17913,6 @@ var birchoutline = (() => {
         "public.plain-text": _ItemSerializer.TEXTType,
         "public.utf8-plain-text": _ItemSerializer.TEXTType,
         "com.taskpaper.text": _ItemSerializer.TaskPaperType,
-        "com.writeroom.text": _ItemSerializer.WriteRoomType,
         "com.hogbaysoftware.ItemReferencePboardType": _ItemSerializer.ItemReferencesType,
         "com.hogbaysoftware.BirchMarkupLanguagePboardType": _ItemSerializer.BMLType
       };
@@ -17980,12 +17947,6 @@ var birchoutline = (() => {
         extensions: ["taskpaper"],
         types: [ItemSerializer.TaskPaperType],
         serialization: taskpaper_exports
-      });
-      ItemSerializer.registerSerialization({
-        priority: 3,
-        extensions: ["writeroom"],
-        types: [ItemSerializer.WriteRoomType],
-        serialization: writeroom_exports
       });
       ItemSerializer.registerSerialization({
         priority: 4,
@@ -22118,9 +22079,6 @@ var birchoutline = (() => {
         static createTaskPaperOutline(content) {
           return new _Outline(ItemSerializer.TaskPaperType, content);
         }
-        static createWriteRoomOutline(content) {
-          return new _Outline(ItemSerializer.WriteRoomType, content);
-        }
         destroy() {
           if (!this.destroyed) {
             if (this.undoSubscriptions != null) {
@@ -23066,11 +23024,11 @@ var birchoutline = (() => {
     }
     return result2;
   }
-  function itemPathTypes3(outline) {
+  function itemPathTypes2(outline) {
     return ItemSerializer.getSerializationsForType(outline.type)[0].itemPathTypes;
   }
   function checkQuery(query, outline) {
-    const types = outline ? itemPathTypes3(outline) : { project: true, task: true, note: true };
+    const types = outline ? itemPathTypes2(outline) : { project: true, task: true, note: true };
     const { error } = ItemPath.parse(query, void 0, types);
     if (error) {
       throw new AutomationError(ErrorCode.InvalidQuery, `Invalid item path "${query}": ${error.message}`, queryErrorData(error));
@@ -23915,7 +23873,7 @@ var birchoutline = (() => {
           if (query == null || query === "") {
             return { guide: itemPathCookbook, examples: itemPathExamples };
           }
-          const types = outline ? itemPathTypes3(outline) : { project: true, task: true, note: true };
+          const types = outline ? itemPathTypes2(outline) : { project: true, task: true, note: true };
           const { error } = ItemPath.parse(query, void 0, types);
           if (error) {
             return { valid: false, error: { message: error.message, ...queryErrorData(error) } };

@@ -51,7 +51,4 @@ extension BirchScriptContext {
         return jsBirchExports.forProperty("taskPaperPluginInitFunction")
     }
 
-    var jsWriteRoomPluginInitFunction: JSValue {
-        return jsBirchExports.forProperty("writeRoomPluginInitFunction")
-    }
 }

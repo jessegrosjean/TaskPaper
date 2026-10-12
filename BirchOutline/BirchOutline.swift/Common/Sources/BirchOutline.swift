@@ -33,8 +33,5 @@ open class BirchOutline {
         return sharedContext.createTaskPaperOutline(content)
     }
 
-    public static func createWriteRoomOutline(_ content: String?) -> OutlineType {
-        return sharedContext.createWriteRoomOutline(content)
-    }
 
 }

@@ -29,9 +29,6 @@ class BirchEditor {
         return BirchOutline.sharedContext.createTaskPaperOutline(content)
     }
 
-    static func createWriteRoomOutline(_ content: String?) -> OutlineType {
-        return BirchOutline.sharedContext.createWriteRoomOutline(content)
-    }
 
     static func createStyleSheet(_ source: URL?) -> StyleSheet {
         return StyleSheet(source: source, scriptContext: BirchOutline.sharedContext)

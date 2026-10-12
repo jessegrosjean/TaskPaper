@@ -198,9 +198,6 @@ class Outline {
     return new Outline(ItemSerializer.TaskPaperType, content);
   }
 
-  static createWriteRoomOutline(content?: string | null): Outline {
-    return new Outline(ItemSerializer.WriteRoomType, content);
-  }
 
   destroy(): void {
     if (!this.destroyed) {
