@@ -61,7 +61,20 @@ extension OutlineEditorViewController: NSTextViewDelegate {
             if itemPick.handleContainsPoint {
                 view.setSelectedRange(NSMakeRange(charIndex, 0))
                 menu.removeAllItems()
+                return menu
             }
+        }
+
+        if let document = view.window?.windowController?.document as? OutlineDocument,
+           let textStorage = view.textStorage, charIndex < textStorage.length,
+           let link = textStorage.attribute(.link, at: charIndex, effectiveRange: nil) as? String,
+           link.hasPrefix("path:"),
+           let name = document.attachmentName(forLinkPath: String(link.dropFirst("path:".count))) {
+            let item = NSMenuItem(title: String(localized: "Rename Attachment…"), action: #selector(OutlineDocument.renameAttachment(_:)), keyEquivalent: "")
+            item.target = document
+            item.representedObject = name
+            menu.insertItem(item, at: 0)
+            menu.insertItem(.separator(), at: 1)
         }
         return menu
     }
@@ -84,17 +97,18 @@ extension OutlineEditorViewController: NSTextViewDelegate {
             return false
         }
 
-        func openOrSelect(url: URL) {
+        func openOrSelect(url: URL, inBundle: Bool) {
             if FileManager.default.fileExists(atPath: url.path) {
+                var canOpen = true
                 #if APPSTORE
-                    NSWorkspace.shared.activateFileViewerSelecting([url])
-                #else
-                    if NSApp.currentEvent?.modifierFlags.contains(.command) ?? false {
-                        NSWorkspace.shared.activateFileViewerSelecting([url])
-                    } else {
-                        NSWorkspace.shared.open(url)
-                    }
+                    // The sandbox grants access to the document's own package only.
+                    canOpen = inBundle
                 #endif
+                if canOpen, !(NSApp.currentEvent?.modifierFlags.contains(.command) ?? false) {
+                    NSWorkspace.shared.open(url)
+                } else {
+                    NSWorkspace.shared.activateFileViewerSelecting([url])
+                }
             } else {
                 let alert = NSAlert()
                 alert.messageText = NSLocalizedString("File not found", comment: "")
@@ -123,8 +137,11 @@ extension OutlineEditorViewController: NSTextViewDelegate {
                 }
             }
             
+            let bundlePath = TextBundle.isBundleType(document.fileType) ? document.fileURL?.path : nil
+
             if path.hasPrefix(".") {
-                if let basePath = document.fileURL?.path.stringByDeletingLastPathComponent, !document.isDraft {
+                // A bundle's text file sits at the package root.
+                if let basePath = bundlePath ?? document.fileURL?.path.stringByDeletingLastPathComponent, !document.isDraft {
                     path = NSString(string: basePath.stringByAppendingPathComponent(path)).standardizingPath
                 } else {
                     let alert = NSAlert()
@@ -142,11 +159,9 @@ extension OutlineEditorViewController: NSTextViewDelegate {
             // /a%CC%82.taskpaper
             // /â.taskpaper
             
-            if let url = URL(string: "file://\(expandedPath)") {
-                openOrSelect(url: url)
-            } else {
-                openOrSelect(url: URL(fileURLWithPath: expandedPath))
-            }
+            let url = URL(string: "file://\(expandedPath)") ?? URL(fileURLWithPath: expandedPath)
+            let inBundle = bundlePath.map { NSString(string: url.path).standardizingPath.hasPrefix(NSString(string: $0).standardizingPath + "/") } ?? false
+            openOrSelect(url: url, inBundle: inBundle)
             
             return true
         }

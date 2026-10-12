@@ -156,6 +156,12 @@
                                                 <action selector="revertDocumentToSaved:" target="Ady-hI-5gd" id="iJ3-Pv-kwq"/>
                                             </connections>
                                         </menuItem>
+                                        <menuItem isSeparatorItem="YES" id="tpD-in-s01"/>
+                                        <menuItem title="Document Info…" keyEquivalent="I" id="tpD-in-i01">
+                                            <connections>
+                                                <action selector="showDocumentInfo:" target="Ady-hI-5gd" id="tpD-in-a01"/>
+                                            </connections>
+                                        </menuItem>
                                         <menuItem isSeparatorItem="YES" id="3zM-wi-Ytl"/>
                                         <menuItem title="Import Reminders…" id="eKX-Ov-Tpk">
                                             <modifierMask key="keyEquivalentModifierMask"/>

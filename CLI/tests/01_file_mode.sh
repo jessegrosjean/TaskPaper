@@ -65,6 +65,19 @@ out=$("$TP" itemPath.check --query '//(')
 expect_eq "invalid item path column" "4" "$(json "$out" 'r["error"]["column"]')"
 expect_contains "guide" "Examples:" "$("$TP" itemPath.check --raw | head -100)"
 
+echo "file mode: text bundles"
+BUNDLE="$WORK/notes.taskpaperd"
+mkdir -p "$BUNDLE/assets"
+printf '{"version":2,"type":"com.taskpaper.text"}' > "$BUNDLE/info.json"
+printf 'Photos:\n\t- ./assets/a.png\n' > "$BUNDLE/text.taskpaper"
+printf 'png' > "$BUNDLE/assets/a.png"
+out=$("$TP" items.find --document "$BUNDLE" --type project)
+expect_eq "find in a bundle" "Photos" "$(json "$out" 'r["items"][0]["text"]')"
+"$TP" items.create --document "$BUNDLE" --parent /Photos --text '- new' >/dev/null
+expect_eq "create writes the bundle's text" $'Photos:\n\t- ./assets/a.png\n\t- new' "$(cat "$BUNDLE/text.taskpaper")"
+expect_eq "bundle assets untouched" "png" "$(cat "$BUNDLE/assets/a.png")"
+expect_eq "bundle info untouched" '{"version":2,"type":"com.taskpaper.text"}' "$(cat "$BUNDLE/info.json")"
+
 echo "file mode: errors"
 expect_exit "unknown method" 2 "$TP" items.frob
 expect_exit "unknown option" 2 "$TP" items.find --document "$TODO" --qurey x

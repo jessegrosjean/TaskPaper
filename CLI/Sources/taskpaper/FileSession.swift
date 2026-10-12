@@ -15,7 +15,7 @@ struct FileSession {
 
     func call(method: [String: Any], params: [String: Any]) throws -> Any {
         let name = method["name"] as? String ?? ""
-        let url = url.resolvingSymlinksInPath()
+        let url = Self.textFileURL(url.resolvingSymlinksInPath())
         let original: String
         do {
             original = try String(contentsOf: url, encoding: .utf8)
@@ -39,6 +39,18 @@ struct FileSession {
             }
         }
         return result
+    }
+
+    /// A `.taskpaperd` package keeps its text in a `text.*` file at its root.
+    private static func textFileURL(_ url: URL) -> URL {
+        guard
+            (try? url.resourceValues(forKeys: [.isDirectoryKey]))?.isDirectory == true,
+            let children = try? FileManager.default.contentsOfDirectory(at: url, includingPropertiesForKeys: nil),
+            let textURL = children.first(where: { $0.deletingPathExtension().lastPathComponent.lowercased() == "text" })
+        else {
+            return url
+        }
+        return textURL
     }
 
     /// Replaces the file safely, keeping its permissions and extended

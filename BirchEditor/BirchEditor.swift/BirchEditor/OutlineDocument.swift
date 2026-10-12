@@ -18,6 +18,25 @@ class OutlineDocument: NSDocument {
     var windowForSheetHack: NSWindow?
     var isReverting = false
 
+    /// The package state of a `.taskpaperd` document; nil for plain files.
+    var textBundle: TextBundle?
+
+    // Set on the main thread: this document reads and writes synchronously.
+    override var fileType: String? {
+        didSet {
+            MainActor.assumeIsolated {
+                if !TextBundle.isBundleType(fileType) {
+                    textBundle = nil
+                }
+            }
+        }
+    }
+
+    /// The serialization type; a bundle's text is TaskPaper.
+    nonisolated static func contentType(forFileType typeName: String?) -> String {
+        TextBundle.isBundleType(typeName) ? TextBundle.contentTypeIdentifier : typeName ?? ""
+    }
+
     convenience init(type typeName: String) throws {
         self.init()
         fileType = typeName
@@ -113,7 +132,7 @@ class OutlineDocument: NSDocument {
     }
 
     override func data(ofType typeName: String) throws -> Data {
-        let options: [String: Any] = ["type": typeName]
+        let options: [String: Any] = ["type": Self.contentType(forFileType: typeName)]
         // Eventaully need to be smarter hear... handle case where we want to embed metadata inside
         // document format... so must past in as options?
         // if let serializedRestorableState = activeOutlineEditor?.serializedRestorableState {
@@ -155,8 +174,57 @@ class OutlineDocument: NSDocument {
             throw BirchError.runtimeError("Failed to decode string as utf8")
         }
         MainActor.assumeIsolated {
-            outline.reloadSerialization(string as String, options: ["type": typeName as Any])
+            outline.reloadSerialization(string as String, options: ["type": Self.contentType(forFileType: typeName) as Any])
         }
+    }
+
+    override func read(from fileWrapper: FileWrapper, ofType typeName: String) throws {
+        guard TextBundle.isBundleType(typeName) else {
+            try super.read(from: fileWrapper, ofType: typeName)
+            return
+        }
+        // A flat file with a package extension throws here, so it never opens.
+        let bundle = try TextBundle(fileWrapper: fileWrapper)
+        try read(from: bundle.textData, ofType: typeName)
+        nonisolated(unsafe) let unsafeBundle = bundle
+        MainActor.assumeIsolated {
+            textBundle = unsafeBundle
+        }
+    }
+
+    override func fileWrapper(ofType typeName: String) throws -> FileWrapper {
+        guard TextBundle.isBundleType(typeName) else {
+            return try super.fileWrapper(ofType: typeName)
+        }
+        let textData = try data(ofType: typeName)
+        nonisolated(unsafe) var wrapper: FileWrapper?
+        try MainActor.assumeIsolated {
+            var bundle = textBundle ?? TextBundle()
+            bundle.textData = textData
+            textBundle = bundle
+            wrapper = try bundle.fileWrapper(replacingTextData: textData, creatorIdentifier: Bundle.main.bundleIdentifier ?? "com.hogbaysoftware.TaskPaper")
+        }
+        return wrapper!
+    }
+
+    // The bundle type is offered only to bundles (and documents converting to
+    // one); others become bundles by adding an attachment.
+    override func writableTypes(for saveOperation: NSDocument.SaveOperationType) -> [String] {
+        var types = super.writableTypes(for: saveOperation)
+        if !TextBundle.isBundleType(fileType) {
+            types.removeAll { TextBundle.isBundleType($0) }
+        }
+        return types
+    }
+
+    override func prepareSavePanel(_ savePanel: NSSavePanel) -> Bool {
+        guard super.prepareSavePanel(savePanel) else {
+            return false
+        }
+        if textBundle?.assetsWrapper != nil {
+            savePanel.delegate = self
+        }
+        return true
     }
 
     // MARK: - File Refresh
@@ -164,6 +232,19 @@ class OutlineDocument: NSDocument {
     // NSFilePresenter callback; arrives off-main and hops to the main queue.
     override func presentedItemDidChange() {
         super.presentedItemDidChange()
+        OperationQueue.main.addOperation { [weak self] in
+            MainActor.assumeIsolated {
+                self?.presentedItemDidChangeDebouncer?.call()
+            }
+        }
+    }
+
+    // A package's text file changes as a subitem. No super call: NSDocument
+    // doesn't implement this optional NSFilePresenter method.
+    override nonisolated func presentedSubitemDidChange(at url: URL) {
+        guard url.deletingPathExtension().lastPathComponent.lowercased() == "text" else {
+            return
+        }
         OperationQueue.main.addOperation { [weak self] in
             MainActor.assumeIsolated {
                 self?.presentedItemDidChangeDebouncer?.call()
@@ -185,6 +266,11 @@ class OutlineDocument: NSDocument {
             let fileCoordinator = NSFileCoordinator(filePresenter: self)
             var coordinatorError: NSError?
             fileCoordinator.coordinate(readingItemAt: fileURL, options: .withoutChanges, error: &coordinatorError) { newURL in
+                if let textBundle = self.textBundle {
+                    self.refreshBundleFromDisk(at: newURL, textData: textBundle.textData)
+                    return
+                }
+
                 guard let fileModificationDate = self.fileModificationDate, !self.hasUnautosavedChanges else {
                     return
                 }
@@ -209,6 +295,25 @@ class OutlineDocument: NSDocument {
             completionHandler()
 
             if let error = coordinatorError {
+                self.presentError(error)
+            }
+        }
+    }
+
+    // Editing text.taskpaper in place leaves the package's date alone, so
+    // compare its bytes instead. Asset changes never look like edits.
+    private func refreshBundleFromDisk(at url: URL, textData: Data) {
+        guard !hasUnautosavedChanges, let diskTextData = try? TextBundle.readTextData(atPackageURL: url) else {
+            return
+        }
+        if diskTextData == textData {
+            fileModificationDate = (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
+            return
+        }
+        do {
+            try revert(toContentsOf: url, ofType: fileType ?? "")
+        } catch {
+            DispatchQueue.main.async {
                 self.presentError(error)
             }
         }
@@ -356,7 +461,7 @@ class OutlineDocument: NSDocument {
             return text
         }
         set(text) {
-            outline.reloadSerialization(text, options: ["type": fileType ?? ""])
+            outline.reloadSerialization(text, options: ["type": Self.contentType(forFileType: fileType)])
         }
     }
 

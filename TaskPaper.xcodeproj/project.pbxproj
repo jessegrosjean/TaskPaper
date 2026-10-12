@@ -115,6 +115,9 @@
 		4338162A1DB93DB900120078 /* OutlineEditorWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B4A1D69FB96001F6A2B /* OutlineEditorWindowController.swift */; };
 		4338162C1DB93DB900120078 /* ChoicePaletteWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B141D69FB96001F6A2B /* ChoicePaletteWindowController.swift */; };
 		4338162D1DB93DB900120078 /* Debouncer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B171D69FB96001F6A2B /* Debouncer.swift */; };
+		0E0265B57A3308C57ED17FE5 /* DocumentInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC61BC717A27EFBB117DF9C6 /* DocumentInfo.swift */; };
+		3E02DD02B90967688DBA2532 /* OutlineDocument+Attachments.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6981D25EC1452DC3423592E5 /* OutlineDocument+Attachments.swift */; };
+		096F85DB2EA5D936C3A7A055 /* TextBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 094D7BBE17B5F3B274CB9813 /* TextBundle.swift */; };
 		1727C7F4A39514FE6724F725 /* TagCompletionTextView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19FFF417175F53D7AD455211 /* TagCompletionTextView.swift */; };
 		3262A3020C579BC5E955F902 /* AppleScriptValue.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5621FD7EEF4D20163DBFE3B0 /* AppleScriptValue.swift */; };
 		067A80D4F2539EC8641F01E7 /* AutomationServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCBA2314834B026BF550BB6D /* AutomationServer.swift */; };
@@ -179,6 +182,9 @@
 		43402B6A1D69FB96001F6A2B /* Commands.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B151D69FB96001F6A2B /* Commands.swift */; };
 		43402B6B1D69FB96001F6A2B /* ComputedStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B161D69FB96001F6A2B /* ComputedStyle.swift */; };
 		43402B6C1D69FB96001F6A2B /* Debouncer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B171D69FB96001F6A2B /* Debouncer.swift */; };
+		37C8095756681653CF24AC19 /* DocumentInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC61BC717A27EFBB117DF9C6 /* DocumentInfo.swift */; };
+		324BF02E67E53B7BE04DD40F /* OutlineDocument+Attachments.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6981D25EC1452DC3423592E5 /* OutlineDocument+Attachments.swift */; };
+		150120B6850E1A348CAB9A9C /* TextBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 094D7BBE17B5F3B274CB9813 /* TextBundle.swift */; };
 		B3642F889D06FA24E056E4D1 /* TagCompletionTextView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19FFF417175F53D7AD455211 /* TagCompletionTextView.swift */; };
 		1C3E41E51378DC2C87222824 /* AppleScriptValue.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5621FD7EEF4D20163DBFE3B0 /* AppleScriptValue.swift */; };
 		A57598E517FD9E4911D11196 /* AutomationServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCBA2314834B026BF550BB6D /* AutomationServer.swift */; };
@@ -329,6 +335,8 @@
 		439917B21D81C3E400E9207C /* URL-ExtendedAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 439917B11D81C3E400E9207C /* URL-ExtendedAttributes.swift */; };
 		439917B31D81C3E400E9207C /* URL-ExtendedAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 439917B11D81C3E400E9207C /* URL-ExtendedAttributes.swift */; };
 		43B6ADB91D6BB3D200ACA66C /* OutlineDocumentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43B6ADB81D6BB3D200ACA66C /* OutlineDocumentTests.swift */; };
+		E25CD08C85E06410A6E811F1 /* OutlineDocumentBundleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E870F8FDA6A628917B0AB326 /* OutlineDocumentBundleTests.swift */; };
+		5C30C5B0497F51337AF9CBAB /* TextBundleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9CEC2A04D0741294ED3CCC15 /* TextBundleTests.swift */; };
 		43B6ADC21D6C951800ACA66C /* OutlineEditorWindowControllerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43B6ADC11D6C951800ACA66C /* OutlineEditorWindowControllerTests.swift */; };
 		43B6ADC41D6CCBC600ACA66C /* ItemPasteboardProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43B6ADC31D6CCBC600ACA66C /* ItemPasteboardProvider.swift */; };
 		43B6ADCF1D6CE91600ACA66C /* Welcome.txt in Resources */ = {isa = PBXBuildFile; fileRef = 43402C261D6A2BB4001F6A2B /* Welcome.txt */; };
@@ -401,6 +409,9 @@
 		43B6AE1A1D6CE91600ACA66C /* OutlineEditorWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B4A1D69FB96001F6A2B /* OutlineEditorWindowController.swift */; };
 		43B6AE1D1D6CE91600ACA66C /* ChoicePaletteWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B141D69FB96001F6A2B /* ChoicePaletteWindowController.swift */; };
 		43B6AE1E1D6CE91600ACA66C /* Debouncer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B171D69FB96001F6A2B /* Debouncer.swift */; };
+		455EA8D6B858E4F3A1423885 /* DocumentInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC61BC717A27EFBB117DF9C6 /* DocumentInfo.swift */; };
+		850E1B2DB7EED88D3AAA087C /* OutlineDocument+Attachments.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6981D25EC1452DC3423592E5 /* OutlineDocument+Attachments.swift */; };
+		BADA1530339D64DFAD4B0E74 /* TextBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 094D7BBE17B5F3B274CB9813 /* TextBundle.swift */; };
 		58355F194C02365D0DD62148 /* TagCompletionTextView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19FFF417175F53D7AD455211 /* TagCompletionTextView.swift */; };
 		706DC3E4138A07C73A6EF609 /* AppleScriptValue.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5621FD7EEF4D20163DBFE3B0 /* AppleScriptValue.swift */; };
 		F0640A496ADA3D0AF5A3ECE0 /* AutomationServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCBA2314834B026BF550BB6D /* AutomationServer.swift */; };
@@ -644,6 +655,9 @@
 		43402B151D69FB96001F6A2B /* Commands.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Commands.swift; sourceTree = "<group>"; };
 		43402B161D69FB96001F6A2B /* ComputedStyle.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ComputedStyle.swift; sourceTree = "<group>"; };
 		43402B171D69FB96001F6A2B /* Debouncer.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Debouncer.swift; sourceTree = "<group>"; };
+		DC61BC717A27EFBB117DF9C6 /* DocumentInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentInfo.swift; sourceTree = "<group>"; };
+		6981D25EC1452DC3423592E5 /* OutlineDocument+Attachments.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "OutlineDocument+Attachments.swift"; sourceTree = "<group>"; };
+		094D7BBE17B5F3B274CB9813 /* TextBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextBundle.swift; sourceTree = "<group>"; };
 		19FFF417175F53D7AD455211 /* TagCompletionTextView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = TagCompletionTextView.swift; sourceTree = "<group>"; };
 		5621FD7EEF4D20163DBFE3B0 /* AppleScriptValue.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppleScriptValue.swift; sourceTree = "<group>"; };
 		CCBA2314834B026BF550BB6D /* AutomationServer.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AutomationServer.swift; sourceTree = "<group>"; };
@@ -765,6 +779,8 @@
 		4391F5DA1D7A1765009AA599 /* ScriptCommands.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ScriptCommands.swift; sourceTree = "<group>"; };
 		439917B11D81C3E400E9207C /* URL-ExtendedAttributes.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "URL-ExtendedAttributes.swift"; sourceTree = "<group>"; };
 		43B6ADB81D6BB3D200ACA66C /* OutlineDocumentTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = OutlineDocumentTests.swift; sourceTree = "<group>"; };
+		E870F8FDA6A628917B0AB326 /* OutlineDocumentBundleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OutlineDocumentBundleTests.swift; sourceTree = "<group>"; };
+		9CEC2A04D0741294ED3CCC15 /* TextBundleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextBundleTests.swift; sourceTree = "<group>"; };
 		43B6ADC11D6C951800ACA66C /* OutlineEditorWindowControllerTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = OutlineEditorWindowControllerTests.swift; path = BirchEditor/BirchEditor.swift/OutlineEditorWindowControllerTests.swift; sourceTree = SOURCE_ROOT; };
 		43B6ADC31D6CCBC600ACA66C /* ItemPasteboardProvider.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = ItemPasteboardProvider.swift; path = BirchEditor/BirchEditor.swift/ItemPasteboardProvider.swift; sourceTree = SOURCE_ROOT; };
 		43B6AE3C1D6CE91600ACA66C /* TaskPaper.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TaskPaper.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -1046,6 +1062,9 @@
 				43402B181D69FB96001F6A2B /* delay.swift */,
 				43402B1F1D69FB96001F6A2B /* JSON.swift */,
 				43402B171D69FB96001F6A2B /* Debouncer.swift */,
+				DC61BC717A27EFBB117DF9C6 /* DocumentInfo.swift */,
+				6981D25EC1452DC3423592E5 /* OutlineDocument+Attachments.swift */,
+				094D7BBE17B5F3B274CB9813 /* TextBundle.swift */,
 				19FFF417175F53D7AD455211 /* TagCompletionTextView.swift */,
 				5621FD7EEF4D20163DBFE3B0 /* AppleScriptValue.swift */,
 				CCBA2314834B026BF550BB6D /* AutomationServer.swift */,
@@ -1211,6 +1230,8 @@
 				4F1D0A020000000000000011 /* FindModelTests.swift */,
 				43402C3F1D6A33E5001F6A2B /* OutlineEditorStorageTests.swift */,
 				43B6ADB81D6BB3D200ACA66C /* OutlineDocumentTests.swift */,
+				E870F8FDA6A628917B0AB326 /* OutlineDocumentBundleTests.swift */,
+				9CEC2A04D0741294ED3CCC15 /* TextBundleTests.swift */,
 				43B6ADC11D6C951800ACA66C /* OutlineEditorWindowControllerTests.swift */,
 			);
 			name = BirchEditorTests;
@@ -1741,6 +1762,9 @@
 				4338162C1DB93DB900120078 /* ChoicePaletteWindowController.swift in Sources */,
 				438E938F1DC7B6EE00952638 /* OutlineEditorViewController-TaskPaper.swift in Sources */,
 				4338162D1DB93DB900120078 /* Debouncer.swift in Sources */,
+				0E0265B57A3308C57ED17FE5 /* DocumentInfo.swift in Sources */,
+				3E02DD02B90967688DBA2532 /* OutlineDocument+Attachments.swift in Sources */,
+				096F85DB2EA5D936C3A7A055 /* TextBundle.swift in Sources */,
 				1727C7F4A39514FE6724F725 /* TagCompletionTextView.swift in Sources */,
 				3262A3020C579BC5E955F902 /* AppleScriptValue.swift in Sources */,
 				067A80D4F2539EC8641F01E7 /* AutomationServer.swift in Sources */,
@@ -1861,6 +1885,9 @@
 				43402B691D69FB96001F6A2B /* ChoicePaletteWindowController.swift in Sources */,
 				438E938D1DC7B6EE00952638 /* OutlineEditorViewController-TaskPaper.swift in Sources */,
 				43402B6C1D69FB96001F6A2B /* Debouncer.swift in Sources */,
+				37C8095756681653CF24AC19 /* DocumentInfo.swift in Sources */,
+				324BF02E67E53B7BE04DD40F /* OutlineDocument+Attachments.swift in Sources */,
+				150120B6850E1A348CAB9A9C /* TextBundle.swift in Sources */,
 				B3642F889D06FA24E056E4D1 /* TagCompletionTextView.swift in Sources */,
 				1C3E41E51378DC2C87222824 /* AppleScriptValue.swift in Sources */,
 				A57598E517FD9E4911D11196 /* AutomationServer.swift in Sources */,
@@ -1906,6 +1933,8 @@
 				43402C4A1D6A358D001F6A2B /* OutlineEditorTests.swift in Sources */,
 				4F1D0A020000000000000012 /* FindModelTests.swift in Sources */,
 				43B6ADB91D6BB3D200ACA66C /* OutlineDocumentTests.swift in Sources */,
+				E25CD08C85E06410A6E811F1 /* OutlineDocumentBundleTests.swift in Sources */,
+				5C30C5B0497F51337AF9CBAB /* TextBundleTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1999,6 +2028,9 @@
 				43B6AE1D1D6CE91600ACA66C /* ChoicePaletteWindowController.swift in Sources */,
 				438E938E1DC7B6EE00952638 /* OutlineEditorViewController-TaskPaper.swift in Sources */,
 				43B6AE1E1D6CE91600ACA66C /* Debouncer.swift in Sources */,
+				455EA8D6B858E4F3A1423885 /* DocumentInfo.swift in Sources */,
+				850E1B2DB7EED88D3AAA087C /* OutlineDocument+Attachments.swift in Sources */,
+				BADA1530339D64DFAD4B0E74 /* TextBundle.swift in Sources */,
 				58355F194C02365D0DD62148 /* TagCompletionTextView.swift in Sources */,
 				706DC3E4138A07C73A6EF609 /* AppleScriptValue.swift in Sources */,
 				F0640A496ADA3D0AF5A3ECE0 /* AutomationServer.swift in Sources */,

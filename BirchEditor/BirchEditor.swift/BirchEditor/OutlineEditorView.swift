@@ -828,6 +828,8 @@ class OutlineEditorView: TagCompletionTextView {
         }
 
         if !types.contains(.itemReference) {
+            isLinkDrop = sender.draggingSourceOperationMask == .link
+            defer { isLinkDrop = false }
             return super.performDragOperation(sender)
         }
 
@@ -841,6 +843,9 @@ class OutlineEditorView: TagCompletionTextView {
 
         return ItemPasteboardUtilities.itemsPerformDragOperation(sender, editor: outlineEditor, parent: parent, nextSibling: itemDropPick.nextSibling)
     }
+
+    // True while performing a link drag of files, which inserts paths instead of attaching.
+    private var isLinkDrop = false
 
     var dropTargetIndicatorColor: NSColor = NSColor.black {
         didSet {}
@@ -905,8 +910,10 @@ class OutlineEditorView: TagCompletionTextView {
 
     // MARK: - Pasteboard
 
+    // Image data comes last, so text or a URL wins and only a bare image (a
+    // screenshot) is attached.
     override var readablePasteboardTypes: [NSPasteboard.PasteboardType] {
-        return ItemPasteboardUtilities.readablePasteboardTypes
+        return ItemPasteboardUtilities.readablePasteboardTypes + [.png, .tiff]
     }
 
     override var writablePasteboardTypes: [NSPasteboard.PasteboardType] {
@@ -922,12 +929,64 @@ class OutlineEditorView: TagCompletionTextView {
     }
 
     override func readSelection(from pboard: NSPasteboard, type: NSPasteboard.PasteboardType) -> Bool {
+        if readAttachments(from: pboard, type: type) {
+            return true
+        }
         if let outlineEditor = outlineEditor, let items = ItemPasteboardUtilities.readItemsFromPasteboard(pboard, type: type, editor: outlineEditor) {
             outlineEditor.replaceRangeWithItems(rangeForUserTextChange, items: items)
             return true
         } else {
             return false
         }
+    }
+
+    // Dropped or pasted files, and bare images, are copied into the document's
+    // bundle and inserted as `./assets/…` items. Link drags (⌃ or ⌃⌘) and
+    // views without a document (Quick Entry, printing) insert paths as before.
+    private func readAttachments(from pboard: NSPasteboard, type: NSPasteboard.PasteboardType) -> Bool {
+        guard !isLinkDrop, outlineEditor != nil, let document = window?.windowController?.document as? OutlineDocument else {
+            return false
+        }
+
+        // Read now: the pasteboard can change while the conversion prompt is up.
+        var fileURLs: [URL] = []
+        var imageData: Data?
+        switch type {
+        case .fileURL:
+            fileURLs = pboard.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL] ?? []
+            if fileURLs.isEmpty {
+                return false
+            }
+        case .png, .tiff:
+            guard let data = pboard.data(forType: type) else {
+                return false
+            }
+            imageData = data
+        default:
+            return false
+        }
+
+        let range = rangeForUserTextChange
+        document.ensureBundleForAttachments(allowsLink: imageData == nil) { [weak self] choice in
+            guard let outlineEditor = self?.outlineEditor else {
+                return
+            }
+            let items: [ItemType]
+            switch choice {
+            case .attach:
+                let paths = imageData.map { [document.addAttachment(imageData: $0, type: type)] } ?? document.addAttachments(fileURLs: fileURLs)
+                items = paths.map { outlineEditor.outline.createItem($0) }
+            case .link:
+                let strings = fileURLs.map(\.absoluteString).joined(separator: "\n")
+                items = outlineEditor.deserializeItems(strings, options: ["type": NSPasteboard.PasteboardType.fileURL]) ?? []
+            case .cancel:
+                items = []
+            }
+            if !items.isEmpty {
+                outlineEditor.replaceRangeWithItems(range, items: items)
+            }
+        }
+        return true
     }
 
     override func writeSelection(to pboard: NSPasteboard, type: NSPasteboard.PasteboardType) -> Bool {
