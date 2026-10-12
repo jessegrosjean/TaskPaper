@@ -9,6 +9,7 @@ describe('index exports', () =>
   it('should expose exactly the frozen Swift-facing export names', function() {
     Object.keys(birchoutline).sort().should.eql([
       'AttributedString',
+      'Automation',
       'Birch',
       'DateTime',
       'Extensions',

@@ -1,4 +1,4 @@
-import { Item } from 'birch-outline/src/item';
+import { archiveDone as outlineArchiveDone, archivableDoneItems } from 'birch-outline/src/automation/archive';
 import type { Disposable } from 'event-kit';
 import moment from 'moment';
 import Birch from '../birch';
@@ -17,39 +17,19 @@ const archiveDone = function(editor: OutlineEditorLike): void {
   // Destructured before any reassignment, so these come off the real
   // editor.selection.
   const { startItem, endItem } = editor.selection;
-  let archive = outline.evaluateItemPath("//@text = Archive:")[0];
-  const doneItems = Item.getCommonAncestors(outline.evaluateItemPath("//@done except //@text = Archive://@done"));
-  const removeExtraTags = Birch.preferences.get('BRemoveExtraTagsWhenArchivingDone');
-  const addProjectTag = Birch.preferences.get('BIncludeProjectWhenArchivingDone');
-
-  outline.groupUndoAndChanges(function() {
-    if (!archive) {
-      outline.root.appendChildren(archive = outline.createItem('Archive:'));
-    }
-    for (const each of doneItems) {
-      if (removeExtraTags) {
-        for (const eachName of each.attributeNames) {
-          if ((eachName.indexOf('data-') === 0) && (eachName !== 'data-type') && (eachName !== 'data-done')) {
-            each.removeAttribute(eachName);
-          }
-        }
-      }
-      if (addProjectTag) {
-        const projects = outline.evaluateItemPath('ancestor::@type=project', each).map((eachProject: Item) => eachProject.bodyContentString).join(' / ');
-        if (projects) {
-          each.setAttribute('data-project', projects);
-        }
-      }
-      if (((each === startItem) || each.contains(startItem)) || ((each === endItem) || each.contains(endItem))) {
-        const previousItem = editor.getPreviousDisplayedItem(startItem);
-        if (previousItem) {
-          selection = {startItem: previousItem, startOffset: -1};
-        } else {
-          selection = {start: 0};
-        }
+  for (const each of archivableDoneItems(outline)) {
+    if (((each === startItem) || each.contains(startItem)) || ((each === endItem) || each.contains(endItem))) {
+      const previousItem = editor.getPreviousDisplayedItem(startItem);
+      if (previousItem) {
+        selection = {startItem: previousItem, startOffset: -1};
+      } else {
+        selection = {start: 0};
       }
     }
-    archive.insertChildrenBefore(doneItems, archive.firstChild);
+  }
+  outlineArchiveDone(outline, {
+    removeExtraTags: Boolean(Birch.preferences.get('BRemoveExtraTagsWhenArchivingDone')),
+    addProjectTag: Boolean(Birch.preferences.get('BIncludeProjectWhenArchivingDone')),
   });
   editor.moveSelectionToItems(selection);
 };

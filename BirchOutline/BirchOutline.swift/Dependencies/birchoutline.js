@@ -5540,16 +5540,16 @@ var birchoutline = (() => {
   });
 
   // node_modules/underscore/modules/_methodFingerprint.js
-  function ie11fingerprint(methods) {
-    var length = getLength_default(methods);
+  function ie11fingerprint(methods2) {
+    var length = getLength_default(methods2);
     return function(obj) {
       if (obj == null) return false;
       var keys2 = allKeys(obj);
       if (getLength_default(keys2)) return false;
       for (var i = 0; i < length; i++) {
-        if (!isFunction_default(obj[methods[i]])) return false;
+        if (!isFunction_default(obj[methods2[i]])) return false;
       }
-      return methods !== weakMapMethods || !isFunction_default(obj[forEachName]);
+      return methods2 !== weakMapMethods || !isFunction_default(obj[forEachName]);
     };
   }
   var forEachName, hasName, commonInit, mapTail, mapMethods, weakMapMethods, setMethods;
@@ -22883,6 +22883,1082 @@ var birchoutline = (() => {
     }
   });
 
+  // src/automation/archive.ts
+  function archivableDoneItems(outline) {
+    return Item.getCommonAncestors(outline.evaluateItemPath("//@done except //@text = Archive://@done"));
+  }
+  function archiveDone(outline, options = {}) {
+    let archive = outline.evaluateItemPath("//@text = Archive:")[0];
+    const doneItems = archivableDoneItems(outline);
+    outline.groupUndoAndChanges(function() {
+      if (!archive) {
+        outline.root.appendChildren(archive = outline.createItem("Archive:"));
+      }
+      for (const each2 of doneItems) {
+        if (options.removeExtraTags) {
+          for (const eachName of each2.attributeNames) {
+            if (eachName.indexOf("data-") === 0 && eachName !== "data-type" && eachName !== "data-done") {
+              each2.removeAttribute(eachName);
+            }
+          }
+        }
+        if (options.addProjectTag) {
+          const projects = outline.evaluateItemPath("ancestor::@type=project", each2).map((eachProject) => eachProject.bodyContentString).join(" / ");
+          if (projects) {
+            each2.setAttribute("data-project", projects);
+          }
+        }
+      }
+      archive.insertChildrenBefore(doneItems, archive.firstChild);
+    });
+    return doneItems;
+  }
+  var init_archive = __esm({
+    "src/automation/archive.ts"() {
+      "use strict";
+      init_esbuild_process_shim();
+      init_item();
+    }
+  });
+
+  // src/automation/cookbook.ts
+  var itemPathExamples, itemPathCookbook;
+  var init_cookbook = __esm({
+    "src/automation/cookbook.ts"() {
+      "use strict";
+      init_esbuild_process_shim();
+      itemPathExamples = [
+        { query: "//@today", meaning: "items tagged @today, anywhere" },
+        { query: "//not @done", meaning: "items not tagged @done" },
+        { query: "//@due <[d] today", meaning: "@due date before today" },
+        { query: "//@due <=[d] +7 days", meaning: "@due within the next week" },
+        { query: "//@priority >=[n] 2", meaning: "numeric comparison" },
+        { query: "//@type = task and not @done", meaning: "unfinished tasks (attribute form)" },
+        { query: "//task not @done", meaning: "unfinished tasks (type shortcut)" },
+        { query: "/project Inbox", meaning: 'top-level project whose text contains "Inbox"' },
+        { query: "/project Inbox//task", meaning: "all tasks inside that project" },
+        { query: "/project Inbox/*", meaning: "direct children of that project" },
+        { query: "//project *//@today", meaning: "@today items inside any project" },
+        { query: "//milk", meaning: 'text contains "milk" (case-insensitive)' },
+        { query: '//"buy milk"', meaning: "quote text with spaces or keywords" },
+        { query: '//@text beginswith[s] "Buy"', meaning: "case-sensitive prefix match" },
+        { query: '//@text matches "\\\\d+ apples"', meaning: "regular expression match (escape backslashes)" },
+        { query: "//@tags contains[l] home", meaning: 'list modifier: comma-separated value contains "home"' },
+        { query: "//@done except //@text = Archive://@done", meaning: "done items outside Archive" },
+        { query: "//@today union //@flag", meaning: "either tag (also intersect, except)" },
+        { query: "//task[0]", meaning: "first task (slices: [0], [-1], [1:3])" },
+        { query: "//@today/ancestor::project", meaning: "projects containing @today items" },
+        { query: "//@today/parent::*", meaning: "parents of @today items" }
+      ];
+      itemPathCookbook = [
+        "TaskPaper item paths select items like XPath selects XML nodes.",
+        "",
+        'Steps: "/" searches children, "//" searches all descendants. Axes: ancestor::, ancestor-or-self::, parent::, child::, descendant::, descendant-or-self::, following-sibling::, following::, preceding-sibling::, preceding::, self::.',
+        'Type shortcuts after a step: project, task, note. "*" matches any item.',
+        "Predicates: [@attribute] [relation[modifier]] value. Without an attribute the predicate tests @text, the full line. Relations: contains (default), beginswith, endswith, matches, =, !=, <, <=, >, >=. Modifiers: [i] case-insensitive (default), [s] case-sensitive, [n] number, [d] date, [l] comma-separated list.",
+        "Attributes: @text, @type, and tags by name (@due, @done). Combine predicates with and, or, not, and parentheses. Combine paths with union, intersect, except.",
+        'Date values with [d]: today, tomorrow, yesterday, 2026-10-12, "+7 days", "next monday".',
+        "",
+        "Examples:",
+        ...itemPathExamples.map((each2) => `  ${each2.query}    ${each2.meaning}`)
+      ].join("\n");
+    }
+  });
+
+  // src/automation/errors.ts
+  var ErrorCode, AutomationError;
+  var init_errors = __esm({
+    "src/automation/errors.ts"() {
+      "use strict";
+      init_esbuild_process_shim();
+      ErrorCode = {
+        ParseError: -32700,
+        MethodNotFound: -32601,
+        InvalidParams: -32602,
+        InternalError: -32603,
+        ItemNotFound: -32001,
+        AmbiguousItem: -32002,
+        InvalidQuery: -32003,
+        InvalidOperation: -32004,
+        ScriptError: -32005,
+        Unsupported: -32006
+      };
+      AutomationError = class extends Error {
+        constructor(code, message, data) {
+          super(message);
+          this.name = "AutomationError";
+          this.code = code;
+          this.data = data;
+        }
+        toJSON() {
+          const json = { code: this.code, message: this.message };
+          if (this.data !== void 0) {
+            json.data = this.data;
+          }
+          return json;
+        }
+      };
+    }
+  });
+
+  // src/automation/items.ts
+  function itemType(item) {
+    const type = item.getAttribute("data-type");
+    return type === "project" || type === "task" ? type : "note";
+  }
+  function itemTags(item) {
+    const tags = {};
+    for (const each2 of item.attributeNames) {
+      if (encodesAttributeName(each2)) {
+        tags[each2.slice(5)] = item.getAttribute(each2) ?? "";
+      }
+    }
+    return tags;
+  }
+  function quoteItemPathString(string) {
+    return '"' + string.replace(/\\/g, "\\\\").replace(/"/g, '\\"') + '"';
+  }
+  function stablePath(item) {
+    const segments = [];
+    let each2 = item;
+    while (each2.parent) {
+      const text = each2.bodyContentString.trim();
+      if (!text || /[\x00-\x1f\x7f]/.test(text)) {
+        return void 0;
+      }
+      const lowercase = text.toLowerCase();
+      let sibling = each2.parent.firstChild;
+      while (sibling) {
+        if (sibling !== each2 && sibling.bodyString.toLowerCase().indexOf(lowercase) !== -1) {
+          return void 0;
+        }
+        sibling = sibling.nextSibling;
+      }
+      segments.push(quoteItemPathString(text));
+      each2 = each2.parent;
+    }
+    return "/" + segments.reverse().join("/");
+  }
+  function snapshot(item, options = {}) {
+    const result2 = {
+      id: item.id,
+      type: itemType(item),
+      text: item.bodyContentString,
+      body: item.bodyString,
+      tags: itemTags(item),
+      depth: item.depth,
+      childCount: 0
+    };
+    const path = stablePath(item);
+    if (path) {
+      result2.path = path;
+    }
+    if (item.parent && !item.parent.isOutlineRoot) {
+      result2.parent = item.parent.id;
+    }
+    let child = item.firstChild;
+    while (child) {
+      result2.childCount++;
+      child = child.nextSibling;
+    }
+    if (options.branches) {
+      result2.children = item.children.map((each2) => snapshot(each2, options));
+    }
+    return result2;
+  }
+  function itemPathTypes3(outline) {
+    return ItemSerializer.getSerializationsForType(outline.type)[0].itemPathTypes;
+  }
+  function checkQuery(query, outline) {
+    const types = outline ? itemPathTypes3(outline) : { project: true, task: true, note: true };
+    const { error } = ItemPath.parse(query, void 0, types);
+    if (error) {
+      throw new AutomationError(ErrorCode.InvalidQuery, `Invalid item path "${query}": ${error.message}`, queryErrorData(error));
+    }
+  }
+  function queryErrorData(error) {
+    const start = error.location?.start;
+    return start ? { offset: start.offset, line: start.line, column: start.column } : void 0;
+  }
+  function evaluateQuery(query, outline) {
+    checkQuery(query, outline);
+    return outline.evaluateItemPath(query);
+  }
+  function describeRef(ref) {
+    return typeof ref === "string" ? ref : JSON.stringify(ref);
+  }
+  function resolvePath(path, outline, ref) {
+    const matches = evaluateQuery(path, outline);
+    if (matches.length === 0) {
+      throw new AutomationError(ErrorCode.ItemNotFound, `No item matches ${describeRef(ref)}`);
+    } else if (matches.length > 1) {
+      throw new AutomationError(ErrorCode.AmbiguousItem, `${matches.length} items match ${describeRef(ref)}; use an id or a more specific path`);
+    }
+    return matches[0];
+  }
+  function liveItem(id, outline) {
+    const item = outline.getItemForID(id);
+    return item && item.isInOutline ? item : void 0;
+  }
+  function resolveRef(ref, context) {
+    const { outline } = context;
+    if (typeof ref === "string") {
+      if (ref.startsWith("@")) {
+        const items = context.resolveSymbol?.(ref);
+        if (!items) {
+          throw new AutomationError(ErrorCode.Unsupported, `${ref} is only available when TaskPaper's editor is the target`);
+        }
+        return items;
+      } else if (ref.startsWith("/")) {
+        return [resolvePath(ref, outline, ref)];
+      } else {
+        const item = liveItem(ref, outline);
+        if (!item) {
+          throw new AutomationError(ErrorCode.ItemNotFound, `No item with id ${ref}; ids change when a document is reopened, so find the item again`);
+        }
+        return [item];
+      }
+    } else {
+      const item = ref.id != null ? liveItem(ref.id, outline) : void 0;
+      if (item) {
+        return [item];
+      } else if (ref.path) {
+        return [resolvePath(ref.path, outline, ref)];
+      } else {
+        throw new AutomationError(ErrorCode.ItemNotFound, `No item matches ${describeRef(ref)}`);
+      }
+    }
+  }
+  function resolveOne(ref, context, name) {
+    const items = resolveRef(ref, context);
+    if (items.length !== 1) {
+      throw new AutomationError(ErrorCode.InvalidParams, `${name} must name exactly one item, but ${describeRef(ref)} names ${items.length}`);
+    }
+    return items[0];
+  }
+  function resolveSelection(params, context) {
+    const { items, query } = params;
+    if (items != null && query != null) {
+      throw new AutomationError(ErrorCode.InvalidParams, "Pass items or query, not both");
+    } else if (items == null && query == null) {
+      throw new AutomationError(ErrorCode.InvalidParams, "Pass items or query");
+    }
+    let resolved;
+    if (query != null) {
+      resolved = evaluateQuery(query, context.outline);
+    } else {
+      resolved = [];
+      for (const each2 of items) {
+        resolved.push(...resolveRef(each2, context));
+      }
+    }
+    const seen = /* @__PURE__ */ new Set();
+    return resolved.filter((each2) => {
+      if (each2.isOutlineRoot || seen.has(each2.id)) {
+        return false;
+      }
+      seen.add(each2.id);
+      return true;
+    });
+  }
+  function resolveDestination(params, context) {
+    const { parent, position, before: before2, after: after2 } = params;
+    const anchors = [before2, after2].filter((each2) => each2 != null).length;
+    if (anchors > 1 || anchors === 1 && (parent != null || position != null)) {
+      throw new AutomationError(ErrorCode.InvalidParams, "Pass before, after, or parent/position, not a combination");
+    }
+    if (before2 != null || after2 != null) {
+      const anchor = resolveOne(before2 ?? after2, context, before2 != null ? "before" : "after");
+      if (anchor.isOutlineRoot) {
+        throw new AutomationError(ErrorCode.InvalidParams, "Cannot insert before or after the outline root");
+      }
+      return { parent: anchor.parent, nextSibling: before2 != null ? anchor : anchor.nextSibling };
+    }
+    const parentItem = parent != null ? resolveOne(parent, context, "parent") : context.outline.root;
+    return { parent: parentItem, nextSibling: position === "first" ? parentItem.firstChild : null };
+  }
+  function inOutlineOrder(items, outline) {
+    const order = /* @__PURE__ */ new Map();
+    outline.root.descendants.forEach((each2, index) => order.set(each2.id, index));
+    return items.slice().sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
+  }
+  function branchRoots(items, outline) {
+    return inOutlineOrder(Item.getCommonAncestors(items), outline);
+  }
+  function tagAttributeName(name) {
+    const tag = name.startsWith("@") ? name.slice(1) : name;
+    if (!tag || !tagNameRegex.test(tag)) {
+      throw new AutomationError(ErrorCode.InvalidParams, `Invalid tag name "${name}"`);
+    }
+    if (reservedTagNames.has(tag)) {
+      throw new AutomationError(ErrorCode.InvalidParams, `@${tag} is reserved and can't be used as a tag${tag === "type" ? "; use the type param" : ""}`);
+    }
+    return `data-${tag}`;
+  }
+  function doneValue(context) {
+    if (!context.preferences?.includeDateWhenTaggingDone) {
+      return "";
+    }
+    const now = context.now ?? /* @__PURE__ */ new Date();
+    const pad = (n) => String(n).padStart(2, "0");
+    return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+  }
+  var itemRefSchema, selectionProperties, destinationProperties, branchesProperty, itemSnapshotSchema, itemsResultSchema, tagNameRegex, reservedTagNames;
+  var init_items = __esm({
+    "src/automation/items.ts"() {
+      "use strict";
+      init_esbuild_process_shim();
+      init_item();
+      init_item_path();
+      init_item_serializer();
+      init_tags();
+      init_errors();
+      itemRefSchema = {
+        anyOf: [
+          { type: "string", minLength: 1 },
+          {
+            type: "object",
+            properties: { id: { type: "string" }, path: { type: "string" } },
+            additionalProperties: false
+          }
+        ],
+        description: 'Item id, item path starting with "/" that matches one item, "@selection"/"@focused" (app only), or {id, path} with path used when id is gone.'
+      };
+      selectionProperties = {
+        items: { type: "array", items: itemRefSchema, description: "Items to act on. Pass items or query, not both." },
+        query: { type: "string", description: "Item path selecting the items to act on. Pass items or query, not both." }
+      };
+      destinationProperties = {
+        parent: { ...itemRefSchema, description: "New parent item. Defaults to the top level." },
+        position: { type: "string", enum: ["first", "last"], description: "Place among parent's children. Defaults to last." },
+        before: { ...itemRefSchema, description: "Insert before this item instead of using parent/position." },
+        after: { ...itemRefSchema, description: "Insert after this item instead of using parent/position." }
+      };
+      branchesProperty = {
+        type: "boolean",
+        description: "Include each item's descendants as nested children."
+      };
+      itemSnapshotSchema = {
+        type: "object",
+        description: "An item. `id` is valid while the document stays open; `path`, when present, is an item path that matches only this item and survives reloads.",
+        properties: {
+          id: { type: "string" },
+          path: { type: "string" },
+          type: { type: "string", enum: ["project", "task", "note"] },
+          text: { type: "string", description: "Text without type syntax and trailing tags." },
+          body: { type: "string", description: "Full line text in TaskPaper format." },
+          tags: { type: "object", additionalProperties: { type: "string" }, description: 'Tag names (without @) to values; "" when a tag has no value.' },
+          depth: { type: "integer", description: "1 for top-level items." },
+          parent: { type: "string", description: "Parent item id; absent for top-level items." },
+          childCount: { type: "integer" },
+          children: { type: "array", description: "Present when branches is requested." }
+        }
+      };
+      itemsResultSchema = {
+        type: "object",
+        properties: { items: { type: "array", items: itemSnapshotSchema } }
+      };
+      tagNameRegex = new RegExp(`^${tagWordRegexString}$`);
+      reservedTagNames = /* @__PURE__ */ new Set(["id", "type", "text"]);
+    }
+  });
+
+  // src/automation/schema.ts
+  function typeOf(value) {
+    if (value === null) {
+      return "null";
+    } else if (Array.isArray(value)) {
+      return "array";
+    } else if (typeof value === "number") {
+      return Number.isInteger(value) ? "integer" : "number";
+    } else {
+      return typeof value;
+    }
+  }
+  function matchesType(value, type) {
+    const actual = typeOf(value);
+    return actual === type || type === "number" && actual === "integer";
+  }
+  function check(value, schema, path) {
+    if (schema.anyOf) {
+      const messages = [];
+      for (const each2 of schema.anyOf) {
+        const message = check(value, each2, path);
+        if (message == null) {
+          return null;
+        }
+        messages.push(message);
+      }
+      return messages.length === 1 ? messages[0] : `${path} must match one of: ${messages.join("; ")}`;
+    }
+    if (schema.type && !matchesType(value, schema.type)) {
+      return `${path} must be ${schema.type === "integer" ? "an integer" : `a ${schema.type}`}`;
+    }
+    if (schema.enum && !schema.enum.includes(value)) {
+      return `${path} must be one of ${schema.enum.map((each2) => JSON.stringify(each2)).join(", ")}`;
+    }
+    if (typeof value === "string" && schema.minLength != null && value.length < schema.minLength) {
+      return `${path} must not be empty`;
+    }
+    if (typeof value === "number" && schema.minimum != null && value < schema.minimum) {
+      return `${path} must be at least ${schema.minimum}`;
+    }
+    if (Array.isArray(value) && schema.items) {
+      for (let i = 0; i < value.length; i++) {
+        const message = check(value[i], schema.items, `${path}[${i}]`);
+        if (message != null) {
+          return message;
+        }
+      }
+    }
+    if (typeOf(value) === "object") {
+      const object2 = value;
+      for (const each2 of schema.required ?? []) {
+        if (object2[each2] === void 0) {
+          return `${path}.${each2} is required`;
+        }
+      }
+      for (const [key, eachValue] of Object.entries(object2)) {
+        if (eachValue === void 0) {
+          continue;
+        }
+        const propertySchema = schema.properties?.[key];
+        if (propertySchema) {
+          const message = check(eachValue, propertySchema, `${path}.${key}`);
+          if (message != null) {
+            return message;
+          }
+        } else if (schema.additionalProperties === false) {
+          return `${path}.${key} is not a known parameter`;
+        } else if (typeof schema.additionalProperties === "object") {
+          const message = check(eachValue, schema.additionalProperties, `${path}.${key}`);
+          if (message != null) {
+            return message;
+          }
+        }
+      }
+    }
+    return null;
+  }
+  function validate(value, schema, path = "params") {
+    const message = check(value, schema, path);
+    if (message != null) {
+      throw new AutomationError(ErrorCode.InvalidParams, message);
+    }
+  }
+  var init_schema = __esm({
+    "src/automation/schema.ts"() {
+      "use strict";
+      init_esbuild_process_shim();
+      init_errors();
+    }
+  });
+
+  // src/automation/registry.ts
+  function register(definition) {
+    methods.set(definition.name, definition);
+  }
+  function describe() {
+    return Array.from(methods.values()).map((each2) => {
+      const params = each2.scope === "outline" ? { ...each2.params, properties: { document: documentParam, ...each2.params.properties } } : each2.params;
+      const description = {
+        name: each2.name,
+        description: each2.description,
+        scope: each2.scope,
+        mutates: each2.mutates ?? false,
+        params
+      };
+      if (each2.result) {
+        description.result = each2.result;
+      }
+      return description;
+    });
+  }
+  function call(name, params, context) {
+    const method = methods.get(name);
+    if (!method) {
+      throw new AutomationError(ErrorCode.MethodNotFound, `Unknown method: ${name}`);
+    }
+    if (params == null) {
+      params = {};
+    }
+    if (typeof params !== "object" || Array.isArray(params)) {
+      throw new AutomationError(ErrorCode.InvalidParams, "params must be an object");
+    }
+    if (method.scope === "outline") {
+      const { document: _document, ...rest2 } = params;
+      params = rest2;
+    }
+    validate(params, method.params);
+    const { outline } = context;
+    if (method.scope === "outline" && !outline) {
+      throw new AutomationError(ErrorCode.InvalidOperation, `${name} needs a document`);
+    }
+    if (method.mutates && outline) {
+      outline.beginUndoGrouping();
+      outline.beginChanges();
+      try {
+        return method.run(params, context);
+      } finally {
+        outline.endChanges();
+        outline.endUndoGrouping();
+      }
+    } else {
+      return method.run(params, context);
+    }
+  }
+  function dispatch(name, params, context) {
+    try {
+      if (typeof params === "string") {
+        try {
+          params = params.length ? JSON.parse(params) : {};
+        } catch (e) {
+          throw new AutomationError(ErrorCode.ParseError, `Invalid JSON params: ${e.message}`);
+        }
+      }
+      const result2 = call(name, params, context ?? {});
+      return JSON.stringify({ result: result2 === void 0 ? null : result2 });
+    } catch (e) {
+      const error = e instanceof AutomationError ? e : new AutomationError(ErrorCode.InternalError, String(e?.message ?? e));
+      return JSON.stringify({ error });
+    }
+  }
+  var documentParam, methods;
+  var init_registry = __esm({
+    "src/automation/registry.ts"() {
+      "use strict";
+      init_esbuild_process_shim();
+      init_errors();
+      init_schema();
+      documentParam = {
+        type: "string",
+        description: "Document file path or id. Defaults to the frontmost document."
+      };
+      methods = /* @__PURE__ */ new Map();
+    }
+  });
+
+  // src/automation/outline-methods.ts
+  function rejectNewlines(name, value) {
+    if (value != null && /[\n\r]/.test(value)) {
+      throw new AutomationError(ErrorCode.InvalidParams, `${name} must be a single line; use items.create to add items`);
+    }
+  }
+  function uniqueItems(items) {
+    const seen = /* @__PURE__ */ new Set();
+    return items.filter((each2) => {
+      if (each2.isOutlineRoot || seen.has(each2.id)) {
+        return false;
+      }
+      seen.add(each2.id);
+      return true;
+    });
+  }
+  function scriptResultToJSON(value) {
+    let json;
+    try {
+      json = JSON.stringify(value, (_key, each2) => {
+        if (each2 instanceof Item) {
+          return snapshot(each2);
+        } else if (each2 instanceof Outline) {
+          return { type: "outline", id: each2.id };
+        } else if (each2 instanceof Set) {
+          return Array.from(each2);
+        } else if (each2 instanceof Map) {
+          return Object.fromEntries(each2);
+        }
+        return each2;
+      });
+    } catch (e) {
+      throw new AutomationError(ErrorCode.ScriptError, `Script result can't be converted to JSON: ${e.message}`);
+    }
+    return json === void 0 ? null : JSON.parse(json);
+  }
+  function evaluateScript(script, target, input) {
+    let result2;
+    try {
+      const func = new Function("Outline", "Item", "ItemPath", "DateTime", `return (${script});`)(Outline, Item, ItemPath, DateTime);
+      if (typeof func !== "function") {
+        throw new TypeError("script must be a function, such as (outline, input) => outline.root.children.length");
+      }
+      result2 = func(target, input);
+    } catch (e) {
+      const error = e;
+      throw new AutomationError(ErrorCode.ScriptError, String(error?.message ?? error), { stack: error?.stack });
+    }
+    if (result2 != null && typeof result2.then === "function") {
+      throw new AutomationError(ErrorCode.ScriptError, "Scripts must return their result directly, not a promise");
+    }
+    return scriptResultToJSON(result2);
+  }
+  var itemTypeSchema;
+  var init_outline_methods = __esm({
+    "src/automation/outline-methods.ts"() {
+      "use strict";
+      init_esbuild_process_shim();
+      init_item();
+      init_item_path();
+      init_outline();
+      init_date_time();
+      init_tags();
+      init_archive();
+      init_cookbook();
+      init_errors();
+      init_items();
+      init_registry();
+      itemTypeSchema = { type: "string", enum: ["project", "task", "note"] };
+      register({
+        name: "outline.getText",
+        description: "Get the whole document as TaskPaper text.",
+        scope: "outline",
+        params: { type: "object", properties: {}, additionalProperties: false },
+        result: { type: "object", properties: { text: { type: "string" } } },
+        run(_params, { outline }) {
+          return { text: outline.serialize() };
+        }
+      });
+      register({
+        name: "outline.setText",
+        description: "Replace the whole document with TaskPaper text. Undoable; all item ids change.",
+        scope: "outline",
+        mutates: true,
+        params: {
+          type: "object",
+          properties: { text: { type: "string", description: "TaskPaper text." } },
+          required: ["text"],
+          additionalProperties: false
+        },
+        run({ text }, { outline }) {
+          const items = outline.deserializeItems(text);
+          if (!items) {
+            throw new AutomationError(ErrorCode.InvalidParams, "text could not be read as TaskPaper");
+          }
+          outline.root.removeChildren(outline.root.children);
+          outline.root.appendChildren(items);
+          return {};
+        }
+      });
+      register({
+        name: "outline.archiveDone",
+        description: `Move @done items into the "Archive:" project, creating it if needed. Follows the app's archive preferences.`,
+        scope: "outline",
+        mutates: true,
+        params: { type: "object", properties: {}, additionalProperties: false },
+        result: { type: "object", properties: { count: { type: "integer", description: "Archived branches." } } },
+        run(_params, { outline, preferences }) {
+          const archived = archiveDone(outline, {
+            removeExtraTags: preferences?.removeExtraTagsWhenArchivingDone,
+            addProjectTag: preferences?.includeProjectWhenArchivingDone
+          });
+          return { count: archived.length };
+        }
+      });
+      register({
+        name: "tags.list",
+        description: "List the tags used in the document with their distinct values.",
+        scope: "outline",
+        params: { type: "object", properties: {}, additionalProperties: false },
+        result: {
+          type: "object",
+          properties: {
+            tags: {
+              type: "array",
+              items: {
+                type: "object",
+                properties: { name: { type: "string" }, values: { type: "array", items: { type: "string" } } }
+              }
+            }
+          }
+        },
+        run(_params, { outline }) {
+          const tags = outline.getTagAttributeNamesToValues().filter(([name]) => encodesAttributeName(name)).map(([name, values2]) => ({
+            name: name.slice(5),
+            values: Array.from(values2).map((each2) => String(each2)).filter((each2) => each2.length > 0).sort()
+          }));
+          return { tags };
+        }
+      });
+      register({
+        name: "items.find",
+        description: "Find items with an item path and optional filters. Call itemPath.check without a query for item path syntax.",
+        scope: "outline",
+        params: {
+          type: "object",
+          properties: {
+            query: { type: "string", description: 'Item path. Defaults to all items ("//*").' },
+            type: { ...itemTypeSchema, description: "Only items of this type." },
+            tag: { type: "string", description: "Only items with this tag (name with or without @)." },
+            text: { type: "string", description: "Only items whose text contains this, ignoring case." },
+            done: { type: "boolean", description: "Only items with (true) or without (false) @done." },
+            limit: { type: "integer", minimum: 0, description: "Maximum items to return. Defaults to 200." },
+            branches: branchesProperty
+          },
+          additionalProperties: false
+        },
+        result: {
+          type: "object",
+          properties: {
+            items: { type: "array", items: itemSnapshotSchema },
+            total: { type: "integer", description: "Matches before limit." }
+          }
+        },
+        run(params, { outline }) {
+          let items = evaluateQuery(params.query ?? "//*", outline);
+          if (params.type != null) {
+            items = items.filter((each2) => itemType(each2) === params.type);
+          }
+          if (params.tag != null) {
+            const attribute = tagAttributeName(params.tag);
+            items = items.filter((each2) => each2.hasAttribute(attribute));
+          }
+          if (params.text != null) {
+            const text = params.text.toLowerCase();
+            items = items.filter((each2) => each2.bodyContentString.toLowerCase().indexOf(text) !== -1);
+          }
+          if (params.done != null) {
+            items = items.filter((each2) => each2.hasAttribute("data-done") === params.done);
+          }
+          items = uniqueItems(items);
+          const total = items.length;
+          const limited = items.slice(0, params.limit ?? 200);
+          return { items: limited.map((each2) => snapshot(each2, params)), total };
+        }
+      });
+      register({
+        name: "items.get",
+        description: "Get items by reference, or items related to them.",
+        scope: "outline",
+        params: {
+          type: "object",
+          properties: {
+            ...selectionProperties,
+            relation: {
+              type: "string",
+              enum: ["self", "children", "descendants", "ancestors", "parent", "project"],
+              description: 'Return these relatives instead of the items themselves. "project" is the nearest containing project.'
+            },
+            limit: { type: "integer", minimum: 0, description: "Maximum items to return." },
+            branches: branchesProperty
+          },
+          additionalProperties: false
+        },
+        result: itemsResultSchema,
+        run(params, context) {
+          const selected = resolveSelection(params, context);
+          let items = [];
+          switch (params.relation ?? "self") {
+            case "self":
+              items = selected;
+              break;
+            case "children":
+              items = selected.flatMap((each2) => each2.children);
+              break;
+            case "descendants":
+              items = selected.flatMap((each2) => each2.descendants);
+              break;
+            case "ancestors":
+              items = selected.flatMap((each2) => each2.ancestors);
+              break;
+            case "parent":
+              items = selected.map((each2) => each2.parent);
+              break;
+            case "project":
+              for (const each2 of selected) {
+                const project = each2.ancestors.reverse().find((ancestor) => itemType(ancestor) === "project");
+                if (project) {
+                  items.push(project);
+                }
+              }
+              break;
+          }
+          items = uniqueItems(items);
+          if (params.limit != null) {
+            items = items.slice(0, params.limit);
+          }
+          return { items: items.map((each2) => snapshot(each2, params)) };
+        }
+      });
+      register({
+        name: "items.create",
+        description: 'Add items from TaskPaper text: "- " starts a task, a trailing ":" makes a project, @tags are parsed, tab indentation nests. Returns the top-level created items.',
+        scope: "outline",
+        mutates: true,
+        params: {
+          type: "object",
+          properties: {
+            text: { type: "string", description: "TaskPaper text. Each line becomes an item." },
+            ...destinationProperties
+          },
+          required: ["text"],
+          additionalProperties: false
+        },
+        result: itemsResultSchema,
+        run(params, context) {
+          const text = params.text.replace(/[\r\n]+$/, "");
+          if (!text.trim()) {
+            throw new AutomationError(ErrorCode.InvalidParams, "text must not be empty");
+          }
+          const destination = resolveDestination(params, context);
+          const items = context.outline.deserializeItems(text);
+          if (!items || !items.length) {
+            throw new AutomationError(ErrorCode.InvalidParams, "text could not be read as TaskPaper");
+          }
+          destination.parent.insertChildrenBefore(items, destination.nextSibling);
+          return { items: items.map((each2) => snapshot(each2)) };
+        }
+      });
+      register({
+        name: "items.update",
+        description: "Change items' text, type, tags or done state. Changes apply in parameter order: body, text, prependText, appendText, type, clearTags, setTags, removeTags, toggleTags, done.",
+        scope: "outline",
+        mutates: true,
+        params: {
+          type: "object",
+          properties: {
+            ...selectionProperties,
+            body: { type: "string", description: "Replace the full line, including type syntax and tags." },
+            text: { type: "string", description: "Replace the text, keeping type syntax and trailing tags." },
+            prependText: { type: "string", description: "Insert at the start of the text." },
+            appendText: { type: "string", description: "Insert at the end of the text, before trailing tags." },
+            type: { ...itemTypeSchema, description: "Change the item type." },
+            setTags: {
+              type: "object",
+              additionalProperties: { type: "string" },
+              description: 'Tags to add or change, as name to value. Use "" for a tag without a value.'
+            },
+            removeTags: { type: "array", items: { type: "string" }, description: "Tag names to remove." },
+            toggleTags: {
+              type: "array",
+              items: { type: "string" },
+              description: "Tag names to toggle: removed if every item has the tag, otherwise added to the items without it."
+            },
+            clearTags: { type: "boolean", description: "Remove every tag." },
+            done: {
+              anyOf: [{ type: "boolean" }, { type: "string", enum: ["toggle"] }],
+              description: `Mark done (true), not done (false), or "toggle" (done unless every item is already done). Follows the app's done date preference.`
+            }
+          },
+          additionalProperties: false
+        },
+        result: itemsResultSchema,
+        run(params, context) {
+          if (params.body != null && params.text != null) {
+            throw new AutomationError(ErrorCode.InvalidParams, "Pass body or text, not both");
+          }
+          rejectNewlines("body", params.body);
+          rejectNewlines("text", params.text);
+          rejectNewlines("prependText", params.prependText);
+          rejectNewlines("appendText", params.appendText);
+          const setTags = Object.entries(params.setTags ?? {}).map(([name, value]) => [tagAttributeName(name), value]);
+          const removeTags = (params.removeTags ?? []).map(tagAttributeName);
+          const toggleTags = (params.toggleTags ?? []).map(tagAttributeName);
+          const items = resolveSelection(params, context);
+          for (const each2 of items) {
+            if (params.body != null) {
+              each2.bodyString = params.body;
+            }
+            if (params.text != null) {
+              each2.bodyContentString = params.text;
+            }
+            if (params.prependText != null) {
+              each2.bodyContentString = params.prependText + each2.bodyContentString;
+            }
+            if (params.appendText != null) {
+              each2.bodyContentString = each2.bodyContentString + params.appendText;
+            }
+            if (params.type != null) {
+              each2.setAttribute("data-type", params.type);
+            }
+            if (params.clearTags) {
+              for (const name of each2.attributeNames) {
+                if (encodesAttributeName(name)) {
+                  each2.removeAttribute(name);
+                }
+              }
+            }
+            for (const [name, value] of setTags) {
+              each2.setAttribute(name, value);
+            }
+            for (const name of removeTags) {
+              each2.removeAttribute(name);
+            }
+          }
+          const toggle = (name, value) => {
+            if (items.every((each2) => each2.hasAttribute(name))) {
+              items.forEach((each2) => each2.removeAttribute(name));
+            } else {
+              items.filter((each2) => !each2.hasAttribute(name)).forEach((each2) => each2.setAttribute(name, value));
+            }
+          };
+          for (const name of toggleTags) {
+            toggle(name, "");
+          }
+          if (params.done === "toggle") {
+            toggle("data-done", doneValue(context));
+          } else if (params.done === true) {
+            const value = doneValue(context);
+            items.filter((each2) => !each2.hasAttribute("data-done")).forEach((each2) => each2.setAttribute("data-done", value));
+          } else if (params.done === false) {
+            items.forEach((each2) => each2.removeAttribute("data-done"));
+          }
+          return { items: items.map((each2) => snapshot(each2)) };
+        }
+      });
+      register({
+        name: "items.move",
+        description: "Move items, with their children, to a new place.",
+        scope: "outline",
+        mutates: true,
+        params: {
+          type: "object",
+          properties: { ...selectionProperties, ...destinationProperties },
+          additionalProperties: false
+        },
+        result: itemsResultSchema,
+        run(params, context) {
+          const roots = branchRoots(resolveSelection(params, context), context.outline);
+          const destination = resolveDestination(params, context);
+          for (const each2 of roots) {
+            if (each2 === destination.parent || each2.contains(destination.parent)) {
+              throw new AutomationError(ErrorCode.InvalidOperation, "Cannot move an item into itself or its descendants");
+            }
+          }
+          let { nextSibling: nextSibling2 } = destination;
+          while (nextSibling2 && roots.includes(nextSibling2)) {
+            nextSibling2 = nextSibling2.nextSibling;
+          }
+          Item.removeItemsFromParents(roots);
+          destination.parent.insertChildrenBefore(roots, nextSibling2);
+          return { items: roots.map((each2) => snapshot(each2)) };
+        }
+      });
+      register({
+        name: "items.duplicate",
+        description: "Duplicate items with their children. Copies go after the last item unless a destination is given.",
+        scope: "outline",
+        mutates: true,
+        params: {
+          type: "object",
+          properties: { ...selectionProperties, ...destinationProperties },
+          additionalProperties: false
+        },
+        result: itemsResultSchema,
+        run(params, context) {
+          const roots = branchRoots(resolveSelection(params, context), context.outline);
+          if (!roots.length) {
+            return { items: [] };
+          }
+          const hasDestination = [params.parent, params.position, params.before, params.after].some((each2) => each2 != null);
+          const last2 = roots[roots.length - 1];
+          const destination = hasDestination ? resolveDestination(params, context) : { parent: last2.parent, nextSibling: last2.nextSibling };
+          const copies = roots.map((each2) => context.outline.cloneItem(each2, true));
+          destination.parent.insertChildrenBefore(copies, destination.nextSibling);
+          return { items: copies.map((each2) => snapshot(each2)) };
+        }
+      });
+      register({
+        name: "items.delete",
+        description: "Delete items with their children. With keepChildren, delete only the items; their children take their places.",
+        scope: "outline",
+        mutates: true,
+        params: {
+          type: "object",
+          properties: {
+            ...selectionProperties,
+            keepChildren: { type: "boolean", description: "Keep children, moving them up into the deleted items' places." }
+          },
+          additionalProperties: false
+        },
+        result: { type: "object", properties: { count: { type: "integer", description: "Items deleted, including children." } } },
+        run(params, context) {
+          const { outline } = context;
+          const items = resolveSelection(params, context);
+          if (params.keepChildren) {
+            for (const each2 of inOutlineOrder(items, outline)) {
+              const parent = each2.parent;
+              if (each2.firstChild) {
+                parent.insertChildrenBefore(each2.children, each2);
+              }
+              parent.removeChildren(each2);
+            }
+            return { count: items.length };
+          }
+          const roots = branchRoots(items, outline);
+          const count = roots.reduce((total, each2) => total + 1 + each2.descendants.length, 0);
+          Item.removeItemsFromParents(roots);
+          return { count };
+        }
+      });
+      register({
+        name: "itemPath.check",
+        description: "Check item path syntax. Without a query, returns an item path syntax guide with examples.",
+        scope: "global",
+        params: {
+          type: "object",
+          properties: { query: { type: "string", description: "Item path to check. Counts matches when a document is open." } },
+          additionalProperties: false
+        },
+        run({ query }, { outline }) {
+          if (query == null || query === "") {
+            return { guide: itemPathCookbook, examples: itemPathExamples };
+          }
+          const types = outline ? itemPathTypes3(outline) : { project: true, task: true, note: true };
+          const { error } = ItemPath.parse(query, void 0, types);
+          if (error) {
+            return { valid: false, error: { message: error.message, ...queryErrorData(error) } };
+          }
+          return outline ? { valid: true, count: outline.evaluateItemPath(query).length } : { valid: true };
+        }
+      });
+      register({
+        name: "script.evaluate",
+        description: "Run a JavaScript function against the document: (outline, input) => result. Outline, Item, ItemPath and DateTime are in scope. Returned items become item snapshots. Changes are one undo step.",
+        scope: "outline",
+        mutates: true,
+        params: {
+          type: "object",
+          properties: {
+            script: { type: "string", minLength: 1, description: "Source of a JavaScript function." },
+            input: { description: "Any JSON value, passed as the function's second argument." }
+          },
+          required: ["script"],
+          additionalProperties: false
+        },
+        result: { type: "object", properties: { result: { description: "The function's return value as JSON." } } },
+        run({ script, input }, { outline }) {
+          return { result: evaluateScript(script, outline, input) };
+        }
+      });
+    }
+  });
+
+  // src/automation/index.ts
+  var Automation;
+  var init_automation = __esm({
+    "src/automation/index.ts"() {
+      "use strict";
+      init_esbuild_process_shim();
+      init_outline_methods();
+      init_registry();
+      init_errors();
+      init_outline_methods();
+      init_archive();
+      init_cookbook();
+      Automation = {
+        register,
+        describe,
+        call,
+        dispatch,
+        evaluateScript,
+        archiveDone,
+        archivableDoneItems,
+        itemPathCookbook,
+        AutomationError,
+        ErrorCode
+      };
+    }
+  });
+
   // src/item-path-query.ts
   var import_event_kit4, import_underscore_plus3, ItemPathQuery;
   var init_item_path_query = __esm({
@@ -23033,6 +24109,7 @@ var birchoutline = (() => {
       init_date_time();
       init_attributed_string();
       init_extensions();
+      init_automation();
       init_item_path_query();
       init_span_buffer();
       init_span();
@@ -23048,6 +24125,7 @@ var birchoutline = (() => {
         DateTime,
         AttributedString,
         Extensions,
+        Automation,
         // Private exports
         ItemPathQuery,
         SpanBuffer,

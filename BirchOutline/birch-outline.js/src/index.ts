@@ -11,6 +11,7 @@ import { ItemPath } from './item-path';
 import { DateTime } from './date-time';
 import { AttributedString } from './attributed-string';
 import { Extensions } from './extensions';
+import { Automation } from './automation';
 
 // Private exports
 import { ItemPathQuery } from './item-path-query';
@@ -29,6 +30,7 @@ export = {
   DateTime,
   AttributedString,
   Extensions,
+  Automation,
 
   // Private exports
   ItemPathQuery,

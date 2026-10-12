@@ -134,6 +134,7 @@ const encodeNameForAttributeName = function(attributeName: string): string | nul
 };
 
 export {
+  tagWordRegexString,
   syncTagAttributeToItemBody,
   encodeNameForAttributeName,
   encodesAttributeName,
