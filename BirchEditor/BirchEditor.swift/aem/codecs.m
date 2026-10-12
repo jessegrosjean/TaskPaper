@@ -86,7 +86,8 @@
 		result = [anObject packWithCodecs: self];
 	else if ([anObject isKindOfClass: [NSNumber class]]) {
 			
-		if (strcmp([anObject objCType], @encode(BOOL)) == 0) { // JESSE
+		// JESSE: test for CFBoolean; @encode(BOOL) is "B" on arm64 but NSNumber booleans report "c".
+		if (CFGetTypeID((__bridge CFTypeRef)anObject) == CFBooleanGetTypeID()) {
 			return [NSAppleEventDescriptor descriptorWithBoolean:[anObject boolValue]];
 		}
 				
@@ -416,7 +417,8 @@
 			break;
 		case typeBoolean:
 			[[desc data] getBytes: &boolean length: sizeof(boolean)];
-			result = boolean ? ASTrue : ASFalse;
+			result = [NSNumber numberWithBool:boolean]; // JESSE
+			//result = boolean ? ASTrue : ASFalse;
 			break;
 		default:
 			unitTypeDefinition = [unitTypeDefinitionByName objectForKey: [NSNumber numberWithUnsignedInt: [desc descriptorType]]];

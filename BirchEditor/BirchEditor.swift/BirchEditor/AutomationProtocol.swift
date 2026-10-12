@@ -266,6 +266,10 @@ final class AutomationScript {
     }
 
     static func jsonString(_ object: Any) throws -> String {
+        // JSONSerialization raises an Objective-C exception for non-JSON values.
+        guard JSONSerialization.isValidJSONObject([object]) else {
+            throw AutomationFailure(code: AutomationErrorCode.invalidParams, message: "params contain a value that isn't text, a number, a boolean, a list or a record")
+        }
         let data = try JSONSerialization.data(withJSONObject: object, options: [.fragmentsAllowed])
         return String(decoding: data, as: UTF8.self)
     }

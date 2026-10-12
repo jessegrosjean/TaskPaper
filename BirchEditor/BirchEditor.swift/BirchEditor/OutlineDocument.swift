@@ -410,6 +410,31 @@ open class OutlineDocument: NSDocument {
         }
         return nil
     }
+
+    /// `automate method "items.find" with params {query: "//@today"}`: runs an
+    /// automation method on this document, as the CLI and Shortcuts do.
+    @objc func handleAutomateCommand(_ command: NSScriptCommand) -> Any? {
+        let arguments = command.evaluatedArguments ?? [:]
+        guard let method = arguments["Method"] as? String else {
+            command.scriptErrorNumber = AutomationErrorCode.invalidParams
+            command.scriptErrorString = "automate needs a method name"
+            return nil
+        }
+        let params = (arguments["WithParams"] as? NSAppleEventDescriptor)?.unpack() ?? arguments["WithParams"]
+        command.suspendExecution()
+        Task { @MainActor in
+            do {
+                let result = try await AutomationHost.shared.automate(method: method, params: params, document: self)
+                command.resumeExecution(withResult: NSAppleEventDescriptor.pack(result))
+            } catch {
+                let failure = error as? AutomationFailure ?? AutomationFailure(code: AutomationErrorCode.internalError, message: error.localizedDescription)
+                command.scriptErrorNumber = failure.code
+                command.scriptErrorString = failure.message
+                command.resumeExecution(withResult: nil)
+            }
+        }
+        return nil
+    }
 }
 
 // Helper function inserted by Swift 4.2 migrator.

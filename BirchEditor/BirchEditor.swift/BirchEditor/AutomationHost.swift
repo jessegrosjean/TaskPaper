@@ -101,6 +101,52 @@ final class AutomationHost {
         return try script.dispatch(method, params: params, outline: document.outline.jsOutline, preferences: preferences)
     }
 
+    // MARK: - AppleScript
+
+    /// The AppleScript `automate` command: runs a method on `document`.
+    /// Params are an AppleScript record (unpacked to a dictionary) or JSON text.
+    func automate(method: String, params: Any?, document: OutlineDocument) async throws -> Any {
+        var paramsObject: [String: Any]
+        switch params {
+        case nil, is NSNull:
+            paramsObject = [:]
+        case let dictionary as [String: Any]:
+            paramsObject = dictionary.mapValues(Self.jsonValue(fromAppleScript:))
+        case let json as String:
+            guard let object = (try? JSONSerialization.jsonObject(with: Data(json.utf8))) as? [String: Any] else {
+                throw AutomationFailure(code: AutomationErrorCode.invalidParams, message: "params must be a record or JSON object text")
+            }
+            paramsObject = object
+        default:
+            throw AutomationFailure(code: AutomationErrorCode.invalidParams, message: "params must be a record or JSON object text")
+        }
+        // The command's document is the target; global methods take no document.
+        if let scope = scopes[method], scope != "global" {
+            paramsObject["document"] = key(of: document)
+        }
+        return try await handle(method: method, params: paramsObject)
+    }
+
+    /// AppleScript dates become TaskPaper date text and file URLs become
+    /// paths; other values pass through for JSON validation.
+    static func jsonValue(fromAppleScript value: Any) -> Any {
+        switch value {
+        case let date as Date:
+            let formatter = DateFormatter()
+            formatter.locale = Locale(identifier: "en_US_POSIX")
+            formatter.dateFormat = Calendar.current.startOfDay(for: date) == date ? "yyyy-MM-dd" : "yyyy-MM-dd HH:mm"
+            return formatter.string(from: date)
+        case let url as URL where url.isFileURL:
+            return url.path
+        case let array as [Any]:
+            return array.map(jsonValue(fromAppleScript:))
+        case let dictionary as [String: Any]:
+            return dictionary.mapValues(jsonValue(fromAppleScript:))
+        default:
+            return value
+        }
+    }
+
     // MARK: - Documents
 
     var documents: [OutlineDocument] {
@@ -113,6 +159,11 @@ final class AutomationHost {
 
     func id(of document: OutlineDocument) -> String {
         document.outline.jsOutline.forProperty("id").toString()
+    }
+
+    /// How callers name a document in params: its path, or its id while untitled.
+    func key(of document: OutlineDocument) -> String {
+        document.fileURL?.path ?? id(of: document)
     }
 
     func info(_ document: OutlineDocument, frontmost: OutlineDocument?) -> [String: Any] {

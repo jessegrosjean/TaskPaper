@@ -26,11 +26,27 @@
 			</result>
 		</command>
 				
+		<command name="automate" code="BRsuAuto" description="Run a TaskPaper automation method on the document, the same methods the taskpaper command-line tool and Shortcuts use. Run 'taskpaper methods' in Terminal, or the automation.describe method, to list them.">
+			<direct-parameter type="document" />
+			<parameter name="method" code="BRam" type="text" optional="no" description="Method name, such as &quot;items.find&quot;.">
+				<cocoa key="Method"/>
+			</parameter>
+			<parameter name="with params" code="BRap" type="any" optional="yes" description="Method params as a record, such as {query:&quot;//@today&quot;}, or as JSON text. The document param is this document.">
+				<cocoa key="WithParams"/>
+			</parameter>
+			<result description="The method's result as AppleScript records, lists and values. Errors use the method's error code and message.">
+				<type type="any" />
+			</result>
+		</command>
+
 		<class-extension extends="document">
 			<cocoa class="TaskPaper.TaskPaperDocument" />
 			<contents name="text contents" code="BRtc" type="text" description="The text of document." />
 			<responds-to command="evaluate">
 				<cocoa method="handleEvaluateScriptCommand:"/>
+			</responds-to>
+			<responds-to command="automate">
+				<cocoa method="handleAutomateCommand:"/>
 			</responds-to>
 		</class-extension>
 		

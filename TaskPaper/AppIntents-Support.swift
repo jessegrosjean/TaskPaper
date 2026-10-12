@@ -69,13 +69,6 @@ enum IntentBridge {
     }
 }
 
-extension AutomationHost {
-    /// How intents name a document: its path, or its id while untitled.
-    func key(of document: OutlineDocument) -> String {
-        document.fileURL?.path ?? id(of: document)
-    }
-}
-
 enum ItemTypeAppEnum: String, AppEnum {
     case project
     case task

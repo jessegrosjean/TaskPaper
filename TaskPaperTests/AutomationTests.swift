@@ -161,6 +161,97 @@ final class AutomationTests: XCTestCase {
         XCTAssertEqual(methods.filter { $0["name"] as? String == "document.list" }.count, 1)
     }
 
+    // MARK: - AppleScript
+
+    private func fourCharCode(_ string: String) -> FourCharCode {
+        string.utf8.reduce(0) { $0 << 8 | FourCharCode($1) }
+    }
+
+    func testAutomateCommandIsInTheScriptingDictionary() throws {
+        let command = try XCTUnwrap(NSScriptSuiteRegistry.shared().commandDescription(withAppleEventClass: fourCharCode("BRsu"), andAppleEventCode: fourCharCode("Auto")))
+        XCTAssertEqual(command.commandName, "automate")
+        let document = try XCTUnwrap(NSScriptClassDescription(for: TaskPaperDocument.self))
+        XCTAssertEqual(document.selector(forCommand: command), #selector(TaskPaper.OutlineDocument.handleAutomateCommand(_:)))
+    }
+
+    func testAutomateTargetsTheDocument() async throws {
+        let id = try await createDocument("Inbox:\n\t- buy milk @today\n\t- call bob")
+        let document = try XCTUnwrap(AutomationHost.shared.documents.first { AutomationHost.shared.id(of: $0) == id })
+        _ = try await createDocument("- another frontmost document")
+
+        let record = try await AutomationHost.shared.automate(method: "items.find", params: ["query": "//@today"], document: document) as? [String: Any]
+        XCTAssertEqual((record?["items"] as? [[String: Any]])?.first?["text"] as? String, "buy milk", "runs on the command's document, not the frontmost")
+
+        let json = try await AutomationHost.shared.automate(method: "items.find", params: #"{"query": "//bob"}"#, document: document) as? [String: Any]
+        XCTAssertEqual(json?["total"] as? Int, 1)
+
+        let text = try await AutomationHost.shared.automate(method: "outline.getText", params: nil, document: document) as? [String: Any]
+        XCTAssertEqual(text?["text"] as? String, "Inbox:\n\t- buy milk @today\n\t- call bob")
+
+        let check = try await AutomationHost.shared.automate(method: "itemPath.check", params: ["query": "//@today"], document: document) as? [String: Any]
+        XCTAssertEqual(check?["valid"] as? Bool, true, "global methods get no document param")
+    }
+
+    func testAutomateErrors() async throws {
+        let id = try await createDocument("- a")
+        let document = try XCTUnwrap(AutomationHost.shared.documents.first { AutomationHost.shared.id(of: $0) == id })
+        for (method, params, code) in [
+            ("items.frob", nil, AutomationErrorCode.methodNotFound),
+            ("items.find", "not json" as Any?, AutomationErrorCode.invalidParams),
+            ("items.find", [1, 2] as Any?, AutomationErrorCode.invalidParams),
+            ("items.find", ["query": "//("] as Any?, -32003),
+        ] as [(String, Any?, Int)] {
+            do {
+                _ = try await AutomationHost.shared.automate(method: method, params: params, document: document)
+                XCTFail("\(method) should fail")
+            } catch let failure as AutomationFailure {
+                XCTAssertEqual(failure.code, code, failure.message)
+            }
+        }
+    }
+
+    func testAppleScriptParams() async throws {
+        let id = try await createDocument("- a @done\n- b")
+        let document = try XCTUnwrap(AutomationHost.shared.documents.first { AutomationHost.shared.id(of: $0) == id })
+        // A record as AppleScript sends it: user-defined keys and a boolean.
+        let params: [String: Any] = ["type": "task", "done": false, "limit": 5]
+        let result = try await AutomationHost.shared.automate(method: "items.find", params: params, document: document)
+        let items = (result as? [String: Any])?["items"] as? [[String: Any]]
+        XCTAssertEqual(items?.map { $0["text"] as? String }, ["b"])
+    }
+
+    // Synchronous: the AEM codecs raise Objective-C exceptions, which corrupt
+    // Swift task state when thrown inside an async test.
+    func testAppleScriptPacking() throws {
+        XCTAssertEqual(NSAppleEventDescriptor.pack(true)?.descriptorType, typeBoolean, "booleans pack as AppleScript booleans")
+        XCTAssertEqual(NSAppleEventDescriptor(boolean: true).unpack() as? Bool, true, "and unpack as booleans")
+
+        let record = try XCTUnwrap(NSAppleEventDescriptor.pack(["type": "task", "done": false, "limit": 5]))
+        let params = try XCTUnwrap(record.unpack() as? [String: Any])
+        XCTAssertEqual(params["done"] as? Bool, false)
+        XCTAssertEqual(String(decoding: try JSONSerialization.data(withJSONObject: params, options: .sortedKeys), as: UTF8.self), #"{"done":false,"limit":5,"type":"task"}"#)
+
+        let result: [String: Any] = ["items": [["text": "b", "tags": [String: Any](), "parent": NSNull(), "depth": 1]], "total": 1]
+        let packed = try XCTUnwrap(NSAppleEventDescriptor.pack(result))
+        let unpacked = try XCTUnwrap(packed.unpack() as? [String: Any])
+        XCTAssertEqual(unpacked["total"] as? Int, 1)
+    }
+
+    func testAppleScriptParamConversion() async throws {
+        let id = try await createDocument("- a")
+        let document = try XCTUnwrap(AutomationHost.shared.documents.first { AutomationHost.shared.id(of: $0) == id })
+        let date = try XCTUnwrap(Calendar.current.date(from: DateComponents(year: 2026, month: 10, day: 20)))
+        let result = try await AutomationHost.shared.automate(method: "items.update", params: ["items": ["/a"], "setTags": ["due": date]], document: document)
+        XCTAssertEqual(((result as? [String: Any])?["items"] as? [[String: Any]])?.first?["body"] as? String, "- a @due(2026-10-20)")
+
+        do {
+            _ = try await AutomationHost.shared.automate(method: "items.find", params: ["query": NSAppleEventDescriptor.null()], document: document)
+            XCTFail("expected an error")
+        } catch let failure as AutomationFailure {
+            XCTAssertEqual(failure.code, AutomationErrorCode.invalidParams)
+        }
+    }
+
     func testInstallCommandLineToolMenuItem() throws {
         let appMenu = try XCTUnwrap(NSApp.mainMenu?.items.first?.submenu)
         let item = try XCTUnwrap(appMenu.items.first { $0.action == #selector(TaskPaperAppDelegate.installCommandLineTool(_:)) })

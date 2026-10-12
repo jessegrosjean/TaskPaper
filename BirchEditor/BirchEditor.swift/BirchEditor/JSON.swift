@@ -25,6 +25,10 @@ extension String {
 }
 
 func JSONRepresentation(_ jsonObject: Any) -> String? {
+    // JSONSerialization raises an Objective-C exception for non-JSON values.
+    guard JSONSerialization.isValidJSONObject([jsonObject]) else {
+        return nil
+    }
     do {
         let data = try JSONSerialization.data(withJSONObject: jsonObject, options: JSONSerialization.WritingOptions())
         return NSString(data: data, encoding: String.Encoding.utf8.rawValue) as String?
