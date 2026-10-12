@@ -31,6 +31,7 @@ class OutlineEditorAppDelegate: NSObject, NSApplicationDelegate {
 
     #if DIRECT
         var sparkleFeedURL: URL?
+        var updaterController: SPUStandardUpdaterController?
         var paddle: Paddle? {
             didSet {
                 paddle?.delegate = self
@@ -89,15 +90,23 @@ class OutlineEditorAppDelegate: NSObject, NSApplicationDelegate {
     func checkForUpdatesSetup() {
         checkForUpdateMenuItem.isHidden = true
         #if DIRECT
-            let sparkleUpdater = SUUpdater.shared()
-            sparkleUpdater?.feedURL = sparkleFeedURL
-            sparkleUpdater?.automaticallyChecksForUpdates = true
+            let controller = SPUStandardUpdaterController(startingUpdater: true, updaterDelegate: self, userDriverDelegate: nil)
+            controller.updater.automaticallyChecksForUpdates = true
+            updaterController = controller
             checkForUpdateMenuItem.isHidden = false
-            checkForUpdateMenuItem.action = #selector(SUUpdater.checkForUpdates)
-            checkForUpdateMenuItem.target = sparkleUpdater
+            checkForUpdateMenuItem.action = #selector(SPUStandardUpdaterController.checkForUpdates(_:))
+            checkForUpdateMenuItem.target = controller
         #endif
     }
 }
+
+#if DIRECT
+    extension OutlineEditorAppDelegate: SPUUpdaterDelegate {
+        func feedURLString(for _: SPUUpdater) -> String? {
+            sparkleFeedURL?.absoluteString
+        }
+    }
+#endif
 
 extension OutlineEditorAppDelegate {
     @IBAction func rateApplication(_: Any?) {

@@ -56,7 +56,6 @@ extension UserDefaults {
 }
 let BShowWelcomeText = "BShowWelcomeText"
 let BShowPreviewBadge = "ShowPreviewBadge"
-let SUFeedURL = "SUFeedURL"
 
 @objc protocol PreferencesStoreType: JSExport {
     func getPreference(_ key: String) -> Any?
@@ -75,7 +74,6 @@ class PreferencesWindowController: NSWindowController {
             BShowPreviewBadge: true,
             NSProhibitMultipleTextSelectionByMouse: true,
             //NSShowAppCentricOpenPanelInsteadOfUntitledFile: false, why is this the default
-            SUFeedURL: "https://www.replaced_later_in_code.com",
             BIncludeDateWhenTaggingDone: false,
             BRemoveExtraTagsWhenArchivingDone: false,
             BIncludeProjectWhenArchivingDone: false,
