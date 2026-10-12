@@ -44,17 +44,12 @@ class SearchBarViewController: NSViewController, OutlineEditorHolderType, Styles
     var searchFieldSecondaryTextColor = NSColor.gray
     var searchFieldErrorTextColor = NSColor.red
     var searchPlaceholderString: NSAttributedString?
-    // nonisolated(unsafe) so the nonisolated deinit can remove the observer.
-    nonisolated(unsafe) var isTabbedWindowObserver: NSObjectProtocol?
+    var isTabbedWindowObserver: NSObjectProtocol?
 
-    deinit {
-        // deinit is nonisolated, but view controllers deallocate on the main
-        // thread with their window hierarchy.
-        MainActor.assumeIsolated {
-            itemPathFilterSubscription?.dispose()
-            sidebarSubscriptions.forEach { $0.dispose() }
-        }
-        if let isTabbedWindowObserver = isTabbedWindowObserver {
+    isolated deinit {
+        itemPathFilterSubscription?.dispose()
+        sidebarSubscriptions.forEach { $0.dispose() }
+        if let isTabbedWindowObserver {
             NotificationCenter.default.removeObserver(isTabbedWindowObserver)
         }
     }

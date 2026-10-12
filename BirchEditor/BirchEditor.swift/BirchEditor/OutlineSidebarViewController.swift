@@ -66,17 +66,9 @@ class OutlineSidebarViewController: NSViewController, OutlineEditorHolderType, S
         }
     }
 
-    deinit {
-        // deinit is nonisolated, but view controllers deallocate on the main
-        // thread with their window hierarchy.
-        MainActor.assumeIsolated {
-            outlineEditor = nil
-            if let subscriptions = sidebarSubscriptions {
-                for each in subscriptions {
-                    each.dispose()
-                }
-            }
-        }
+    isolated deinit {
+        outlineEditor = nil
+        sidebarSubscriptions?.forEach { $0.dispose() }
     }
 
     var styleSheet: StyleSheet? {

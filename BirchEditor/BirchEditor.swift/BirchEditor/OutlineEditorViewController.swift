@@ -22,12 +22,8 @@ class OutlineEditorViewController: NSViewController, OutlineEditorHolderType, St
 
     var selectionStack: [NSRange] = []
 
-    deinit {
-        // deinit is nonisolated, but view controllers deallocate on the main
-        // thread with their window hierarchy.
-        assumeMainActor {
-            outlineEditorView?.delegate = nil
-        }
+    isolated deinit {
+        outlineEditorView?.delegate = nil
     }
 
     override func viewDidLoad() {

@@ -116,15 +116,11 @@ final class OutlineEditor: NSObject, OutlineEditorType {
         outlineSidebar = OutlineSidebar(outlineEditor: self, scriptContext: scriptContext)
     }
 
-    deinit {
-        // deinit is nonisolated, but OutlineEditor is owned by main-actor UI
-        // (documents/view controllers), so the last release happens on main.
-        MainActor.assumeIsolated {
-            outlineSidebar?.destroy()
-            textStorage.cleanUp()
-            styleSheetListener?.dispose()
-            jsOutlineEditor.invokeMethod("destroy", withArguments: [])
-        }
+    isolated deinit {
+        outlineSidebar?.destroy()
+        textStorage.cleanUp()
+        styleSheetListener?.dispose()
+        jsOutlineEditor.invokeMethod("destroy", withArguments: [])
     }
 
     var selectedRange: NSRange {

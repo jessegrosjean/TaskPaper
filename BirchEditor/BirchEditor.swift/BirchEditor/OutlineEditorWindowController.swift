@@ -89,8 +89,16 @@ class OutlineEditorWindowController: NSWindowController, OutlineEditorHolderType
                 window.cascadeTopLeft(from: cascadingPoint)
             }
             
-            userDefaults.addObserver(self, forKeyPath: BUserFontSizeDefaultsKey, options: .new, context: nil)
-            userDefaults.addObserver(self, forKeyPath: BShowTaskCheckboxes, options: .new, context: nil)
+            // Fires on the thread that set the default: main (preferences UI).
+            let reloadStyleSheet: @Sendable (UserDefaults, Any) -> Void = { [weak self] _, _ in
+                MainActor.assumeIsolated {
+                    self?.reloadStyleSheet()
+                }
+            }
+            defaultsObservations = [
+                userDefaults.observe(\.BUserFontSizeDefaultsKey) { reloadStyleSheet($0, $1) },
+                userDefaults.observe(\.BShowTaskCheckboxes) { reloadStyleSheet($0, $1) },
+            ]
 
             window.contentView?.wantsLayer = true // round corners, animated titlebar
             hideTitlebar()
@@ -100,28 +108,18 @@ class OutlineEditorWindowController: NSWindowController, OutlineEditorHolderType
             // Appearance KVO fires on the main thread with the window change.
             windowEffectiveAppearanceObserver = window.observe(\.effectiveAppearance) { [weak self] _, _ in
                 MainActor.assumeIsolated {
-                    if let `self` = self, let currentStyleSheet = self.styleSheet {
-                        self.styleSheet = BirchEditor.createStyleSheet(currentStyleSheet.source)
-                    }
+                    self?.reloadStyleSheet()
                 }
             }
         }
     }
 
-    // nonisolated(unsafe) so the nonisolated deinit can invalidate it.
-    nonisolated(unsafe) var windowEffectiveAppearanceObserver: NSKeyValueObservation?
+    var windowEffectiveAppearanceObserver: NSKeyValueObservation?
+    private var defaultsObservations: [NSKeyValueObservation] = []
 
-    // Nonisolated NSObject override; UserDefaults KVO fires on the thread
-    // that set the value — always main here (preferences UI).
-    override func observeValue(forKeyPath keyPath: String?, of object: Any?, change: [NSKeyValueChangeKey: Any]?, context: UnsafeMutableRawPointer?) {
-        if keyPath == BUserFontSizeDefaultsKey || keyPath == BShowTaskCheckboxes {
-            assumeMainActor {
-                if let currentStyleSheet = styleSheet {
-                    styleSheet = BirchEditor.createStyleSheet(currentStyleSheet.source)
-                }
-            }
-        } else {
-            super.observeValue(forKeyPath: keyPath, of: object, change: change, context: context)
+    func reloadStyleSheet() {
+        if let currentStyleSheet = styleSheet {
+            styleSheet = BirchEditor.createStyleSheet(currentStyleSheet.source)
         }
     }
 
@@ -216,19 +214,10 @@ class OutlineEditorWindowController: NSWindowController, OutlineEditorHolderType
         }
     }
 
-    deinit {
-        // deinit is nonisolated, but window controllers deallocate on the
-        // main thread with their window.
-        MainActor.assumeIsolated {
-            pathMonitor?.stopMonitoring()
-            pathMonitor = nil
-            styleSheetUpdateDebouncer?.cancel()
-            styleSheetUpdateDebouncer = nil
-            sidebarSelectionDisposable?.dispose()
-        }
-        windowEffectiveAppearanceObserver?.invalidate()
-        userDefaults.removeObserver(self, forKeyPath: BUserFontSizeDefaultsKey)
-        userDefaults.removeObserver(self, forKeyPath: BShowTaskCheckboxes)
+    isolated deinit {
+        pathMonitor?.stopMonitoring()
+        styleSheetUpdateDebouncer?.cancel()
+        sidebarSelectionDisposable?.dispose()
     }
 }
 

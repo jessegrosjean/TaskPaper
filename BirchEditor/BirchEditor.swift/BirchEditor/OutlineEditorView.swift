@@ -90,35 +90,31 @@ class OutlineEditorView: TagCompletionTextView {
     func commonInit() {
         textContainerInset = NSZeroSize
 
-        isContinuousSpellCheckingEnabled = userDefaults.bool(forKey: BCheckSpellingAsYouType)
-        isGrammarCheckingEnabled = userDefaults.bool(forKey: BCheckGrammarWithSpelling)
-        isAutomaticSpellingCorrectionEnabled = userDefaults.bool(forKey: BCorrectSpellingAutomatically)
-        smartInsertDeleteEnabled = userDefaults.bool(forKey: BSmartCopyPaste)
-        isAutomaticQuoteSubstitutionEnabled = userDefaults.bool(forKey: BSmartQuotes)
-        isAutomaticDashSubstitutionEnabled = userDefaults.bool(forKey: BSmartDashes)
-        isAutomaticDataDetectionEnabled = userDefaults.bool(forKey: BDataDetectors)
-        isAutomaticTextReplacementEnabled = userDefaults.bool(forKey: BTextReplacement)
-
-        userDefaults.addObserver(self, forKeyPath: BCheckSpellingAsYouType, options: .new, context: nil)
-        userDefaults.addObserver(self, forKeyPath: BCheckGrammarWithSpelling, options: .new, context: nil)
-        userDefaults.addObserver(self, forKeyPath: BCorrectSpellingAutomatically, options: .new, context: nil)
-        userDefaults.addObserver(self, forKeyPath: BSmartCopyPaste, options: .new, context: nil)
-        userDefaults.addObserver(self, forKeyPath: BSmartQuotes, options: .new, context: nil)
-        userDefaults.addObserver(self, forKeyPath: BSmartDashes, options: .new, context: nil)
-        userDefaults.addObserver(self, forKeyPath: BDataDetectors, options: .new, context: nil)
-        userDefaults.addObserver(self, forKeyPath: BTextReplacement, options: .new, context: nil)
+        // Text settings follow the app's preferences, which these setters
+        // also write back (see Shared Settings).
+        let settings: [(KeyPath<UserDefaults, Bool>, ReferenceWritableKeyPath<OutlineEditorView, Bool>)] = [
+            (\.BCheckSpellingAsYouType, \.isContinuousSpellCheckingEnabled),
+            (\.BCheckGrammarWithSpelling, \.isGrammarCheckingEnabled),
+            (\.BCorrectSpellingAutomatically, \.isAutomaticSpellingCorrectionEnabled),
+            (\.BSmartCopyPaste, \.smartInsertDeleteEnabled),
+            (\.BSmartQuotes, \.isAutomaticQuoteSubstitutionEnabled),
+            (\.BSmartDashes, \.isAutomaticDashSubstitutionEnabled),
+            (\.BDataDetectors, \.isAutomaticDataDetectionEnabled),
+            (\.BTextReplacement, \.isAutomaticTextReplacementEnabled),
+        ]
+        for (defaultsKey, setting) in settings {
+            self[keyPath: setting] = userDefaults[keyPath: defaultsKey]
+            // Fires on the thread that set the default: main (preferences UI).
+            nonisolated(unsafe) let (defaultsKey, setting) = (defaultsKey, setting)
+            defaultsObservations.append(userDefaults.observe(defaultsKey) { [weak self] _, _ in
+                MainActor.assumeIsolated {
+                    self?[keyPath: setting] = userDefaults[keyPath: defaultsKey]
+                }
+            })
+        }
     }
 
-    deinit {
-        userDefaults.removeObserver(self, forKeyPath: BCheckSpellingAsYouType)
-        userDefaults.removeObserver(self, forKeyPath: BCheckGrammarWithSpelling)
-        userDefaults.removeObserver(self, forKeyPath: BCorrectSpellingAutomatically)
-        userDefaults.removeObserver(self, forKeyPath: BSmartCopyPaste)
-        userDefaults.removeObserver(self, forKeyPath: BSmartQuotes)
-        userDefaults.removeObserver(self, forKeyPath: BSmartDashes)
-        userDefaults.removeObserver(self, forKeyPath: BDataDetectors)
-        userDefaults.removeObserver(self, forKeyPath: BTextReplacement)
-    }
+    private var defaultsObservations: [NSKeyValueObservation] = []
 
     // MARK: - Shared Settings
 
@@ -183,39 +179,6 @@ class OutlineEditorView: TagCompletionTextView {
             if isAutomaticTextReplacementEnabled != userDefaults.bool(forKey: BTextReplacement) {
                 userDefaults.set(isAutomaticTextReplacementEnabled, forKey: BTextReplacement)
             }
-        }
-    }
-
-    // Nonisolated NSObject override; UserDefaults KVO fires on the thread
-    // that set the value — always main here (preferences UI).
-    override func observeValue(forKeyPath keyPath: String?, of object: Any?, change: [NSKeyValueChangeKey: Any]?, context: UnsafeMutableRawPointer?) {
-        nonisolated(unsafe) let object = object
-        nonisolated(unsafe) let change = change
-        nonisolated(unsafe) let context = context
-        assumeMainActor {
-            observeValueAssumingMainActor(forKeyPath: keyPath, of: object, change: change, context: context)
-        }
-    }
-
-    private func observeValueAssumingMainActor(forKeyPath keyPath: String?, of object: Any?, change: [NSKeyValueChangeKey: Any]?, context: UnsafeMutableRawPointer?) {
-        if keyPath == BCheckSpellingAsYouType {
-            isContinuousSpellCheckingEnabled = userDefaults.bool(forKey: BCheckSpellingAsYouType)
-        } else if keyPath == BCheckGrammarWithSpelling {
-            isGrammarCheckingEnabled = userDefaults.bool(forKey: BCheckGrammarWithSpelling)
-        } else if keyPath == BCorrectSpellingAutomatically {
-            isAutomaticSpellingCorrectionEnabled = userDefaults.bool(forKey: BCorrectSpellingAutomatically)
-        } else if keyPath == BSmartCopyPaste {
-            smartInsertDeleteEnabled = userDefaults.bool(forKey: BSmartCopyPaste)
-        } else if keyPath == BSmartQuotes {
-            isAutomaticQuoteSubstitutionEnabled = userDefaults.bool(forKey: BSmartQuotes)
-        } else if keyPath == BSmartDashes {
-            isAutomaticDashSubstitutionEnabled = userDefaults.bool(forKey: BSmartDashes)
-        } else if keyPath == BDataDetectors {
-            isAutomaticDataDetectionEnabled = userDefaults.bool(forKey: BDataDetectors)
-        } else if keyPath == BTextReplacement {
-            isAutomaticTextReplacementEnabled = userDefaults.bool(forKey: BTextReplacement)
-        } else {
-            super.observeValue(forKeyPath: keyPath, of: object, change: change, context: context)
         }
     }
 

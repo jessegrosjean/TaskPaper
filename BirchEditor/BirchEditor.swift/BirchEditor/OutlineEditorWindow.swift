@@ -8,29 +8,25 @@
 
 import Cocoa
 
-let TabbedWindowsKey = "tabbedWindows"
-// Used only as an identity token for KVO callbacks, never dereferenced.
-// @MainActor is impossible because the nonisolated deinit passes it to
-// removeObserver.
-nonisolated(unsafe) let tabbedWindowsContext = malloc(1)!
-
 extension Notification.Name {
     static let isTabbedWindowDidChange = Notification.Name("isTabbedWindowDidChange")
 }
 
 class OutlineEditorWindow: NSWindow {
     var lastTabbedWindows: [NSWindow]?
+    private var tabbedWindowsObservation: NSKeyValueObservation?
 
     override init(contentRect: NSRect, styleMask style: NSWindow.StyleMask, backing bufferingType: NSWindow.BackingStoreType, defer flag: Bool) {
         super.init(contentRect: contentRect, styleMask: style, backing: bufferingType, defer: flag)
-        addObserver(self, forKeyPath: TabbedWindowsKey, options: [], context: tabbedWindowsContext)
+        // Fires on main, during window operations.
+        tabbedWindowsObservation = observe(\.tabbedWindows) { [weak self] _, _ in
+            MainActor.assumeIsolated {
+                self?.tabbedWindowsDidChange()
+            }
+        }
         DispatchQueue.main.async { [weak self] in
             self?.lastTabbedWindows = self?.tabbedWindows
         }
-    }
-
-    deinit {
-        removeObserver(self, forKeyPath: TabbedWindowsKey, context: tabbedWindowsContext)
     }
 
     var isFloatingWindow: Bool {
@@ -51,29 +47,17 @@ class OutlineEditorWindow: NSWindow {
         isFloatingWindow.toggle()
     }
     
-    // Nonisolated NSObject override; this KVO fires on the main thread
-    // (tabbedWindows changes happen during main-thread window operations).
-    override func observeValue(forKeyPath keyPath: String?, of object: Any?, change: [NSKeyValueChangeKey: Any]?, context: UnsafeMutableRawPointer?) {
-        if context == tabbedWindowsContext {
-            assumeMainActor {
-                let last = lastTabbedWindows
-                DispatchQueue.main.async {
-                    MainActor.assumeIsolated {
-                        if let windows = last {
-                            for each in windows {
-                                each.windowController?.synchronizeWindowTitleWithDocumentName()
-                            }
-                        }
-                    }
-                }
-                synchronizeAllTitles()
-                lastTabbedWindows = tabbedWindows
-
-                NotificationCenter.default.post(name: .isTabbedWindowDidChange, object: self)
+    private func tabbedWindowsDidChange() {
+        let last = lastTabbedWindows
+        DispatchQueue.main.async {
+            for each in last ?? [] {
+                each.windowController?.synchronizeWindowTitleWithDocumentName()
             }
-        } else {
-            super.observeValue(forKeyPath: keyPath, of: object, change: change, context: context)
         }
+        synchronizeAllTitles()
+        lastTabbedWindows = tabbedWindows
+
+        NotificationCenter.default.post(name: .isTabbedWindowDidChange, object: self)
     }
 
     var isTabbedWindow: Bool {

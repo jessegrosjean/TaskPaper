@@ -40,6 +40,20 @@ let BSmartQuotes = "BSmartQuotes"
 let BSmartDashes = "BSmartDashes"
 let BDataDetectors = "BDataDetectors"
 let BTextReplacement = "BTextReplacement"
+
+// Observable with key-path KVO; each property name is its defaults key.
+extension UserDefaults {
+    @objc dynamic var BUserFontSizeDefaultsKey: Double { double(forKey: "BUserFontSizeDefaultsKey") }
+    @objc dynamic var BShowTaskCheckboxes: Bool { bool(forKey: "BShowTaskCheckboxes") }
+    @objc dynamic var BCheckSpellingAsYouType: Bool { bool(forKey: "BCheckSpellingAsYouType") }
+    @objc dynamic var BCheckGrammarWithSpelling: Bool { bool(forKey: "BCheckGrammarWithSpelling") }
+    @objc dynamic var BCorrectSpellingAutomatically: Bool { bool(forKey: "BCorrectSpellingAutomatically") }
+    @objc dynamic var BSmartCopyPaste: Bool { bool(forKey: "BSmartCopyPaste") }
+    @objc dynamic var BSmartQuotes: Bool { bool(forKey: "BSmartQuotes") }
+    @objc dynamic var BSmartDashes: Bool { bool(forKey: "BSmartDashes") }
+    @objc dynamic var BDataDetectors: Bool { bool(forKey: "BDataDetectors") }
+    @objc dynamic var BTextReplacement: Bool { bool(forKey: "BTextReplacement") }
+}
 let BShowWelcomeText = "BShowWelcomeText"
 let BShowPreviewBadge = "ShowPreviewBadge"
 let SUFeedURL = "SUFeedURL"

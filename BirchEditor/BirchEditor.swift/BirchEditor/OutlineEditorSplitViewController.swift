@@ -27,15 +27,11 @@ class OutlineEditorSplitViewController: NSSplitViewController, OutlineEditorHold
         }
     }
 
-    deinit {
-        // Manually to force deinit immediatly. Otherwise won't release split view controllers until a few seconds after.
-        // deinit is nonisolated, but view controllers deallocate on the main
-        // thread with their window hierarchy.
-        assumeMainActor {
-            for each in splitViewItems {
-                removeSplitViewItem(each)
-                each.viewController.view.removeFromSuperview()
-            }
+    // Removes items now; otherwise their view controllers are released a few seconds later.
+    isolated deinit {
+        for each in splitViewItems {
+            removeSplitViewItem(each)
+            each.viewController.view.removeFromSuperview()
         }
     }
 

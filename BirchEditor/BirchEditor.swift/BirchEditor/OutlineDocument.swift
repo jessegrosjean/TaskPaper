@@ -31,8 +31,7 @@ class OutlineDocument: NSDocument {
         }
     }
 
-    // nonisolated(unsafe) so the nonisolated deinit can read it for cleanup.
-    nonisolated(unsafe) fileprivate var disposable: DisposableType?
+    fileprivate var disposable: DisposableType?
 
     var outlineRuntimeType: String {
         return "notype"
@@ -56,26 +55,11 @@ class OutlineDocument: NSDocument {
         }
     }
 
-    deinit {
-        // NSDocument can be deallocated off the main thread (e.g. on its
-        // "NSDocument Version Cleanup" queue), but the JS-subscription
-        // cleanup must run on main. The captured values are uniquely owned
-        // by this dying document, so handing them to the main queue is safe.
-        nonisolated(unsafe) let disposable = self.disposable
-        let debouncer = self.presentedItemDidChangeDebouncer
-        if Thread.isMainThread {
-            MainActor.assumeIsolated {
-                disposable?.dispose()
-                debouncer?.cancel()
-            }
-        } else {
-            DispatchQueue.main.async {
-                MainActor.assumeIsolated {
-                    disposable?.dispose()
-                    debouncer?.cancel()
-                }
-            }
-        }
+    // NSDocument can be released off the main thread (e.g. on its "NSDocument
+    // Version Cleanup" queue); an isolated deinit then runs on main.
+    isolated deinit {
+        disposable?.dispose()
+        presentedItemDidChangeDebouncer?.cancel()
     }
 
     // MARK: - Data
