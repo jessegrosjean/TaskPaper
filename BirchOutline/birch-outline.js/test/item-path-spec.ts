@@ -478,6 +478,57 @@ describe('ItemPath', function() {
     return outline.evaluateItemPath("not @done except @done//*").length.should.equal(36);
   }));
 
+  describe('Highlight Terms', function() {
+    const types = { 'project': true, 'task': true, 'note': true };
+    const termsFor = (path: string) => {
+      const terms = new ItemPath(path, { types }).getHighlightTerms();
+      return terms ? { text: terms.text.map(each => `${each.source}/${each.flags}`), tags: [...terms.tags] } : null;
+    };
+
+    it('should return text patterns for text relations', function() {
+      termsFor('foo bar')!.text.should.eql(['foo bar/gi']);
+      termsFor('"a.b"')!.text.should.eql(['a\\.b/gi']);
+      termsFor('@text beginswith foo')!.text.should.eql(['^foo/gi']);
+      termsFor('@text endswith foo')!.text.should.eql(['foo$/gi']);
+      termsFor('@text matches "a+b"')!.text.should.eql(['a+b/gi']);
+      termsFor('@text contains[s] Foo')!.text.should.eql(['Foo/g']);
+    });
+
+    it('should return tag names for attribute predicates', function() {
+      termsFor('@done')!.should.eql({ text: [], tags: ['data-done'] });
+      termsFor('@due < today')!.tags.should.eql(['data-due']);
+      termsFor('@data-due')!.tags.should.eql(['data-due']);
+    });
+
+    it('should combine terms across and, or, union, intersect', function() {
+      termsFor('foo and @done')!.should.eql({ text: ['foo/gi'], tags: ['data-done'] });
+      termsFor('foo or bar')!.text.should.eql(['foo/gi', 'bar/gi']);
+      termsFor('//foo union //@a intersect //bar')!.should.eql({ text: ['foo/gi', 'bar/gi'], tags: ['data-a'] });
+    });
+
+    it('should use only the last step predicate', () => termsFor('foo//bar')!.text.should.eql(['bar/gi']));
+
+    it('should use the type step predicate', () => termsFor('project Inbox')!.text.should.eql(['Inbox/gi']));
+
+    it('should skip not and the right side of except', function() {
+      termsFor('foo and not bar')!.text.should.eql(['foo/gi']);
+      chai.expect(termsFor('not foo')).to.equal(null);
+      termsFor('not not foo')!.text.should.eql(['foo/gi']);
+      termsFor('//foo except //bar')!.text.should.eql(['foo/gi']);
+    });
+
+    it('should skip unsupported predicates', function() {
+      chai.expect(termsFor('project')).to.equal(null);
+      chai.expect(termsFor('@text = foo')).to.equal(null);
+      chai.expect(termsFor('@text contains[l] foo')).to.equal(null);
+      chai.expect(termsFor('@id = 1')).to.equal(null);
+      chai.expect(termsFor('@type = task')).to.equal(null);
+      chai.expect(termsFor('count(*) = 0')).to.equal(null);
+      chai.expect(termsFor('@text matches "("')).to.equal(null);
+      chai.expect(termsFor('')).to.equal(null);
+    });
+  });
+
   return describe('To String', () => it('should convert path object to path string', function() {
     new ItemPath('/*').toString().should.equal('/*');
 

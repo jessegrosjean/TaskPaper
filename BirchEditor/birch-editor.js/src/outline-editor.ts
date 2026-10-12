@@ -2,11 +2,14 @@ import { Outline } from 'birch-outline/src/outline';
 import { Item } from 'birch-outline/src/item';
 import { AttributedString } from 'birch-outline/src/attributed-string';
 import { DateTime } from 'birch-outline/src/date-time';
+import { ItemPath } from 'birch-outline/src/item-path';
+import type { ItemPathHighlightTerms } from 'birch-outline/src/item-path';
+import { ItemSerializer } from 'birch-outline/src/item-serializer';
 import shortid from 'birch-outline/src/shortid';
 import { assert } from 'birch-outline/src/util';
 import type { Range } from 'birch-outline/src/types';
 import type { SerializationOptions } from 'birch-outline/src/types';
-import type { RunSpan } from 'birch-outline/src/run-buffer/run-span';
+import { RunSpan } from 'birch-outline/src/run-buffer/run-span';
 import { Emitter, CompositeDisposable, Disposable } from 'event-kit';
 import { OutlineEditorNative } from './outline-editor-native';
 import { StyleSheet } from './style-sheet';
@@ -98,6 +101,7 @@ class OutlineEditor {
   _mouseOverItemHandle: Item | null = null;
   _styleSheet: StyleSheet | null = null;
   _typingAttributes: Record<string, unknown> | null = null;
+  _filterHighlightTerms: { filter: string; terms: ItemPathHighlightTerms | null } | null = null;
   _reloadingSerializedRestorableState: string | null = null;
   _findItems: Item[] = [];
   _findStarts: number[] = [];
@@ -1258,6 +1262,80 @@ class OutlineEditor {
     return this.styleSheet.getComputedStyleKeyPathForElement(this.runStyleElement, this.styleSheetComputedStyleCache);
   }
 
+  getFilterHighlightTerms(): ItemPathHighlightTerms | null {
+    const filter = this.itemPathFilter;
+    if (this._filterHighlightTerms?.filter !== filter) {
+      const types = ItemSerializer.getSerializationsForType(this.outline.type)[0].itemPathTypes;
+      this._filterHighlightTerms = { filter, terms: filter ? new ItemPath(filter, { types }).getHighlightTerms() : null };
+    }
+    return this._filterHighlightTerms.terms;
+  }
+
+  // Item body runs, split to add a `filter-match` attribute over text and tags
+  // matched by the item path filter. Splits a plain array; cloning the body's
+  // run buffer instead is ~3x slower.
+  getStyledRunsForItem(item: Item): RunSpan[] {
+    const runs = item.bodyHighlightedAttributedString.getRuns();
+    const terms = this.getFilterHighlightTerms();
+    if (!terms) {
+      return runs;
+    }
+
+    const ranges: Range[] = [];
+    const { bodyString } = item;
+    for (const regex of terms.text) {
+      regex.lastIndex = 0;
+      let match;
+      while ((match = regex.exec(bodyString))) {
+        if (match[0].length === 0) {
+          regex.lastIndex++;
+        } else {
+          ranges.push({ location: match.index, length: match[0].length });
+        }
+      }
+    }
+    if (terms.tags.size > 0) {
+      let location = 0;
+      for (const run of runs) {
+        const length = run.getLength();
+        if (terms.tags.has(run.attributes.tag as string)) {
+          ranges.push({ location, length });
+        }
+        location += length;
+      }
+    }
+    if (ranges.length === 0) {
+      return runs;
+    }
+
+    ranges.sort((a, b) => a.location - b.location);
+    const styledRuns: RunSpan[] = [];
+    let location = 0;
+    let rangeIndex = 0;
+    for (const run of (runs.length > 0 ? runs : [new RunSpan(bodyString)])) {
+      const runEnd = location + run.getLength();
+      while (location < runEnd) {
+        while ((rangeIndex < ranges.length) && (ranges[rangeIndex].location + ranges[rangeIndex].length <= location)) {
+          rangeIndex++;
+        }
+        const range = ranges[rangeIndex];
+        let end = runEnd;
+        let attributes = run.attributes;
+        if (range && (range.location < runEnd)) {
+          if (range.location > location) {
+            end = range.location;
+          } else {
+            end = Math.min(runEnd, range.location + range.length);
+            attributes = { ...attributes, 'filter-match': '' };
+          }
+        }
+        styledRuns.push(new RunSpan(bodyString.substring(location, end), attributes));
+        location = end;
+      }
+    }
+    return styledRuns;
+  }
+
   getComputedStyleMetadataForItemIDs(ids: string[]): (string | number | null)[] {
     const hoistedDepth = this.hoistedItem.depth;
     const styles: (string | number | null)[] = [];
@@ -1266,7 +1344,7 @@ class OutlineEditor {
       styles.push(each.getAttribute('data-type') ?? 'notype');
       styles.push(each.depth - hoistedDepth);
       styles.push(this.getComputedStyleKeyPathForItem(each));
-      const runs = each.bodyHighlightedAttributedString.getRuns();
+      const runs = this.getStyledRunsForItem(each);
       styles.push(runs.length);
       for (const run of runs) {
         styles.push(this.getComputedStyleKeyPathForItemRun(each, run));

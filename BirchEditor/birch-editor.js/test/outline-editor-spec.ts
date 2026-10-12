@@ -164,6 +164,71 @@ describe('OutlineEditor', function() {
       });
     });
 
+    describe('Filter Highlights', function() {
+      let taskPaperOutline: Outline, taskPaperEditor: OutlineEditor, milk: Item, bob: Item;
+
+      beforeEach(function() {
+        taskPaperOutline = Outline.createTaskPaperOutline('- buy milk and more milk @today\n- call bob @done(2026-10-01)');
+        taskPaperEditor = new OutlineEditor(taskPaperOutline, styleSheet);
+        [milk, bob] = taskPaperOutline.root.children;
+      });
+
+      afterEach(function() {
+        taskPaperEditor.destroy();
+        taskPaperOutline.destroy();
+      });
+
+      // [location, length] of each run of adjacent filter-match runs.
+      const filterMatchRanges = (item: Item): [number, number][] => {
+        const ranges: [number, number][] = [];
+        let location = 0;
+        for (const run of taskPaperEditor.getStyledRunsForItem(item)) {
+          if (run.attributes['filter-match'] != null) {
+            const last = ranges[ranges.length - 1];
+            if (last && (last[0] + last[1] === location)) {
+              last[1] += run.getLength();
+            } else {
+              ranges.push([location, run.getLength()]);
+            }
+          }
+          location += run.getLength();
+        }
+        return ranges;
+      };
+
+      it('should not highlight without a filter', () => filterMatchRanges(milk).should.eql([]));
+
+      it('should highlight matched text', function() {
+        taskPaperEditor.itemPathFilter = 'milk';
+        filterMatchRanges(milk).should.eql([[6, 4], [20, 4]]);
+        filterMatchRanges(bob).should.eql([]);
+      });
+
+      it('should highlight matched tags', function() {
+        taskPaperEditor.itemPathFilter = '@done';
+        filterMatchRanges(bob).should.eql([[11, 17]]);
+        filterMatchRanges(milk).should.eql([]);
+      });
+
+      it('should merge overlapping text and tag matches', function() {
+        taskPaperEditor.itemPathFilter = 'bob or 2026 or @done';
+        filterMatchRanges(bob).should.eql([[7, 3], [11, 17]]);
+        taskPaperEditor.getStyledRunsForItem(bob).map(each => each.getString()).join('').should.equal(bob.bodyString);
+      });
+
+      it('should follow body edits', function() {
+        taskPaperEditor.itemPathFilter = 'milk';
+        milk.replaceBodyRange(2, 0, 'xx ');
+        filterMatchRanges(milk).should.eql([[9, 4], [23, 4]]);
+      });
+
+      it('should not modify the item body', function() {
+        taskPaperEditor.itemPathFilter = 'milk';
+        filterMatchRanges(milk);
+        milk.bodyHighlightedAttributedString.getRuns().some(each => each.attributes['filter-match'] != null).should.equal(false);
+      });
+    });
+
     return describe('Guides and Gaps', function() {
 
       it('should calculate guide ranges', () => editor.getGuideRangesForVisibleRange(0, editor.textLength).should.eql([0, 28, 4, 15, 19, 9]));

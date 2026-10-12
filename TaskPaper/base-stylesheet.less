@@ -38,6 +38,7 @@
 @tint-color: $CONTROL_ACCENT_COLOR;
 @selection-color: mix($SELECTED_CONTENT_BACKGROUND_COLOR, @background-color, @@current-selection-color-percent);
 @invisibles-color: mix(@tint-color, @background-color, 70%); // rgb(67, 119, 211);
+@filter-match-color: mix(#FFCC00, @background-color, 35%);
 
 // Base text
 @text-color: @@current-appearance-text-color;
@@ -162,4 +163,9 @@ run[tag] {
   font-style: normal;
   font-weight: normal;
   color: mix(@text-color, @background-color, 35%);
+}
+
+// Text and tags matched by the search.
+run[filter-match] {
+  background-color: @filter-match-color;
 }

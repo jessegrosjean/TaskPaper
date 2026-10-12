@@ -8101,8 +8101,8 @@ var birchoutline = (() => {
     "node_modules/underscore-plus/lib/underscore-plus.js"(exports, module) {
       init_esbuild_process_shim();
       (function() {
-        var isEqual2, isPlainObject, macModifierKeyMap, nonMacModifierKeyMap, plus, shiftKeyMap, splitKeyPath, _5, __slice = [].slice;
-        _5 = (init_index_all(), __toCommonJS(index_all_exports));
+        var isEqual2, isPlainObject, macModifierKeyMap, nonMacModifierKeyMap, plus, shiftKeyMap, splitKeyPath, _6, __slice = [].slice;
+        _6 = (init_index_all(), __toCommonJS(index_all_exports));
         macModifierKeyMap = {
           cmd: "\u2318",
           ctrl: "\u2303",
@@ -8158,7 +8158,7 @@ var birchoutline = (() => {
           return keyPathArray;
         };
         isPlainObject = function(value) {
-          return _5.isObject(value) && !_5.isArray(value);
+          return _6.isObject(value) && !_6.isArray(value);
         };
         plus = {
           adviseBefore: function(object2, methodName, advice) {
@@ -8216,11 +8216,11 @@ var birchoutline = (() => {
             });
           },
           deepClone: function(object2) {
-            if (_5.isArray(object2)) {
+            if (_6.isArray(object2)) {
               return object2.map(function(value) {
                 return plus.deepClone(value);
               });
-            } else if (_5.isObject(object2) && !_5.isFunction(object2)) {
+            } else if (_6.isObject(object2) && !_6.isFunction(object2)) {
               return plus.mapObject(object2, /* @__PURE__ */ (function(_this) {
                 return function(key, value) {
                   return [key, plus.deepClone(value)];
@@ -8255,7 +8255,7 @@ var birchoutline = (() => {
             }
             for (_i = 0, _len = array.length; _i < _len; _i++) {
               object2 = array[_i];
-              if (_5.isEqual(object2, target)) {
+              if (_6.isEqual(object2, target)) {
                 return true;
               }
             }
@@ -8345,7 +8345,7 @@ var birchoutline = (() => {
                   keys2.push(plus.humanizeKey(key, platform));
                 }
               }
-              keys2 = _5.uniq(_5.flatten(keys2));
+              keys2 = _6.uniq(_6.flatten(keys2));
               if (platform === "darwin") {
                 keys2 = keys2.join("");
               } else {
@@ -8356,8 +8356,8 @@ var birchoutline = (() => {
             return humanizedKeystrokes.join(" ");
           },
           isSubset: function(potentialSubset, potentialSuperset) {
-            return _5.every(potentialSubset, function(element) {
-              return _5.include(potentialSuperset, element);
+            return _6.every(potentialSubset, function(element) {
+              return _6.include(potentialSuperset, element);
             });
           },
           losslessInvert: function(hash) {
@@ -8512,7 +8512,7 @@ var birchoutline = (() => {
             return object2;
           },
           isEqual: function(a, b, aStack, bStack) {
-            if (_5.isArray(aStack) && _5.isArray(bStack)) {
+            if (_6.isArray(aStack) && _6.isArray(bStack)) {
               return isEqual2(a, b, aStack, bStack);
             } else {
               return isEqual2(a, b);
@@ -8523,7 +8523,7 @@ var birchoutline = (() => {
             a = arguments[0], b = arguments[1], properties = 3 <= arguments.length ? __slice.call(arguments, 2) : [];
             for (_i = 0, _len = properties.length; _i < _len; _i++) {
               property2 = properties[_i];
-              if (!_5.isEqual(a[property2], b[property2])) {
+              if (!_6.isEqual(a[property2], b[property2])) {
                 return false;
               }
             }
@@ -8539,10 +8539,10 @@ var birchoutline = (() => {
             bStack = [];
           }
           if (a === b) {
-            return _5.isEqual(a, b);
+            return _6.isEqual(a, b);
           }
-          if (_5.isFunction(a) || _5.isFunction(b)) {
-            return _5.isEqual(a, b);
+          if (_6.isFunction(a) || _6.isFunction(b)) {
+            return _6.isEqual(a, b);
           }
           stackIndex = aStack.length;
           while (stackIndex--) {
@@ -8553,11 +8553,11 @@ var birchoutline = (() => {
           aStack.push(a);
           bStack.push(b);
           equal = false;
-          if (_5.isFunction(a != null ? a.isEqual : void 0)) {
+          if (_6.isFunction(a != null ? a.isEqual : void 0)) {
             equal = a.isEqual(b, aStack, bStack);
-          } else if (_5.isFunction(b != null ? b.isEqual : void 0)) {
+          } else if (_6.isFunction(b != null ? b.isEqual : void 0)) {
             equal = b.isEqual(a, bStack, aStack);
-          } else if (_5.isArray(a) && _5.isArray(b) && a.length === b.length) {
+          } else if (_6.isArray(a) && _6.isArray(b) && a.length === b.length) {
             equal = true;
             for (i = _i = 0, _len = a.length; _i < _len; i = ++_i) {
               aElement = a[i];
@@ -8566,15 +8566,15 @@ var birchoutline = (() => {
                 break;
               }
             }
-          } else if (_5.isRegExp(a) && _5.isRegExp(b)) {
-            equal = _5.isEqual(a, b);
-          } else if (_5.isElement(a) && _5.isElement(b)) {
+          } else if (_6.isRegExp(a) && _6.isRegExp(b)) {
+            equal = _6.isEqual(a, b);
+          } else if (_6.isElement(a) && _6.isElement(b)) {
             equal = a === b;
-          } else if (_5.isObject(a) && _5.isObject(b)) {
+          } else if (_6.isObject(a) && _6.isObject(b)) {
             aCtor = a.constructor;
             bCtor = b.constructor;
-            aCtorValid = _5.isFunction(aCtor) && aCtor instanceof aCtor;
-            bCtorValid = _5.isFunction(bCtor) && bCtor instanceof bCtor;
+            aCtorValid = _6.isFunction(aCtor) && aCtor instanceof aCtor;
+            bCtorValid = _6.isFunction(bCtor) && bCtor instanceof bCtor;
             if (aCtor !== bCtor && !(aCtorValid && bCtorValid)) {
               equal = false;
             } else {
@@ -8582,11 +8582,11 @@ var birchoutline = (() => {
               equal = true;
               for (key in a) {
                 aValue = a[key];
-                if (!_5.has(a, key)) {
+                if (!_6.has(a, key)) {
                   continue;
                 }
                 aKeyCount++;
-                if (!(_5.has(b, key) && isEqual2(aValue, b[key], aStack, bStack))) {
+                if (!(_6.has(b, key) && isEqual2(aValue, b[key], aStack, bStack))) {
                   equal = false;
                   break;
                 }
@@ -8595,7 +8595,7 @@ var birchoutline = (() => {
                 bKeyCount = 0;
                 for (key in b) {
                   bValue = b[key];
-                  if (_5.has(b, key)) {
+                  if (_6.has(b, key)) {
                     bKeyCount++;
                   }
                 }
@@ -8603,13 +8603,13 @@ var birchoutline = (() => {
               }
             }
           } else {
-            equal = _5.isEqual(a, b);
+            equal = _6.isEqual(a, b);
           }
           aStack.pop();
           bStack.pop();
           return equal;
         };
-        module.exports = _5.extend({}, _5, plus);
+        module.exports = _6.extend({}, _6, plus);
       }).call(exports);
     }
   });
@@ -20876,11 +20876,69 @@ var birchoutline = (() => {
   });
 
   // src/item-path.ts
-  var ItemPathParser, ItemPath;
+  function collectPathExpressionHighlightTerms(pathExpressionAST, terms) {
+    const { union, intersect, except } = pathExpressionAST;
+    if (union || intersect) {
+      for (const each2 of union || intersect) {
+        collectPathExpressionHighlightTerms(each2, terms);
+      }
+    } else if (except) {
+      collectPathExpressionHighlightTerms(except[0], terms);
+    } else {
+      const { steps } = pathExpressionAST;
+      collectPredicateHighlightTerms(steps[steps.length - 1].predicate, terms);
+    }
+  }
+  function collectPredicateHighlightTerms(predicate, terms) {
+    if (predicate === "*" || predicate.not) {
+      return;
+    }
+    const andOr = predicate.and || predicate.or;
+    if (andOr) {
+      collectPredicateHighlightTerms(andOr[0], terms);
+      collectPredicateHighlightTerms(andOr[1], terms);
+      return;
+    }
+    const { leftValue, relation, modifier, rightValue } = predicate;
+    if (!Array.isArray(leftValue) || leftValue[0] !== "getAttribute") {
+      return;
+    }
+    const name = leftValue[1];
+    if (name === "text") {
+      if (typeof rightValue !== "string" || !rightValue || modifier.list || !["i", "s"].includes(modifier.element)) {
+        return;
+      }
+      let pattern;
+      switch (relation) {
+        case "contains":
+          pattern = import_underscore_plus2.default.escapeRegExp(rightValue);
+          break;
+        case "beginswith":
+          pattern = "^" + import_underscore_plus2.default.escapeRegExp(rightValue);
+          break;
+        case "endswith":
+          pattern = import_underscore_plus2.default.escapeRegExp(rightValue) + "$";
+          break;
+        case "matches":
+          pattern = rightValue;
+          break;
+        default:
+          return;
+      }
+      try {
+        terms.text.push(new RegExp(pattern, modifier.element === "s" ? "g" : "gi"));
+      } catch {
+      }
+    } else if (name !== "id" && name !== "type") {
+      terms.tags.add(name.startsWith("data-") ? name : "data-" + name);
+    }
+  }
+  var import_underscore_plus2, ItemPathParser, ItemPath;
   var init_item_path = __esm({
     "src/item-path.ts"() {
       "use strict";
       init_esbuild_process_shim();
+      import_underscore_plus2 = __toESM(require_underscore_plus());
       init_item();
       ItemPathParser = __toESM(require_item_path_parser());
       init_util();
@@ -20938,6 +20996,18 @@ var birchoutline = (() => {
           const results = itemPath.evaluate(contextItem);
           itemPath.options = options;
           return results;
+        }
+        /*
+        Section: Highlighting
+        */
+        // Returns terms from each path's last step predicate, skipping `not`
+        // subtrees and the right side of `except`. Null when there are none.
+        getHighlightTerms() {
+          const terms = { text: [], tags: /* @__PURE__ */ new Set() };
+          if (this.pathExpressionAST) {
+            collectPathExpressionHighlightTerms(this.pathExpressionAST, terms);
+          }
+          return terms.text.length > 0 || terms.tags.size > 0 ? terms : null;
         }
         /*
         Section: Evaluation
@@ -22814,14 +22884,14 @@ var birchoutline = (() => {
   });
 
   // src/item-path-query.ts
-  var import_event_kit4, import_underscore_plus2, ItemPathQuery;
+  var import_event_kit4, import_underscore_plus3, ItemPathQuery;
   var init_item_path_query = __esm({
     "src/item-path-query.ts"() {
       "use strict";
       init_esbuild_process_shim();
       import_event_kit4 = __toESM(require_event_kit());
       init_util();
-      import_underscore_plus2 = __toESM(require_underscore_plus());
+      import_underscore_plus3 = __toESM(require_underscore_plus());
       ItemPathQuery = class {
         constructor(outline, itemPath) {
           this.outlineSubscription = null;
@@ -22875,7 +22945,7 @@ var birchoutline = (() => {
         set options(_options) {
           this._options = _options;
           if (this._options != null ? this._options.debounce : void 0) {
-            this.debouncedRun = import_underscore_plus2.default.debounce(this.run.bind(this), this._options.debounce);
+            this.debouncedRun = import_underscore_plus3.default.debounce(this.run.bind(this), this._options.debounce);
           } else {
             this.debouncedRun = this.run.bind(this);
           }

@@ -1,3 +1,4 @@
+import _ from 'underscore-plus';
 import { Item } from './item';
 import * as ItemPathParser from './item-path-parser';
 import { shallowArrayEqual } from './util';
@@ -20,6 +21,13 @@ export interface ItemPathParseResult {
   parsedPath: PathExpressionAST;
   keywords: unknown[];
   error: unknown;
+}
+
+// Text patterns and tag attribute names (`data-<name>`) for highlighting why
+// items matched.
+export interface ItemPathHighlightTerms {
+  text: RegExp[];
+  tags: Set<string>;
 }
 
 export class ItemPath {
@@ -80,6 +88,20 @@ export class ItemPath {
     this.pathExpressionAST = parsed.parsedPath;
     this.pathExpressionKeywords = parsed.keywords;
     this.pathExpressionError = parsed.error;
+  }
+
+  /*
+  Section: Highlighting
+  */
+
+  // Returns terms from each path's last step predicate, skipping `not`
+  // subtrees and the right side of `except`. Null when there are none.
+  getHighlightTerms(): ItemPathHighlightTerms | null {
+    const terms: ItemPathHighlightTerms = { text: [], tags: new Set() };
+    if (this.pathExpressionAST) {
+      collectPathExpressionHighlightTerms(this.pathExpressionAST, terms);
+    }
+    return (terms.text.length > 0 || terms.tags.size > 0) ? terms : null;
   }
 
   /*
@@ -947,6 +969,60 @@ export class ItemPath {
 
   toString(): string {
     return this.pathExpressionToString(this.pathExpressionAST);
+  }
+}
+
+function collectPathExpressionHighlightTerms(pathExpressionAST: PathExpressionAST, terms: ItemPathHighlightTerms): void {
+  const { union, intersect, except } = pathExpressionAST;
+  if (union || intersect) {
+    for (const each of (union || intersect)) {
+      collectPathExpressionHighlightTerms(each, terms);
+    }
+  } else if (except) {
+    collectPathExpressionHighlightTerms(except[0], terms);
+  } else {
+    const { steps } = pathExpressionAST;
+    collectPredicateHighlightTerms(steps[steps.length - 1].predicate, terms);
+  }
+}
+
+function collectPredicateHighlightTerms(predicate: PathExpressionAST, terms: ItemPathHighlightTerms): void {
+  if ((predicate === '*') || predicate.not) {
+    return;
+  }
+
+  const andOr = predicate.and || predicate.or;
+  if (andOr) {
+    collectPredicateHighlightTerms(andOr[0], terms);
+    collectPredicateHighlightTerms(andOr[1], terms);
+    return;
+  }
+
+  const { leftValue, relation, modifier, rightValue } = predicate;
+  if (!Array.isArray(leftValue) || (leftValue[0] !== 'getAttribute')) {
+    return;
+  }
+
+  const name: string = leftValue[1];
+  if (name === 'text') {
+    if ((typeof rightValue !== 'string') || !rightValue || modifier.list || !['i', 's'].includes(modifier.element)) {
+      return;
+    }
+    let pattern: string;
+    switch (relation) {
+      case 'contains': pattern = _.escapeRegExp(rightValue); break;
+      case 'beginswith': pattern = '^' + _.escapeRegExp(rightValue); break;
+      case 'endswith': pattern = _.escapeRegExp(rightValue) + '$'; break;
+      case 'matches': pattern = rightValue; break;
+      default: return;
+    }
+    try {
+      terms.text.push(new RegExp(pattern, modifier.element === 's' ? 'g' : 'gi'));
+    } catch {
+      // Invalid `matches` pattern; it matches nothing, so highlights nothing.
+    }
+  } else if ((name !== 'id') && (name !== 'type')) {
+    terms.tags.add(name.startsWith('data-') ? name : 'data-' + name);
   }
 }
 
