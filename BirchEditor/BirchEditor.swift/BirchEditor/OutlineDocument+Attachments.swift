@@ -3,6 +3,7 @@
 //  BirchEditor
 //
 
+import BirchOutline
 import Cocoa
 import UniformTypeIdentifiers
 
@@ -150,25 +151,26 @@ extension OutlineDocument {
     /// Copies files and folders into the bundle's assets; returns their
     /// `./assets/…` paths. Files already in the assets folder aren't copied again.
     func addAttachments(fileURLs: [URL]) -> [String] {
-        var paths: [String] = []
         var added = false
-        for url in fileURLs {
-            if let existing = existingAttachmentPath(forFileURL: url) {
-                paths.append(existing)
-                continue
-            }
-            do {
-                let wrapper = try FileWrapper(url: url, options: .immediate)
-                paths.append(addAsset(preferredName: url.lastPathComponent, fileWrapper: wrapper))
-                added = true
-            } catch {
-                NSLog("Couldn't attach \(url.path): \(error.localizedDescription)")
-            }
-        }
+        let paths = fileURLs.compactMap { copyAttachment($0, added: &added) }
         if added {
             flushAttachments()
         }
         return paths
+    }
+
+    private func copyAttachment(_ url: URL, added: inout Bool) -> String? {
+        if let existing = existingAttachmentPath(forFileURL: url) {
+            return existing
+        }
+        do {
+            let wrapper = try FileWrapper(url: url, options: .immediate)
+            added = true
+            return addAsset(preferredName: url.lastPathComponent, fileWrapper: wrapper)
+        } catch {
+            NSLog("Couldn't attach \(url.path): \(error.localizedDescription)")
+            return nil
+        }
     }
 
     func addAttachment(imageData: Data, type: NSPasteboard.PasteboardType) -> String {
@@ -238,12 +240,11 @@ extension OutlineDocument {
             return name
         }
 
-        let oldPath = TextBundle.linkPath(forAssetName: name)
-        let newPath = TextBundle.linkPath(forAssetName: newName)
+        let renames = [TextBundle.linkPath(forAssetName: name): TextBundle.linkPath(forAssetName: newName)]
         outline.groupUndo {
             for item in self.outline.items {
                 let body = item.body
-                let renamed = TextBundle.replacingLinks(in: body, from: oldPath, to: newPath)
+                let renamed = TextBundle.replacingLinks(in: body, renames: renames)
                 if renamed != body {
                     item.body = renamed
                 }
@@ -290,6 +291,78 @@ extension OutlineDocument {
         } else {
             handle(alert.runModal())
         }
+    }
+
+    // MARK: - Copying Between Documents
+
+    /// Pasteboard data for the saved attachment files `text` links to, or nil
+    /// when it links to none.
+    func attachmentPasteboardData(linkedFrom text: String) -> Data? {
+        guard let fileURL, TextBundle.isBundleType(fileType), let names = textBundle?.assetsWrapper?.fileWrappers?.keys else {
+            return nil
+        }
+        let assetsURL = fileURL.appendingPathComponent("assets", isDirectory: true)
+        var files: [String: URL] = [:]
+        for name in names {
+            let path = TextBundle.linkPath(forAssetName: name)
+            let url = assetsURL.appendingPathComponent(name)
+            if !TextBundle.linkRanges(in: text, path: path).isEmpty, FileManager.default.fileExists(atPath: url.path) {
+                files[path] = url
+            }
+        }
+        return files.isEmpty ? nil : AttachmentPasteboardData(packageURL: fileURL, files: files).data
+    }
+
+    /// Copies another document's attachment files into this bundle and
+    /// rewrites the items' links to the copies' names.
+    func importAttachments(_ files: [String: URL], into items: [ItemType]) {
+        var added = false
+        var renames: [String: String] = [:]
+        for (path, url) in files.sorted(by: { $0.key < $1.key }) {
+            guard let newPath = identicalAttachmentPath(for: url) ?? copyAttachment(url, added: &added) else {
+                continue
+            }
+            if newPath != path {
+                renames[path] = newPath
+            }
+        }
+        if added {
+            flushAttachments()
+        }
+        guard !renames.isEmpty else {
+            return
+        }
+        var seen: Set<String> = []
+        for item in items.flatMap({ [$0] + $0.descendants }) where seen.insert(item.id).inserted {
+            let body = item.body
+            let renamed = TextBundle.replacingLinks(in: body, renames: renames)
+            if renamed != body {
+                item.body = renamed
+            }
+        }
+    }
+
+    /// An attachment with the same contents, so pasting the same items again
+    /// doesn't copy their files again.
+    private func identicalAttachmentPath(for url: URL) -> String? {
+        guard
+            let wrappers = textBundle?.assetsWrapper?.fileWrappers,
+            let size = (try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize
+        else {
+            return nil
+        }
+        var contents: Data?
+        for (name, wrapper) in wrappers.sorted(by: { $0.key < $1.key }) where wrapper.isRegularFile {
+            let wrapperSize = (wrapper.fileAttributes[FileAttributeKey.size.rawValue] as? NSNumber)?.intValue ?? wrapper.regularFileContents?.count
+            guard wrapperSize == size else {
+                continue
+            }
+            contents = contents ?? (try? Data(contentsOf: url))
+            if let contents, wrapper.regularFileContents == contents {
+                return TextBundle.linkPath(forAssetName: name)
+            }
+        }
+        return nil
     }
 
     // MARK: - Listing and Removing
@@ -383,6 +456,48 @@ extension OutlineDocument: NSOpenSavePanelDelegate {
         guard alert.runModal() == .alertFirstButtonReturn else {
             throw CocoaError(.userCancelled)
         }
+    }
+}
+
+extension NSPasteboard.PasteboardType {
+    /// The attachment files that copied or dragged items link to.
+    static let attachments = NSPasteboard.PasteboardType("com.hogbaysoftware.taskpaper.attachments")
+}
+
+/// The source package and its attachment files, keyed by the link paths the
+/// copied text uses.
+struct AttachmentPasteboardData {
+    let packageURL: URL
+    let files: [String: URL]
+
+    init(packageURL: URL, files: [String: URL]) {
+        self.packageURL = packageURL
+        self.files = files
+    }
+
+    init?(data: Data) {
+        guard
+            let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+            let package = json["package"] as? String,
+            let files = json["files"] as? [String: String]
+        else {
+            return nil
+        }
+        packageURL = URL(fileURLWithPath: package)
+        self.files = files.mapValues { URL(fileURLWithPath: $0) }
+    }
+
+    var data: Data {
+        let json: [String: Any] = ["package": packageURL.path, "files": files.mapValues(\.path)]
+        return (try? JSONSerialization.data(withJSONObject: json, options: [.sortedKeys])) ?? Data()
+    }
+
+    @MainActor
+    func isFrom(_ document: OutlineDocument) -> Bool {
+        guard let fileURL = document.fileURL else {
+            return false
+        }
+        return fileURL.standardizedFileURL.resolvingSymlinksInPath().path == packageURL.standardizedFileURL.resolvingSymlinksInPath().path
     }
 }
 

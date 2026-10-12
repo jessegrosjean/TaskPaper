@@ -9,7 +9,7 @@ import QuickLookUI
 // Quick Look previews of attachments: File ▸ Quick Look Attachments for the
 // selected items, a link's context menu, and Force Click on a link.
 extension OutlineEditorView {
-    private var outlineDocument: OutlineDocument? {
+    var outlineDocument: OutlineDocument? {
         window?.windowController?.document as? OutlineDocument
     }
 
@@ -38,6 +38,21 @@ extension OutlineEditorView {
             return nil
         }
         return outlineDocument.attachmentURL(forLink: link)
+    }
+
+    /// The attachment whose preview thumbnail is at `localPoint`.
+    func attachmentPreviewURL(at localPoint: NSPoint) -> URL? {
+        guard let layoutManager = layoutManager as? OutlineEditorLayoutManager, let itemPick = pickItem(localPoint) else {
+            return nil
+        }
+        let point = NSPoint(x: localPoint.x - textContainerOrigin.x, y: localPoint.y - textContainerOrigin.y)
+        return layoutManager.attachmentPreviewBoxes(in: NSRange(location: itemPick.characterIndex, length: 0)).first { $0.rect.contains(point) }?.url
+    }
+
+    func quickLookAttachment(_ url: URL) {
+        if let panel = QLPreviewPanel.shared() {
+            showQuickLook([url], in: panel)
+        }
     }
 
     var isQuickLookVisible: Bool {

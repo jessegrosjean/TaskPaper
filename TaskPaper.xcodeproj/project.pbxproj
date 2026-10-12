@@ -115,6 +115,7 @@
 		4338162A1DB93DB900120078 /* OutlineEditorWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B4A1D69FB96001F6A2B /* OutlineEditorWindowController.swift */; };
 		4338162C1DB93DB900120078 /* ChoicePaletteWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B141D69FB96001F6A2B /* ChoicePaletteWindowController.swift */; };
 		4338162D1DB93DB900120078 /* Debouncer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B171D69FB96001F6A2B /* Debouncer.swift */; };
+		9600BC3B52306015BE255A5A /* AttachmentPreviews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6974F0254A6D8BEA0EA9224F /* AttachmentPreviews.swift */; };
 		972EBCB6EC029AABD26616D0 /* OutlineEditorView-QuickLook.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2AF1B1C9B75A3BBEB012A2E9 /* OutlineEditorView-QuickLook.swift */; };
 		0E0265B57A3308C57ED17FE5 /* DocumentInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC61BC717A27EFBB117DF9C6 /* DocumentInfo.swift */; };
 		3E02DD02B90967688DBA2532 /* OutlineDocument+Attachments.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6981D25EC1452DC3423592E5 /* OutlineDocument+Attachments.swift */; };
@@ -183,6 +184,7 @@
 		43402B6A1D69FB96001F6A2B /* Commands.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B151D69FB96001F6A2B /* Commands.swift */; };
 		43402B6B1D69FB96001F6A2B /* ComputedStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B161D69FB96001F6A2B /* ComputedStyle.swift */; };
 		43402B6C1D69FB96001F6A2B /* Debouncer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B171D69FB96001F6A2B /* Debouncer.swift */; };
+		75CF84F1BB320E34B3D781B4 /* AttachmentPreviews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6974F0254A6D8BEA0EA9224F /* AttachmentPreviews.swift */; };
 		BFA27A4212C1795CEC44140C /* OutlineEditorView-QuickLook.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2AF1B1C9B75A3BBEB012A2E9 /* OutlineEditorView-QuickLook.swift */; };
 		37C8095756681653CF24AC19 /* DocumentInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC61BC717A27EFBB117DF9C6 /* DocumentInfo.swift */; };
 		324BF02E67E53B7BE04DD40F /* OutlineDocument+Attachments.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6981D25EC1452DC3423592E5 /* OutlineDocument+Attachments.swift */; };
@@ -411,6 +413,7 @@
 		43B6AE1A1D6CE91600ACA66C /* OutlineEditorWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B4A1D69FB96001F6A2B /* OutlineEditorWindowController.swift */; };
 		43B6AE1D1D6CE91600ACA66C /* ChoicePaletteWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B141D69FB96001F6A2B /* ChoicePaletteWindowController.swift */; };
 		43B6AE1E1D6CE91600ACA66C /* Debouncer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B171D69FB96001F6A2B /* Debouncer.swift */; };
+		880B623BF131EB86EB2D239C /* AttachmentPreviews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6974F0254A6D8BEA0EA9224F /* AttachmentPreviews.swift */; };
 		7C0CEF617601E1B95B701430 /* OutlineEditorView-QuickLook.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2AF1B1C9B75A3BBEB012A2E9 /* OutlineEditorView-QuickLook.swift */; };
 		455EA8D6B858E4F3A1423885 /* DocumentInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC61BC717A27EFBB117DF9C6 /* DocumentInfo.swift */; };
 		850E1B2DB7EED88D3AAA087C /* OutlineDocument+Attachments.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6981D25EC1452DC3423592E5 /* OutlineDocument+Attachments.swift */; };
@@ -658,6 +661,7 @@
 		43402B151D69FB96001F6A2B /* Commands.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Commands.swift; sourceTree = "<group>"; };
 		43402B161D69FB96001F6A2B /* ComputedStyle.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ComputedStyle.swift; sourceTree = "<group>"; };
 		43402B171D69FB96001F6A2B /* Debouncer.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Debouncer.swift; sourceTree = "<group>"; };
+		6974F0254A6D8BEA0EA9224F /* AttachmentPreviews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AttachmentPreviews.swift; sourceTree = "<group>"; };
 		2AF1B1C9B75A3BBEB012A2E9 /* OutlineEditorView-QuickLook.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "OutlineEditorView-QuickLook.swift"; sourceTree = "<group>"; };
 		DC61BC717A27EFBB117DF9C6 /* DocumentInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentInfo.swift; sourceTree = "<group>"; };
 		6981D25EC1452DC3423592E5 /* OutlineDocument+Attachments.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "OutlineDocument+Attachments.swift"; sourceTree = "<group>"; };
@@ -1066,6 +1070,7 @@
 				43402B181D69FB96001F6A2B /* delay.swift */,
 				43402B1F1D69FB96001F6A2B /* JSON.swift */,
 				43402B171D69FB96001F6A2B /* Debouncer.swift */,
+				6974F0254A6D8BEA0EA9224F /* AttachmentPreviews.swift */,
 				2AF1B1C9B75A3BBEB012A2E9 /* OutlineEditorView-QuickLook.swift */,
 				DC61BC717A27EFBB117DF9C6 /* DocumentInfo.swift */,
 				6981D25EC1452DC3423592E5 /* OutlineDocument+Attachments.swift */,
@@ -1767,6 +1772,7 @@
 				4338162C1DB93DB900120078 /* ChoicePaletteWindowController.swift in Sources */,
 				438E938F1DC7B6EE00952638 /* OutlineEditorViewController-TaskPaper.swift in Sources */,
 				4338162D1DB93DB900120078 /* Debouncer.swift in Sources */,
+				9600BC3B52306015BE255A5A /* AttachmentPreviews.swift in Sources */,
 				972EBCB6EC029AABD26616D0 /* OutlineEditorView-QuickLook.swift in Sources */,
 				0E0265B57A3308C57ED17FE5 /* DocumentInfo.swift in Sources */,
 				3E02DD02B90967688DBA2532 /* OutlineDocument+Attachments.swift in Sources */,
@@ -1891,6 +1897,7 @@
 				43402B691D69FB96001F6A2B /* ChoicePaletteWindowController.swift in Sources */,
 				438E938D1DC7B6EE00952638 /* OutlineEditorViewController-TaskPaper.swift in Sources */,
 				43402B6C1D69FB96001F6A2B /* Debouncer.swift in Sources */,
+				75CF84F1BB320E34B3D781B4 /* AttachmentPreviews.swift in Sources */,
 				BFA27A4212C1795CEC44140C /* OutlineEditorView-QuickLook.swift in Sources */,
 				37C8095756681653CF24AC19 /* DocumentInfo.swift in Sources */,
 				324BF02E67E53B7BE04DD40F /* OutlineDocument+Attachments.swift in Sources */,
@@ -2035,6 +2042,7 @@
 				43B6AE1D1D6CE91600ACA66C /* ChoicePaletteWindowController.swift in Sources */,
 				438E938E1DC7B6EE00952638 /* OutlineEditorViewController-TaskPaper.swift in Sources */,
 				43B6AE1E1D6CE91600ACA66C /* Debouncer.swift in Sources */,
+				880B623BF131EB86EB2D239C /* AttachmentPreviews.swift in Sources */,
 				7C0CEF617601E1B95B701430 /* OutlineEditorView-QuickLook.swift in Sources */,
 				455EA8D6B858E4F3A1423885 /* DocumentInfo.swift in Sources */,
 				850E1B2DB7EED88D3AAA087C /* OutlineDocument+Attachments.swift in Sources */,

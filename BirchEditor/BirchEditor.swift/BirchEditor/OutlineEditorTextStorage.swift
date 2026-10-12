@@ -19,6 +19,9 @@ import JavaScriptCore
 class OutlineEditorTextStorage: NSTextStorageBase {
     weak var outlineEditor: OutlineEditor?
 
+    /// Resolves a link attribute value to an attachment file to preview.
+    var attachmentURLForLink: ((Any?) -> URL?)?
+
     var isEditingCount: UInt = 0
     var isUpdatingNativeCount: UInt = 0
     var idsToStorageItems: [String: OutlineEditorTextStorageItem] = [:]
@@ -127,6 +130,7 @@ class OutlineEditorTextStorage: NSTextStorageBase {
         for (index, eachRange) in paragraphRanges.enumerated() {
             guard index < storeItems.count else { break }
             storeItems[index].renderIntoAttributedString(backingStorage, atItemRange: eachRange)
+            reserveAttachmentPreviews(in: eachRange)
         }
         backingStorage.endEditing()
     }

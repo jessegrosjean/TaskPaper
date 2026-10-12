@@ -28,12 +28,12 @@ final class OutlineDocumentBundleTests: XCTestCase {
         try? FileManager.default.removeItem(at: directory)
     }
 
-    private func makePackage(text: String) throws -> URL {
-        let url = directory.appendingPathComponent("doc.taskpaperd")
+    private func makePackage(named name: String = "doc", text: String, x: String = "png") throws -> URL {
+        let url = directory.appendingPathComponent("\(name).taskpaperd")
         try FileManager.default.createDirectory(at: url.appendingPathComponent("assets"), withIntermediateDirectories: true)
         try Data(#"{"version":2,"type":"com.taskpaper.text"}"#.utf8).write(to: url.appendingPathComponent("info.json"))
         try Data(text.utf8).write(to: url.appendingPathComponent("text.taskpaper"))
-        try Data("png".utf8).write(to: url.appendingPathComponent("assets/x.png"))
+        try Data(x.utf8).write(to: url.appendingPathComponent("assets/x.png"))
         try Data("css".utf8).write(to: url.appendingPathComponent("style.css"))
         return url
     }
@@ -121,6 +121,89 @@ final class OutlineDocumentBundleTests: XCTestCase {
         XCTAssertEqual(view.attachmentURLs(inItemsOf: NSRange(location: 0, length: textStorage.length)).map(\.lastPathComponent), ["x.png"])
         let missingItem = (textStorage.string as NSString).range(of: "missing")
         XCTAssertEqual(view.attachmentURLs(inItemsOf: NSRange(location: missingItem.location, length: 0)), [])
+    }
+
+    func testReservesPreviewGapsForLinkedAttachments() async throws {
+        userDefaults.set(true, forKey: BShowAttachmentPreviews)
+        defer { userDefaults.removeObject(forKey: BShowAttachmentPreviews) }
+        let url = try makePackage(text: "one:\n\t- see ./assets/x.png\n\t- none\n\t- missing ./assets/gone.png\n")
+        let document = try await open(url)
+        let textStorage = try XCTUnwrap(document.outlineEditorForSheet?.textStorage)
+        textStorage.clearComputedAttributesInRange(nil)
+        let string = textStorage.string as NSString
+
+        let see = string.range(of: "see").location
+        XCTAssertEqual((textStorage.attribute(.attachmentPreviewURLs, at: see, effectiveRange: nil) as? [URL])?.map(\.lastPathComponent), ["x.png"])
+        XCTAssertEqual(textStorage.attribute(.attachmentPreviewGap, at: see, effectiveRange: nil) as? CGFloat, AttachmentPreview.gapHeight)
+        let style = try XCTUnwrap(textStorage.attribute(.paragraphStyle, at: see, effectiveRange: nil) as? NSParagraphStyle)
+        XCTAssertGreaterThanOrEqual(style.paragraphSpacing, AttachmentPreview.gapHeight)
+        XCTAssertNil(textStorage.attribute(.attachmentPreviewURLs, at: string.range(of: "none").location, effectiveRange: nil))
+        XCTAssertNil(textStorage.attribute(.attachmentPreviewURLs, at: string.range(of: "missing").location, effectiveRange: nil))
+
+        userDefaults.set(false, forKey: BShowAttachmentPreviews)
+        textStorage.clearComputedAttributesInRange(nil)
+        XCTAssertNil(textStorage.attribute(.attachmentPreviewURLs, at: see, effectiveRange: nil))
+    }
+
+    func testThumbnailRegeneratesWhenItsFileChanges() async throws {
+        let url = directory.appendingPathComponent("image.png")
+        try pngData(width: 100, height: 100).write(to: url)
+        let square = try await thumbnail(for: url) { _ in true }
+        XCTAssertEqual(square.size.width / square.size.height, 1, accuracy: 0.05)
+
+        try pngData(width: 200, height: 100).write(to: url)
+        try FileManager.default.setAttributes([.modificationDate: Date().addingTimeInterval(10)], ofItemAtPath: url.path)
+        XCTAssertTrue(AttachmentThumbnails.shared.image(for: url) === square, "keeps the old thumbnail while the new one loads")
+        let wide = try await thumbnail(for: url) { $0 !== square }
+        XCTAssertEqual(wide.size.width / wide.size.height, 2, accuracy: 0.1)
+    }
+
+    private func thumbnail(for url: URL, where condition: (NSImage) -> Bool) async throws -> NSImage {
+        for _ in 0 ..< 100 {
+            if let image = AttachmentThumbnails.shared.image(for: url), condition(image) {
+                return image
+            }
+            try await Task.sleep(for: .milliseconds(50))
+        }
+        throw CocoaError(.fileReadUnknown)
+    }
+
+    private func pngData(width: Int, height: Int) throws -> Data {
+        let rep = try XCTUnwrap(NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: width, pixelsHigh: height, bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0))
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
+        NSColor.systemRed.setFill()
+        NSRect(x: 0, y: 0, width: width, height: height).fill()
+        NSGraphicsContext.restoreGraphicsState()
+        return try XCTUnwrap(rep.representation(using: .png, properties: [:]))
+    }
+
+    func testCopiesAttachmentsBetweenDocuments() async throws {
+        let source = try await open(makePackage(named: "source", text: "one:\n\t- see ./assets/x.png\n\t- none\n"))
+        let target = try await open(makePackage(named: "target", text: "two:\n", x: "other"))
+
+        let data = try XCTUnwrap(source.attachmentPasteboardData(linkedFrom: "- see ./assets/x.png"))
+        XCTAssertNil(source.attachmentPasteboardData(linkedFrom: "- none ./assets/x.png.bak"))
+        let attachments = try XCTUnwrap(AttachmentPasteboardData(data: data))
+        XCTAssertTrue(attachments.isFrom(source))
+        XCTAssertFalse(attachments.isFrom(target))
+        XCTAssertEqual(attachments.files.keys.sorted(), ["./assets/x.png"])
+
+        // A different x.png is already there, so the copy is renamed.
+        let item = target.outline.createItem("- see ./assets/x.png")
+        target.importAttachments(attachments.files, into: [item])
+        XCTAssertEqual(item.body, "- see ./assets/x-2.png")
+
+        // Importing again reuses the identical copy.
+        let again = target.outline.createItem("- again ./assets/x.png")
+        target.importAttachments(attachments.files, into: [again])
+        XCTAssertEqual(again.body, "- again ./assets/x-2.png")
+        XCTAssertEqual(Set(target.attachmentInfos().map(\.name)), ["x.png", "x-2.png"])
+
+        let url = try XCTUnwrap(target.fileURL)
+        try await target.save(to: url, ofType: TextBundle.typeIdentifier, for: .saveOperation)
+        XCTAssertEqual(try String(contentsOf: url.appendingPathComponent("assets/x-2.png"), encoding: .utf8), "png")
+        XCTAssertEqual(try String(contentsOf: url.appendingPathComponent("assets/x.png"), encoding: .utf8), "other")
     }
 
     func testTrashingAnUnsavedAttachmentRemovesIt() throws {

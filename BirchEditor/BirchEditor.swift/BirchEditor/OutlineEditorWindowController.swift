@@ -66,6 +66,9 @@ class OutlineEditorWindowController: NSWindowController, OutlineEditorHolderType
             if let document = document as? OutlineDocument {
                 let newStyleSheet = BirchEditor.createStyleSheet(nil)
                 outlineEditor = BirchEditor.createOutlineEditor(document.outline, styleSheet: newStyleSheet)
+                outlineEditor?.textStorage.attachmentURLForLink = { [weak document] link in
+                    document?.attachmentURL(forLink: link)
+                }
                 styleSheet = newStyleSheet
             } else {
                 outlineEditor = nil
@@ -94,6 +97,7 @@ class OutlineEditorWindowController: NSWindowController, OutlineEditorHolderType
             defaultsObservations = [
                 userDefaults.observe(\.BUserFontSizeDefaultsKey) { reloadStyleSheet($0, $1) },
                 userDefaults.observe(\.BShowTaskCheckboxes) { reloadStyleSheet($0, $1) },
+                userDefaults.observe(\.BShowAttachmentPreviews) { reloadStyleSheet($0, $1) },
             ]
 
             window.contentView?.wantsLayer = true // round corners, animated titlebar

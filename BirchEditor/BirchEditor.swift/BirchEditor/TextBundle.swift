@@ -109,6 +109,9 @@ struct TextBundle {
             existing: Set((assetsWrapper.fileWrappers ?? [:]).keys.map { $0.lowercased() })
         )
 
+        // A wrapper read from disk keeps its filename, and a save would then
+        // write the package's own file of that name in place of its contents.
+        fileWrapper.filename = nil
         fileWrapper.preferredFilename = name
         return "assets/" + assetsWrapper.addFileWrapper(fileWrapper)
     }
@@ -181,10 +184,16 @@ struct TextBundle {
         return ranges
     }
 
-    static func replacingLinks(in text: String, from oldPath: String, to newPath: String) -> String {
+    /// Replaces whole path links by `renames` (old path to new) all at once,
+    /// so one rename's result is never renamed again.
+    static func replacingLinks(in text: String, renames: [String: String]) -> String {
+        var replacements: [(range: NSRange, path: String)] = []
+        for (oldPath, newPath) in renames {
+            replacements += linkRanges(in: text, path: oldPath).map { ($0, newPath) }
+        }
         let result = NSMutableString(string: text)
-        for range in linkRanges(in: text, path: oldPath).reversed() {
-            result.replaceCharacters(in: range, with: newPath)
+        for each in replacements.sorted(by: { $0.range.location > $1.range.location }) {
+            result.replaceCharacters(in: each.range, with: each.path)
         }
         return result as String
     }

@@ -674,6 +674,11 @@ class OutlineEditorView: TagCompletionTextView {
     override func mouseDown(with theEvent: NSEvent) {
         let localPoint = convert(theEvent.locationInWindow, from: nil)
 
+        if let url = attachmentPreviewURL(at: localPoint) {
+            quickLookAttachment(url)
+            return
+        }
+
         guard let itemPick = pickItem(localPoint) else {
             super.mouseDown(with: theEvent)
             return
@@ -716,7 +721,11 @@ class OutlineEditorView: TagCompletionTextView {
 
         mouseHandleDraggedStorageItemPick = pick
 
-        let pasteboardItem = outlineEditor.createPasteboardItem(mouseHandleDraggedStorageItemPick!.storageItem.item)
+        let draggedItem = mouseHandleDraggedStorageItemPick!.storageItem.item
+        let pasteboardItem = outlineEditor.createPasteboardItem(draggedItem)
+        if let attachments = outlineDocument?.attachmentPasteboardData(linkedFrom: ([draggedItem] + draggedItem.descendants).map(\.body).joined(separator: "\n")) {
+            pasteboardItem.setData(attachments, forType: .attachments)
+        }
         let dragSnapshot = mouseHandleDraggedStorageItemPick!.storageItem.itemBranchSnapshot(layoutManager)
         let dragItem = NSDraggingItem(pasteboardWriter: pasteboardItem)
         dragItem.setDraggingFrame(dragSnapshot.bounds.rectByTranslating(textContainerOrigin), contents: dragSnapshot.image)
@@ -844,7 +853,23 @@ class OutlineEditorView: TagCompletionTextView {
             return false
         }
 
-        return ItemPasteboardUtilities.itemsPerformDragOperation(sender, editor: outlineEditor, parent: parent, nextSibling: itemDropPick.nextSibling)
+        guard ItemPasteboardUtilities.itemsPerformDragOperation(sender, editor: outlineEditor, parent: parent, nextSibling: itemDropPick.nextSibling) else {
+            return false
+        }
+        // Items dragged from another document bring their attachments. The
+        // dropped items are selected.
+        if let document = outlineDocument,
+           let data = pasteboard.data(forType: .attachments),
+           let attachments = AttachmentPasteboardData(data: data),
+           !attachments.isFrom(document) {
+            let items = outlineEditor.selectedItems
+            document.ensureBundleForAttachments(allowsLink: false) { choice in
+                if choice == .attach {
+                    document.importAttachments(attachments.files, into: items)
+                }
+            }
+        }
+        return true
     }
 
     // True while performing a link drag of files, which inserts paths instead of attaching.
@@ -924,6 +949,9 @@ class OutlineEditorView: TagCompletionTextView {
 
     override var writablePasteboardTypes: [NSPasteboard.PasteboardType] {
         if selectedRange.length > 0 {
+            if outlineDocument?.textBundle?.assetsWrapper != nil {
+                return ItemPasteboardUtilities.writablePasteboardTypes + [.attachments]
+            }
             return ItemPasteboardUtilities.writablePasteboardTypes
         } else {
             return []
@@ -936,6 +964,9 @@ class OutlineEditorView: TagCompletionTextView {
 
     override func readSelection(from pboard: NSPasteboard, type: NSPasteboard.PasteboardType) -> Bool {
         if readAttachments(from: pboard, type: type) {
+            return true
+        }
+        if readItemsImportingAttachments(from: pboard, type: type) {
             return true
         }
         if let outlineEditor = outlineEditor, let items = ItemPasteboardUtilities.readItemsFromPasteboard(pboard, type: type, editor: outlineEditor) {
@@ -995,7 +1026,41 @@ class OutlineEditorView: TagCompletionTextView {
         return true
     }
 
+    // Items copied from another document bring the attachment files they link
+    // to: copied in, with links renamed, before the items are inserted.
+    private func readItemsImportingAttachments(from pboard: NSPasteboard, type: NSPasteboard.PasteboardType) -> Bool {
+        guard
+            let document = outlineDocument,
+            let outlineEditor,
+            let data = pboard.data(forType: .attachments),
+            let attachments = AttachmentPasteboardData(data: data),
+            !attachments.isFrom(document),
+            let items = ItemPasteboardUtilities.readItemsFromPasteboard(pboard, type: type, editor: outlineEditor),
+            !items.isEmpty
+        else {
+            return false
+        }
+        let range = rangeForUserTextChange
+        document.ensureBundleForAttachments(allowsLink: false) { [weak self] choice in
+            guard choice == .attach, let outlineEditor = self?.outlineEditor else {
+                return
+            }
+            document.importAttachments(attachments.files, into: items)
+            outlineEditor.replaceRangeWithItems(range, items: items)
+        }
+        return true
+    }
+
     override func writeSelection(to pboard: NSPasteboard, type: NSPasteboard.PasteboardType) -> Bool {
+        if type == .attachments {
+            guard
+                let outlineEditor,
+                let data = outlineDocument?.attachmentPasteboardData(linkedFrom: outlineEditor.serializeRange(selectedRange, options: ["type": NSPasteboard.PasteboardType.string, "onlyDisplayed": false]))
+            else {
+                return false
+            }
+            return pboard.setData(data, forType: type)
+        }
         return writeSelectionToPasteboard(pboard, type: type, onlyDisplayed: false)
     }
 

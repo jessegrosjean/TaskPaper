@@ -239,10 +239,15 @@ class OutlineDocument: NSDocument {
         }
     }
 
-    // A package's text file changes as a subitem. No super call: NSDocument
-    // doesn't implement this optional NSFilePresenter method.
+    // A package's text file and attachments change as subitems. No super
+    // call: NSDocument doesn't implement this optional NSFilePresenter method.
     override nonisolated func presentedSubitemDidChange(at url: URL) {
         guard url.deletingPathExtension().lastPathComponent.lowercased() == "text" else {
+            OperationQueue.main.addOperation {
+                MainActor.assumeIsolated {
+                    AttachmentThumbnails.setNeedsDisplay()
+                }
+            }
             return
         }
         OperationQueue.main.addOperation { [weak self] in
@@ -429,6 +434,9 @@ class OutlineDocument: NSDocument {
 
         let styleSheet = StyleSheet(source: accessoryController.printStyleSheetURL, scriptContext: BirchOutline.sharedContext)
         let outlineEditor = OutlineEditor(outline: outline, styleSheet: styleSheet, scriptContext: BirchOutline.sharedContext)
+        outlineEditor.textStorage.attachmentURLForLink = { [weak self] link in
+            self?.attachmentURL(forLink: link)
+        }
 
         if let restorableState = outlineEditorForSheet?.restorableState {
             outlineEditor.restorableState = restorableState

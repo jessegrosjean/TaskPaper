@@ -20,6 +20,7 @@ struct SettingsView: View {
     @AppStorage(BAutoformatListsAsYouType) private var autoformatListsAsYouType = true
     @AppStorage(BShowPoofAnimationOnDelete) private var showPoofAnimationOnDelete = true
     @AppStorage(BShowTaskCheckboxes) private var showTaskCheckboxes = false
+    @AppStorage(BShowAttachmentPreviews) private var showAttachmentPreviews = false
     @AppStorage(BIncludeDateWhenTaggingDone) private var includeDateWhenTaggingDone = false
     @AppStorage(BIncludeProjectWhenArchivingDone) private var includeProjectWhenArchivingDone = false
     @AppStorage(BRemoveExtraTagsWhenArchivingDone) private var removeExtraTagsWhenArchivingDone = false
@@ -42,6 +43,7 @@ struct SettingsView: View {
 
             SettingsRow("Editor") {
                 Toggle("Show Welcome text in new documents", isOn: $showWelcomeText)
+                Toggle("Show attachment previews", isOn: $showAttachmentPreviews)
                 Toggle("Allow delete backward to un-indent items", isOn: $allowDeleteBackwardToUnindentItems)
                 Toggle("Auto-complete tags as you type", isOn: $autocompleteTagsAsYouType)
                 Toggle("Auto-format task lists as you type", isOn: $autoformatListsAsYouType)

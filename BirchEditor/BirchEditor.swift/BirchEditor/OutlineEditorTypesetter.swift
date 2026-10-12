@@ -131,6 +131,11 @@ class OutlineEditorTypesetter: NSATSTypesetter {
 
         if unusedHeight > 0 {
             afterSpacing = paragraphStyle.paragraphSpacing
+            // An attachment preview gap belongs to the item's last line only.
+            if NSMaxRange(glyphRange) < NSMaxRange(paragraphGlyphRange),
+               let gap = attributedString?.attribute(.attachmentPreviewGap, at: paragraphCharacterRange.location, effectiveRange: nil) as? CGFloat {
+                afterSpacing -= gap
+            }
         }
 
         // lineRect.pointee.size.width = usedRect.pointee.size.width + (usedRect.pointee.origin.x - lineRect.pointee.origin.x)

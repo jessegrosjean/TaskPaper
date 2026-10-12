@@ -17,6 +17,7 @@ let BIncludeDateWhenTaggingDone = "BIncludeDateWhenTaggingDone"
 let BRemoveExtraTagsWhenArchivingDone = "BRemoveExtraTagsWhenArchivingDone"
 let BIncludeProjectWhenArchivingDone = "BIncludeProjectWhenArchivingDone"
 let BShowTaskCheckboxes = "BShowTaskCheckboxes"
+let BShowAttachmentPreviews = "BShowAttachmentPreviews"
 let BSidebarFontSizeFollowsSystemPreferences = "BSidebarFontSizeFollowsSystemPreferences"
 let BMaintainWindowSizeWhenTogglingSidebar = "BMaintainWindowSizeWhenTogglingSidebar"
 let BMaintainItemPathFilterWhenHoisting = "BMaintainItemPathFilterWhenHoisting"
@@ -41,6 +42,7 @@ let BTextReplacement = "BTextReplacement"
 extension UserDefaults {
     @objc dynamic var BUserFontSizeDefaultsKey: Double { double(forKey: "BUserFontSizeDefaultsKey") }
     @objc dynamic var BShowTaskCheckboxes: Bool { bool(forKey: "BShowTaskCheckboxes") }
+    @objc dynamic var BShowAttachmentPreviews: Bool { bool(forKey: "BShowAttachmentPreviews") }
     @objc dynamic var BCheckSpellingAsYouType: Bool { bool(forKey: "BCheckSpellingAsYouType") }
     @objc dynamic var BCheckGrammarWithSpelling: Bool { bool(forKey: "BCheckGrammarWithSpelling") }
     @objc dynamic var BCorrectSpellingAutomatically: Bool { bool(forKey: "BCorrectSpellingAutomatically") }
@@ -70,6 +72,7 @@ enum Preferences {
             BRemoveExtraTagsWhenArchivingDone: false,
             BIncludeProjectWhenArchivingDone: false,
             BShowTaskCheckboxes: false,
+            BShowAttachmentPreviews: false,
             BSidebarFontSizeFollowsSystemPreferences: false,
             BUserFontSizeDefaultsKey: BUserFontDefaultSize,
             BMaintainWindowSizeWhenTogglingSidebar: false,

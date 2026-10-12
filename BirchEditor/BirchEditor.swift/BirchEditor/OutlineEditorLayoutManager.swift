@@ -47,6 +47,13 @@ class OutlineEditorLayoutManager: NSLayoutManager {
         typesetter = OutlineEditorTypesetter()
         backgroundLayoutEnabled = false
         allowsNonContiguousLayout = true
+        NotificationCenter.default.addObserver(self, selector: #selector(attachmentPreviewsNeedDisplay), name: AttachmentThumbnails.didChangeNotification, object: nil)
+        // Attachments edited in another app may have changed.
+        NotificationCenter.default.addObserver(self, selector: #selector(attachmentPreviewsNeedDisplay), name: NSApplication.didBecomeActiveNotification, object: nil)
+    }
+
+    @objc private func attachmentPreviewsNeedDisplay(_: Notification) {
+        invalidateDisplay(forGlyphRange: NSRange(location: 0, length: numberOfGlyphs))
     }
 
     var drawGapsAndGuides: Bool = true {
@@ -319,5 +326,7 @@ class OutlineEditorLayoutManager: NSLayoutManager {
                 storageItem.renderIntoLayoutManager(self, atItemRange: enclosingRange, atPoint: origin)
             }
         }
+
+        drawAttachmentPreviews(in: effectedRange, at: origin)
     }
 }

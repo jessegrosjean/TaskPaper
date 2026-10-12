@@ -75,6 +75,25 @@ final class TextBundleTests: XCTestCase {
         XCTAssertTrue(bundle.assetsWrapper?.fileWrappers?["old.png"] === existing)
     }
 
+    func testAddedAssetWithAClashingNameKeepsItsContentsOnDisk() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("TextBundleTests-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let url = directory.appendingPathComponent("doc.taskpaperd")
+        try FileManager.default.createDirectory(at: url.appendingPathComponent("assets"), withIntermediateDirectories: true)
+        try Data("".utf8).write(to: url.appendingPathComponent("text.taskpaper"))
+        try Data("other".utf8).write(to: url.appendingPathComponent("assets/x.png"))
+        let source = directory.appendingPathComponent("x.png")
+        try Data("png".utf8).write(to: source)
+
+        var bundle = try TextBundle(fileWrapper: FileWrapper(url: url))
+        XCTAssertEqual(bundle.addAsset(preferredName: "x.png", fileWrapper: try FileWrapper(url: source, options: .immediate)), "assets/x-2.png")
+        let destination = directory.appendingPathComponent("saved.taskpaperd")
+        try bundle.fileWrapper(replacingTextData: Data(), creatorIdentifier: "test").write(to: destination, options: [], originalContentsURL: url)
+
+        XCTAssertEqual(try String(contentsOf: destination.appendingPathComponent("assets/x.png"), encoding: .utf8), "other")
+        XCTAssertEqual(try String(contentsOf: destination.appendingPathComponent("assets/x-2.png"), encoding: .utf8), "png")
+    }
+
     func testRenameAssetKeepsExtensionAndUniques() throws {
         let photo = file("photo")
         var bundle = try TextBundle(fileWrapper: package([
@@ -93,6 +112,13 @@ final class TextBundleTests: XCTestCase {
         XCTAssertEqual(bundle.assetsWrapper?.fileWrappers?.keys.sorted(), ["taken.png"])
     }
 
+    func testReplacingLinksAppliesRenamesAllAtOnce() {
+        XCTAssertEqual(
+            TextBundle.replacingLinks(in: "./assets/a.png ./assets/a-2.png", renames: ["./assets/a.png": "./assets/a-2.png", "./assets/a-2.png": "./assets/a-3.png"]),
+            "./assets/a-2.png ./assets/a-3.png"
+        )
+    }
+
     func testItemPathMatchingLinksEscapesRegexAndQuotes() {
         XCTAssertEqual(TextBundle.itemPath(matchingLinksTo: "./assets/a.png"), #"@text matches "(^|\\s)\\.\\/assets\\/a\\.png(\\s|$)""#)
         XCTAssertEqual(TextBundle.itemPath(matchingLinksTo: #"./assets/my\ "q".png"#), #"@text matches "(^|\\s)\\.\\/assets\\/my\\\\ \"q\"\\.png(\\s|$)""#)
@@ -101,12 +127,12 @@ final class TextBundleTests: XCTestCase {
     func testReplacingLinksMatchesWholeLinksOnly() {
         let text = "./assets/a.png and ./assets/a.png.bak, x./assets/a.png ./assets/a.png\\ b ./assets/a.png"
         XCTAssertEqual(
-            TextBundle.replacingLinks(in: text, from: "./assets/a.png", to: "./assets/b.png"),
+            TextBundle.replacingLinks(in: text, renames: ["./assets/a.png": "./assets/b.png"]),
             "./assets/b.png and ./assets/a.png.bak, x./assets/a.png ./assets/a.png\\ b ./assets/b.png"
         )
         XCTAssertEqual(TextBundle.linkPath(forAssetName: "my photo.png"), "./assets/my\\ photo.png")
         XCTAssertEqual(
-            TextBundle.replacingLinks(in: "- ./assets/my\\ photo.png @today", from: TextBundle.linkPath(forAssetName: "my photo.png"), to: "./assets/photo.png"),
+            TextBundle.replacingLinks(in: "- ./assets/my\\ photo.png @today", renames: [TextBundle.linkPath(forAssetName: "my photo.png"): "./assets/photo.png"]),
             "- ./assets/photo.png @today"
         )
     }
