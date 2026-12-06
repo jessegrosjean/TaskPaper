@@ -66,7 +66,7 @@ enum Preferences {
             BRemoveExtraTagsWhenArchivingDone: false,
             BIncludeProjectWhenArchivingDone: false,
             BShowTaskCheckboxes: false,
-            BShowAttachmentPreviews: false,
+            BShowAttachmentPreviews: true,
             BSidebarFontSizeFollowsSystemPreferences: false,
             BUserFontSizeDefaultsKey: BUserFontDefaultSize,
             BMaintainWindowSizeWhenTogglingSidebar: false,

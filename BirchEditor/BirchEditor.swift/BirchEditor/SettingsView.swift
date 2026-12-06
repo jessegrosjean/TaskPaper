@@ -21,7 +21,7 @@ struct SettingsView: View {
     @AppStorage(BAutoformatListsAsYouType) private var autoformatListsAsYouType = true
     @AppStorage(BShowPoofAnimationOnDelete) private var showPoofAnimationOnDelete = true
     @AppStorage(BShowTaskCheckboxes) private var showTaskCheckboxes = false
-    @AppStorage(BShowAttachmentPreviews) private var showAttachmentPreviews = false
+    @AppStorage(BShowAttachmentPreviews) private var showAttachmentPreviews = true
     @AppStorage(BIncludeDateWhenTaggingDone) private var includeDateWhenTaggingDone = false
     @AppStorage(BIncludeProjectWhenArchivingDone) private var includeProjectWhenArchivingDone = false
     @AppStorage(BRemoveExtraTagsWhenArchivingDone) private var removeExtraTagsWhenArchivingDone = false
