@@ -1,7 +1,7 @@
 // Guards the Swift-facing export surface: these exact property names become
 // the `bircheditor` IIFE global that Swift reads via forProperty(...). A
 // failure here means the bundle shape changed.
-import chai from 'chai';
+import * as chai from 'chai';
 import bircheditor = require('../src/index');
 chai.should();
 

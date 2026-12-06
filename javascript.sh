@@ -11,7 +11,7 @@
 #
 # When manifests match, this script is a no-op (no Node required). When sources have
 # changed, it rebuilds with `npm run dist` (typecheck + specs + esbuild bundle, Node
-# >= 20), refreshes the bundles and manifests, and tells you to commit them together
+# >= 22), refreshes the bundles and manifests, and tells you to commit them together
 # with the source changes. If a rebuild is needed but impossible or fails, the Xcode
 # build fails loudly instead of silently shipping stale bundles.
 
@@ -29,7 +29,7 @@ EDITOR_DEP="$ROOT/BirchEditor/BirchEditor.swift/Dependencies/bircheditor.js"
 OUTLINE_MANIFEST="$OUTLINE_DEP.sha256"
 EDITOR_MANIFEST="$EDITOR_DEP.sha256"
 
-REBUILD_HINT="rebuild with: ./javascript.sh (Node >= 20 on PATH or installed via nvm), then commit the updated bundles and their .sha256 manifests"
+REBUILD_HINT="rebuild with: ./javascript.sh (Node >= 22 on PATH or installed via nvm), then commit the updated bundles and their .sha256 manifests"
 
 fail() {
     echo "error: $1" >&2
@@ -77,19 +77,19 @@ min_is_fresh() {
 }
 
 ensure_toolchain() {
-    # Accept any Node >= 20 already on PATH; otherwise probe nvm installs.
+    # Accept any Node >= 22 already on PATH; otherwise probe nvm installs.
     local major
     major="$(node -v 2>/dev/null | sed -n 's/^v\([0-9]*\).*/\1/p' || true)"
-    if [ -z "$major" ] || [ "$major" -lt 20 ]; then
+    if [ -z "$major" ] || [ "$major" -lt 22 ]; then
         local nvm_bin
-        nvm_bin="$(ls -d "$HOME"/.nvm/versions/node/v2[0-9]*/bin 2>/dev/null | sort -V | tail -1 || true)"
+        nvm_bin="$(ls -d "$HOME"/.nvm/versions/node/v2[2-9]*/bin 2>/dev/null | sort -V | tail -1 || true)"
         if [ -n "$nvm_bin" ] && [ -x "$nvm_bin/node" ]; then
             export PATH="$nvm_bin:$PATH"
         fi
     fi
     major="$(node -v 2>/dev/null | sed -n 's/^v\([0-9]*\).*/\1/p' || true)"
-    if [ -z "$major" ] || [ "$major" -lt 20 ]; then
-        fail "JS sources changed but Node >= 20 was not found. Install with: nvm install 24 — then $REBUILD_HINT"
+    if [ -z "$major" ] || [ "$major" -lt 22 ]; then
+        fail "JS sources changed but Node >= 22 was not found. Install with: nvm install 24 — then $REBUILD_HINT"
     fi
     for pkg in "$OUTLINE_PKG" "$EDITOR_PKG"; do
         [ -d "$pkg/node_modules/esbuild" ] || fail "JS sources changed but $pkg/node_modules is missing. Run: cd $pkg && npm install, then $REBUILD_HINT"

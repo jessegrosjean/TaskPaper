@@ -9,36 +9,40 @@ import os.log
 import Security
 
 /// Listens on a Unix domain socket for the embedded `taskpaper` CLI and
-/// answers its JSON-RPC requests through AutomationHost.
-final class AutomationServer: @unchecked Sendable {
+/// answers its JSON-RPC requests through AutomationHost. Runs on its own
+/// queue, which the dispatch sources share.
+actor AutomationServer {
     static let shared = AutomationServer()
 
     private let log = Logger(subsystem: "com.hogbaysoftware.TaskPaper", category: "Automation")
-    private let queue = DispatchQueue(label: "com.hogbaysoftware.TaskPaper.automation")
-    // Only touched on `queue`.
-    private var listenFD: Int32 = -1
+    private let queue = DispatchSerialQueue(label: "com.hogbaysoftware.TaskPaper.automation")
     private var listenSource: DispatchSourceRead?
+
+    nonisolated var unownedExecutor: UnownedSerialExecutor {
+        queue.asUnownedSerialExecutor()
+    }
 
     static var socketPath: String {
         let sandboxed = ProcessInfo.processInfo.environment["APP_SANDBOX_CONTAINER_ID"] != nil
         return AutomationProtocol.socketPath(bundleIdentifier: Bundle.main.bundleIdentifier ?? "", sandboxed: sandboxed)
     }
 
-    func start() {
-        let path = Self.socketPath
-        queue.async { self.listen(at: path) }
+    nonisolated func start() {
+        Task { await listen(at: Self.socketPath) }
     }
 
-    func stop() {
+    /// Synchronous so the socket is gone before the app exits.
+    nonisolated func stop() {
         queue.sync {
-            listenSource?.cancel()
-            listenSource = nil
-            listenFD = -1
+            assumeIsolated { server in
+                server.listenSource?.cancel()
+                server.listenSource = nil
+            }
         }
     }
 
     private func listen(at path: String) {
-        guard listenFD == -1 else {
+        guard listenSource == nil else {
             return
         }
         guard var address = AutomationProtocol.socketAddress(path) else {
@@ -73,20 +77,19 @@ final class AutomationServer: @unchecked Sendable {
         }
 
         let source = DispatchSource.makeReadSource(fileDescriptor: fd, queue: queue)
-        source.setEventHandler { [weak self] in
-            self?.acceptConnection(on: fd)
+        source.setEventHandler { [log] in
+            Self.acceptConnection(on: fd, log: log)
         }
         source.setCancelHandler {
             close(fd)
             unlink(path)
         }
-        listenFD = fd
         listenSource = source
         source.resume()
         log.info("Automation listening on \(path, privacy: .public)")
     }
 
-    private func acceptConnection(on fd: Int32) {
+    private static func acceptConnection(on fd: Int32, log: Logger) {
         let connectionFD = accept(fd, nil, nil)
         guard connectionFD >= 0 else {
             return
@@ -103,25 +106,27 @@ final class AutomationServer: @unchecked Sendable {
 }
 
 /// One client connection. Requests are answered in order, one at a time.
-private final class AutomationConnection: @unchecked Sendable {
+private actor AutomationConnection {
     private let fd: Int32
-    private let readQueue: DispatchQueue
-    // Only touched on `readQueue`.
+    private let queue: DispatchSerialQueue
+    private let lines: AsyncStream<Data>
+    private let linesContinuation: AsyncStream<Data>.Continuation
     private var buffer = Data()
-    private var lines: AsyncStream<Data>.Continuation?
+
+    nonisolated var unownedExecutor: UnownedSerialExecutor {
+        queue.asUnownedSerialExecutor()
+    }
 
     init(fd: Int32) {
         self.fd = fd
-        readQueue = DispatchQueue(label: "com.hogbaysoftware.TaskPaper.automation.connection.\(fd)")
+        queue = DispatchSerialQueue(label: "com.hogbaysoftware.TaskPaper.automation.connection.\(fd)")
+        (lines, linesContinuation) = AsyncStream.makeStream(of: Data.self)
     }
 
-    func start() {
-        let (stream, continuation) = AsyncStream.makeStream(of: Data.self)
-        lines = continuation
-
-        let source = DispatchSource.makeReadSource(fileDescriptor: fd, queue: readQueue)
+    nonisolated func start() {
+        let source = DispatchSource.makeReadSource(fileDescriptor: fd, queue: queue)
         source.setEventHandler { [self] in
-            readAvailable(source: source)
+            assumeIsolated { $0.readAvailable() }
         }
         source.setCancelHandler { [fd] in
             close(fd)
@@ -129,7 +134,7 @@ private final class AutomationConnection: @unchecked Sendable {
         source.resume()
 
         Task.detached { [self] in
-            for await line in stream {
+            for await line in lines {
                 let response = await AutomationHost.shared.response(for: line)
                 write(response)
             }
@@ -137,7 +142,7 @@ private final class AutomationConnection: @unchecked Sendable {
         }
     }
 
-    private func readAvailable(source: DispatchSourceRead) {
+    private func readAvailable() {
         withUnsafeTemporaryAllocation(of: UInt8.self, capacity: 4096) { chunk in
             let count = read(fd, chunk.baseAddress, chunk.count)
             if count > 0 {
@@ -146,17 +151,16 @@ private final class AutomationConnection: @unchecked Sendable {
                     let line = Data(buffer[buffer.startIndex ..< newline])
                     buffer.removeSubrange(buffer.startIndex ... newline)
                     if !line.isEmpty {
-                        lines?.yield(line)
+                        linesContinuation.yield(line)
                     }
                 }
             } else if count == 0 || (errno != EAGAIN && errno != EWOULDBLOCK) {
-                lines?.finish()
-                lines = nil
+                linesContinuation.finish()
             }
         }
     }
 
-    private func write(_ data: Data) {
+    private nonisolated func write(_ data: Data) {
         data.withUnsafeBytes { raw in
             guard let base = raw.baseAddress else {
                 return

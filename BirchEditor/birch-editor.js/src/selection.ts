@@ -1,6 +1,6 @@
 // Copyright (c) 2015 Jesse Grosjean. All rights reserved.
 
-import { Item } from 'birch-outline/src/item';
+import { Item } from 'birch-outline/item';
 
 import type { OutlineEditor } from './outline-editor';
 type SelectionEditor = OutlineEditor;

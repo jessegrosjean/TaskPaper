@@ -1,7 +1,7 @@
 import { loadOutlineFixture } from './load-outline-fixture';
 import { AttributedString } from '../src/attributed-string';
 import { Outline } from '../src/outline';
-import chai from 'chai';
+import * as chai from 'chai';
 const should = chai.should();
 import { Item } from '../src/item';
 

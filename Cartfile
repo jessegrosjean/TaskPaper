@@ -1,3 +1,0 @@
-# carthage update --platform macOS
-# (Sparkle is now integrated via Swift Package Manager, not Carthage)
-github "PaddleHQ/Mac-Framework-V4"

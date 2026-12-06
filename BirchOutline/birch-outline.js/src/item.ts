@@ -5,7 +5,6 @@ import type { Outline } from './outline';
 import stringHash from 'string-hash';
 import { DateTime } from './date-time';
 import { Mutation } from './mutation';
-import _ from 'underscore-plus';
 import { assert } from './util';
 import type { Range } from './types';
 import type { RunAttributes } from './run-buffer/run-span';

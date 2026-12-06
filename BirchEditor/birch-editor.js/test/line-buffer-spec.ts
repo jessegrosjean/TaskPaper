@@ -1,8 +1,8 @@
 import { LineBuffer } from '../src/line-buffer';
-import { Outline } from 'birch-outline/src/outline';
-import type { SpanBufferChangeEvent } from 'birch-outline/src/span-buffer';
+import { Outline } from 'birch-outline/outline';
+import type { SpanBufferChangeEvent } from 'birch-outline/span-buffer';
 import type { Disposable } from 'event-kit';
-import chai from 'chai';
+import * as chai from 'chai';
 const should = chai.should();
 
 describe('LineBuffer', function() {

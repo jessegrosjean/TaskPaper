@@ -9,6 +9,9 @@
 import BirchEditorCore
 import BirchOutline
 import Cocoa
+import os
+
+private let log = Logger(subsystem: "com.hogbaysoftware.TaskPaper", category: "Editor")
 
 extension OutlineEditorViewController: NSTextViewDelegate {
     func undoManager(for _: NSTextView) -> UndoManager? {
@@ -200,7 +203,7 @@ extension OutlineEditorViewController: NSTextViewDelegate {
                         }
                     }
                 } catch {
-                    print(error)
+                    log.error("Couldn't reset vertical arrow key distance: \(error, privacy: .public)")
                 }
             }
         }

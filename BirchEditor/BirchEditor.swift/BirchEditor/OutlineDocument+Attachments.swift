@@ -6,6 +6,9 @@
 import BirchOutline
 import Cocoa
 import UniformTypeIdentifiers
+import os
+
+private let log = Logger(subsystem: "com.hogbaysoftware.TaskPaper", category: "Attachments")
 
 enum AttachmentChoice {
     case attach
@@ -168,7 +171,7 @@ extension OutlineDocument {
             added = true
             return addAsset(preferredName: url.lastPathComponent, fileWrapper: wrapper)
         } catch {
-            NSLog("Couldn't attach \(url.path): \(error.localizedDescription)")
+            log.error("Couldn't attach \(url.path, privacy: .private): \(error.localizedDescription, privacy: .public)")
             return nil
         }
     }

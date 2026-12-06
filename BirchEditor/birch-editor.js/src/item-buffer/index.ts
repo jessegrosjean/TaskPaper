@@ -1,10 +1,10 @@
-import { Outline } from 'birch-outline/src/outline';
-import { Item } from 'birch-outline/src/item';
-import { Mutation } from 'birch-outline/src/mutation';
-import { ItemSerializer } from 'birch-outline/src/item-serializer';
-import { assert } from 'birch-outline/src/util';
-import type { SpanBufferChangeEvent } from 'birch-outline/src/span-buffer';
-import type { Range, SerializationOptions } from 'birch-outline/src/types';
+import { Outline } from 'birch-outline/outline';
+import { Item } from 'birch-outline/item';
+import { Mutation } from 'birch-outline/mutation';
+import { ItemSerializer } from 'birch-outline/item-serializer';
+import { assert } from 'birch-outline/util';
+import type { SpanBufferChangeEvent } from 'birch-outline/span-buffer';
+import type { Range, SerializationOptions } from 'birch-outline/types';
 import type { Disposable } from 'event-kit';
 import { CompositeDisposable } from 'event-kit';
 import { LineBuffer } from '../line-buffer';

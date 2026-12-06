@@ -91,7 +91,6 @@ const endSerialization = function(_options: SerializationOptions, context: Seria
   dom.prettyDOM(context.html, {p: true});
   const result = dom.getOuterHTML(context.html, {
     decodeEntities: true,
-    lowerCaseTags: true,
     xmlMode: true
   }
   );

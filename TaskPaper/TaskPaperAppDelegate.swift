@@ -36,7 +36,7 @@ class TaskPaperAppDelegate: OutlineEditorAppDelegate {
         #endif
 
         #if SETAPP
-            SCShowReleaseNotesWindowIfNeeded()
+            SetappManager.shared.showReleaseNotesWindowIfNeeded()
         #endif
 
         #if DIRECT
@@ -56,11 +56,11 @@ class TaskPaperAppDelegate: OutlineEditorAppDelegate {
     }
 
     @IBAction func openUsersGuide(_: Any?) {
-        NSWorkspace.shared.open(URL(string: "http://www.taskpaper.com/guide")!)
+        NSWorkspace.shared.open(URL(string: "https://www.taskpaper.com/guide")!)
     }
 
     @IBAction func openFAQs(_: Any?) {
-        NSWorkspace.shared.open(URL(string: "http://support.hogbaysoftware.com/t/taskpaper-frequently-asked-questions/949")!)
+        NSWorkspace.shared.open(URL(string: "https://support.hogbaysoftware.com/t/taskpaper-frequently-asked-questions/949")!)
     }
 
     @IBAction func openScreencastTutorials(_: Any?) {
@@ -68,11 +68,11 @@ class TaskPaperAppDelegate: OutlineEditorAppDelegate {
     }
 
     @IBAction func openReleaseNotes(_: Any?) {
-        NSWorkspace.shared.open(URL(string: "http://www.taskpaper.com/releases")!)
+        NSWorkspace.shared.open(URL(string: "https://www.taskpaper.com/releases")!)
     }
 
     @IBAction func openSupportForums(_: Any?) {
-        NSWorkspace.shared.open(URL(string: "http://support.hogbaysoftware.com/c/taskpaper")!)
+        NSWorkspace.shared.open(URL(string: "https://support.hogbaysoftware.com/c/taskpaper")!)
     }
 }
 

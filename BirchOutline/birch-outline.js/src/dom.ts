@@ -1,18 +1,34 @@
-import ElementType from 'domelementtype';
-// Import only the pieces used (Parser, DomHandler): htmlparser2's package
-// index lazily requires its Node-streams API, which would drag Node builtins
-// into the JSC bundle.
-import Parser from 'htmlparser2/lib/Parser.js';
-import DomHandler from 'domhandler';
-import domutils from 'domutils';
+import { ElementType } from 'domelementtype';
+import { Parser } from 'htmlparser2';
+import { DomHandler, Element, Text, cloneNode as cloneDomNode } from 'domhandler';
+import type { AnyNode, ChildNode, ParentNode } from 'domhandler';
+import * as domutils from 'domutils';
 
-// The htmlparser2@3-era DOM node shape (HtmlparserDomNode is the ambient
-// interface from src/types/htmlparser2.d.ts).
-export type DomNode = HtmlparserDomNode;
+// Structural view of domhandler's node classes. Callers read fields without
+// narrowing; the casts to domhandler's types stay inside this module.
+export interface DomNode {
+  type: string;
+  name?: string;
+  data?: string;
+  attribs?: Record<string, string>;
+  children?: DomNode[];
+  parent?: DomNode | null;
+  next?: DomNode | null;
+  prev?: DomNode | null;
+}
+
+const asChild = (node: DomNode): ChildNode => node as unknown as ChildNode;
+const asParent = (node: DomNode): ParentNode => node as unknown as ParentNode;
+const asAny = (node: DomNode | DomNode[]): AnyNode | AnyNode[] => node as unknown as AnyNode | AnyNode[];
 
 interface ParseOptions {
   decodeEntities?: boolean;
   lowerCaseTags?: boolean;
+  xmlMode?: boolean;
+}
+
+export interface SerializeOptions {
+  decodeEntities?: boolean;
   xmlMode?: boolean;
 }
 
@@ -34,51 +50,33 @@ export function parseDOM(string: string, options?: ParseOptions): DomNode[] | nu
     if (error) {
       throw error;
     } else {
-      out = parsedDOM;
+      out = parsedDOM as unknown as DomNode[];
     }
   });
 
   const parser = new Parser(handler, options);
   parser.write(string);
-  parser.done();
+  parser.end();
   return out;
 }
 
 export function createElement(tagName: string, attribs?: Record<string, string> | null): DomNode {
-  if (attribs == null) { attribs = {}; }
-  return {
-    type: ElementType.Tag,
-    name: tagName.toLowerCase(),
-    attribs,
-    children: [],
-  };
+  return new Element(tagName.toLowerCase(), attribs ?? {}) as unknown as DomNode;
 }
 
-export const createTextNode = (text: string): DomNode => ({
-  type: ElementType.Text,
-  data: text,
-});
+export const createTextNode = (text: string): DomNode => new Text(text) as unknown as DomNode;
 
-export function cloneNode(node: DomNode): DomNode {
-  const clone = Object.assign({}, node);
-  if (clone.children) {
-    clone.children = [];
-    for (const each of node.children!) {
-      domutils.appendChild(clone, cloneNode(each));
-    }
-  }
-  return clone;
-}
+export const cloneNode = (node: DomNode): DomNode => cloneDomNode(asChild(node), true) as unknown as DomNode;
 
 /*
 Manipulate
 */
 
-export const appendChild = (parent: DomNode, child: DomNode): void => domutils.appendChild(parent, child);
+export const appendChild = (parent: DomNode, child: DomNode): void => domutils.appendChild(asParent(parent), asChild(child));
 
-export const insertChildBefore = (parent: DomNode, child: DomNode, _sibling?: DomNode): void => domutils.appendChild(parent, child);
+export const insertChildBefore = (parent: DomNode, child: DomNode, _sibling?: DomNode): void => domutils.appendChild(asParent(parent), asChild(child));
 
-export const removeElement = (element: DomNode): void => domutils.removeElement(element);
+export const removeElement = (element: DomNode): void => domutils.removeElement(asChild(element));
 
 export const firstChild = (parent: DomNode): DomNode | undefined => parent.children != null ? parent.children[0] : undefined;
 
@@ -193,9 +191,9 @@ export function lastDescendantNodeOrSelf(node: DomNode): DomNode {
   return each;
 }
 
-export const getElementById = (id: string, element: DomNode | DomNode[], _recurse?: boolean): DomNode | null => domutils.getElementById(id, element);
+export const getElementById = (id: string, element: DomNode | DomNode[], _recurse?: boolean): DomNode | null => domutils.getElementById(id, asAny(element)) as unknown as DomNode | null;
 
-export const getElementsByTagName = (name: string, element: DomNode | DomNode[], recurse?: boolean, limit?: number): DomNode[] => domutils.getElementsByTagName(name, element, recurse, limit);
+export const getElementsByTagName = (name: string, element: DomNode | DomNode[], recurse?: boolean, limit?: number): DomNode[] => domutils.getElementsByTagName(name, asAny(element), recurse, limit) as unknown as DomNode[];
 
 export function normalizeDOM(element: DomNode, skip?: Record<string, boolean | undefined> | null): void {
   if (skip == null) { skip = {}; }
@@ -223,16 +221,21 @@ export function prettyDOM(element: DomNode, skip?: Record<string, boolean | unde
   if (element.children!.length > 0) {
     const childIndent = indent + '  ';
     for (const each of element.children!.slice()) {
-      domutils.prepend(each, createTextNode(childIndent));
+      domutils.prepend(asChild(each), asChild(createTextNode(childIndent)));
       prettyDOM(each, skip, trimEmpty, childIndent);
     }
-    domutils.append(lastChild(element)!, createTextNode(indent));
+    domutils.append(asChild(lastChild(element)!), asChild(createTextNode(indent)));
   }
 }
 
-export const getInnerHTML = (node: DomNode, options?: object): string => domutils.getInnerHTML(node, options);
+// The XML encoder writes non-ASCII as decimal references; rewrite them as the
+// uppercase hex references the original htmlparser2@3 stack produced. Text
+// ampersands are already escaped, so every `&#N;` here came from the encoder.
+const hexReferences = (html: string): string => html.replace(/&#(\d+);/g, (_m, code: string) => `&#x${Number(code).toString(16).toUpperCase()};`);
 
-export const getOuterHTML = (node: DomNode, options?: object): string => domutils.getOuterHTML(node, options);
+export const getInnerHTML = (node: DomNode, options?: SerializeOptions): string => hexReferences(domutils.getInnerHTML(asChild(node), options));
+
+export const getOuterHTML = (node: DomNode, options?: SerializeOptions): string => hexReferences(domutils.getOuterHTML(asChild(node), options));
 
 type CommandListener = (this: unknown, event: { stopPropagation(): void }) => unknown;
 

@@ -167,13 +167,21 @@ class OutlineEditorSplitViewController: NSSplitViewController, OutlineEditorHold
         }
 
         let placeholder = NSLocalizedString("Choose Command", tableName: "ChoicePalette", comment: "placeholder")
-        ChoicePaletteWindowController.showChoicePalette(view.window, placeholder: placeholder, items: flattenChoicePaletteItemBranches(choices), completionHandler: { [weak self] _, choicePaletteItems in
-            if let command = choicePaletteItems?[0].representedObject as? String {
-                if let outlineEditor = self?.outlineEditor {
-                    outlineEditor.performCommand(command, options: nil)
-                }
+        Task { [weak self] in
+            let choice = await ChoicePaletteWindowController.choose(self?.view.window, placeholder: placeholder, items: flattenChoicePaletteItemBranches(choices))
+            if let command = choice?.items.first?.representedObject as? String {
+                self?.outlineEditor?.performCommand(command, options: nil)
             }
-        })
+        }
+    }
+
+    private func selectSidebarItem(from choices: [ChoicePaletteItemType], placeholder: String, sidebar: OutlineSidebarType) {
+        Task { [weak self] in
+            let choice = await ChoicePaletteWindowController.choose(self?.view.window, placeholder: placeholder, items: flattenChoicePaletteItemBranches(choices))
+            if let sidebarItem = choice?.items.first as? OutlineSidebarItem {
+                sidebar.selectedItem = sidebarItem
+            }
+        }
     }
 
     @IBAction func showGoToPalette(_: Any?) {
@@ -187,11 +195,7 @@ class OutlineEditorSplitViewController: NSSplitViewController, OutlineEditorHold
         choices.append(sidebar.tagsGroup.cloneBranch())
 
         let placeholder = NSLocalizedString("Go to Anything", tableName: "ChoicePalette", comment: "placeholder")
-        ChoicePaletteWindowController.showChoicePalette(view.window, placeholder: placeholder, items: flattenChoicePaletteItemBranches(choices), completionHandler: { _, choicePaletteItems in
-            if let sidebarItem = choicePaletteItems?[0] as? OutlineSidebarItem {
-                sidebar.selectedItem = sidebarItem
-            }
-        })
+        selectSidebarItem(from: choices, placeholder: placeholder, sidebar: sidebar)
     }
 
     @IBAction func showProjectsPalette(_: Any?) {
@@ -203,11 +207,7 @@ class OutlineEditorSplitViewController: NSSplitViewController, OutlineEditorHold
         choices.append(sidebar.projectsGroup.cloneBranch())
 
         let placeholder = NSLocalizedString("Go to Project", tableName: "ChoicePalette", comment: "placeholder")
-        ChoicePaletteWindowController.showChoicePalette(view.window, placeholder: placeholder, items: flattenChoicePaletteItemBranches(choices), completionHandler: { _, choicePaletteItems in
-            if let sidebarItem = choicePaletteItems?[0] as? OutlineSidebarItem {
-                sidebar.selectedItem = sidebarItem
-            }
-        })
+        selectSidebarItem(from: choices, placeholder: placeholder, sidebar: sidebar)
     }
 
     @IBAction func showSearchesPalette(_: Any?) {
@@ -219,11 +219,7 @@ class OutlineEditorSplitViewController: NSSplitViewController, OutlineEditorHold
         choices.append(sidebar.searchesGroup.cloneBranch())
 
         let placeholder = NSLocalizedString("Go to Search", tableName: "ChoicePalette", comment: "placeholder")
-        ChoicePaletteWindowController.showChoicePalette(view.window, placeholder: placeholder, items: flattenChoicePaletteItemBranches(choices), completionHandler: { _, choicePaletteItems in
-            if let sidebarItem = choicePaletteItems?[0] as? OutlineSidebarItem {
-                sidebar.selectedItem = sidebarItem
-            }
-        })
+        selectSidebarItem(from: choices, placeholder: placeholder, sidebar: sidebar)
     }
 
     @IBAction func showTagsPalette(_: Any?) {
@@ -235,11 +231,7 @@ class OutlineEditorSplitViewController: NSSplitViewController, OutlineEditorHold
         choices.append(sidebar.tagsGroup.cloneBranch())
 
         let placeholder = NSLocalizedString("Go to Tag", tableName: "ChoicePalette", comment: "placeholder")
-        ChoicePaletteWindowController.showChoicePalette(view.window, placeholder: placeholder, items: flattenChoicePaletteItemBranches(choices), completionHandler: { _, choicePaletteItems in
-            if let sidebarItem = choicePaletteItems?[0] as? OutlineSidebarItem {
-                sidebar.selectedItem = sidebarItem
-            }
-        })
+        selectSidebarItem(from: choices, placeholder: placeholder, sidebar: sidebar)
     }
 
     @IBAction override func toggleSidebar(_: Any?) {

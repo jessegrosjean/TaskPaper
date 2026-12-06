@@ -2,7 +2,7 @@ import { ItemSerializer } from '../../src/item-serializer';
 import { loadOutlineFixture } from '../load-outline-fixture';
 import { Outline } from '../../src/outline';
 import { Item } from '../../src/item';
-import chai from 'chai';
+import * as chai from 'chai';
 chai.should();
 
 const fixtureAsTextString = `\
@@ -94,7 +94,7 @@ one
     (each = each.nextItem!).depth.should.equal(3);
     (each = each.nextItem!).depth.should.equal(3);
     (each = each.nextItem!).depth.should.equal(2);
-    (each = each.nextItem!).depth.should.equal(3);
+    each.nextItem!.depth.should.equal(3);
     return roots[1].depth.should.equal(1);
   });
 

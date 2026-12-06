@@ -1,6 +1,6 @@
-import chai from 'chai';
+import * as chai from 'chai';
 import type { Disposable } from 'event-kit';
-import { Outline } from 'birch-outline/src/outline';
+import { Outline } from 'birch-outline/outline';
 import { OutlineEditor } from '../src/outline-editor';
 import { StyleSheet } from '../src/style-sheet';
 import Birch from '../src/birch';

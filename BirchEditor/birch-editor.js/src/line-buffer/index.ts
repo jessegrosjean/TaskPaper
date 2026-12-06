@@ -1,7 +1,7 @@
-import { SpanBuffer } from 'birch-outline/src/span-buffer';
-import type { SpanBufferChangeEvent } from 'birch-outline/src/span-buffer';
-import type { Span } from 'birch-outline/src/span-buffer/span';
-import { assert } from 'birch-outline/src/util';
+import { SpanBuffer } from 'birch-outline/span-buffer';
+import type { SpanBufferChangeEvent } from 'birch-outline/span-buffer';
+import type { Span } from 'birch-outline/span-buffer/span';
+import { assert } from 'birch-outline/util';
 import { LineSpan } from './line-span';
 
 class LineBuffer extends SpanBuffer {

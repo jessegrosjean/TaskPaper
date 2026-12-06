@@ -1,6 +1,12 @@
 import { CompositeDisposable, Disposable } from 'event-kit';
-import { assert } from 'birch-outline/src/util';
-import _ from 'underscore-plus';
+import { assert } from 'birch-outline/util';
+
+// 'outline-editor:select-all' -> 'Outline Editor: Select All'
+const humanizeCommandName = function(commandName: string): string {
+  const humanize = (string: string) => string.split('-').map(word => word.toLowerCase() === 'github' ? 'GitHub' : word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+  const [namespace, command] = commandName.split(':');
+  return command == null ? humanize(namespace) : `${humanize(namespace)}: ${humanize(command)}`;
+};
 
 // Command callbacks are invoked with the dispatch target as `this`. Handlers
 // that declare a second parameter receive the completion callback directly;
@@ -57,7 +63,7 @@ class Commands {
     const results: { command: string; displayName: string }[] = [];
     this.commands.forEach((callback, commandName) => results.push({
       command: commandName,
-      displayName: _.humanizeEventName(commandName)
+      displayName: humanizeCommandName(commandName)
     }));
     results.sort((a, b) => a.displayName.localeCompare(b.displayName));
     return results;

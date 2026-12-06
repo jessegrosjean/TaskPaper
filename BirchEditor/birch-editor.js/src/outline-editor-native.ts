@@ -1,5 +1,5 @@
-import { assert } from 'birch-outline/src/util';
-import type { Range } from 'birch-outline/src/types';
+import { assert } from 'birch-outline/util';
+import type { Range } from 'birch-outline/types';
 
 // JS stand-in for the Swift-side native text editor: OutlineEditor creates
 // one when no real native editor is attached (headless use and the specs,

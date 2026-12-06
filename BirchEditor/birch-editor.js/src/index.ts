@@ -2,11 +2,11 @@
 // bundle (TS `export =` lowers to `module.exports =`, so the global carries
 // exactly these property names — no __esModule marker, no .default nesting).
 // Swift reads them via jsBirchExports.forProperty(...) — keep them stable.
-import { Outline } from 'birch-outline/src/outline';
-import { Item } from 'birch-outline/src/item';
-import { Mutation } from 'birch-outline/src/mutation';
-import { ItemPath } from 'birch-outline/src/item-path';
-import { DateTime } from 'birch-outline/src/date-time';
+import { Outline } from 'birch-outline/outline';
+import { Item } from 'birch-outline/item';
+import { Mutation } from 'birch-outline/mutation';
+import { ItemPath } from 'birch-outline/item-path';
+import { DateTime } from 'birch-outline/date-time';
 import * as configurationOutlines from './configuration-outlines';
 import { OutlineSidebar } from './outline-sidebar';
 import { OutlineEditor } from './outline-editor';

@@ -1,7 +1,7 @@
 import { loadOutlineFixture } from './load-outline-fixture';
 import { ItemSerializer } from '../src/item-serializer';
 import { Outline } from '../src/outline';
-import chai from 'chai';
+import * as chai from 'chai';
 chai.should();
 
 describe('ItemSerializer', function() {

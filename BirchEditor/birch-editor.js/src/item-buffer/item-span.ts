@@ -1,6 +1,6 @@
-import { AttributedString } from 'birch-outline/src/attributed-string';
-import type { Item } from 'birch-outline/src/item';
-import type { SpanIndexParent } from 'birch-outline/src/span-buffer/span';
+import { AttributedString } from 'birch-outline/attributed-string';
+import type { Item } from 'birch-outline/item';
+import type { SpanIndexParent } from 'birch-outline/span-buffer/span';
 import { LineSpan } from '../line-buffer/line-span';
 
 // The root of an item span tree is the ItemBuffer; kept structural here to

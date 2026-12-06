@@ -130,8 +130,7 @@ extension OutlineEditorViewController {
             let windowRect = outlineEditorView.convert(localRect, to: nil)
             if let window = outlineEditorView.window {
                 let screenRect = window.convertToScreen(windowRect)
-                let effect = NSAnimationEffect(rawValue: NSAnimationEffect.poof.rawValue)
-                effect?.show(centeredAt: screenRect.center, size: NSSize(width: 50, height: 50))
+                ObjC.showPoofCentered(at: screenRect.center, size: NSSize(width: 50, height: 50))
             }
         }
         outlineEditor?.performCommand("outline-editor:delete-lines", options: nil)

@@ -48,9 +48,8 @@ extension OutlineEditorViewController {
 
         let outline = outlineEditor.outline
         let placeholder = NSLocalizedString("Move to Project", tableName: "ChoicePalette", comment: "placeholder")
-        ChoicePaletteWindowController.showChoicePalette(view.window, placeholder: placeholder, allowsEmptySelection: true, items: flattenChoicePaletteItemBranches(choices), completionHandler: { string, choicePaletteItems in
-
-            if let string = string, let choicePaletteItems = choicePaletteItems {
+        Task {
+            if let (string, choicePaletteItems) = await ChoicePaletteWindowController.choose(view.window, placeholder: placeholder, allowsEmptySelection: true, items: flattenChoicePaletteItemBranches(choices)) {
                 if choicePaletteItems.isEmpty {
                     let hoistedItem = outlineEditor.hoistedItem
                     let newProject = outline.createItem(string)
@@ -65,7 +64,7 @@ extension OutlineEditorViewController {
                     }
                 }
             }
-        })
+        }
     }
 
     @IBAction func exportToReminders(_: Any?) {

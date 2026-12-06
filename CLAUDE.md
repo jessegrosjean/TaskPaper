@@ -22,22 +22,22 @@ birch-outline.js/                → Data model in TypeScript (outline, items, a
 
 `TaskPaper.xcworkspace` holds both app projects and both local packages; each app project also references the packages directly, so `xcodebuild -project` works. `BirchEditorCore` holds `OutlineEditor`, the TextKit 1 text storage, layout manager and text container, `StyleSheet`, attachment previews and the sidebar model. The Mac app uses it through `public` API, so new core members the app needs must be marked `public`. Platform differences in the core are `#if os(macOS)` blocks and the `PlatformColor`/`PlatformFont`/`PlatformImage`/`PlatformBezierPath` aliases (`Platform.swift`). The JS editor reaches the platform view through `OutlineEditorHost`, which each app's editor view controller implements (Mac: `OutlineEditorViewController-Host.swift`). Line geometry (item indents, task hanging indents, checkbox blanks, baseline centering, trailing invisibles, attachment preview gaps) lives in `OutlineEditorLayoutManager`'s `NSLayoutManagerDelegate` methods and `OutlineEditorTextContainer`, which both platforms share; the macOS-only `OutlineEditorTypesetter` only supplies the extra line fragment's attributes. The Objective-C text storage base and categories are the package's `BirchEditorObjC` target.
 
-Swift communicates with JavaScript via JavaScriptCore. The JS layers are bundled by esbuild into IIFE bundles in `min/` directories (globals `birchoutline`/`bircheditor`), which Xcode copies into the app at build time. Both packages are fully strict TypeScript (`strict: true`, zero `@ts-nocheck`). The `src/index.ts` entries use TS `export =` and define the Swift-facing globals — their property names are frozen (each package has a `test/index-spec.ts` guarding the list); never use `export default` there. birch-editor imports birch-outline through deep module paths (`birch-outline/src/outline` etc.) because the `export =` package entry can't be named-imported.
+Swift communicates with JavaScript via JavaScriptCore. The JS layers are bundled by esbuild into IIFE bundles in `min/` directories (globals `birchoutline`/`bircheditor`), which Xcode copies into the app at build time. Both packages are fully strict TypeScript (`strict: true`, zero `@ts-nocheck`). The `src/index.ts` entries use TS `export =` and define the Swift-facing globals — their property names are frozen (each package has a `test/index-spec.ts` guarding the list); never use `export default` there. birch-editor imports birch-outline modules through the package's `exports` map (`birch-outline/outline`, `birch-outline/automation` etc.) because the `export =` package entry can't be named-imported. Both use TS `module: preserve` + `moduleResolution: bundler`; Less runs from its environment-free core (`src/less.ts`, Less 2 math semantics via `math: 'always'`).
 
 `birch-editor.js` depends on `birch-outline.js` via npm link (local file reference in package.json).
 
 ## Build Commands
 
-### JavaScript (requires Node >= 20; `.nvmrc` says 24)
+### JavaScript (requires Node >= 22.13; `.nvmrc` says 24)
 
 ```bash
 cd BirchOutline/birch-outline.js && npm run start   # esbuild --watch
 cd BirchEditor/birch-editor.js && npm run start     # esbuild --watch
 ```
 
-Per-package npm scripts: `typecheck` (tsc --noEmit), `lint` (eslint), `test` (mocha 10 + tsx), `bundle` (esbuild), `dist` (typecheck && lint && test && bundle — what javascript.sh runs). Bundles are unminified on purpose (readable crash logs).
+Per-package npm scripts: `typecheck` (tsc --noEmit), `lint` (eslint), `test` (mocha 12 + tsx), `bundle` (esbuild), `dist` (typecheck && lint && test && bundle — what javascript.sh runs). Bundles are unminified on purpose (readable crash logs).
 
-The shipped bundles are the committed files `BirchOutline/BirchOutline.swift/Sources/BirchOutline/Resources/birchoutline.js` (a package resource) and `BirchEditor/BirchEditor.swift/Dependencies/bircheditor.js` (a resource of each app target, Mac and iOS). Next to each lives a committed `.sha256` manifest hashing the bundle and its inputs (`src/**`, tsconfig/esbuild config, package.json, package-lock.json). The `javascript.sh` build phase (first phase of every app target) verifies these: when manifests match, builds need no JS toolchain (this is the fresh-clone path); when JS sources have changed, it rebuilds via `npm run dist` (Node >= 20 from PATH or the newest nvm v2x install), refreshes the bundles + manifests, and the changed files must be committed together with the source changes. If a rebuild is needed but Node/node_modules are missing or the build/tests fail, the Xcode build fails with an actionable error instead of silently shipping stale bundles.
+The shipped bundles are the committed files `BirchOutline/BirchOutline.swift/Sources/BirchOutline/Resources/birchoutline.js` (a package resource) and `BirchEditor/BirchEditor.swift/Dependencies/bircheditor.js` (a resource of each app target, Mac and iOS). Next to each lives a committed `.sha256` manifest hashing the bundle and its inputs (`src/**`, tsconfig/esbuild config, package.json, package-lock.json). The `javascript.sh` build phase (first phase of every app target) verifies these: when manifests match, builds need no JS toolchain (this is the fresh-clone path); when JS sources have changed, it rebuilds via `npm run dist` (Node >= 22 from PATH or the newest nvm v22+ install), refreshes the bundles + manifests, and the changed files must be committed together with the source changes. If a rebuild is needed but Node/node_modules are missing or the build/tests fail, the Xcode build fails with an actionable error instead of silently shipping stale bundles.
 
 ### Xcode
 
@@ -52,27 +52,26 @@ cd BirchEditor/BirchEditorCore && xcodebuild -scheme BirchEditorCore -destinatio
 
 ### Dependencies
 
-- **Carthage**: `carthage update --platform macOS` (Paddle for licensing)
-- **SPM**: Sparkle 2.x, Setapp framework (resolved automatically by Xcode)
+- **SPM**: Sparkle 2.x, Paddle (`PaddleHQ/Mac-Framework-V4`, Direct target only), Setapp framework (resolved automatically by Xcode)
 - **npm**: `npm install` in each JS package directory
 
 ### Release
 
 1. Edit `TaskPaper/TaskPaper-Direct-Notes.md` with release notes
-2. Update bundle version number in `build.sh` (hardcoded)
-3. Run `./build.sh` — builds Direct, Direct Preview, App Store, and Setapp variants
+2. Run `./build.sh <bundle-version>` — builds Direct, Direct Preview, App Store, and Setapp variants
+3. Feeds are EdDSA-signed with Sparkle's `sign_update` (private key from the keychain; `SPARKLE_KEY_ACCOUNT` picks the account) once `SUPublicEDKey` is in `TaskPaper-Direct-Info.plist`; until then the script warns and writes unsigned feeds
 4. Direct/Setapp output goes to `build/TaskPaper-Candidate-(###)/`; App Store goes to Xcode Organizer
 
 ## Testing
 
-### JavaScript tests (Mocha 10 + Chai, TypeScript via tsx)
+### JavaScript tests (Mocha 12 + Chai 6, TypeScript via tsx)
 ```bash
 cd BirchOutline/birch-outline.js && npm test
 cd BirchEditor/birch-editor.js && npm test
 ```
 Test specs are in each package's `test/*-spec.ts`.
 
-### Swift tests (XCTest)
+### Swift tests (XCTest; new tests use Swift Testing)
 ```bash
 cd BirchOutline/BirchOutline.swift && swift test
 xcodebuild -project TaskPaper.xcodeproj -scheme "TaskPaper" test
@@ -80,7 +79,7 @@ xcodebuild -project TaskPaper.xcodeproj -scheme "TaskPaper" test
 Test files:
 - `BirchOutline/BirchOutline.swift/Tests/BirchOutlineTests/` — Item, Outline, JavaScriptContext tests (`swift test`)
 - `BirchEditor/BirchEditor.swift/BirchEditorTests/` — Document, Editor, Storage, StyleSheet tests
-- `TaskPaperTests/` — App-level tests (`AutomationTests.swift`: the automation server's request handling; `AppIntentsTests.swift`: every intent's `perform()`)
+- `TaskPaperTests/` — App-level tests (`AutomationTests.swift`: the automation server's request handling; `AppIntentsTests.swift`: every intent's `perform()`; `TaskPaperTests.swift`: Swift Testing suites for window teardown leaks and the async choice palette)
 
 ### CLI tests
 ```bash
@@ -99,7 +98,7 @@ One JSON-RPC-style method registry (`birch-outline.js/src/automation/`, editor m
 - Styling uses LESS (`TaskPaper/Default.less`, `TaskPaper/base-stylesheet.less`)
 - AppleScript support is defined in `TaskPaper/TaskPaper.sdef`
 - Three distribution variants share plist files: `TaskPaper-Info.plist`, `TaskPaper-Direct-Info.plist`, `TaskPaper-Setapp-Info.plist`
-- Version is set via `MARKETING_VERSION` in the Xcode project; bundle version is hardcoded in `build.sh`
+- Version is set via `MARKETING_VERSION` in the Xcode project; the bundle version is `build.sh`'s argument
 
 ## Todos
 

@@ -1,4 +1,4 @@
-import chai from 'chai';
+import * as chai from 'chai';
 import { Outline } from '../src/outline';
 import { Item } from '../src/item';
 import { ItemPath } from '../src/item-path';

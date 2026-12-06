@@ -92,7 +92,7 @@ enum ExtendedAttributes {
                 return [:]
             }
             var attributes: [String: Data] = [:]
-            for name in names.split(separator: 0).map({ String(cString: Array($0) + [0]) }) {
+            for name in names.split(separator: 0).map({ String(decoding: $0.map { UInt8(bitPattern: $0) }, as: UTF8.self) }) {
                 let length = getxattr(path, name, nil, 0, 0, 0)
                 guard length >= 0 else {
                     continue

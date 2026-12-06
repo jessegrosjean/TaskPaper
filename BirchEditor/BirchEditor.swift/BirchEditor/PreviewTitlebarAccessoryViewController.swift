@@ -45,7 +45,7 @@ class PreviewTitlebarAccessoryViewController: NSTitlebarAccessoryViewController 
         alert.addButton(withTitle: NSLocalizedString("Feedback", tableName: "PreviewReleaseAlert", comment: "button"))
         alert.beginSheetModal(for: view.window!, completionHandler: { modalResponse in
             if modalResponse == NSApplication.ModalResponse.alertSecondButtonReturn {
-                NSWorkspace.shared.open(URL(string: "http://support.hogbaysoftware.com/c/\(appName.lowercased())/")!)
+                NSWorkspace.shared.open(URL(string: "https://support.hogbaysoftware.com/c/\(appName.lowercased())/")!)
             }
         })
     }

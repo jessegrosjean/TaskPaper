@@ -1,7 +1,7 @@
 import { loadOutlineFixture } from './load-outline-fixture';
 import { StyleSheet } from '../src/style-sheet';
-import type { Item } from 'birch-outline/src/item';
-import chai from 'chai';
+import type { Item } from 'birch-outline/item';
+import * as chai from 'chai';
 const should = chai.should();
 
 describe('StyleSheet', function() {

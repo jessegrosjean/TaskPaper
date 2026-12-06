@@ -98,7 +98,6 @@ const _parseLinesAndNormalizeIndentation = function(text: string): string[] {
 };
 
 const deserializeItems = function(text: string, outline: DeserializationOutline, options?: SerializationOptions, deserializeItemCallback?: (line: string, outline: DeserializationOutline) => Item): Item[] {
-  if (options == null) { options = {}; }
   if (deserializeItemCallback == null) { deserializeItemCallback = deserializeItem; }
   const lines = _parseLinesAndNormalizeIndentation(text);
   const flatItems: Item[] = [];

@@ -1,8 +1,8 @@
 {
   "compilerOptions": {
     "target": "es2020",
-    "module": "commonjs",
-    "moduleResolution": "node10",
+    "module": "preserve",
+    "moduleResolution": "bundler",
     "useDefineForClassFields": false,
     "allowJs": true,
     "checkJs": false,
@@ -13,11 +13,7 @@
     "noFallthroughCasesInSwitch": true,
     "skipLibCheck": true,
     "noEmit": true,
-    "types": ["node", "mocha"],
-    "paths": {
-      "birch-outline": ["../../BirchOutline/birch-outline.js/src/index.ts"],
-      "birch-outline/src/*": ["../../BirchOutline/birch-outline.js/src/*"]
-    }
+    "types": ["node", "mocha", "chai/register-should"]
   },
   "include": [
     "src/**/*",

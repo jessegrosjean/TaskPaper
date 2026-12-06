@@ -14,7 +14,17 @@ let datePickerBundle = Bundle(for: DatePickerWindowController.self)
 class DatePickerWindowController: NSWindowController {
     var isClosingWindowAfterPerformingCommand = 0
 
-    internal static func showDatePicker(_ window: NSWindow?, placeholder: String, dateStringTemplate: String? = nil, completionHandler: (((Date)?) -> Void)?) {
+    /// Shows the date picker and returns the picked date, or nil when it is
+    /// dismissed.
+    internal static func pickDate(_ window: NSWindow?, placeholder: String, dateStringTemplate: String? = nil) async -> Date? {
+        await withCheckedContinuation { continuation in
+            show(window, placeholder: placeholder, dateStringTemplate: dateStringTemplate) { date in
+                continuation.resume(returning: date)
+            }
+        }
+    }
+
+    private static func show(_ window: NSWindow?, placeholder: String, dateStringTemplate: String?, completionHandler: @escaping (Date?) -> Void) {
         let datePickerWindowController = datePickerStoryboard.instantiateController(withIdentifier: "Date Picker Window Controller") as! DatePickerWindowController
 
         datePickerWindowController.loadWindow()
@@ -34,7 +44,7 @@ class DatePickerWindowController: NSWindowController {
                 datePickerWindowController.isClosingWindowAfterPerformingCommand += 1
                 datePickerWindowController.window?.close()
                 datePickerWindowController.isClosingWindowAfterPerformingCommand -= 1
-                completionHandler?(date)
+                completionHandler(date)
             }
         }
 

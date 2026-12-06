@@ -1,10 +1,10 @@
 // Copyright (c) 2015 Jesse Grosjean. All rights reserved.
 
-import { ItemPathQuery } from 'birch-outline/src/item-path-query';
-import type { ItemPathQueryFunction } from 'birch-outline/src/item-path-query';
-import type { Outline } from 'birch-outline/src/outline';
-import type { Item } from 'birch-outline/src/item';
-import { assert } from 'birch-outline/src/util';
+import { ItemPathQuery } from 'birch-outline/item-path-query';
+import type { ItemPathQueryFunction } from 'birch-outline/item-path-query';
+import type { Outline } from 'birch-outline/outline';
+import type { Item } from 'birch-outline/item';
+import { assert } from 'birch-outline/util';
 import * as configurationOutlines from './configuration-outlines';
 import { OutlineSidebarItem } from './outline-sidebar-item';
 import { Emitter, CompositeDisposable, Disposable } from 'event-kit';

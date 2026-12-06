@@ -19,18 +19,6 @@ declare module 'parse-color' {
   export = parseColor;
 }
 
-declare module 'specificity' {
-  /** style-sheet.ts hangs selectorAST/rule expandos off these results. */
-  interface SpecificityResult {
-    selector: string;
-    specificity: string;
-    specificityArray: [number, number, number, number];
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    [expando: string]: any;
-  }
-  export function calculate(selector: string): SpecificityResult[];
-}
-
 declare module 'fuzzaldrin-plus' {
   interface FilterOptions<T> {
     key?: keyof T & string;
@@ -39,12 +27,6 @@ declare module 'fuzzaldrin-plus' {
   export function filter<T>(candidates: T[], query: string, options?: FilterOptions<T>): T[];
   export function score(candidate: string, query: string): number;
   export function match(candidate: string, query: string): number[];
-}
-
-declare module 'reduce-flatten' {
-  /** One-level array-flattening reducer for Array#reduce. */
-  function flatten<T>(previous: T[], current: T | T[]): T[];
-  export = flatten;
 }
 
 declare module 'simple-mock' {
@@ -77,35 +59,4 @@ declare module 'simple-mock' {
   export function restore(): void;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   export function stub(fn?: (...args: any[]) => any): MockedFunction;
-}
-
-declare module 'css/lib/parse' {
-  /** The css@2 AST — style-sheet.ts walks stylesheet.rules loosely. */
-  interface CssPosition {
-    start: { line: number; column: number };
-    end: { line: number; column: number };
-  }
-  interface CssDeclaration {
-    type: 'declaration' | 'comment';
-    property?: string;
-    value?: string;
-    position?: CssPosition;
-  }
-  interface CssRule {
-    type: string;
-    selectors?: string[];
-    declarations?: CssDeclaration[];
-    rules?: CssRule[];
-    position?: CssPosition;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    [member: string]: any;
-  }
-  interface CssStylesheet {
-    stylesheet: {
-      rules: CssRule[];
-      parsingErrors?: Error[];
-    };
-  }
-  function parse(css: string, options?: { source?: string; silent?: boolean }): CssStylesheet;
-  export = parse;
 }

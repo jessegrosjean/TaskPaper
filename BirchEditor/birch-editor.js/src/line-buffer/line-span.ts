@@ -1,7 +1,7 @@
 // (The original destructured a dead `Itme` binding here — a typo'd `Item`
 // that was never used; dropped during the ESM conversion.)
-import { Span } from 'birch-outline/src/span-buffer/span';
-import { assert } from 'birch-outline/src/util';
+import { Span } from 'birch-outline/span-buffer/span';
+import { assert } from 'birch-outline/util';
 
 class LineSpan extends Span {
 

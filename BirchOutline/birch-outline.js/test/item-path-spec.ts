@@ -3,7 +3,7 @@ import { loadOutlineFixture } from './load-outline-fixture';
 import { ItemPath } from '../src/item-path';
 import type * as ItemPathParser from '../src/item-path-parser';
 import { Outline } from '../src/outline';
-import chai from 'chai';
+import * as chai from 'chai';
 chai.should();
 
 describe('ItemPath', function() {

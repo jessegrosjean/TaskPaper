@@ -1,5 +1,5 @@
-import { Outline } from 'birch-outline/src/outline';
-import type { Item } from 'birch-outline/src/item';
+import { Outline } from 'birch-outline/outline';
+import type { Item } from 'birch-outline/item';
 
 // one
 //   two

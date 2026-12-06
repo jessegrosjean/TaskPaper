@@ -2,13 +2,13 @@
    chai should-style property assertions (.should.be.ok/.true/.false)
    are expression statements by design. */
 import { loadOutlineFixture } from './load-outline-fixture';
-import { Outline } from 'birch-outline/src/outline';
-import { Mutation } from 'birch-outline/src/mutation';
-import type { Item } from 'birch-outline/src/item';
-import type { SpanBufferChangeEvent } from 'birch-outline/src/span-buffer';
+import { Outline } from 'birch-outline/outline';
+import { Mutation } from 'birch-outline/mutation';
+import type { Item } from 'birch-outline/item';
+import type { SpanBufferChangeEvent } from 'birch-outline/span-buffer';
 import type { Disposable } from 'event-kit';
 import { ItemBuffer } from '../src/item-buffer';
-import chai from 'chai';
+import * as chai from 'chai';
 const should = chai.should();
 
 describe('ItemBuffer', function() {

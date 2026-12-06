@@ -2,7 +2,7 @@ import { loadOutlineFixture } from './load-outline-fixture';
 import { ItemPathQuery } from '../src/item-path-query';
 import type { Outline } from '../src/outline';
 import type { Item } from '../src/item';
-import chai from 'chai';
+import * as chai from 'chai';
 chai.should();
 
 describe('ItemPathQuery', function() {

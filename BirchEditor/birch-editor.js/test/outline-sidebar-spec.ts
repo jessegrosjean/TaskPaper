@@ -1,11 +1,11 @@
-import { Outline } from 'birch-outline/src/outline';
-import type { Item } from 'birch-outline/src/item';
-import { ItemSerializer } from 'birch-outline/src/item-serializer';
+import { Outline } from 'birch-outline/outline';
+import type { Item } from 'birch-outline/item';
+import { ItemSerializer } from 'birch-outline/item-serializer';
 import { loadOutlineFixture } from './load-outline-fixture';
 import { OutlineSidebar } from '../src/outline-sidebar';
 import { OutlineEditor } from '../src/outline-editor';
 import type { ItemBuffer } from '../src/item-buffer';
-import chai from 'chai';
+import * as chai from 'chai';
 import * as simple from 'simple-mock';
 const should = chai.should();
 

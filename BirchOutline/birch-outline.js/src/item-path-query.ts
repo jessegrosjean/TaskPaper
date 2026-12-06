@@ -1,6 +1,5 @@
 import { Emitter, Disposable } from 'event-kit';
 import * as util from './util';
-import _ from 'underscore-plus';
 // Type-only imports of the upper layer — erased at compile time, so this
 // module stays free of runtime import cycles.
 import type { Outline } from './outline';
@@ -91,7 +90,7 @@ export class ItemPathQuery {
   set options(_options: ItemPathQueryOptions | null) {
     this._options = _options;
     if (this._options != null ? this._options.debounce : undefined) {
-      this.debouncedRun = _.debounce(this.run.bind(this), this._options!.debounce);
+      this.debouncedRun = util.debounce(this.run.bind(this), this._options!.debounce!);
     } else {
       this.debouncedRun = this.run.bind(this);
     }

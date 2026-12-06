@@ -2,7 +2,7 @@ import { loadOutlineFixture } from './load-outline-fixture';
 import { Outline } from '../src/outline';
 import { Item } from '../src/item';
 import shortid from '../src/shortid';
-import chai from 'chai';
+import * as chai from 'chai';
 const should = chai.should();
 
 describe('Outline', function() {

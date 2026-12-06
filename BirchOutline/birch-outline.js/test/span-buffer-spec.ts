@@ -3,7 +3,7 @@ import type { SpanBufferChangeEvent } from '../src/span-buffer';
 import type { Span } from '../src/span-buffer/span';
 import { Outline } from '../src/outline';
 import type { Disposable } from 'event-kit';
-import chai from 'chai';
+import * as chai from 'chai';
 const should = chai.should();
 
 describe('SpanBuffer', function() {

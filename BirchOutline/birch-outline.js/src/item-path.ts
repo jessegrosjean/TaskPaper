@@ -1,7 +1,6 @@
-import _ from 'underscore-plus';
 import { Item } from './item';
 import * as ItemPathParser from './item-path-parser';
-import { shallowArrayEqual } from './util';
+import { shallowArrayEqual, escapeRegExp } from './util';
 
 // The item-path AST is the peggy grammar's untyped object-tree output
 // (unions/intersections, steps, predicates, value functions, in-place
@@ -1010,9 +1009,9 @@ function collectPredicateHighlightTerms(predicate: PathExpressionAST, terms: Ite
     }
     let pattern: string;
     switch (relation) {
-      case 'contains': pattern = _.escapeRegExp(rightValue); break;
-      case 'beginswith': pattern = '^' + _.escapeRegExp(rightValue); break;
-      case 'endswith': pattern = _.escapeRegExp(rightValue) + '$'; break;
+      case 'contains': pattern = escapeRegExp(rightValue); break;
+      case 'beginswith': pattern = '^' + escapeRegExp(rightValue); break;
+      case 'endswith': pattern = escapeRegExp(rightValue) + '$'; break;
       case 'matches': pattern = rightValue; break;
       default: return;
     }

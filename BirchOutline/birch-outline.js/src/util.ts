@@ -72,3 +72,50 @@ export function shallowObjectEqual(a: Record<string, unknown> | null | undefined
   }
   return numKeysA === numKeysB;
 }
+
+export function escapeRegExp(string: string): string {
+  return string ? string.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&') : '';
+}
+
+export function isObject(value: unknown): value is object {
+  return typeof value === 'function' || (typeof value === 'object' && value !== null);
+}
+
+// Structural equality for attribute values: primitives, arrays, dates and
+// plain objects.
+export function deepEqual(a: unknown, b: unknown): boolean {
+  if (a === b) {
+    return a !== 0 || 1 / (a as number) === 1 / (b as number);
+  }
+  if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) {
+    return a !== a && b !== b;
+  }
+  if (Object.getPrototypeOf(a) !== Object.getPrototypeOf(b)) {
+    return false;
+  }
+  if (a instanceof Date) {
+    return a.getTime() === (b as Date).getTime();
+  }
+  if (Array.isArray(a)) {
+    const bArray = b as unknown[];
+    return a.length === bArray.length && a.every((each, i) => deepEqual(each, bArray[i]));
+  }
+  const aKeys = Object.keys(a);
+  const bRecord = b as Record<string, unknown>;
+  return aKeys.length === Object.keys(bRecord).length &&
+    aKeys.every(key => Object.prototype.hasOwnProperty.call(bRecord, key) && deepEqual((a as Record<string, unknown>)[key], bRecord[key]));
+}
+
+// Trailing-edge debounce: runs `func` once `wait` ms after the last call.
+export function debounce(func: () => void, wait: number): () => void {
+  let timeout: ReturnType<typeof setTimeout> | undefined;
+  return () => {
+    if (timeout !== undefined) {
+      clearTimeout(timeout);
+    }
+    timeout = setTimeout(() => {
+      timeout = undefined;
+      func();
+    }, wait);
+  };
+}

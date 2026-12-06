@@ -11,5 +11,6 @@
 @interface ObjC : NSObject
 
 + (BOOL)catchException:(void(^)(void))tryBlock error:(__autoreleasing NSError **)error;
++ (void)showPoofCenteredAt:(NSPoint)point size:(NSSize)size;
 
 @end

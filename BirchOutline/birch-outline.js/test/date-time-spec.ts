@@ -1,5 +1,5 @@
 import { DateTime } from '../src/date-time';
-import chai from 'chai';
+import * as chai from 'chai';
 chai.should();
 
 describe('DateTime', function() {

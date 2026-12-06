@@ -7,6 +7,9 @@
 //
 
 import Foundation
+import os
+
+private let log = Logger(subsystem: "com.hogbaysoftware.BirchEditorCore", category: "JSON")
 
 extension String {
     func JSONValue() -> Any? {
@@ -17,7 +20,7 @@ extension String {
         do {
             return try JSONSerialization.jsonObject(with: data(using: String.Encoding.utf8)!, options: JSONSerialization.ReadingOptions())
         } catch {
-            print(error)
+            log.error("Couldn't parse JSON: \(error, privacy: .public)")
         }
 
         return nil
@@ -33,7 +36,7 @@ func JSONRepresentation(_ jsonObject: Any) -> String? {
         let data = try JSONSerialization.data(withJSONObject: jsonObject, options: JSONSerialization.WritingOptions())
         return NSString(data: data, encoding: String.Encoding.utf8.rawValue) as String?
     } catch {
-        print(error)
+        log.error("Couldn't write JSON: \(error, privacy: .public)")
     }
     return nil
 }

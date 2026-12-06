@@ -3,8 +3,8 @@
 // evaluation time — it participates in an import cycle with it.
 import { AttributedString } from './attributed-string';
 import { bmlTags } from './attributed-string-bml-tags';
-import ElementType from 'domelementtype';
-import _ from 'underscore-plus';
+import { ElementType } from 'domelementtype';
+import { deepEqual, isObject } from './util';
 import * as dom from './dom';
 import type { DomNode } from './dom';
 
@@ -19,7 +19,6 @@ export function toInlineBMLString(attributedString: AttributedString): string {
   toInlineBMLInContainer(attributedString, p);
   return dom.getInnerHTML(p, {
     decodeEntities: true,
-    lowerCaseTags: true,
     xmlMode: true
   }
   );
@@ -61,7 +60,7 @@ const calculateInitialNodeRanges = function(attributedString: AttributedString):
             element = dom.createElement(attributeName);
             if (typeof attributeValue === 'string') {
               element.attribs!['value'] = attributeValue;
-            } else if (_.isObject(attributeValue)) {
+            } else if (isObject(attributeValue)) {
               const attributeRecord = attributeValue as Record<string, { toString(): string }>;
               for (const attrName in attributeRecord) {
                 element.attribs![attrName] = attributeRecord[attrName].toString();
@@ -115,7 +114,7 @@ const seekTagRangeEnd = function(tagName: string, seekTagAttributes: unknown, ru
   for (;;) {
     const run = attributeRuns[runBuffer++];
     const runTagAttributes = run.attributes[tagName];
-    const equalAttributes = (runTagAttributes === seekTagAttributes) || _.isEqual(runTagAttributes, seekTagAttributes);
+    const equalAttributes = (runTagAttributes === seekTagAttributes) || deepEqual(runTagAttributes, seekTagAttributes);
     if (!equalAttributes) {
       return runLocation;
     } else if (runBuffer === end) {

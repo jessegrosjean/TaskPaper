@@ -1,16 +1,16 @@
-import { Outline } from 'birch-outline/src/outline';
-import { Item } from 'birch-outline/src/item';
-import { AttributedString } from 'birch-outline/src/attributed-string';
-import { DateTime } from 'birch-outline/src/date-time';
-import { ItemPath } from 'birch-outline/src/item-path';
-import type { ItemPathHighlightTerms } from 'birch-outline/src/item-path';
-import { ItemSerializer } from 'birch-outline/src/item-serializer';
-import shortid from 'birch-outline/src/shortid';
-import { assert } from 'birch-outline/src/util';
-import type { Range } from 'birch-outline/src/types';
-import type { SerializationOptions } from 'birch-outline/src/types';
-import { RunSpan } from 'birch-outline/src/run-buffer/run-span';
-import { scriptResultToJSON } from 'birch-outline/src/automation/outline-methods';
+import { Outline } from 'birch-outline/outline';
+import { Item } from 'birch-outline/item';
+import { AttributedString } from 'birch-outline/attributed-string';
+import { DateTime } from 'birch-outline/date-time';
+import { ItemPath } from 'birch-outline/item-path';
+import type { ItemPathHighlightTerms } from 'birch-outline/item-path';
+import { ItemSerializer } from 'birch-outline/item-serializer';
+import shortid from 'birch-outline/shortid';
+import { assert } from 'birch-outline/util';
+import type { Range } from 'birch-outline/types';
+import type { SerializationOptions } from 'birch-outline/types';
+import { RunSpan } from 'birch-outline/run-buffer/run-span';
+import { scriptResultToJSON } from 'birch-outline/automation/outline-methods';
 import { Emitter, CompositeDisposable, Disposable } from 'event-kit';
 import { OutlineEditorNative } from './outline-editor-native';
 import { StyleSheet } from './style-sheet';
@@ -18,9 +18,7 @@ import type { ComputedStyle } from './types';
 import { ItemBuffer } from './item-buffer';
 import type { ItemBufferState, ItemExpandedState } from './item-buffer';
 import type { ItemSpan } from './item-buffer/item-span';
-import flatten from 'reduce-flatten';
 import { Selection } from './selection';
-import _ from 'underscore-plus';
 import moment from 'moment';
 import Birch from './birch';
 import './outline-editor-commands';
@@ -590,13 +588,11 @@ class OutlineEditor {
     return outlineEditors;
   }
 
-  static addOutlineEditor(outlineEditor: OutlineEditor, options?: Record<string, unknown>): OutlineEditor {
-    if (options == null) { options = {}; }
-    return this.addOutlineEditorAtIndex(outlineEditor, this.outlineEditors.length, options);
+  static addOutlineEditor(outlineEditor: OutlineEditor): OutlineEditor {
+    return this.addOutlineEditorAtIndex(outlineEditor, this.outlineEditors.length);
   }
 
-  static addOutlineEditorAtIndex(outlineEditor: OutlineEditor, index: number, options?: Record<string, unknown>): OutlineEditor {
-    if (options == null) { options = {}; }
+  static addOutlineEditorAtIndex(outlineEditor: OutlineEditor, index: number): OutlineEditor {
     this.outlineEditors.splice(index, 0, outlineEditor);
     outlineEditor.onDidDestroy(() => {
       return this.removeOutlineEditor(outlineEditor);
@@ -609,8 +605,7 @@ class OutlineEditor {
     if (index !== -1) { return this.removeOutlineEditorAtIndex(index); }
   }
 
-  static removeOutlineEditorAtIndex(index: number, options?: Record<string, unknown>): void {
-    if (options == null) { options = {}; }
+  static removeOutlineEditorAtIndex(index: number): void {
     const [outlineEditor] = Array.from(this.outlineEditors.splice(index, 1));
     return (outlineEditor != null ? outlineEditor.destroy() : undefined);
   }
@@ -759,19 +754,18 @@ class OutlineEditor {
         return result1;
       })());
       if (parentBranches.length === expandedParentBranches.length) {
-        return this.collapse(parentBranches, completely, allowCollapseAncestor);
+        return this.collapse(parentBranches, completely);
       } else {
-        return this.expand(parentBranches, completely, allowCollapseAncestor);
+        return this.expand(parentBranches, completely);
       }
     } else if (allowCollapseAncestor) {
       return this.collapse(items, completely);
     }
   }
 
-  expand(items?: Item | Item[] | null, completely?: boolean, allowExpandAncestor?: boolean): void {
+  expand(items?: Item | Item[] | null, completely?: boolean): void {
     let each;
     if (completely == null) { completely = false; }
-    if (allowExpandAncestor == null) { allowExpandAncestor = true; }
     if (items == null) { items = this.selection.displayedSelectedItems; }
     if (!Array.isArray(items)) {
       items = [items];
@@ -810,10 +804,9 @@ class OutlineEditor {
     }
   }
 
-  collapse(items?: Item | Item[] | null, completely?: boolean, allowCollapseAncestor?: boolean): void {
+  collapse(items?: Item | Item[] | null, completely?: boolean): void {
     let each;
     if (completely == null) { completely = false; }
-    if (allowCollapseAncestor == null) { allowCollapseAncestor = true; }
     if (items == null) { items = this.selection.displayedSelectedItems; }
     if (!Array.isArray(items)) {
       items = [items];
@@ -960,7 +953,7 @@ class OutlineEditor {
     let itemArray: Item[] = Array.isArray(items) ? items : [items];
 
     if (completely) {
-      itemArray = Item.getCommonAncestors(itemArray).map(each => each.branchItems).reduce(flatten, []);
+      itemArray = Item.getCommonAncestors(itemArray).flatMap(each => each.branchItems);
     }
 
     this.maintainScrollPoint(() => {
@@ -2073,7 +2066,7 @@ class OutlineEditor {
           outline.beginChanges();
           outline.removeItems(items);
           return outline.endChanges(() => {
-            return this.forceDisplayed(_.difference(displayedItems, items));
+            return this.forceDisplayed(displayedItems.filter(each => !items.includes(each)));
           });
         });
       });

@@ -1,8 +1,8 @@
 {
   "compilerOptions": {
     "target": "es2020",
-    "module": "commonjs",
-    "moduleResolution": "node10",
+    "module": "preserve",
+    "moduleResolution": "bundler",
     "useDefineForClassFields": false,
     "allowJs": true,
     "checkJs": false,
@@ -13,7 +13,7 @@
     "noFallthroughCasesInSwitch": true,
     "skipLibCheck": true,
     "noEmit": true,
-    "types": ["node", "mocha"]
+    "types": ["node", "mocha", "chai/register-should"]
   },
   "include": ["src/**/*", "test/**/*"]
 }

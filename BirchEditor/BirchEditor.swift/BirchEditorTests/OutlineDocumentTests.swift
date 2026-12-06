@@ -33,15 +33,9 @@ class OutlineDocument: XCTestCase {
             document = nil
         }
 
-        let expectation = self.expectation(description: "Should Deinit")
-        delay(0) {
-            while self.weakDocument != nil {
-                RunLoop.current.run(until: NSDate(timeIntervalSinceNow: 0.1) as Date)
-            }
-            expectation.fulfill()
+        for _ in 0 ..< 50 where weakDocument != nil {
+            try await Task.sleep(for: .milliseconds(100))
         }
-
-        await fulfillment(of: [expectation], timeout: 5)
 
         XCTAssertNil(weakDocument)
     }

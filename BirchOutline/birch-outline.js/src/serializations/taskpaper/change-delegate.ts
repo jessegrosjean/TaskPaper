@@ -75,9 +75,6 @@ const highlightItemBody = function(item: Item, type?: string, tags?: Record<stri
       parsedTagMatches.push({ tag, value, match });
     });
     tagMatches = parsedTagMatches;
-    ({
-      tags
-    } = parseResults);
 
     if (parseResults.trailingMatch) {
       contentString = bodyString.substr(0, bodyString.length - parseResults.trailingMatch[0].length);

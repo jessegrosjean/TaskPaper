@@ -50,8 +50,7 @@
 		431714011DD677FB00B9F605 /* OutlineEditorHandleDragGestureRecognizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 431714001DD677FB00B9F605 /* OutlineEditorHandleDragGestureRecognizer.swift */; };
 		431714021DD677FB00B9F605 /* OutlineEditorHandleDragGestureRecognizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 431714001DD677FB00B9F605 /* OutlineEditorHandleDragGestureRecognizer.swift */; };
 		431714031DD677FB00B9F605 /* OutlineEditorHandleDragGestureRecognizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 431714001DD677FB00B9F605 /* OutlineEditorHandleDragGestureRecognizer.swift */; };
-		431A482921401B760044E755 /* Paddle.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 431A482821401B760044E755 /* Paddle.framework */; };
-		431A482B21401B9A0044E755 /* Paddle.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 431A482821401B760044E755 /* Paddle.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		5A1D0E0C2F00000000000003 /* Paddle in Frameworks */ = {isa = PBXBuildFile; productRef = 5A1D0E0C2F00000000000002 /* Paddle */; };
 		431AB80E1DC12C550039E092 /* RemindersStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 431AB80D1DC12C550039E092 /* RemindersStore.swift */; };
 		431AB80F1DC12C550039E092 /* RemindersStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 431AB80D1DC12C550039E092 /* RemindersStore.swift */; };
 		431AB8101DC12C550039E092 /* RemindersStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 431AB80D1DC12C550039E092 /* RemindersStore.swift */; };
@@ -119,7 +118,6 @@
 		433816321DB93DB900120078 /* SearchBarViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B571D69FB96001F6A2B /* SearchBarViewController.swift */; };
 		433816341DB93DB900120078 /* NSView-Hiearchy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B311D69FB96001F6A2B /* NSView-Hiearchy.swift */; };
 		433816361DB93DB900120078 /* DatePickerViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 433815C11DB67EE900120078 /* DatePickerViewController.swift */; };
-		433816371DB93DB900120078 /* delay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B181D69FB96001F6A2B /* delay.swift */; };
 		433816391DB93DB900120078 /* Preferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B4D1D69FB96001F6A2B /* Preferences.swift */; };
 		4338163A1DB93DB900120078 /* ItemPasteboardUtilities.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B1C1D69FB96001F6A2B /* ItemPasteboardUtilities.swift */; };
 		4338163C1DB93DB900120078 /* SearchBarSearchFieldCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B541D69FB96001F6A2B /* SearchBarSearchFieldCell.swift */; };
@@ -154,7 +152,6 @@
 		43402B691D69FB96001F6A2B /* ChoicePaletteWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B141D69FB96001F6A2B /* ChoicePaletteWindowController.swift */; };
 		43402B6A1D69FB96001F6A2B /* Commands.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B151D69FB96001F6A2B /* Commands.swift */; };
 		43402B6C1D69FB96001F6A2B /* Debouncer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B171D69FB96001F6A2B /* Debouncer.swift */; };
-		43402B6D1D69FB96001F6A2B /* delay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B181D69FB96001F6A2B /* delay.swift */; };
 		43402B711D69FB96001F6A2B /* ItemPasteboardUtilities.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B1C1D69FB96001F6A2B /* ItemPasteboardUtilities.swift */; };
 		43402B751D69FB96001F6A2B /* NSApplication-IsPreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B221D69FB96001F6A2B /* NSApplication-IsPreview.swift */; };
 		43402B771D69FB96001F6A2B /* NSLayoutManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B241D69FB96001F6A2B /* NSLayoutManager.swift */; };
@@ -303,7 +300,6 @@
 		43B6AE1E1D6CE91600ACA66C /* Debouncer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B171D69FB96001F6A2B /* Debouncer.swift */; };
 		43B6AE211D6CE91600ACA66C /* SearchBarViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B571D69FB96001F6A2B /* SearchBarViewController.swift */; };
 		43B6AE231D6CE91600ACA66C /* NSView-Hiearchy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B311D69FB96001F6A2B /* NSView-Hiearchy.swift */; };
-		43B6AE251D6CE91600ACA66C /* delay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B181D69FB96001F6A2B /* delay.swift */; };
 		43B6AE261D6CE91600ACA66C /* Preferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B4D1D69FB96001F6A2B /* Preferences.swift */; };
 		43B6AE271D6CE91600ACA66C /* ItemPasteboardUtilities.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B1C1D69FB96001F6A2B /* ItemPasteboardUtilities.swift */; };
 		43B6AE291D6CE91600ACA66C /* SearchBarSearchFieldCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43402B541D69FB96001F6A2B /* SearchBarSearchFieldCell.swift */; };
@@ -470,7 +466,6 @@
 			dstPath = "";
 			dstSubfolderSpec = 10;
 			files = (
-				431A482B21401B9A0044E755 /* Paddle.framework in Embed Frameworks */,
 			);
 			name = "Embed Frameworks";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -518,7 +513,6 @@
 		431713F81DD677CD00B9F605 /* OutlineEditorHandleClickGestureRecognizer.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = OutlineEditorHandleClickGestureRecognizer.swift; sourceTree = "<group>"; };
 		431714001DD677FB00B9F605 /* OutlineEditorHandleDragGestureRecognizer.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = OutlineEditorHandleDragGestureRecognizer.swift; sourceTree = "<group>"; };
 		43192D082A87B8DB00FF7AA8 /* LICENSE.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = LICENSE.md; sourceTree = "<group>"; };
-		431A482821401B760044E755 /* Paddle.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Paddle.framework; path = "Carthage/Checkouts/Mac-Framework-V4/Paddle.framework"; sourceTree = SOURCE_ROOT; };
 		431AB80D1DC12C550039E092 /* RemindersStore.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = RemindersStore.swift; sourceTree = "<group>"; };
 		431D9C831D77795900CB4F8E /* getMACAddress.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = getMACAddress.swift; sourceTree = "<group>"; };
 		4337B5FE1DC3A6C5001C0F42 /* PaletteWindow.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PaletteWindow.swift; sourceTree = "<group>"; };
@@ -543,7 +537,6 @@
 		43402B141D69FB96001F6A2B /* ChoicePaletteWindowController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ChoicePaletteWindowController.swift; sourceTree = "<group>"; };
 		43402B151D69FB96001F6A2B /* Commands.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Commands.swift; sourceTree = "<group>"; };
 		43402B171D69FB96001F6A2B /* Debouncer.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Debouncer.swift; sourceTree = "<group>"; };
-		43402B181D69FB96001F6A2B /* delay.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = delay.swift; sourceTree = "<group>"; };
 		43402B1C1D69FB96001F6A2B /* ItemPasteboardUtilities.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ItemPasteboardUtilities.swift; sourceTree = "<group>"; };
 		43402B221D69FB96001F6A2B /* NSApplication-IsPreview.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "NSApplication-IsPreview.swift"; sourceTree = "<group>"; };
 		43402B241D69FB96001F6A2B /* NSLayoutManager.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = NSLayoutManager.swift; sourceTree = "<group>"; };
@@ -620,7 +613,6 @@
 		4391F5DA1D7A1765009AA599 /* ScriptCommands.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ScriptCommands.swift; sourceTree = "<group>"; };
 		439917B11D81C3E400E9207C /* URL-ExtendedAttributes.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "URL-ExtendedAttributes.swift"; sourceTree = "<group>"; };
 		43B6ADB81D6BB3D200ACA66C /* OutlineDocumentTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = OutlineDocumentTests.swift; sourceTree = "<group>"; };
-		43B6ADC11D6C951800ACA66C /* OutlineEditorWindowControllerTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = OutlineEditorWindowControllerTests.swift; path = BirchEditor/BirchEditor.swift/OutlineEditorWindowControllerTests.swift; sourceTree = SOURCE_ROOT; };
 		43B6ADC31D6CCBC600ACA66C /* ItemPasteboardProvider.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = ItemPasteboardProvider.swift; path = BirchEditor/BirchEditor.swift/ItemPasteboardProvider.swift; sourceTree = SOURCE_ROOT; };
 		43B6AE3C1D6CE91600ACA66C /* TaskPaper.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TaskPaper.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		43B6AE411D6CE9E000ACA66C /* Cartfile */ = {isa = PBXFileReference; lastKnownFileType = text; path = Cartfile; sourceTree = "<group>"; };
@@ -698,7 +690,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				435F931E2AB38C0500A3ECE1 /* Sparkle in Frameworks */,
-				431A482921401B760044E755 /* Paddle.framework in Frameworks */,
+				5A1D0E0C2F00000000000003 /* Paddle in Frameworks */,
 				DC658DE2EE257D85295FB08E /* BirchOutline in Frameworks */,
 				DCF0970BCA7166DDF49F7C2B /* BirchEditorCore in Frameworks */,
 			);
@@ -907,7 +899,6 @@
 				43402B1C1D69FB96001F6A2B /* ItemPasteboardUtilities.swift */,
 				43B6ADC31D6CCBC600ACA66C /* ItemPasteboardProvider.swift */,
 				43402B4B1D69FB96001F6A2B /* PathMonitor.swift */,
-				43402B181D69FB96001F6A2B /* delay.swift */,
 				43402B171D69FB96001F6A2B /* Debouncer.swift */,
 				2AF1B1C9B75A3BBEB012A2E9 /* OutlineEditorView-QuickLook.swift */,
 				DC61BC717A27EFBB117DF9C6 /* DocumentInfo.swift */,
@@ -1013,7 +1004,6 @@
 		43402C141D6A2B18001F6A2B /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
-				431A482821401B760044E755 /* Paddle.framework */,
 			);
 			name = Frameworks;
 			path = TaskPaper;
@@ -1070,7 +1060,6 @@
 				43B6ADB81D6BB3D200ACA66C /* OutlineDocumentTests.swift */,
 				E870F8FDA6A628917B0AB326 /* OutlineDocumentBundleTests.swift */,
 				9CEC2A04D0741294ED3CCC15 /* TextBundleTests.swift */,
-				43B6ADC11D6C951800ACA66C /* OutlineEditorWindowControllerTests.swift */,
 				0BAE275146475F9FBCEDAC29 /* OutlineFixture.bml */,
 			);
 			name = BirchEditorTests;
@@ -1219,6 +1208,7 @@
 			);
 			name = "TaskPaper Direct";
 			packageProductDependencies = (
+				5A1D0E0C2F00000000000002 /* Paddle */,
 				435F931D2AB38C0500A3ECE1 /* Sparkle */,
 				BB293DAF647050AC11708A36 /* BirchOutline */,
 				98558B8F9838EB9A75040CBF /* BirchEditorCore */,
@@ -1322,6 +1312,7 @@
 			packageReferences = (
 				436A953029D1D25E00A2EA5C /* XCRemoteSwiftPackageReference "Setapp-framework" */,
 				435F93182AB38B0000A3ECE1 /* XCRemoteSwiftPackageReference "Sparkle" */,
+				5A1D0E0C2F00000000000001 /* XCRemoteSwiftPackageReference "Mac-Framework-V4" */,
 				8CC6DC196C2DD44E35B2ED45 /* XCLocalSwiftPackageReference "BirchOutline.swift" */,
 				1CEF855F2CA7BC9BF6CB3377 /* XCLocalSwiftPackageReference "BirchEditorCore" */,
 			);
@@ -1568,7 +1559,6 @@
 				4356001A2D4FBC31008F0483 /* DatePicker.swift in Sources */,
 				433816341DB93DB900120078 /* NSView-Hiearchy.swift in Sources */,
 				433816361DB93DB900120078 /* DatePickerViewController.swift in Sources */,
-				433816371DB93DB900120078 /* delay.swift in Sources */,
 				433816391DB93DB900120078 /* Preferences.swift in Sources */,
 				4338163A1DB93DB900120078 /* ItemPasteboardUtilities.swift in Sources */,
 				4338163C1DB93DB900120078 /* SearchBarSearchFieldCell.swift in Sources */,
@@ -1673,7 +1663,6 @@
 				4356001C2D4FBC31008F0483 /* DatePicker.swift in Sources */,
 				43402B801D69FB96001F6A2B /* NSView-Hiearchy.swift in Sources */,
 				433815C31DB67EE900120078 /* DatePickerViewController.swift in Sources */,
-				43402B6D1D69FB96001F6A2B /* delay.swift in Sources */,
 				43402B9B1D69FB96001F6A2B /* Preferences.swift in Sources */,
 				43402B711D69FB96001F6A2B /* ItemPasteboardUtilities.swift in Sources */,
 				43402BA21D69FB96001F6A2B /* SearchBarSearchFieldCell.swift in Sources */,
@@ -1798,7 +1787,6 @@
 				4356001B2D4FBC31008F0483 /* DatePicker.swift in Sources */,
 				43B6AE231D6CE91600ACA66C /* NSView-Hiearchy.swift in Sources */,
 				433815C41DB67EE900120078 /* DatePickerViewController.swift in Sources */,
-				43B6AE251D6CE91600ACA66C /* delay.swift in Sources */,
 				43B6AE261D6CE91600ACA66C /* Preferences.swift in Sources */,
 				43B6AE271D6CE91600ACA66C /* ItemPasteboardUtilities.swift in Sources */,
 				43B6AE291D6CE91600ACA66C /* SearchBarSearchFieldCell.swift in Sources */,
@@ -1965,10 +1953,6 @@
 				ENABLE_MODULE_VERIFIER = YES;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
-				FRAMEWORK_SEARCH_PATHS = (
-					"$(inherited)",
-					"$(PROJECT_DIR)/Carthage/Build/Mac",
-				);
 				GCC_DYNAMIC_NO_PIC = NO;
 				GCC_NO_COMMON_BLOCKS = YES;
 				GCC_OPTIMIZATION_LEVEL = 0;
@@ -2034,10 +2018,6 @@
 				ENABLE_MODULE_VERIFIER = YES;
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				FRAMEWORK_SEARCH_PATHS = (
-					"$(inherited)",
-					"$(PROJECT_DIR)/Carthage/Build/Mac",
-				);
 				GCC_NO_COMMON_BLOCKS = YES;
 				GCC_PREPROCESSOR_DEFINITIONS = "SETAPP=1";
 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
@@ -2178,10 +2158,6 @@
 				ENABLE_MODULE_VERIFIER = YES;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
-				FRAMEWORK_SEARCH_PATHS = (
-					"$(inherited)",
-					"$(PROJECT_DIR)/Carthage/Build/Mac",
-				);
 				GCC_DYNAMIC_NO_PIC = NO;
 				GCC_NO_COMMON_BLOCKS = YES;
 				GCC_OPTIMIZATION_LEVEL = 0;
@@ -2243,10 +2219,6 @@
 				ENABLE_MODULE_VERIFIER = YES;
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				FRAMEWORK_SEARCH_PATHS = (
-					"$(inherited)",
-					"$(PROJECT_DIR)/Carthage/Build/Mac",
-				);
 				GCC_NO_COMMON_BLOCKS = YES;
 				GCC_PREPROCESSOR_DEFINITIONS = "";
 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
@@ -2298,10 +2270,6 @@
 				DEVELOPMENT_TEAM = 64A5CLJP5W;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
-				FRAMEWORK_SEARCH_PATHS = (
-					"$(inherited)",
-					"$(PROJECT_DIR)/Carthage/Build/Mac",
-				);
 				GCC_DYNAMIC_NO_PIC = NO;
 				GCC_NO_COMMON_BLOCKS = YES;
 				GCC_OPTIMIZATION_LEVEL = 0;
@@ -2356,10 +2324,6 @@
 				DEVELOPMENT_TEAM = 64A5CLJP5W;
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				FRAMEWORK_SEARCH_PATHS = (
-					"$(inherited)",
-					"$(PROJECT_DIR)/Carthage/Build/Mac",
-				);
 				GCC_NO_COMMON_BLOCKS = YES;
 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
 				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
@@ -2413,11 +2377,6 @@
 				ENABLE_MODULE_VERIFIER = YES;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
-				FRAMEWORK_SEARCH_PATHS = (
-					"$(inherited)",
-					"$(PROJECT_DIR)/Carthage/Build/Mac",
-					"$(PROJECT_DIR)/Carthage/Checkouts/Mac-Framework-V4",
-				);
 				GCC_DYNAMIC_NO_PIC = NO;
 				GCC_NO_COMMON_BLOCKS = YES;
 				GCC_OPTIMIZATION_LEVEL = 0;
@@ -2482,11 +2441,6 @@
 				ENABLE_MODULE_VERIFIER = YES;
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				FRAMEWORK_SEARCH_PATHS = (
-					"$(inherited)",
-					"$(PROJECT_DIR)/Carthage/Build/Mac",
-					"$(PROJECT_DIR)/Carthage/Checkouts/Mac-Framework-V4",
-				);
 				GCC_NO_COMMON_BLOCKS = YES;
 				GCC_PREPROCESSOR_DEFINITIONS = "DIRECT=1";
 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
@@ -2640,9 +2594,22 @@
 				minimumVersion = 3.4.0;
 			};
 		};
+		5A1D0E0C2F00000000000001 /* XCRemoteSwiftPackageReference "Mac-Framework-V4" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/PaddleHQ/Mac-Framework-V4";
+			requirement = {
+				kind = exactVersion;
+				version = 4.4.3;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		5A1D0E0C2F00000000000002 /* Paddle */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 5A1D0E0C2F00000000000001 /* XCRemoteSwiftPackageReference "Mac-Framework-V4" */;
+			productName = Paddle;
+		};
 		435F931D2AB38C0500A3ECE1 /* Sparkle */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 435F93182AB38B0000A3ECE1 /* XCRemoteSwiftPackageReference "Sparkle" */;

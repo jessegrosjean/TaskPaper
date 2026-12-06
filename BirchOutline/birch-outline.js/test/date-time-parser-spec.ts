@@ -1,5 +1,5 @@
 import * as DateTimeParser from '../src/date-time-parser';
-import chai from 'chai';
+import * as chai from 'chai';
 chai.should();
 import moment from 'moment';
 

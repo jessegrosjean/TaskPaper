@@ -1,19 +1,33 @@
 // Copyright (c) 2015 Jesse Grosjean. All rights reserved.
 
-import { CssSelectorParser } from 'css-selector-parser';
-import type { RuleSet, Rule, Selector } from 'css-selector-parser';
-import type { SpecificityResult } from 'specificity';
+import { createParser } from 'css-selector-parser';
+import type { AstRule, AstSelector } from 'css-selector-parser';
 import parseColorLib from 'parse-color';
-import * as specificity from 'specificity';
-import { Item } from 'birch-outline/src/item';
-import cssParse from 'css/lib/parse';
-import less = require('./less');
+import { parse as parseCSS } from 'postcss';
+import { Item } from 'birch-outline/item';
+import less from './less';
 import type { ComputedStyle, StyledElement } from './types';
 
-const selectorParser = new CssSelectorParser();
-selectorParser.registerNestingOperators('>');
-selectorParser.registerAttrEqualityMods('^', '$', '*');
-selectorParser.enableSubstitutes();
+const parseSelector = createParser({ syntax: 'selectors-3' });
+
+// [ids, classes/attributes/pseudo-classes, types/pseudo-elements]
+type Specificity = [number, number, number];
+
+const calculateSpecificity = function(selector: AstSelector): Specificity {
+  const result: Specificity = [0, 0, 0];
+  for (let rule: AstRule | undefined = selector.rules[0]; rule; rule = rule.nestedRule) {
+    for (const item of rule.items) {
+      switch (item.type) {
+        case 'Id': result[0]++; break;
+        case 'ClassName': case 'Attribute': case 'PseudoClass': result[1]++; break;
+        case 'TagName': case 'PseudoElement': result[2]++; break;
+      }
+    }
+  }
+  return result;
+};
+
+const compareSpecificity = (a: Specificity, b: Specificity): number => (a[0] - b[0]) || (a[1] - b[1]) || (a[2] - b[2]);
 
 const parseStringList = function(string: string): string[] {
   const results = [];
@@ -103,17 +117,22 @@ const parsePropertyValue = function(property: string, value: string | undefined)
   }
 };
 
-// A stylesheet rule: selectors carry their specificity plus selectorAST/rule/
-// declarationOrder expandos (see SpecificityResult's index signature).
 interface StyleRule {
   id: string;
-  selectors: SpecificityResult[];
+  selectors: StyleSelector[];
   declarations: Record<string, unknown>;
+}
+
+interface StyleSelector {
+  specificity: Specificity;
+  selectorAST: AstSelector;
+  rule: StyleRule;
+  declarationOrder: number;
 }
 
 class StyleSheet {
   idsToRules: Map<string, StyleRule>;
-  sortedSelectors: SpecificityResult[];
+  sortedSelectors: StyleSelector[];
   computedStylesToKeys: Map<string | null, ComputedStyle>;
 
   constructor(lessRules?: string | null) {
@@ -135,15 +154,15 @@ class StyleSheet {
         // Dropped.
         console.log(`Error parsing lessRules: ${error}`);
       } else {
-        let parsedrules: ReturnType<typeof cssParse>['stylesheet']['rules'];
+        let parsedNodes: ReturnType<typeof parseCSS>['nodes'];
         try {
-          parsedrules = cssParse(cssResult!.css).stylesheet.rules;
+          parsedNodes = parseCSS(cssResult!.css).nodes;
         } catch {
           console.log(`Error parsing cssRules: ${cssResult!.css}`);
-          parsedrules = [];
+          parsedNodes = [];
         }
 
-        for (const eachParsedRule of parsedrules) {
+        for (const eachParsedRule of parsedNodes) {
           if (eachParsedRule.type === 'rule') {
             const eachRule: StyleRule = {
               id: `id-${nextID++}`,
@@ -151,22 +170,29 @@ class StyleSheet {
               declarations: {}
             };
 
-            for (const eachSelector of eachParsedRule.selectors!) {
+            for (const eachSelector of eachParsedRule.selectors) {
               try {
-                const selector = specificity.calculate(eachSelector)[0];
-                selector.selectorAST = selectorParser.parse(eachSelector);
-                eachRule.selectors.push(selector);
-                selector.rule = eachRule;
+                const selectorAST = parseSelector(eachSelector);
+                eachRule.selectors.push({
+                  specificity: calculateSpecificity(selectorAST),
+                  selectorAST,
+                  rule: eachRule,
+                  declarationOrder: 0
+                });
               } catch {
                 console.log(`Error parsing selector: ${eachSelector}`);
               }
             }
 
-            for (const eachDeclaration of eachParsedRule.declarations!) {
+            for (const eachDeclaration of eachParsedRule.nodes) {
+              if (eachDeclaration.type !== 'decl') {
+                continue;
+              }
+              const value = eachDeclaration.important ? `${eachDeclaration.value} ${eachDeclaration.raws.important ?? '!important'}` : eachDeclaration.value;
               try {
-                eachRule.declarations[eachDeclaration.property!] = parsePropertyValue(eachDeclaration.property!, eachDeclaration.value);
+                eachRule.declarations[eachDeclaration.prop] = parsePropertyValue(eachDeclaration.prop, value);
               } catch {
-                console.log(`Error parsing property: ${eachDeclaration.property} value: ${eachDeclaration.value}`);
+                console.log(`Error parsing property: ${eachDeclaration.prop} value: ${value}`);
               }
             }
 
@@ -184,15 +210,7 @@ class StyleSheet {
         this.sortedSelectors.push(eachSelector);
       }
     }
-    this.sortedSelectors.sort(function(a, b) {
-      if (a.specificity === b.specificity) {
-        return a.declarationOrder - b.declarationOrder;
-      } else if (a.specificity < b.specificity) {
-        return -1;
-      } else {
-        return 1;
-      }
-    });
+    this.sortedSelectors.sort((a, b) => compareSpecificity(a.specificity, b.specificity) || (a.declarationOrder - b.declarationOrder));
   }
 
   /*
@@ -300,10 +318,10 @@ class StyleSheet {
   Section: Private
   */
 
-  static matchesSelector(selector: Selector | string, element: StyledElement | string | null | undefined): boolean {
+  static matchesSelector(selector: AstSelector | string, element: StyledElement | string | null | undefined): boolean {
     if (typeof selector === 'string') {
       try {
-        selector = selectorParser.parse(selector);
+        selector = parseSelector(selector);
       } catch (error) {
         console.log(`Error parsing selector: ${error}`);
         return false;
@@ -317,87 +335,74 @@ class StyleSheet {
       };
     }
 
-    const rule1 = (selector as RuleSet).rule;
-    const rule2 = rule1.rule;
-
-    if (rule2) {
-      const rules = [rule1, rule2];
-
-      let each = rule2.rule;
-      while (each) {
-        rules.push(each);
-        each = each.rule;
-      }
-
-      for (let i = rules.length - 1; i >= 0; i--) {
-        const rule = rules[i];
-        // At runtime the outermost rule's nestingOperator is absent
-        // (undefined), not null as the bundled types claim.
-        const nesting = rule.nestingOperator as string | null | undefined;
-        if ((nesting !== undefined) && (nesting !== '>')) {
-          throw Error('Invalid nesting operator: #{nestingOperator}. Only ">" nesting is allowed.');
-        }
-        if (!element) {
-          return false;
-        }
-        if (!this.matchesRule(rule, element)) {
-          return false;
-        }
-        element = element.parentNode;
-      }
-
-      return true;
-    } else {
-      return this.matchesRule(rule1, element!);
+    // Compound selectors left to right; only the child combinator is allowed.
+    const rules: AstRule[] = [];
+    let each: AstRule | undefined = selector.rules[0];
+    while (each) {
+      rules.push(each);
+      each = each.nestedRule;
     }
+
+    for (let i = rules.length - 1; i >= 0; i--) {
+      const rule = rules[i];
+      if ((i > 0) && (rule.combinator !== '>')) {
+        throw Error(`Invalid combinator: ${rule.combinator ?? ' '}. Only ">" nesting is allowed.`);
+      }
+      if (!element) {
+        return false;
+      }
+      if (!this.matchesRule(rule, element)) {
+        return false;
+      }
+      element = element.parentNode;
+    }
+
+    return true;
   }
 
-  static matchesRule(rule: Rule, element: StyledElement): boolean {
-    if (rule.tagName && (rule.tagName !== '*') && (rule.tagName !== element.tagName)) {
-      return false;
-    }
-
-    if (rule.attrs) {
-      for (const attr of rule.attrs as { name: string; operator?: string; value?: string }[]) {
-        const value = (element.attributes != null ? element.attributes[attr.name] : undefined) != null ? (element.attributes != null ? element.attributes[attr.name] : undefined) : (element as unknown as Record<string, unknown>)[attr.name];
+  // Matches tag names and attributes; other selector parts are ignored.
+  static matchesRule(rule: AstRule, element: StyledElement): boolean {
+    for (const item of rule.items) {
+      if (item.type === 'TagName') {
+        if (item.name !== element.tagName) {
+          return false;
+        }
+      } else if (item.type === 'Attribute') {
+        const value = element.attributes?.[item.name] ?? (element as unknown as Record<string, unknown>)[item.name];
 
         if (value == null) {
           return false;
         }
 
-        switch (attr.operator) {
-          case undefined:
-            break;
-          case '=': {
-            const valueString = Item.objectToAttributeValueString(value);
-            if (valueString !== attr.value) {
+        if (item.operator === undefined) {
+          continue;
+        }
+
+        const expected = item.value?.type === 'String' ? item.value.value : '';
+        const valueString = Item.objectToAttributeValueString(value);
+        switch (item.operator) {
+          case '=':
+            if (valueString !== expected) {
               return false;
             }
             break;
-          }
-          case '^=': {
-            const valueString = Item.objectToAttributeValueString(value);
-            if (valueString.slice(0, attr.value!.length) !== attr.value) {
+          case '^=':
+            if (valueString.slice(0, expected.length) !== expected) {
               return false;
             }
             break;
-          }
-          case '*=': {
-            const valueString = Item.objectToAttributeValueString(value);
-            if (valueString.indexOf(attr.value!) === -1) {
+          case '*=':
+            if (valueString.indexOf(expected) === -1) {
               return false;
             }
             break;
-          }
-          case '$=': {
-            const valueString = Item.objectToAttributeValueString(value);
-            if (valueString.slice(-attr.value!.length) !== attr.value) {
+          case '$=':
+            if (valueString.slice(-expected.length) !== expected) {
               return false;
             }
             break;
-          }
           default:
-            throw Error('Undefined attribute operator: #{attr.operator}');
+            throw Error(`Undefined attribute operator: ${item.operator}`);
         }
       }
     }

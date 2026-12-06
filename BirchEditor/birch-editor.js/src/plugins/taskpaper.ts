@@ -1,4 +1,4 @@
-import { archiveDone as outlineArchiveDone, archivableDoneItems } from 'birch-outline/src/automation/archive';
+import { archiveDone as outlineArchiveDone, archivableDoneItems } from 'birch-outline/automation/archive';
 import type { Disposable } from 'event-kit';
 import moment from 'moment';
 import Birch from '../birch';

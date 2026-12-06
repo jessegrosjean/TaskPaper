@@ -1,6 +1,6 @@
 import { AttributedString } from '../src/attributed-string';
 import type { Range } from '../src/types';
-import chai from 'chai';
+import * as chai from 'chai';
 const should = chai.should();
 
 describe('AttributedString', function() {

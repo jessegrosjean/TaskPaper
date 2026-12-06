@@ -1,9 +1,9 @@
-import { Automation } from 'birch-outline/src/automation';
-import type { AutomationContext, ItemRef, OutlineContext } from 'birch-outline/src/automation';
-import { AutomationError } from 'birch-outline/src/automation/errors';
-import { checkQuery, inOutlineOrder, itemRefSchema, resolveOne, resolveRef, snapshot } from 'birch-outline/src/automation/items';
-import type { ItemSnapshot } from 'birch-outline/src/automation/items';
-import type { Item } from 'birch-outline/src/item';
+import { Automation } from 'birch-outline/automation';
+import type { AutomationContext, ItemRef, OutlineContext } from 'birch-outline/automation';
+import { AutomationError } from 'birch-outline/automation/errors';
+import { checkQuery, inOutlineOrder, itemRefSchema, resolveOne, resolveRef, snapshot } from 'birch-outline/automation/items';
+import type { ItemSnapshot } from 'birch-outline/automation/items';
+import type { Item } from 'birch-outline/item';
 import Birch from './birch';
 import { OutlineEditor } from './outline-editor';
 import type { ItemBufferState } from './item-buffer';
@@ -161,10 +161,10 @@ register<UpdateEditorParams, EditorContext>({
       editor.setExpansionLevel(params.expansionLevel);
     }
     if (expand.length) {
-      editor.expand(expand, params.completely, false);
+      editor.expand(expand, params.completely);
     }
     if (collapse.length) {
-      editor.collapse(collapse, params.completely, false);
+      editor.collapse(collapse, params.completely);
     }
     if (select.length) {
       const first = select[0];

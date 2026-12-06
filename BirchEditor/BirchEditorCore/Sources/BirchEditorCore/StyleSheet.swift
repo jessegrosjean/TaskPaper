@@ -14,6 +14,9 @@ import UIKit
 
 import BirchOutline
 import JavaScriptCore
+import os
+
+private let log = Logger(subsystem: "com.hogbaysoftware.BirchEditorCore", category: "StyleSheet")
 
 let baseStyleSheetURL = Bundle.main.url(forResource: "base-stylesheet", withExtension: "less")!
 let baseStyleSheetLESS = (try? String(contentsOf: baseStyleSheetURL, encoding: String.Encoding.utf8)) ?? ""
@@ -361,7 +364,7 @@ func fontFromJSStyle(_ jsStyle: [String: Any]) -> NSFont? {
         case "italic":
             fontTraitMask.formUnion(.italicFontMask)
         default:
-            print("unrecognized font style: \(fontStyle)")
+            log.error("Unrecognized font style: \(fontStyle, privacy: .public)")
         }
     }
 
@@ -377,7 +380,7 @@ func fontFromJSStyle(_ jsStyle: [String: Any]) -> NSFont? {
             if let weight = Int(fontWeightString) {
                 fontWeight = weight
             } else {
-                print("unrecognized font weight: \(fontWeightString)")
+                log.error("Unrecognized font weight: \(fontWeightString, privacy: .public)")
             }
         }
     }

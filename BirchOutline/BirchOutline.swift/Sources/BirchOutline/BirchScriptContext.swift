@@ -7,6 +7,7 @@
 //
 
 import JavaScriptCore
+import os
 
 @MainActor
 open class BirchScriptContext {
@@ -67,11 +68,9 @@ open class BirchScriptContext {
 
 func setExceptionHandler(_ context: JSContext) {
     context.exceptionHandler = { _, exception in
-        let message = NSLocalizedString("Uncaught JavaScript Exception", tableName: "JavascriptException", comment: "message text")
         let description = exception?.toString() ?? "Unknown exception"
         let stack = exception?.forProperty("stack")?.toString() ?? "No stack trace"
-        let informativeText = "\(description)\n\n\(stack)"
-        cpAlert(message, informativeText: informativeText)
+        Logger(subsystem: "com.hogbaysoftware.BirchOutline", category: "JavaScript").fault("Uncaught JavaScript exception: \(description, privacy: .public)\n\(stack, privacy: .public)")
         exit(EXIT_FAILURE)
     }
 }

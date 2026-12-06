@@ -3,6 +3,13 @@
   "version": "0.2.1",
   "description": "Cross-platform scripting for TaskPaper",
   "main": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./automation": "./src/automation/index.ts",
+    "./span-buffer": "./src/span-buffer/index.ts",
+    "./shortid": "./src/shortid/index.js",
+    "./*": "./src/*.ts"
+  },
   "repository": {
     "type": "git",
     "url": "https://github.com/jessegrosjean/birch-outline"
@@ -13,30 +20,31 @@
   "author": "Jesse Grosjean",
   "license": "MIT",
   "engines": {
-    "node": ">=20"
+    "node": ">=22.13"
   },
   "dependencies": {
-    "ctph.js": "0.0.5",
+    "dom-serializer": "^3.2.0",
+    "domelementtype": "^3.0.0",
+    "domhandler": "^6.0.1",
+    "domutils": "^4.1.2",
     "event-kit": "^2.5.3",
-    "events": "^3.3.0",
-    "htmlparser2": "^3.10.1",
+    "htmlparser2": "^12.0.0",
     "moment": "2.29.4",
-    "string-hash": "^1.1.0",
-    "underscore-plus": "^1.7.0"
+    "string-hash": "^1.1.0"
   },
   "devDependencies": {
-    "@eslint/js": "^9.39.4",
-    "@types/chai": "^4.3.20",
+    "@eslint/js": "^10.0.1",
+    "@types/chai": "^5.2.3",
     "@types/mocha": "^10.0.10",
-    "@types/node": "^22.0.0",
-    "chai": "4.5.0",
-    "esbuild": "^0.25.0",
-    "eslint": "^9.39.4",
-    "mocha": "^10.8.2",
-    "peggy": "^4.2.0",
-    "tsx": "^4.19.0",
-    "typescript": "^5.5.0",
-    "typescript-eslint": "^8.63.0"
+    "@types/node": "^24.19.4",
+    "chai": "^6.3.0",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.16.0",
+    "mocha": "^12.0.3",
+    "peggy": "^5.1.1",
+    "tsx": "^4.23.15",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.74.0"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
@@ -48,7 +56,6 @@
     "lint": "eslint ."
   },
   "allowScripts": {
-    "esbuild@0.25.12": true,
-    "esbuild@0.28.1": true
+    "esbuild@0.28.2": true
   }
 }

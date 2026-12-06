@@ -2,11 +2,6 @@
 /build
 /DerivedData
 
-# Carthage, Keep Build/Mac, ignore everything else
-Carthage/Build/iOS
-Carthage/Build/tvOS
-Carthage/Build/watchOS
-Carthage/Checkouts
 
 ## Various settings
 *.pbxuser

@@ -4,33 +4,29 @@
 import { AttributedString } from './attributed-string';
 import { bmlTags } from './attributed-string-bml-tags';
 import { ItemSerializer } from './item-serializer';
-import ElementType from 'domelementtype';
-// Import only the pieces used (Parser, DomHandler): htmlparser2's package
-// index lazily requires its Node-streams API, which would drag Node builtins
-// into the JSC bundle.
-import Parser from 'htmlparser2/lib/Parser.js';
-import DomHandler from 'domhandler';
-const htmlparser = { Parser, DomHandler };
+import { ElementType } from 'domelementtype';
+import { Parser } from 'htmlparser2';
+import { DomHandler } from 'domhandler';
 import { assert } from './util';
 import * as dom from './dom';
 import type { DomNode } from './dom';
 
 export function fromInlineBMLString(inlineBMLString: string): AttributedString | null {
   let result: AttributedString | null = null;
-  const handler = new htmlparser.DomHandler((error, dom) => {
+  const handler = new DomHandler((error, dom) => {
     if (error) {
       return console.log(error);
     } else {
-      return result = fromInlineBML(dom);
+      return result = fromInlineBML(dom as unknown as DomNode[]);
     }
   });
-  const parser = new htmlparser.Parser(handler, {
+  const parser = new Parser(handler, {
     decodeEntities: true,
     lowerCaseTags: true
   }
   );
   parser.write(inlineBMLString);
-  parser.done();
+  parser.end();
   return result;
 }
 

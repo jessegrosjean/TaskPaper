@@ -98,49 +98,37 @@ extension OutlineEditorViewController: OutlineEditorHost {
         }
 
         let placeholder = NSLocalizedString("Import Reminders", tableName: "Reminders", comment: "placeholder text")
-        let useDefaultList = userDefaults.bool(forKey: BRemindersAlwaysUseDefaultList)
-        let allowCompletedReminders = userDefaults.bool(forKey: BRemindersAllowsImportOfCompletedItems)
 
-        RemindersStore.showRemindersPalette(outlineEditor, placeholder: placeholder, useDefaultList: useDefaultList, allowCompletedReminders: allowCompletedReminders, allowsMultipleSelection: true) { _, reminders, error in
-            if let error = error {
-                NSApp.presentError(error)
+        Task {
+            guard let reminders = await chooseReminders(outlineEditor, placeholder: placeholder) else {
                 _ = callback.selfOrNil()?.call(withArguments: [false])
                 return
             }
 
-            if let reminders = reminders {
-                let outline = outlineEditor.outline
-                let items = reminders.map { RemindersStore.createItem($0, outline: outline) }
-                let nextSibling = outlineEditor.displayedSelectedItems.first
-                let parent = nextSibling?.parent ?? outlineEditor.hoistedItem
-                parent.insertChildren(items, beforeSibling: nextSibling ?? parent.firstChild)
-                outlineEditor.moveSelectionToItems(items.first!, headOffset: 0, anchorItem: items.last, anchorOffset: -1)
+            insertItems(for: reminders, in: outlineEditor)
 
-                do {
-                    let nonLossyImports = reminders.filter { !$0.isLossyOnImport }
-                    if reminders.count != nonLossyImports.count {
-                        let alert = NSAlert()
-                        alert.messageText = NSLocalizedString("Some reminders were not fully imported", tableName: "Reminders", comment: "message text")
-                        alert.informativeText = NSLocalizedString("Reminders with location based alarms (or recurrence rules) cannot be fully imported. Would you like “Keep” or “Remove” these reminders in Reminders.app?", tableName: "Reminders", comment: "informative text")
-                        alert.addButton(withTitle: NSLocalizedString("Keep", tableName: "Reminders", comment: "button"))
-                        alert.addButton(withTitle: NSLocalizedString("Remove", tableName: "Reminders", comment: "button"))
-                        let response = alert.runModal()
-                        if response == NSApplication.ModalResponse.alertFirstButtonReturn {
-                            try RemindersStore.remove(nonLossyImports)
-                        } else {
-                            try RemindersStore.remove(reminders)
-                        }
+            do {
+                let nonLossyImports = reminders.filter { !$0.isLossyOnImport }
+                if reminders.count != nonLossyImports.count {
+                    let alert = NSAlert()
+                    alert.messageText = NSLocalizedString("Some reminders were not fully imported", tableName: "Reminders", comment: "message text")
+                    alert.informativeText = NSLocalizedString("Reminders with location based alarms (or recurrence rules) cannot be fully imported. Would you like “Keep” or “Remove” these reminders in Reminders.app?", tableName: "Reminders", comment: "informative text")
+                    alert.addButton(withTitle: NSLocalizedString("Keep", tableName: "Reminders", comment: "button"))
+                    alert.addButton(withTitle: NSLocalizedString("Remove", tableName: "Reminders", comment: "button"))
+                    let response = alert.runModal()
+                    if response == NSApplication.ModalResponse.alertFirstButtonReturn {
+                        try RemindersStore.remove(nonLossyImports)
                     } else {
                         try RemindersStore.remove(reminders)
                     }
-                } catch {
-                    NSApp.presentError(error)
+                } else {
+                    try RemindersStore.remove(reminders)
                 }
-
-                _ = callback.selfOrNil()?.call(withArguments: [true])
-            } else {
-                _ = callback.selfOrNil()?.call(withArguments: [false])
+            } catch {
+                NSApp.presentError(error)
             }
+
+            _ = callback.selfOrNil()?.call(withArguments: [true])
         }
     }
 
@@ -151,63 +139,87 @@ extension OutlineEditorViewController: OutlineEditorHost {
         }
 
         let placeholder = NSLocalizedString("Import Reminder Copies", tableName: "Reminders", comment: "placeholder text")
-        let useDefaultList = userDefaults.bool(forKey: BRemindersAlwaysUseDefaultList)
-        let allowCompletedReminders = userDefaults.bool(forKey: BRemindersAllowsImportOfCompletedItems)
 
-        RemindersStore.showRemindersPalette(outlineEditor, placeholder: placeholder, useDefaultList: useDefaultList, allowCompletedReminders: allowCompletedReminders, allowsMultipleSelection: true) { _, reminders, error in
-            if let error = error {
-                NSApp.presentError(error)
+        Task {
+            guard let reminders = await chooseReminders(outlineEditor, placeholder: placeholder) else {
                 _ = callback.selfOrNil()?.call(withArguments: [false])
                 return
             }
-
-            if let reminders = reminders {
-                let outline = outlineEditor.outline
-                let items = reminders.map { RemindersStore.createItem($0, outline: outline) }
-                let nextSibling = outlineEditor.displayedSelectedItems.first
-                let parent = nextSibling?.parent ?? outlineEditor.hoistedItem
-                parent.insertChildren(items, beforeSibling: nextSibling ?? parent.firstChild)
-                outlineEditor.moveSelectionToItems(items.first!, headOffset: 0, anchorItem: items.last, anchorOffset: -1)
-                _ = callback.selfOrNil()?.call(withArguments: [true])
-            } else {
-                _ = callback.selfOrNil()?.call(withArguments: [false])
-            }
+            insertItems(for: reminders, in: outlineEditor)
+            _ = callback.selfOrNil()?.call(withArguments: [true])
         }
     }
 
     func exportToReminders(callback: JSValue) {
+        exportToReminders(placeholder: NSLocalizedString("Export to Reminders", tableName: "Reminders", comment: "placeholder text"), removeExportedItems: true, callback: callback)
+    }
+
+    func exportCopyToReminders(callback: JSValue) {
+        exportToReminders(placeholder: NSLocalizedString("Export Copy to Reminders", tableName: "Reminders", comment: "placeholder text"), removeExportedItems: false, callback: callback)
+    }
+
+    /// Picks reminders with the user's import settings; nil when the palette
+    /// is dismissed, nothing is picked, or access fails (the error is shown).
+    private func chooseReminders(_ outlineEditor: OutlineEditorType, placeholder: String) async -> [EKReminder]? {
+        do {
+            let reminders = try await RemindersStore.chooseReminders(
+                outlineEditor,
+                placeholder: placeholder,
+                useDefaultList: userDefaults.bool(forKey: BRemindersAlwaysUseDefaultList),
+                allowCompletedReminders: userDefaults.bool(forKey: BRemindersAllowsImportOfCompletedItems)
+            )
+            return reminders?.isEmpty == false ? reminders : nil
+        } catch {
+            NSApp.presentError(error)
+            return nil
+        }
+    }
+
+    private func insertItems(for reminders: [EKReminder], in outlineEditor: OutlineEditorType) {
+        let outline = outlineEditor.outline
+        let items = reminders.map { RemindersStore.createItem($0, outline: outline) }
+        let nextSibling = outlineEditor.displayedSelectedItems.first
+        let parent = nextSibling?.parent ?? outlineEditor.hoistedItem
+        parent.insertChildren(items, beforeSibling: nextSibling ?? parent.firstChild)
+        outlineEditor.moveSelectionToItems(items.first!, headOffset: 0, anchorItem: items.last, anchorOffset: -1)
+    }
+
+    private func exportToReminders(placeholder: String, removeExportedItems: Bool, callback: JSValue) {
         guard let outlineEditor = outlineEditor else {
             _ = callback.selfOrNil()?.call(withArguments: [false])
             return
         }
 
-        let placeholder = NSLocalizedString("Export to Reminders", tableName: "Reminders", comment: "placeholder text")
         let useDefaultList = userDefaults.bool(forKey: BRemindersAlwaysUseDefaultList)
 
-        RemindersStore.showReminderCalendarsPalette(outlineEditor, placeholder: placeholder, useDefaultList: useDefaultList, completionHandler: { _, calendars, error in
-            if let error = error {
+        Task {
+            let calendar: EKCalendar?
+            do {
+                calendar = try await RemindersStore.chooseCalendar(outlineEditor, placeholder: placeholder, useDefaultList: useDefaultList)
+            } catch {
                 NSApp.presentError(error)
                 _ = callback.selfOrNil()?.call(withArguments: [false])
                 return
             }
 
-            if let calendar = calendars?[0] {
-                let outline = outlineEditor.outline
-                let items = JSValue.getCommonAncestors(outlineEditor.displayedSelectedItems)
-                var reminders = [EKReminder]()
+            guard let calendar else {
+                _ = callback.selfOrNil()?.call(withArguments: [false])
+                return
+            }
 
-                for each in items {
-                    reminders.append(RemindersStore.createReminder(each, outline: outline, reminderCalendar: calendar))
-                }
+            let outline = outlineEditor.outline
+            let items = JSValue.getCommonAncestors(outlineEditor.displayedSelectedItems)
+            let reminders = items.map { RemindersStore.createReminder($0, outline: outline, reminderCalendar: calendar) }
 
-                do {
-                    try RemindersStore.save(reminders)
-                } catch {
-                    NSApp.presentError(error)
-                    _ = callback.selfOrNil()?.call(withArguments: [true])
-                    return
-                }
+            do {
+                try RemindersStore.save(reminders)
+            } catch {
+                NSApp.presentError(error)
+                _ = callback.selfOrNil()?.call(withArguments: [true])
+                return
+            }
 
+            if removeExportedItems {
                 outline.groupUndo {
                     outline.groupChanges {
                         for each in items {
@@ -215,52 +227,10 @@ extension OutlineEditorViewController: OutlineEditorHost {
                         }
                     }
                 }
-
-                _ = callback.selfOrNil()?.call(withArguments: [true])
-            } else {
-                _ = callback.selfOrNil()?.call(withArguments: [false])
             }
-        })
-    }
 
-    func exportCopyToReminders(callback: JSValue) {
-        guard let outlineEditor = outlineEditor else {
-            _ = callback.selfOrNil()?.call(withArguments: [false])
-            return
+            _ = callback.selfOrNil()?.call(withArguments: [true])
         }
-
-        let placeholder = NSLocalizedString("Export Copy to Reminders", tableName: "Reminders", comment: "placeholder text")
-        let useDefaultList = userDefaults.bool(forKey: BRemindersAlwaysUseDefaultList)
-
-        RemindersStore.showReminderCalendarsPalette(outlineEditor, placeholder: placeholder, useDefaultList: useDefaultList, completionHandler: { _, calendars, error in
-            if let error = error {
-                NSApp.presentError(error)
-                _ = callback.selfOrNil()?.call(withArguments: [false])
-                return
-            }
-
-            if let calendar = calendars?[0] {
-                let outline = outlineEditor.outline
-                let items = JSValue.getCommonAncestors(outlineEditor.displayedSelectedItems)
-                var reminders = [EKReminder]()
-
-                for each in items {
-                    reminders.append(RemindersStore.createReminder(each, outline: outline, reminderCalendar: calendar))
-                }
-
-                do {
-                    try RemindersStore.save(reminders)
-                } catch {
-                    NSApp.presentError(error)
-                    _ = callback.selfOrNil()?.call(withArguments: [true])
-                    return
-                }
-
-                _ = callback.selfOrNil()?.call(withArguments: [true])
-            } else {
-                _ = callback.selfOrNil()?.call(withArguments: [false])
-            }
-        })
     }
 
     func getItemAttributesFromUser(_ placeholder: String, callback: JSValue) {
@@ -276,35 +246,35 @@ extension OutlineEditorViewController: OutlineEditorHost {
             item.type != "tag-value"
         }
 
-        ChoicePaletteWindowController.showChoicePalette(view.window, placeholder: placeholder, allowsEmptySelection: true, allowsMultipleSelection: true, items: items, completionHandler: { string, choicePaletteItems in
-            if let string = string, let choices = choicePaletteItems {
-                let tags = choices.map { (choicePaletteItem) -> String in
-                    if let tagName = choicePaletteItem.representedObject as? String {
-                        let name = tagName[tagName.index(after: tagName.startIndex)...]
-                        let attributeName = "data-\(name)"
-                        return attributeName
-                    } else {
-                        return ""
-                    }
-                }
-                if tags.isEmpty {
-                    var tagName = string
-                    if tagName.hasPrefix("@") {
-                        tagName = String(tagName[tagName.index(after: tagName.startIndex)...])
-                    }
-                    _ = callback.selfOrNil()?.call(withArguments: [["data-\(tagName)"]])
-                } else {
-                    _ = callback.selfOrNil()?.call(withArguments: [tags])
-                }
-            } else {
+        Task {
+            guard let (string, choices) = await ChoicePaletteWindowController.choose(view.window, placeholder: placeholder, allowsEmptySelection: true, allowsMultipleSelection: true, items: items) else {
                 _ = callback.selfOrNil()?.call(withArguments: [])
+                return
             }
-        })
+
+            let tags = choices.map { (choicePaletteItem) -> String in
+                if let tagName = choicePaletteItem.representedObject as? String {
+                    let name = tagName[tagName.index(after: tagName.startIndex)...]
+                    return "data-\(name)"
+                } else {
+                    return ""
+                }
+            }
+            if tags.isEmpty {
+                var tagName = string
+                if tagName.hasPrefix("@") {
+                    tagName = String(tagName[tagName.index(after: tagName.startIndex)...])
+                }
+                _ = callback.selfOrNil()?.call(withArguments: [["data-\(tagName)"]])
+            } else {
+                _ = callback.selfOrNil()?.call(withArguments: [tags])
+            }
+        }
     }
 
     func getDateFromUser(_ placeholder: String, dateStringTemplate: String?, callback: JSValue) {
-        DatePickerWindowController.showDatePicker(view.window, placeholder: placeholder, dateStringTemplate: dateStringTemplate) { date in
-            if let date = date {
+        Task {
+            if let date = await DatePickerWindowController.pickDate(view.window, placeholder: placeholder, dateStringTemplate: dateStringTemplate) {
                 _ = callback.selfOrNil()?.call(withArguments: [date])
             } else {
                 _ = callback.selfOrNil()?.call(withArguments: [])

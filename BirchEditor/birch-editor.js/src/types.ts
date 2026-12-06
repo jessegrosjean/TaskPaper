@@ -3,7 +3,7 @@
 
 // Domain types shared with the model layer come straight from
 // birch-outline's types module.
-export type { Range, ItemID } from 'birch-outline/src/types';
+export type { Range, ItemID } from 'birch-outline/types';
 
 /** A computed style: parsed declaration values keyed by CSS property name
  * (colors are rgba arrays, numeric properties numbers, font-family a string

@@ -1,4 +1,4 @@
-import type { Item } from 'birch-outline/src/item';
+import type { Item } from 'birch-outline/item';
 import Birch from './birch';
 
 // Command handlers are invoked with the dispatching OutlineEditor as `this`

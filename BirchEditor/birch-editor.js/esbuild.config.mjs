@@ -18,9 +18,6 @@ const options = {
   outdir: 'min',
   define: { 'process.env.NODE_ENV': '"production"' },
   inject: ['./esbuild.process-shim.mjs'],
-  // less 2.7.1 internals require Node's path; webpack 1 shimmed this
-  // automatically, esbuild needs it spelled out.
-  alias: { path: 'path-browserify' },
   logLevel: 'info',
 };
 

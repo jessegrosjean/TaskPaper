@@ -1,7 +1,7 @@
 // Guards the Swift-facing export surface: these exact property names become
 // the `birchoutline` IIFE global that BirchScriptContext reads via
 // forProperty(...). A failure here means the bundle shape changed.
-import chai from 'chai';
+import * as chai from 'chai';
 import birchoutline = require('../src/index');
 chai.should();
 
