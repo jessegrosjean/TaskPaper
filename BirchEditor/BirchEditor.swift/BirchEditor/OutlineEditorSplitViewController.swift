@@ -259,15 +259,6 @@ class OutlineEditorSplitViewController: NSSplitViewController, OutlineEditorHold
         }
     }
 
-    @IBAction func showSidebarAndExpandCompletely(_: Any?) {
-        if sidebarSplitViewItem.isCollapsed {
-            toggleSidebar(nil)
-        }
-        if let sidebarView = sidebarViewController.sidebarView {
-            sidebarView.expandItem(nil, expandChildren: true)
-        }
-    }
-
     @IBAction func zoomToActualSize(_: Any?) {
         userDefaults.set(BUserFontDefaultSize, forKey: BUserFontSizeDefaultsKey)
     }

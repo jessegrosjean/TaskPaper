@@ -739,15 +739,9 @@ DQ
                                 <menu key="submenu" title="View" id="HyV-fh-RgO">
                                     <items>
                                         <menuItem title="Show Sidebar" keyEquivalent="s" id="PQ0-Ze-k8l">
-                                            <modifierMask key="keyEquivalentModifierMask" option="YES" command="YES"/>
-                                            <connections>
-                                                <action selector="toggleSidebar:" target="Ady-hI-5gd" id="8Pp-G7-7Yw"/>
-                                            </connections>
-                                        </menuItem>
-                                        <menuItem title="Show Sidebar and Expand Completely" keyEquivalent="s" id="h0f-1j-Gvr">
                                             <modifierMask key="keyEquivalentModifierMask" control="YES" command="YES"/>
                                             <connections>
-                                                <action selector="showSidebarAndExpandCompletely:" target="Ady-hI-5gd" id="XNW-42-ftI"/>
+                                                <action selector="toggleSidebar:" target="Ady-hI-5gd" id="8Pp-G7-7Yw"/>
                                             </connections>
                                         </menuItem>
                                         <menuItem isSeparatorItem="YES" id="9Iu-ab-6wI"/>
