@@ -10,7 +10,7 @@ import AppIntents
 
 struct FindItemsIntent: AppIntent {
     static let title: LocalizedStringResource = "Find Items"
-    static let description = IntentDescription("Finds items with a TaskPaper search (item path) and optional filters.")
+    static let description = IntentDescription("Finds items with a TaskPaper search (item path) and optional filters.", categoryName: "Items")
     static let supportedModes: IntentModes = .background
 
     @Parameter(title: "Search", description: "An item path such as //@today or /Inbox//not @done. Leave empty to search all items.")
@@ -58,7 +58,7 @@ struct FindItemsIntent: AppIntent {
 
 struct GetSelectedItemsIntent: AppIntent {
     static let title: LocalizedStringResource = "Get Selected Items"
-    static let description = IntentDescription("Gets the items selected in a document's window.")
+    static let description = IntentDescription("Gets the items selected in a document's window.", categoryName: "View")
     static let supportedModes: IntentModes = .background
 
     @Parameter(title: "Document", description: "Defaults to the frontmost document.")
@@ -76,7 +76,7 @@ struct GetSelectedItemsIntent: AppIntent {
 
 struct GetRelatedItemsIntent: AppIntent {
     static let title: LocalizedStringResource = "Get Related Items"
-    static let description = IntentDescription("Gets the children, descendants, ancestors, parent or containing project of items.")
+    static let description = IntentDescription("Gets the children, descendants, ancestors, parent or containing project of items.", categoryName: "Items")
     static let supportedModes: IntentModes = .background
 
     @Parameter(title: "Relation", default: .children)
@@ -97,7 +97,7 @@ struct GetRelatedItemsIntent: AppIntent {
 
 struct AddItemsIntent: AppIntent {
     static let title: LocalizedStringResource = "Add Items"
-    static let description = IntentDescription("Adds items from TaskPaper text: \"- \" starts a task, a trailing \":\" makes a project, @tags are kept, and tabs nest items.")
+    static let description = IntentDescription("Adds items from TaskPaper text: \"- \" starts a task, a trailing \":\" makes a project, @tags are kept, and tabs nest items.", categoryName: "Items")
     static let supportedModes: IntentModes = .background
 
     @Parameter(title: "Text", inputOptions: String.IntentInputOptions(multiline: true))
@@ -134,7 +134,7 @@ struct AddItemsIntent: AppIntent {
 
 struct EditItemsIntent: AppIntent {
     static let title: LocalizedStringResource = "Edit Item Text"
-    static let description = IntentDescription("Sets, appends or prepends item text. Text excludes the \"- \" or \":\" type markers and trailing tags, which are kept; Set Whole Line replaces everything.")
+    static let description = IntentDescription("Sets, appends or prepends item text. Text excludes the \"- \" or \":\" type markers and trailing tags, which are kept; Set Whole Line replaces everything.", categoryName: "Items")
     static let supportedModes: IntentModes = .background
 
     @Parameter(title: "Edit", default: .setText)
@@ -158,7 +158,7 @@ struct EditItemsIntent: AppIntent {
 
 struct SetItemTypeIntent: AppIntent {
     static let title: LocalizedStringResource = "Set Item Type"
-    static let description = IntentDescription("Makes items projects, tasks or notes.")
+    static let description = IntentDescription("Makes items projects, tasks or notes.", categoryName: "Items")
     static let supportedModes: IntentModes = .background
 
     @Parameter(title: "Type", default: .task)
@@ -179,7 +179,7 @@ struct SetItemTypeIntent: AppIntent {
 
 struct TagItemsIntent: AppIntent {
     static let title: LocalizedStringResource = "Tag Items"
-    static let description = IntentDescription("Adds, removes or toggles a tag. Toggling removes the tag when every item has it.")
+    static let description = IntentDescription("Adds, removes or toggles a tag. Toggling removes the tag when every item has it.", categoryName: "Tags")
     static let supportedModes: IntentModes = .background
 
     @Parameter(title: "Edit", default: .add)
@@ -214,7 +214,7 @@ struct TagItemsIntent: AppIntent {
 
 struct MarkItemsDoneIntent: AppIntent {
     static let title: LocalizedStringResource = "Mark Items Done"
-    static let description = IntentDescription("Marks items done or not done, following TaskPaper's setting for adding the date.")
+    static let description = IntentDescription("Marks items done or not done, following TaskPaper's setting for adding the date.", categoryName: "Tags")
     static let supportedModes: IntentModes = .background
 
     @Parameter(title: "Done", default: .toggle)
@@ -235,7 +235,7 @@ struct MarkItemsDoneIntent: AppIntent {
 
 struct MoveItemsIntent: AppIntent {
     static let title: LocalizedStringResource = "Move Items"
-    static let description = IntentDescription("Moves items, with their children, within a document.")
+    static let description = IntentDescription("Moves items, with their children, within a document.", categoryName: "Items")
     static let supportedModes: IntentModes = .background
 
     @Parameter(title: "Items")
@@ -260,7 +260,7 @@ struct MoveItemsIntent: AppIntent {
 
 struct DuplicateItemsIntent: AppIntent {
     static let title: LocalizedStringResource = "Duplicate Items"
-    static let description = IntentDescription("Copies items with their children. Copies go after the last item unless you choose where.")
+    static let description = IntentDescription("Copies items with their children. Copies go after the last item unless you choose where.", categoryName: "Items")
     static let supportedModes: IntentModes = .background
 
     @Parameter(title: "Items")
@@ -286,7 +286,7 @@ struct DuplicateItemsIntent: AppIntent {
 
 struct DeleteItemsIntent: AppIntent {
     static let title: LocalizedStringResource = "Delete Items"
-    static let description = IntentDescription("Deletes items with their children, or only the items when Keep Children is on. You can undo it in TaskPaper.")
+    static let description = IntentDescription("Deletes items with their children, or only the items when Keep Children is on. You can undo it in TaskPaper.", categoryName: "Items")
     static let supportedModes: IntentModes = .background
 
     @Parameter(title: "Items")

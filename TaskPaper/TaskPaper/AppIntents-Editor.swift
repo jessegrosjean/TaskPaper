@@ -8,7 +8,7 @@ import AppKit
 
 struct OpenItemIntent: OpenIntent {
     static let title: LocalizedStringResource = "Open Item"
-    static let description = IntentDescription("Shows an item in its document's window and selects it.")
+    static let description = IntentDescription("Shows an item in its document's window and selects it.", categoryName: "View")
     static let supportedModes: IntentModes = .foreground
 
     @Parameter(title: "Item")
@@ -26,7 +26,7 @@ struct OpenItemIntent: OpenIntent {
 
 struct ShowInDocumentIntent: AppIntent {
     static let title: LocalizedStringResource = "Show in TaskPaper"
-    static let description = IntentDescription("Focuses a document's window on an item, like choosing a project in the sidebar, and sets its search. Leave both empty to show everything.")
+    static let description = IntentDescription("Focuses a document's window on an item, like choosing a project in the sidebar, and sets its search. Leave both empty to show everything.", categoryName: "View")
     static let supportedModes: IntentModes = .foreground
 
     @Parameter(title: "Focus", description: "An item to focus on.")
@@ -59,7 +59,7 @@ struct ShowInDocumentIntent: AppIntent {
 
 struct RunCommandIntent: AppIntent {
     static let title: LocalizedStringResource = "Run TaskPaper Command"
-    static let description = IntentDescription("Runs a TaskPaper editor command on the selection, as if chosen from a menu.")
+    static let description = IntentDescription("Runs a TaskPaper editor command on the selection, as if chosen from a menu.", categoryName: "Advanced")
     static let supportedModes: IntentModes = .foreground
 
     @Parameter(title: "Command", optionsProvider: CommandOptionsProvider())
@@ -98,7 +98,7 @@ struct CommandOptionsProvider: DynamicOptionsProvider {
 
 struct EvaluateScriptIntent: AppIntent {
     static let title: LocalizedStringResource = "Evaluate TaskPaper Script"
-    static let description = IntentDescription("Runs a JavaScript function (editor, input) => result against a document's editor and returns the result as JSON. The changes it makes are one undo step.")
+    static let description = IntentDescription("Runs a JavaScript function (editor, input) => result against a document's editor and returns the result as JSON. The changes it makes are one undo step.", categoryName: "Advanced")
     static let supportedModes: IntentModes = .background
 
     @Parameter(title: "Script", inputOptions: String.IntentInputOptions(multiline: true, smartQuotes: false, smartDashes: false))
@@ -136,7 +136,7 @@ struct EvaluateScriptIntent: AppIntent {
 #if QUICK_ENTRY
 struct ShowQuickEntryIntent: AppIntent {
     static let title: LocalizedStringResource = "Show Quick Entry"
-    static let description = IntentDescription("Shows TaskPaper's Quick Entry panel over the current app, for adding items to your inbox.")
+    static let description = IntentDescription("Shows TaskPaper's Quick Entry panel over the current app, for adding items to your inbox.", categoryName: "View")
     static let supportedModes: IntentModes = .background
 
     @MainActor

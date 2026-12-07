@@ -8,7 +8,7 @@ import AppKit
 
 struct OpenDocumentIntent: OpenIntent {
     static let title: LocalizedStringResource = "Open Document"
-    static let description = IntentDescription("Opens a TaskPaper document in a window.")
+    static let description = IntentDescription("Opens a TaskPaper document in a window.", categoryName: "Documents")
     static let supportedModes: IntentModes = .foreground
 
     @Parameter(title: "Document")
@@ -25,7 +25,7 @@ struct OpenDocumentIntent: OpenIntent {
 
 struct OpenFileIntent: AppIntent {
     static let title: LocalizedStringResource = "Open File in TaskPaper"
-    static let description = IntentDescription("Opens a file in TaskPaper and returns the document.")
+    static let description = IntentDescription("Opens a file in TaskPaper and returns the document.", categoryName: "Documents")
     static let supportedModes: IntentModes = .foreground
 
     @Parameter(title: "File")
@@ -62,7 +62,7 @@ struct OpenFileIntent: AppIntent {
 
 struct CreateDocumentIntent: AppIntent {
     static let title: LocalizedStringResource = "Create Document"
-    static let description = IntentDescription("Creates an untitled TaskPaper document, optionally with text.")
+    static let description = IntentDescription("Creates an untitled TaskPaper document, optionally with text.", categoryName: "Documents")
     static let supportedModes: IntentModes = .foreground
 
     @Parameter(title: "Text", inputOptions: String.IntentInputOptions(multiline: true))
@@ -80,7 +80,7 @@ struct CreateDocumentIntent: AppIntent {
 
 struct GetDocumentTextIntent: AppIntent {
     static let title: LocalizedStringResource = "Get Document Text"
-    static let description = IntentDescription("Gets a document's text in TaskPaper format, including unsaved changes.")
+    static let description = IntentDescription("Gets a document's text in TaskPaper format, including unsaved changes.", categoryName: "Documents")
     static let supportedModes: IntentModes = .background
 
     @Parameter(title: "Document", description: "Defaults to the frontmost document.")
@@ -100,7 +100,7 @@ struct GetDocumentTextIntent: AppIntent {
 
 struct SetDocumentTextIntent: AppIntent {
     static let title: LocalizedStringResource = "Set Document Text"
-    static let description = IntentDescription("Replaces a document's text. You can undo it in TaskPaper.")
+    static let description = IntentDescription("Replaces a document's text. You can undo it in TaskPaper.", categoryName: "Documents")
     static let supportedModes: IntentModes = .background
 
     @Parameter(title: "Text", inputOptions: String.IntentInputOptions(multiline: true))
@@ -123,7 +123,7 @@ struct SetDocumentTextIntent: AppIntent {
 
 struct ArchiveDoneItemsIntent: AppIntent {
     static let title: LocalizedStringResource = "Archive Done Items"
-    static let description = IntentDescription("Moves @done items into the Archive project, following TaskPaper's archive settings.")
+    static let description = IntentDescription("Moves @done items into the Archive project, following TaskPaper's archive settings.", categoryName: "Items")
     static let supportedModes: IntentModes = .background
 
     @Parameter(title: "Document", description: "Defaults to the frontmost document.")
