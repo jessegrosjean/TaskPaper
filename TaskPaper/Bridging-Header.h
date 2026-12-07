@@ -6,15 +6,10 @@
 //
 //
 
-#import "Checkers.h"
-#import "JGMethodSwizzler.h"
-#import "NSTextStorageBase.h"
-#import "NSTextStorage-Performance.h"
-#import "NSMutableAttributedString-Performance.h"
-#import "NSTextView-RangeForUserCompletionAdditions.h"
-#import "NSTextView-AccessibilityPerformanceHacks.h"
-#import "NSAppleEventDescriptor-AEM.h"
+#import <Cocoa/Cocoa.h>
+
 #import "getFileDescriptorPath.h"
+#import "ObjC.h"
 
 #if SETAPP
 #import "Setapp.h"

@@ -6,6 +6,7 @@
 //  Copyright © 2005–2018 Jesse Grosjean. All rights reserved.
 //
 
+import BirchEditorCore
 import BirchOutline
 import Cocoa
 import JavaScriptCore
@@ -35,19 +36,40 @@ class OutlineSidebarViewController: NSViewController, OutlineEditorHolderType, S
         if userDefaults.bool(forKey: BSidebarFontSizeFollowsSystemPreferences) {
             sidebarView.rowSizeStyle = .default
         }
+
+        if let scrollView = sidebarView.enclosingScrollView {
+            // Start rows below the titlebar so they clip there instead of
+            // scrolling under its glass fade. Sized in viewDidLayout.
+            for constraint in view.constraints where constraint.firstItem === scrollView && constraint.firstAttribute == .top {
+                constraint.isActive = false
+            }
+            scrollView.automaticallyAdjustsContentInsets = false
+            scrollView.contentInsets = NSEdgeInsetsZero
+            let top = scrollView.topAnchor.constraint(equalTo: view.topAnchor)
+            top.isActive = true
+            scrollViewTopConstraint = top
+        }
     }
 
-    deinit {
-        // deinit is nonisolated, but view controllers deallocate on the main
-        // thread with their window hierarchy.
-        MainActor.assumeIsolated {
-            outlineEditor = nil
-            if let subscriptions = sidebarSubscriptions {
-                for each in subscriptions {
-                    each.dispose()
-                }
+    private var scrollViewTopConstraint: NSLayoutConstraint?
+
+    override func viewDidLayout() {
+        super.viewDidLayout()
+        // Use the window's titlebar height rather than the sidebar's safe
+        // area, which glass sidebars pad by an extra 10pt. Keeps the first
+        // row level with the editor's first line.
+        if let constraint = scrollViewTopConstraint, let window = view.window {
+            let titlebarBottom = view.convert(NSPoint(x: 0, y: window.contentLayoutRect.maxY), from: nil).y
+            let titlebarHeight = max(0, view.isFlipped ? titlebarBottom : view.bounds.maxY - titlebarBottom)
+            if constraint.constant != titlebarHeight {
+                constraint.constant = titlebarHeight
             }
         }
+    }
+
+    isolated deinit {
+        outlineEditor = nil
+        sidebarSubscriptions?.forEach { $0.dispose() }
     }
 
     var styleSheet: StyleSheet? {

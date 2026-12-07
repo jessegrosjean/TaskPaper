@@ -6,36 +6,36 @@
 //  Copyright © 2005–2018 Jesse Grosjean. All rights reserved.
 //
 
+import BirchEditorCore
 import BirchOutline
 import Cocoa
+import JavaScriptCore
+import UniformTypeIdentifiers
 
 extension NSPasteboard.PasteboardType {
     static let itemReference: NSPasteboard.PasteboardType = NSPasteboard.PasteboardType("com.hogbaysoftware.ItemReferencePboardType")
-    static let backwardsCompatibleFileURL: NSPasteboard.PasteboardType = .fileURL
 }
 
 @MainActor
-open class ItemPasteboardUtilities {
-    open class var readablePasteboardTypes: [NSPasteboard.PasteboardType] {
+class ItemPasteboardUtilities {
+    class var readablePasteboardTypes: [NSPasteboard.PasteboardType] {
         return [
             .itemReference,
-            .backwardsCompatibleFileURL,
-            NSPasteboard.PasteboardType(kUTTypeURL as String),
-            NSPasteboard.PasteboardType(kUTTypeUTF8PlainText as String),
-            NSPasteboard.PasteboardType(kUTTypePlainText as String),
-            // NSPasteboardTypeString
-            // NSPasteboard.PasteboardType(NSStringPboardType as String),
+            .fileURL,
+            .URL,
+            .string,
+            NSPasteboard.PasteboardType(UTType.plainText.identifier),
         ]
     }
 
-    open class func readItemsSerializedItemReferences(_ pasteboardItem: NSPasteboardItem, editor: OutlineEditorType) -> [ItemType]? {
+    class func readItemsSerializedItemReferences(_ pasteboardItem: NSPasteboardItem, editor: OutlineEditorType) -> [ItemType]? {
         if let serializedItemReferences = pasteboardItem.string(forType: .itemReference) {
             return editor.deserializeItems(serializedItemReferences, options: ["type": NSPasteboard.PasteboardType.itemReference.rawValue])
         }
         return nil
     }
 
-    open class func readItemsFromPasteboard(_ pasteboard: NSPasteboard, type: NSPasteboard.PasteboardType, editor: OutlineEditorType) -> [ItemType]? {
+    class func readItemsFromPasteboard(_ pasteboard: NSPasteboard, type: NSPasteboard.PasteboardType, editor: OutlineEditorType) -> [ItemType]? {
         var strings: String? = ""
 
         if type == NSPasteboard.PasteboardType.itemReference {
@@ -59,14 +59,14 @@ open class ItemPasteboardUtilities {
         return nil
     }
 
-    open class var writablePasteboardTypes: [NSPasteboard.PasteboardType] {
+    class var writablePasteboardTypes: [NSPasteboard.PasteboardType] {
         return [
-            NSPasteboard.PasteboardType(kUTTypeUTF8PlainText as String),
-            NSPasteboard.PasteboardType(kUTTypePlainText as String),
+            .string,
+            NSPasteboard.PasteboardType(UTType.plainText.identifier),
         ]
     }
 
-    open class func itemsDragOperationForDraggingInfo(_ dragInfo: NSDraggingInfo, editor: OutlineEditorType, parent: ItemType?, nextSibling: ItemType?) -> NSDragOperation {
+    class func itemsDragOperationForDraggingInfo(_ dragInfo: NSDraggingInfo, editor: OutlineEditorType, parent: ItemType?, nextSibling: ItemType?) -> NSDragOperation {
         guard let parent = parent else {
             return []
         }
@@ -124,7 +124,7 @@ open class ItemPasteboardUtilities {
         return .generic
     }
 
-    open class func itemsPerformDragOperation(_ dragInfo: NSDraggingInfo, editor: OutlineEditorType, parent: ItemType, nextSibling: ItemType?) -> Bool {
+    class func itemsPerformDragOperation(_ dragInfo: NSDraggingInfo, editor: OutlineEditorType, parent: ItemType, nextSibling: ItemType?) -> Bool {
         let dragOperation = itemsDragOperationForDraggingInfo(dragInfo, editor: editor, parent: parent, nextSibling: nextSibling)
         let pasteboard = dragInfo.draggingPasteboard
 

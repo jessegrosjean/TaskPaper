@@ -1,6 +1,15 @@
 {
-  "originHash" : "d0515169738a3692313ed191b54204a51dbc34fcdf167bbf5bb2048fab192f9f",
+  "originHash" : "4e6dd4770f43c49ddbc69fd2fb7d642ad0afad75f1170f03f2d7ef42ef72e57d",
   "pins" : [
+    {
+      "identity" : "mac-framework-v4",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/PaddleHQ/Mac-Framework-V4",
+      "state" : {
+        "revision" : "0144d3eabb1adad97f956b7491472d739369a335",
+        "version" : "4.4.3"
+      }
+    },
     {
       "identity" : "setapp-framework",
       "kind" : "remoteSourceControl",

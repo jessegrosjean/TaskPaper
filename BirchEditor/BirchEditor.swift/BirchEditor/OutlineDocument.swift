@@ -6,11 +6,12 @@
 //  Copyright © 2005–2018 Jesse Grosjean. All rights reserved.
 //
 
+import BirchEditorCore
 import BirchOutline
 import Cocoa
 
-open class OutlineDocument: NSDocument {
-    open var outline: OutlineType!
+class OutlineDocument: NSDocument {
+    var outline: OutlineType!
     var presentedItemDidChangeDebouncer: Debouncer?
     var editorDefaultRestorableState: String?
     var isUpdatingChangeCountFromOutline = false
@@ -18,7 +19,26 @@ open class OutlineDocument: NSDocument {
     var windowForSheetHack: NSWindow?
     var isReverting = false
 
-    public convenience init(type typeName: String) throws {
+    /// The package state of a `.taskpaperd` document; nil for plain files.
+    var textBundle: TextBundle?
+
+    // Set on the main thread: this document reads and writes synchronously.
+    override var fileType: String? {
+        didSet {
+            MainActor.assumeIsolated {
+                if !TextBundle.isBundleType(fileType) {
+                    textBundle = nil
+                }
+            }
+        }
+    }
+
+    /// The serialization type; a bundle's text is TaskPaper.
+    nonisolated static func contentType(forFileType typeName: String?) -> String {
+        TextBundle.isBundleType(typeName) ? TextBundle.contentTypeIdentifier : typeName ?? ""
+    }
+
+    convenience init(type typeName: String) throws {
         self.init()
         fileType = typeName
         if userDefaults.bool(forKey: BShowWelcomeText) {
@@ -31,14 +51,13 @@ open class OutlineDocument: NSDocument {
         }
     }
 
-    // nonisolated(unsafe) so the nonisolated deinit can read it for cleanup.
-    nonisolated(unsafe) fileprivate var disposable: DisposableType?
+    fileprivate var disposable: DisposableType?
 
     var outlineRuntimeType: String {
         return "notype"
     }
 
-    override public init() {
+    override init() {
         super.init()
         undoManager = nil
         outline = BirchOutline.sharedContext.createOutline(outlineRuntimeType, content: nil)
@@ -56,39 +75,24 @@ open class OutlineDocument: NSDocument {
         }
     }
 
-    deinit {
-        // NSDocument can be deallocated off the main thread (e.g. on its
-        // "NSDocument Version Cleanup" queue), but the JS-subscription
-        // cleanup must run on main. The captured values are uniquely owned
-        // by this dying document, so handing them to the main queue is safe.
-        nonisolated(unsafe) let disposable = self.disposable
-        let debouncer = self.presentedItemDidChangeDebouncer
-        if Thread.isMainThread {
-            MainActor.assumeIsolated {
-                disposable?.dispose()
-                debouncer?.cancel()
-            }
-        } else {
-            DispatchQueue.main.async {
-                MainActor.assumeIsolated {
-                    disposable?.dispose()
-                    debouncer?.cancel()
-                }
-            }
-        }
+    // NSDocument can be released off the main thread (e.g. on its "NSDocument
+    // Version Cleanup" queue); an isolated deinit then runs on main.
+    isolated deinit {
+        disposable?.dispose()
+        presentedItemDidChangeDebouncer?.cancel()
     }
 
     // MARK: - Data
 
-    override open class var autosavesInPlace: Bool {
+    override class var autosavesInPlace: Bool {
         return true
     }
 
-    override open class func canConcurrentlyReadDocuments(ofType _: String) -> Bool {
+    override class func canConcurrentlyReadDocuments(ofType _: String) -> Bool {
         return false
     }
 
-    override open func updateChangeCount(withToken changeCountToken: Any, for saveOperation: NSDocument.SaveOperationType) {
+    override func updateChangeCount(withToken changeCountToken: Any, for saveOperation: NSDocument.SaveOperationType) {
         super.updateChangeCount(withToken: changeCountToken, for: saveOperation)
 
         // Must bread undo coalescing after save so that future edits aren't just coalested into the previous mutation. If that happens then
@@ -98,7 +102,7 @@ open class OutlineDocument: NSDocument {
         outline.breakUndoCoalescing()
     }
 
-    override open func updateChangeCount(_ changeType: NSDocument.ChangeType) {
+    override func updateChangeCount(_ changeType: NSDocument.ChangeType) {
         super.updateChangeCount(changeType)
 
         if !isUpdatingChangeCountFromOutline {
@@ -110,7 +114,7 @@ open class OutlineDocument: NSDocument {
         }
     }
 
-    override open func canAsynchronouslyWrite(to _: URL, ofType _: String, for _: NSDocument.SaveOperationType) -> Bool {
+    override func canAsynchronouslyWrite(to _: URL, ofType _: String, for _: NSDocument.SaveOperationType) -> Bool {
         return false
     }
 
@@ -118,7 +122,7 @@ open class OutlineDocument: NSDocument {
     // can opt into concurrent I/O; this document opts out
     // (canConcurrentlyReadDocuments/canAsynchronouslyWrite are false), so they
     // run on the main thread and may assert isolation.
-    override open func write(to url: URL, ofType typeName: String) throws {
+    override func write(to url: URL, ofType typeName: String) throws {
         try super.write(to: url, ofType: typeName)
         MainActor.assumeIsolated {
             _ = url.setExtendedAttribute(string: outline.serializedMetadata, forName: "com.taskpaper.outline.metadata")
@@ -128,8 +132,8 @@ open class OutlineDocument: NSDocument {
         }
     }
 
-    override open func data(ofType typeName: String) throws -> Data {
-        let options: [String: Any] = ["type": typeName]
+    override func data(ofType typeName: String) throws -> Data {
+        let options: [String: Any] = ["type": Self.contentType(forFileType: typeName)]
         // Eventaully need to be smarter hear... handle case where we want to embed metadata inside
         // document format... so must past in as options?
         // if let serializedRestorableState = activeOutlineEditor?.serializedRestorableState {
@@ -142,13 +146,13 @@ open class OutlineDocument: NSDocument {
         }
     }
 
-    override open func revert(toContentsOf url: URL, ofType typeName: String) throws {
+    override func revert(toContentsOf url: URL, ofType typeName: String) throws {
         isReverting = true
         try super.revert(toContentsOf: url, ofType: typeName)
         isReverting = false
     }
 
-    override open func read(from url: URL, ofType typeName: String) throws {
+    override func read(from url: URL, ofType typeName: String) throws {
         try super.read(from: url, ofType: typeName)
 
         MainActor.assumeIsolated {
@@ -166,20 +170,87 @@ open class OutlineDocument: NSDocument {
         }
     }
 
-    override open func read(from data: Data, ofType typeName: String) throws {
+    override func read(from data: Data, ofType typeName: String) throws {
         guard let string = NSString(data: data, encoding: String.Encoding.utf8.rawValue) else {
             throw BirchError.runtimeError("Failed to decode string as utf8")
         }
         MainActor.assumeIsolated {
-            outline.reloadSerialization(string as String, options: ["type": typeName as Any])
+            outline.reloadSerialization(string as String, options: ["type": Self.contentType(forFileType: typeName) as Any])
         }
+    }
+
+    override func read(from fileWrapper: FileWrapper, ofType typeName: String) throws {
+        guard TextBundle.isBundleType(typeName) else {
+            try super.read(from: fileWrapper, ofType: typeName)
+            return
+        }
+        // A flat file with a package extension throws here, so it never opens.
+        let bundle = try TextBundle(fileWrapper: fileWrapper)
+        try read(from: bundle.textData, ofType: typeName)
+        nonisolated(unsafe) let unsafeBundle = bundle
+        MainActor.assumeIsolated {
+            textBundle = unsafeBundle
+        }
+    }
+
+    override func fileWrapper(ofType typeName: String) throws -> FileWrapper {
+        guard TextBundle.isBundleType(typeName) else {
+            return try super.fileWrapper(ofType: typeName)
+        }
+        let textData = try data(ofType: typeName)
+        nonisolated(unsafe) var wrapper: FileWrapper?
+        try MainActor.assumeIsolated {
+            var bundle = textBundle ?? TextBundle()
+            bundle.textData = textData
+            textBundle = bundle
+            wrapper = try bundle.fileWrapper(replacingTextData: textData, creatorIdentifier: Bundle.main.bundleIdentifier ?? "com.hogbaysoftware.TaskPaper")
+        }
+        return wrapper!
+    }
+
+    // The bundle type is offered only to bundles (and documents converting to
+    // one); others become bundles by adding an attachment.
+    override func writableTypes(for saveOperation: NSDocument.SaveOperationType) -> [String] {
+        var types = super.writableTypes(for: saveOperation)
+        if !TextBundle.isBundleType(fileType) {
+            types.removeAll { TextBundle.isBundleType($0) }
+        }
+        return types
+    }
+
+    override func prepareSavePanel(_ savePanel: NSSavePanel) -> Bool {
+        guard super.prepareSavePanel(savePanel) else {
+            return false
+        }
+        if textBundle?.assetsWrapper != nil {
+            savePanel.delegate = self
+        }
+        return true
     }
 
     // MARK: - File Refresh
 
     // NSFilePresenter callback; arrives off-main and hops to the main queue.
-    override open func presentedItemDidChange() {
+    override func presentedItemDidChange() {
         super.presentedItemDidChange()
+        OperationQueue.main.addOperation { [weak self] in
+            MainActor.assumeIsolated {
+                self?.presentedItemDidChangeDebouncer?.call()
+            }
+        }
+    }
+
+    // A package's text file and attachments change as subitems. No super
+    // call: NSDocument doesn't implement this optional NSFilePresenter method.
+    override nonisolated func presentedSubitemDidChange(at url: URL) {
+        guard url.deletingPathExtension().lastPathComponent.lowercased() == "text" else {
+            OperationQueue.main.addOperation {
+                MainActor.assumeIsolated {
+                    AttachmentThumbnails.setNeedsDisplay()
+                }
+            }
+            return
+        }
         OperationQueue.main.addOperation { [weak self] in
             MainActor.assumeIsolated {
                 self?.presentedItemDidChangeDebouncer?.call()
@@ -201,6 +272,11 @@ open class OutlineDocument: NSDocument {
             let fileCoordinator = NSFileCoordinator(filePresenter: self)
             var coordinatorError: NSError?
             fileCoordinator.coordinate(readingItemAt: fileURL, options: .withoutChanges, error: &coordinatorError) { newURL in
+                if let textBundle = self.textBundle {
+                    self.refreshBundleFromDisk(at: newURL, textData: textBundle.textData)
+                    return
+                }
+
                 guard let fileModificationDate = self.fileModificationDate, !self.hasUnautosavedChanges else {
                     return
                 }
@@ -230,9 +306,28 @@ open class OutlineDocument: NSDocument {
         }
     }
 
+    // Editing text.taskpaper in place leaves the package's date alone, so
+    // compare its bytes instead. Asset changes never look like edits.
+    private func refreshBundleFromDisk(at url: URL, textData: Data) {
+        guard !hasUnautosavedChanges, let diskTextData = try? TextBundle.readTextData(atPackageURL: url) else {
+            return
+        }
+        if diskTextData == textData {
+            fileModificationDate = (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
+            return
+        }
+        do {
+            try revert(toContentsOf: url, ofType: fileType ?? "")
+        } catch {
+            DispatchQueue.main.async {
+                self.presentError(error)
+            }
+        }
+    }
+
     // MARK: - Window Controllers
 
-    override open var windowForSheet: NSWindow? {
+    override var windowForSheet: NSWindow? {
         // In a roundabout way windowForSheet is responsible for determining if new windows should show autosave button
         // which is the button used to indicate "Edited" status. Default machinery seems to always favor first document for that
         // other documents are expected to be panels I guess. This hack is used to make sure window freshkty added to document reports
@@ -269,7 +364,7 @@ open class OutlineDocument: NSDocument {
         return (windowForSheet?.windowController as? OutlineEditorWindowController)?.outlineEditor
     }
 
-    @IBAction open func newWindowController(_ sender: Any?) {
+    @IBAction func newWindowController(_ sender: Any?) {
         let windowController = makeWindowController()
 
         addWindowController(windowController)
@@ -283,22 +378,22 @@ open class OutlineDocument: NSDocument {
         windowController.window?.makeKeyAndOrderFront(sender)
     }
 
-    override open func makeWindowControllers() {
+    override func makeWindowControllers() {
         addWindowController(makeWindowController())
     }
 
-    open func makeWindowController() -> OutlineEditorWindowController {
+    func makeWindowController() -> OutlineEditorWindowController {
         let windowController = instantiateWindowController()
         windowController.outlineEditorSerializedRestorableState = outlineEditorForSheet?.serializedRestorableState ?? editorDefaultRestorableState
         return windowController
     }
 
-    open func instantiateWindowController() -> OutlineEditorWindowController {
+    func instantiateWindowController() -> OutlineEditorWindowController {
         assertionFailure("Subclass responsibility")
         return OutlineEditorWindowController()
     }
 
-    override open func addWindowController(_ windowController: NSWindowController) {
+    override func addWindowController(_ windowController: NSWindowController) {
         if let outlineEditorWindowController = windowController as? OutlineEditorWindowController {
             // Round about Hack so that all windows assocaited with document will show "Edited" status, not just the first.
             windowForSheetHack = outlineEditorWindowController.window
@@ -307,12 +402,7 @@ open class OutlineDocument: NSDocument {
         windowForSheetHack = nil
     }
 
-    override open func close() {
-        super.close()
-        BirchOutline.sharedContext.garbageCollect()
-    }
-
-    override open func restoreWindow(withIdentifier identifier: NSUserInterfaceItemIdentifier, state: NSCoder, completionHandler: @escaping @Sendable (NSWindow?, Error?) -> Void) {
+    override func restoreWindow(withIdentifier identifier: NSUserInterfaceItemIdentifier, state: NSCoder, completionHandler: @escaping @Sendable (NSWindow?, Error?) -> Void) {
         if identifier == NSUserInterfaceItemIdentifier(rawValue: "OutlineEditorWindow") {
             // Must do this manually because we can have mutliple windows with same identifier and appkit doesn't handle that case
             let outlineEditorWindowController = makeWindowController()
@@ -325,29 +415,11 @@ open class OutlineDocument: NSDocument {
 
     // MARK: - Printing
 
-    fileprivate var setUpPrintInfoDefaults = false
-
-    override open var printInfo: NSPrintInfo {
-        get {
-            let printInfo = super.printInfo
-            if !setUpPrintInfoDefaults {
-                setUpPrintInfoDefaults = true
-            }
-            return printInfo
-        }
-        set(printInfo) {
-            super.printInfo = printInfo
-        }
-    }
-
-    override open func printOperation(withSettings printSettings: [NSPrintInfo.AttributeKey: Any]) throws -> NSPrintOperation {
-        // Local variable inserted by Swift 4.2 migrator.
-        let printSettings = convertFromNSPrintInfoAttributeKeyDictionary(printSettings)
-
+    override func printOperation(withSettings printSettings: [NSPrintInfo.AttributeKey: Any]) throws -> NSPrintOperation {
         let accessoryController = PrintAccessoryViewController(nibName: "PrintAccessoryViewController", bundle: Bundle(for: OutlineDocument.self))
 
         let printInfoCopy = printInfo.copy() as! NSPrintInfo
-        printInfoCopy.dictionary().addEntries(from: printSettings)
+        printInfoCopy.dictionary().addEntries(from: Dictionary(uniqueKeysWithValues: printSettings.map { ($0.key.rawValue, $0.value) }))
 
         let imagableBounds = printInfoCopy.imageablePageBounds
         let paperSize = printInfoCopy.paperSize
@@ -363,6 +435,9 @@ open class OutlineDocument: NSDocument {
 
         let styleSheet = StyleSheet(source: accessoryController.printStyleSheetURL, scriptContext: BirchOutline.sharedContext)
         let outlineEditor = OutlineEditor(outline: outline, styleSheet: styleSheet, scriptContext: BirchOutline.sharedContext)
+        outlineEditor.textStorage.attachmentURLForLink = { [weak self] link in
+            self?.attachmentURL(forLink: link)
+        }
 
         if let restorableState = outlineEditorForSheet?.restorableState {
             outlineEditor.restorableState = restorableState
@@ -395,7 +470,7 @@ open class OutlineDocument: NSDocument {
             return text
         }
         set(text) {
-            outline.reloadSerialization(text, options: ["type": fileType ?? ""])
+            outline.reloadSerialization(text, options: ["type": Self.contentType(forFileType: fileType)])
         }
     }
 
@@ -403,16 +478,66 @@ open class OutlineDocument: NSDocument {
         let evaluatedArguments = command.evaluatedArguments
         if let script = evaluatedArguments?["Script"] as? String {
             let options = evaluatedArguments?["WithOptions"] as? NSAppleEventDescriptor
-            let unpackedOptions = options?.unpack()
+            let unpackedOptions = options.map(AppleScriptValue.value)
             if let result = outlineEditorForSheet?.evaluateScript(script, withOptions: unpackedOptions) {
-                return NSAppleEventDescriptor.pack(result)
+                return AppleScriptValue.descriptor(result)
+            }
+        }
+        return nil
+    }
+
+    /// `automate method "items.find" with params {query: "//@today"}`: runs an
+    /// automation method on this document, as the CLI and Shortcuts do.
+    @objc func handleAutomateCommand(_ command: NSScriptCommand) -> Any? {
+        let arguments = command.evaluatedArguments ?? [:]
+        guard let method = arguments["Method"] as? String else {
+            command.scriptErrorNumber = AutomationErrorCode.invalidParams
+            command.scriptErrorString = "automate needs a method name"
+            return nil
+        }
+        let params = (arguments["WithParams"] as? NSAppleEventDescriptor).map(AppleScriptValue.value) ?? arguments["WithParams"]
+        command.suspendExecution()
+        Task { @MainActor in
+            do {
+                let result = try await AutomationHost.shared.automate(method: method, params: params, document: self)
+                command.resumeExecution(withResult: AppleScriptValue.descriptor(result))
+            } catch {
+                let failure = error as? AutomationFailure ?? AutomationFailure(code: AutomationErrorCode.internalError, message: error.localizedDescription)
+                command.scriptErrorNumber = failure.code
+                command.scriptErrorString = failure.message
+                command.resumeExecution(withResult: nil)
             }
         }
         return nil
     }
 }
 
-// Helper function inserted by Swift 4.2 migrator.
-private func convertFromNSPrintInfoAttributeKeyDictionary(_ input: [NSPrintInfo.AttributeKey: Any]) -> [String: Any] {
-    return Dictionary(uniqueKeysWithValues: input.map { key, value in (key.rawValue, value) })
+extension ChangeKind {
+    init?(changeKind: NSDocument.ChangeType) {
+        switch changeKind {
+        case .changeDone:
+            self = .done
+        case .changeUndone:
+            self = .undone
+        case .changeRedone:
+            self = .redone
+        case .changeCleared:
+            self = .cleared
+        default:
+            return nil
+        }
+    }
+
+    func toCocoaChangeKind() -> NSDocument.ChangeType {
+        switch self {
+        case .done:
+            return .changeDone
+        case .undone:
+            return .changeUndone
+        case .redone:
+            return .changeRedone
+        case .cleared:
+            return .changeCleared
+        }
+    }
 }

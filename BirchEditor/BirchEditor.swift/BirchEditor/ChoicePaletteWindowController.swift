@@ -6,6 +6,7 @@
 //  Copyright © 2005–2018 Jesse Grosjean. All rights reserved.
 //
 
+import BirchEditorCore
 import Cocoa
 
 let choicePaletteBundle = Bundle(for: ChoicePaletteWindowController.self)
@@ -14,7 +15,22 @@ let choicePaletteBundle = Bundle(for: ChoicePaletteWindowController.self)
 class ChoicePaletteWindowController: NSWindowController {
     var isClosingWindowAfterPerformingCommand = 0
 
-    internal static func showChoicePalette(_ window: NSWindow?, placeholder: String, allowsEmptySelection: Bool = false, allowsMultipleSelection: Bool = false, items: [ChoicePaletteItemType], willDisplayTableCellViewHandler: ((ChoicePaletteItemType, NSTableCellView) -> Void)? = nil, completionHandler: @escaping ((String?, ([ChoicePaletteItemType])?) -> Void)) {
+    /// Shows the palette and returns the typed text and chosen items, or nil
+    /// when the palette is dismissed.
+    internal static func choose(_ window: NSWindow?, placeholder: String, allowsEmptySelection: Bool = false, allowsMultipleSelection: Bool = false, items: [ChoicePaletteItemType], willDisplayTableCellViewHandler: ((ChoicePaletteItemType, NSTableCellView) -> Void)? = nil) async -> (string: String, items: [ChoicePaletteItemType])? {
+        let choice: MainActorBox<(string: String, items: [ChoicePaletteItemType])>? = await withCheckedContinuation { continuation in
+            show(window, placeholder: placeholder, allowsEmptySelection: allowsEmptySelection, allowsMultipleSelection: allowsMultipleSelection, items: items, willDisplayTableCellViewHandler: willDisplayTableCellViewHandler) { string, items in
+                if let string, let items {
+                    continuation.resume(returning: MainActorBox((string, items)))
+                } else {
+                    continuation.resume(returning: nil)
+                }
+            }
+        }
+        return choice?.value
+    }
+
+    private static func show(_ window: NSWindow?, placeholder: String, allowsEmptySelection: Bool, allowsMultipleSelection: Bool, items: [ChoicePaletteItemType], willDisplayTableCellViewHandler: ((ChoicePaletteItemType, NSTableCellView) -> Void)?, completionHandler: @escaping (String?, [ChoicePaletteItemType]?) -> Void) {
         let choicePaletteWindowController = choicePaletteStoryboard.instantiateInitialController() as! ChoicePaletteWindowController
 
         choicePaletteWindowController.loadWindow()
@@ -60,5 +76,16 @@ class ChoicePaletteWindowController: NSWindowController {
 
     deinit {
         NotificationCenter.default.removeObserver(self)
+    }
+}
+
+/// Carries a non-Sendable value between main-actor contexts, such as through a
+/// continuation resumed on the main actor.
+@MainActor
+final class MainActorBox<Value> {
+    let value: Value
+
+    init(_ value: Value) {
+        self.value = value
     }
 }

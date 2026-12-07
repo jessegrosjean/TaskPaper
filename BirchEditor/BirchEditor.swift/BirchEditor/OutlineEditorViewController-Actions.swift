@@ -34,8 +34,6 @@ extension OutlineEditorViewController {
         outlineEditor?.performCommand("outline-editor:focus-out", options: nil)
     }
 
-    @IBAction func focusProject(_: Any?) {}
-
     // Folding
 
     @IBAction func fold(_: Any?) {
@@ -132,8 +130,7 @@ extension OutlineEditorViewController {
             let windowRect = outlineEditorView.convert(localRect, to: nil)
             if let window = outlineEditorView.window {
                 let screenRect = window.convertToScreen(windowRect)
-                let effect = NSAnimationEffect(rawValue: NSAnimationEffect.poof.rawValue)
-                effect?.show(centeredAt: screenRect.center, size: NSSize(width: 50, height: 50))
+                ObjC.showPoofCentered(at: screenRect.center, size: NSSize(width: 50, height: 50))
             }
         }
         outlineEditor?.performCommand("outline-editor:delete-lines", options: nil)
@@ -174,7 +171,7 @@ extension OutlineEditorViewController {
         outlineEditor?.performCommand("outline-editor:select-sentence", options: nil)
     }
 
-    @IBAction override open func selectParagraph(_: Any?) {
+    @IBAction override func selectParagraph(_: Any?) {
         outlineEditor?.performCommand("outline-editor:select-item", options: nil)
     }
 
@@ -230,9 +227,4 @@ extension OutlineEditorViewController {
         }
     }
 
-}
-
-// Helper function inserted by Swift 4.2 migrator.
-private func convertFromNSPasteboardPasteboardTypeArray(_ input: [NSPasteboard.PasteboardType]) -> [String] {
-    return input.map { key in key.rawValue }
 }

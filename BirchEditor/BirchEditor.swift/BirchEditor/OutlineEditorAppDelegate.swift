@@ -6,7 +6,7 @@
 //  Copyright © 2005–2018 Jesse Grosjean. All rights reserved.
 //
 
-//import AppReceiptValidator
+import BirchEditorCore
 import BirchOutline
 
 #if DIRECT
@@ -20,7 +20,7 @@ let BLastRunVersion = "BLastRunVersion"
 nonisolated(unsafe) let userDefaults = UserDefaults.standard
 
 @MainActor
-open class OutlineEditorAppDelegate: NSObject, NSApplicationDelegate {
+class OutlineEditorAppDelegate: NSObject, NSApplicationDelegate {
     @IBOutlet var newTab: NSMenuItem!
     @IBOutlet var styleSheetsMenu: NSMenu!
     @IBOutlet var pleaseRateMenuItem: NSMenuItem!
@@ -31,6 +31,7 @@ open class OutlineEditorAppDelegate: NSObject, NSApplicationDelegate {
 
     #if DIRECT
         var sparkleFeedURL: URL?
+        var updaterController: SPUStandardUpdaterController?
         var paddle: Paddle? {
             didSet {
                 paddle?.delegate = self
@@ -38,20 +39,23 @@ open class OutlineEditorAppDelegate: NSObject, NSApplicationDelegate {
         }
 
         var paddleProduct: PADProduct?
-        // var paddleProductID = ""
-        // var paddleProductInfo = [String: String]()
     #endif
 
-    open func applicationWillFinishLaunching(_: Notification) {
-        BirchOutline.sharedContext = BirchScriptContext(scriptPath: Bundle(for: BirchEditor.self).path(forResource: "bircheditor", ofType: "js"))
-        PreferencesWindowController.setupPreferencesStore()
+    func applicationWillFinishLaunching(_: Notification) {
+        BirchOutline.sharedContext = BirchScriptContext(scriptPath: Bundle.main.path(forResource: "bircheditor", ofType: "js"))
+        Preferences.setup()
     }
 
-    public func applicationShouldOpenUntitledFile(_ sender: NSApplication) -> Bool {
-        true
+    private var hasFinishedLaunching = false
+
+    /// A background launch, such as one to run an App Intent, isn't active
+    /// here and shouldn't put up a window.
+    func applicationShouldOpenUntitledFile(_ sender: NSApplication) -> Bool {
+        hasFinishedLaunching || NSApp.isActive
     }
         
-    open func applicationDidFinishLaunching(_: Notification) {
+    func applicationDidFinishLaunching(_: Notification) {
+        hasFinishedLaunching = true
         appVersionSetup()
         ScriptCommands.initScriptCommands()
         ConfigurationOutlinesController.initConfigurationOutlines()
@@ -59,6 +63,19 @@ open class OutlineEditorAppDelegate: NSObject, NSApplicationDelegate {
         styleSheetsSetup()
         checkForUpdatesSetup()
         licenseSetup()
+        automationSetup()
+    }
+
+    func applicationWillTerminate(_: Notification) {
+        AutomationServer.shared.stop()
+    }
+
+    func automationSetup() {
+        // Test runs host the app; they must not take over a running TaskPaper's socket.
+        guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else {
+            return
+        }
+        AutomationServer.shared.start()
     }
 
     func appVersionSetup() {
@@ -76,15 +93,23 @@ open class OutlineEditorAppDelegate: NSObject, NSApplicationDelegate {
     func checkForUpdatesSetup() {
         checkForUpdateMenuItem.isHidden = true
         #if DIRECT
-            let sparkleUpdater = SUUpdater.shared()
-            sparkleUpdater?.feedURL = sparkleFeedURL
-            sparkleUpdater?.automaticallyChecksForUpdates = true
+            let controller = SPUStandardUpdaterController(startingUpdater: true, updaterDelegate: self, userDriverDelegate: nil)
+            controller.updater.automaticallyChecksForUpdates = true
+            updaterController = controller
             checkForUpdateMenuItem.isHidden = false
-            checkForUpdateMenuItem.action = #selector(SUUpdater.checkForUpdates)
-            checkForUpdateMenuItem.target = sparkleUpdater
+            checkForUpdateMenuItem.action = #selector(SPUStandardUpdaterController.checkForUpdates(_:))
+            checkForUpdateMenuItem.target = controller
         #endif
     }
 }
+
+#if DIRECT
+    extension OutlineEditorAppDelegate: SPUUpdaterDelegate {
+        func feedURLString(for _: SPUUpdater) -> String? {
+            sparkleFeedURL?.absoluteString
+        }
+    }
+#endif
 
 extension OutlineEditorAppDelegate {
     @IBAction func rateApplication(_: Any?) {
@@ -97,13 +122,13 @@ extension OutlineEditorAppDelegate {
         var paddleLicensed = false
 
         #if SETAPP
-            informativeText = NSLocalizedString("\(appName) is licensed through setapp.com", tableName: "LicenseAlerts", comment: "setapp informative text")
+            informativeText = String(localized: "\(appName) is licensed through setapp.com", table: "LicenseAlerts", comment: "setapp informative text")
         #endif
 
         #if DIRECT
             if let activated = paddleProduct?.activated, let licenseEmail = paddleProduct?.activationEmail, let licenseCode = paddleProduct?.licenseCode, activated == true {
                 paddleLicensed = true
-                informativeText = NSLocalizedString("\(appName) is licensed through Paddle.com to \(licenseEmail) with license code \(licenseCode)", tableName: "LicenseAlerts", comment: "paddle informative text")
+                informativeText = String(localized: "\(appName) is licensed through Paddle.com to \(licenseEmail) with license code \(licenseCode)", table: "LicenseAlerts", comment: "paddle informative text")
             } else if !isAppStoreLicensed {
                 paddle?.showLicenseActivationDialog(for: paddleProduct!, email: nil, licenseCode: nil)
                 return
@@ -111,11 +136,11 @@ extension OutlineEditorAppDelegate {
         #endif
 
         if informativeText == nil {
-            informativeText = NSLocalizedString("\(appName) is licensed through the Mac App Store.", tableName: "LicenseAlerts", comment: "appstore informative text")
+            informativeText = String(localized: "\(appName) is licensed through the Mac App Store.", table: "LicenseAlerts", comment: "appstore informative text")
         }
 
         let alert = NSAlert()
-        alert.messageText = NSLocalizedString("\(appName) License", tableName: "LicenseAlerts", comment: "message text")
+        alert.messageText = String(localized: "\(appName) License", table: "LicenseAlerts", comment: "message text")
         alert.informativeText = informativeText ?? ""
         alert.addButton(withTitle: NSLocalizedString("OK", tableName: "LicenseAlerts", comment: "button"))
 
@@ -133,21 +158,33 @@ extension OutlineEditorAppDelegate {
     }
 
     @IBAction func showPreferences(_: Any?) {
-        PreferencesWindowController.showPreferences()
+        SettingsWindowController.shared.show()
     }
 }
 
 extension OutlineEditorAppDelegate {
     func styleSheetsSetup() {
-        if StyleSheet.styleSheetsURLs.count == 0 {
-            let fileManager = FileManager.default
+        let fileManager = FileManager.default
 
-            if let url = try? fileManager.URLForApplicationsStyleSheetsDirectory(inDomain: .userDomainMask, appropriateForURL: nil, create: true) {
-                if let lightURL = Bundle.main.url(forResource: "Default", withExtension: "less") {
-                    _ = try? fileManager.copyItem(at: lightURL, to: url.appendingPathComponent("Default.less"))
-                }
+        guard let url = try? fileManager.URLForApplicationsStyleSheetsDirectory(inDomain: .userDomainMask, appropriateForURL: nil, create: true) else {
+            return
+        }
+
+        if StyleSheet.styleSheetsURLs.count == 0 {
+            if let lightURL = Bundle.main.url(forResource: "Default", withExtension: "less") {
+                _ = try? fileManager.copyItem(at: lightURL, to: url.appendingPathComponent("Default.less"))
             }
         }
+
+        // Each bundled stylesheet is installed once, so one the user deletes stays deleted.
+        var installed = Set(userDefaults.stringArray(forKey: BInstalledStyleSheets) ?? [])
+        for each in Bundle.main.urls(forResourcesWithExtension: "less", subdirectory: "StyleSheets") ?? [] {
+            let name = each.lastPathComponent
+            if installed.insert(name).inserted {
+                _ = try? fileManager.copyItem(at: each, to: url.appendingPathComponent(name))
+            }
+        }
+        userDefaults.set(installed.sorted(), forKey: BInstalledStyleSheets)
     }
 
     @IBAction func updateStyleSheetAction(_ sender: Any?) {
@@ -180,7 +217,7 @@ extension OutlineEditorAppDelegate {
 }
 
 extension OutlineEditorAppDelegate: NSMenuDelegate {
-    public func menuNeedsUpdate(_ menu: NSMenu) {
+    func menuNeedsUpdate(_ menu: NSMenu) {
         if menu == styleSheetsMenu {
             menu.removeAllItems()
 
@@ -203,99 +240,96 @@ extension OutlineEditorAppDelegate: NSMenuDelegate {
 
 extension OutlineEditorAppDelegate {
     func licenseSetup() {
-        #if WRITEROOM
-            // Hack since don't have writeroom keys yet
+        #if SETAPP
+            pleaseRateMenuItem.isHidden = true
+            recoverLicenseMenuItem.isHidden = true
             return
         #else
-            #if SETAPP
-                pleaseRateMenuItem.isHidden = true
-                recoverLicenseMenuItem.isHidden = true
+            let fileManager = FileManager.default
+            guard let applicationSupportDirectory = try? fileManager.URLForApplicationsSupportDirectory(inDomain: .userDomainMask, appropriateForURL: nil, create: true) else {
                 return
-            #else
-                let fileManager = FileManager.default
-                let applicationSupportDirectory = try! fileManager.URLForApplicationsSupportDirectory(inDomain: .userDomainMask, appropriateForURL: nil, create: true)
-                let receiptsFolder = applicationSupportDirectory.appendingPathComponent("Receipts")
-                let macAddress = GetMACAddress() ?? "receipt"
+            }
+            let receiptsFolder = applicationSupportDirectory.appendingPathComponent("Receipts")
+            let macAddress = GetMACAddress() ?? "receipt"
 
-                _ = try? fileManager.createDirectory(atPath: receiptsFolder.path, withIntermediateDirectories: true, attributes: nil)
-                let receiptDestinationURL = receiptsFolder.appendingPathComponent(macAddress)
+            _ = try? fileManager.createDirectory(atPath: receiptsFolder.path, withIntermediateDirectories: true, attributes: nil)
+            let receiptDestinationURL = receiptsFolder.appendingPathComponent(macAddress)
 
-                #if DIRECT
-                    let appName = ProcessInfo.processInfo.processName
-                    let appBundleID = Bundle.main.bundleIdentifier!
+            #if DIRECT
+                let appName = ProcessInfo.processInfo.processName
+                let appBundleID = Bundle.main.bundleIdentifier!
 
-                    assert(appBundleID.hasSuffix(".direct"))
+                assert(appBundleID.hasSuffix(".direct"))
 
-                    let appStoreBundleID = appBundleID.firstStringMatch("(.*)\\.direct$")!
-                    let appStoreReceiptPath = "~/Library/Containers/\(appStoreBundleID)/Data/Library/Application Support/\(appName)/Receipts/\(macAddress)"
-                    let appStoreReceiptURL = URL(fileURLWithPath: NSString(string: appStoreReceiptPath).expandingTildeInPath)
+                let appStoreBundleID = appBundleID.firstStringMatch("(.*)\\.direct$")!
+                let appStoreReceiptPath = "~/Library/Containers/\(appStoreBundleID)/Data/Library/Application Support/\(appName)/Receipts/\(macAddress)"
+                let appStoreReceiptURL = URL(fileURLWithPath: NSString(string: appStoreReceiptPath).expandingTildeInPath)
 
-                    if fileManager.fileExists(atPath: appStoreReceiptURL.path) {
-                        if fileManager.fileExists(atPath: receiptDestinationURL.path) {
-                            _ = try? fileManager.removeItem(at: receiptDestinationURL)
-                        }
-                        _ = try? fileManager.copyItem(at: appStoreReceiptURL, to: receiptDestinationURL)
+                if fileManager.fileExists(atPath: appStoreReceiptURL.path) {
+                    if fileManager.fileExists(atPath: receiptDestinationURL.path) {
+                        _ = try? fileManager.removeItem(at: receiptDestinationURL)
                     }
+                    _ = try? fileManager.copyItem(at: appStoreReceiptURL, to: receiptDestinationURL)
+                }
 
-                    var appStoreValidated = false
+                var appStoreValidated = false
 
-                    if let _ = try? Data(contentsOf: receiptDestinationURL) {
-                        //todo!!!
-                        //let receiptValidator = AppReceiptValidator()
-                        //let parameters = AppReceiptValidator.Parameters.default.with {
-                        //    $0.receiptOrigin = .data(receiptData)
-                        //    $0.propertyValidations = [
-                        //        .string(\.bundleIdentifier, expected: appStoreBundleID),
-                        //        .string(\.originalAppVersion, expected: "3.0"),
-                        //    ]
-                        //}
-                        //let result = receiptValidator.validateReceipt(parameters: parameters)
-                        //switch result {
-                        //case .success:
-                        //    appStoreValidated = true
-                        //case .error:
-                        //    appStoreValidated = false
-                        //}
-                        appStoreValidated = true
-                    }
-
-                    if appStoreValidated {
-                        isAppStoreLicensed = true
-                    } else {
-                        pleaseRateMenuItem.isHidden = true
-                    }
-
-                    let paddle = self.paddle!
-                    let paddleProduct = self.paddleProduct!
-
-                    if !paddleProduct.activated && !isAppStoreLicensed {
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                            paddle.showProductAccessDialog(with: paddleProduct)
-                        }
-                    }
-
-                #else
-
-                    checkForUpdateMenuItem.isHidden = true
-                    recoverLicenseMenuItem.isHidden = true
-
-                    if let receiptSourceURL = Bundle.main.appStoreReceiptURL, fileManager.fileExists(atPath: receiptSourceURL.path) {
-                        if fileManager.fileExists(atPath: receiptDestinationURL.path) {
-                            _ = try? fileManager.removeItem(at: receiptDestinationURL)
-                        }
-                        _ = try? fileManager.copyItem(at: receiptSourceURL, to: receiptDestinationURL)
-                    }
-
+                if let _ = try? Data(contentsOf: receiptDestinationURL) {
                     //todo!!!
                     //let receiptValidator = AppReceiptValidator()
-                    //let result = receiptValidator.validateReceipt()
+                    //let parameters = AppReceiptValidator.Parameters.default.with {
+                    //    $0.receiptOrigin = .data(receiptData)
+                    //    $0.propertyValidations = [
+                    //        .string(\.bundleIdentifier, expected: appStoreBundleID),
+                    //        .string(\.originalAppVersion, expected: "3.0"),
+                    //    ]
+                    //}
+                    //let result = receiptValidator.validateReceipt(parameters: parameters)
                     //switch result {
                     //case .success:
-                    //    break
+                    //    appStoreValidated = true
                     //case .error:
-                    //    exit(173)
+                    //    appStoreValidated = false
                     //}
-                #endif
+                    appStoreValidated = true
+                }
+
+                if appStoreValidated {
+                    isAppStoreLicensed = true
+                } else {
+                    pleaseRateMenuItem.isHidden = true
+                }
+
+                let paddle = self.paddle!
+                let paddleProduct = self.paddleProduct!
+
+                if !paddleProduct.activated && !isAppStoreLicensed {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                        paddle.showProductAccessDialog(with: paddleProduct)
+                    }
+                }
+
+            #else
+
+                checkForUpdateMenuItem.isHidden = true
+                recoverLicenseMenuItem.isHidden = true
+
+                if let receiptSourceURL = Bundle.main.appStoreReceiptURL, fileManager.fileExists(atPath: receiptSourceURL.path) {
+                    if fileManager.fileExists(atPath: receiptDestinationURL.path) {
+                        _ = try? fileManager.removeItem(at: receiptDestinationURL)
+                    }
+                    _ = try? fileManager.copyItem(at: receiptSourceURL, to: receiptDestinationURL)
+                }
+
+                //todo!!!
+                //let receiptValidator = AppReceiptValidator()
+                //let result = receiptValidator.validateReceipt()
+                //switch result {
+                //case .success:
+                //    break
+                //case .error:
+                //    exit(173)
+                //}
             #endif
         #endif
     }
@@ -311,7 +345,7 @@ extension OutlineEditorAppDelegate {
             let appName = ProcessInfo.processInfo.processName
             let alert = NSAlert()
             alert.messageText = NSLocalizedString("Deactivate License?", tableName: "LicenseAlerts", comment: "message text")
-            alert.informativeText = NSLocalizedString("Deactivating this \(appName) license will remove it from this computer and make it available for use on another computer.", tableName: "LicenseAlerts", comment: "infromative text")
+            alert.informativeText = String(localized: "Deactivating this \(appName) license will remove it from this computer and make it available for use on another computer.", table: "LicenseAlerts", comment: "infromative text")
             _ = alert.addButton(withTitle: NSLocalizedString("OK", tableName: "LicenseAlerts", comment: "button"))
             _ = alert.addButton(withTitle: NSLocalizedString("Cancel", tableName: "LicenseAlerts", comment: "button"))
             if alert.runModal() == NSApplication.ModalResponse.alertFirstButtonReturn {
@@ -343,14 +377,14 @@ extension OutlineEditorAppDelegate {
              return nil
          }
 
-         public func didDismissPaddle(_ uiType: PADUIType, triggeredUIType: PADTriggeredUIType, product: PADProduct) {
+         func didDismissPaddle(_ uiType: PADUIType, triggeredUIType: PADTriggeredUIType, product: PADProduct) {
          }
 
-         public func willShowPaddle(_ alert: PADAlert) -> Bool {
+         func willShowPaddle(_ alert: PADAlert) -> Bool {
              return true
          } */
 
-        public func paddleDidError(_: Error) {
+        func paddleDidError(_: Error) {
             // Swift.print(error)
         }
     }

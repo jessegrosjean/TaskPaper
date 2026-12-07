@@ -6,10 +6,11 @@
 //  Copyright © 2005–2018 Jesse Grosjean. All rights reserved.
 //
 
+import BirchEditorCore
 import Cocoa
 
 extension NSTextView {
-    public func rectForRange(_ characterRange: NSRange) -> NSRect {
+    func rectForRange(_ characterRange: NSRange) -> NSRect {
         guard let layoutManager = layoutManager, let textContainer = textContainer else {
             return NSZeroRect
         }
@@ -22,11 +23,11 @@ extension NSTextView {
         return boundingRect.rectByTranslating(textContainerOrigin)
     }
 
-    public func characterRangeRect(_ characterRange: NSRange, containsPoint point: NSPoint) -> Bool {
+    func characterRangeRect(_ characterRange: NSRange, containsPoint point: NSPoint) -> Bool {
         return rectForRange(characterRange).contains(point)
     }
 
-    public func characterIndexForLocalPoint(_ localPoint: NSPoint, partialFraction: UnsafeMutablePointer<CGFloat>? = nil) -> Int {
+    func characterIndexForLocalPoint(_ localPoint: NSPoint, partialFraction: UnsafeMutablePointer<CGFloat>? = nil) -> Int {
         return layoutManager!.characterIndex(
             for: localPoint.pointByTranslating(textContainerOrigin.pointByNegation()),
             in: textContainer!,
@@ -34,7 +35,7 @@ extension NSTextView {
         )
     }
 
-    public func selectSentence() {
+    func selectSentence() {
         var selectedRange = self.selectedRange()
         if let textStorage = textStorage {
             let paragraphRange = textStorage.paragraphRange(for: selectedRange)

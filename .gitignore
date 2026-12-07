@@ -2,11 +2,6 @@
 /build
 /DerivedData
 
-# Carthage, Keep Build/Mac, ignore everything else
-Carthage/Build/iOS
-Carthage/Build/tvOS
-Carthage/Build/watchOS
-Carthage/Checkouts
 
 ## Various settings
 *.pbxuser
@@ -36,3 +31,5 @@ lib
 .DS_Store
 npm-debug.log
 *.swp
+# LLVM coverage output
+*.profraw

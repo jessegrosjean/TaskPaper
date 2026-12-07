@@ -4,136 +4,102 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-TaskPaper is a macOS plain-text to-do list app. It is shared source for license holders — do not remove licensing code or redistribute binaries without permission.
+TaskPaper is a macOS plain-text to-do list app; an iOS version is starting as a standalone editor demo (`TaskPaperiOS/`). It is shared source for license holders — do not remove licensing code or redistribute binaries without permission.
 
 ## Architecture
 
-The codebase has a layered design where core logic lives in JavaScript (CoffeeScript) and the native macOS UI is Swift:
+The codebase has a layered design where core logic lives in TypeScript and the native UI is Swift:
 
 ```
-TaskPaper/           → App-specific customization (6 Swift files)
-BirchEditor.swift/   → Swift UI layer (NSTextView editor, document, windows, pickers)
-birch-editor.js/     → View model in CoffeeScript (editor state, selection, style calculations)
-BirchOutline.swift/  → Swift wrapper around JS model
-birch-outline.js/    → Data model in CoffeeScript (outline, items, attributed strings, query language, undo)
+TaskPaper/                       → Mac app customization
+TaskPaperiOS/                    → iOS app (TaskPaperiOS.xcodeproj; a standalone editor demo for now)
+BirchEditor/BirchEditor.swift/   → Mac UI layer (NSTextView editor, document, windows, pickers), compiled into the Mac app targets
+BirchEditor/BirchEditorCore/     → Swift package (macOS + iOS): editor core shared by both apps
+birch-editor.js/                 → View model in TypeScript (editor state, selection, style calculations)
+BirchOutline/BirchOutline.swift/ → Swift package (macOS + iOS): Swift wrapper around the JS model
+birch-outline.js/                → Data model in TypeScript (outline, items, attributed strings, query language, undo)
 ```
 
-Swift communicates with JavaScript via JavaScriptCore. The JS layers are compiled by webpack into minified bundles in `min/` directories, which Xcode copies into the app at build time.
+`TaskPaper.xcworkspace` holds both app projects and both local packages; each app project also references the packages directly, so `xcodebuild -project` works. `BirchEditorCore` holds `OutlineEditor`, the TextKit 1 text storage, layout manager and text container, `StyleSheet`, attachment previews and the sidebar model. The Mac app uses it through `public` API, so new core members the app needs must be marked `public`. Platform differences in the core are `#if os(macOS)` blocks and the `PlatformColor`/`PlatformFont`/`PlatformImage`/`PlatformBezierPath` aliases (`Platform.swift`). The JS editor reaches the platform view through `OutlineEditorHost`, which each app's editor view controller implements (Mac: `OutlineEditorViewController-Host.swift`). Line geometry (item indents, task hanging indents, checkbox blanks, baseline centering, trailing invisibles, attachment preview gaps) lives in `OutlineEditorLayoutManager`'s `NSLayoutManagerDelegate` methods and `OutlineEditorTextContainer`, which both platforms share; the macOS-only `OutlineEditorTypesetter` only supplies the extra line fragment's attributes. The Objective-C text storage base and categories are the package's `BirchEditorObjC` target.
+
+Swift communicates with JavaScript via JavaScriptCore. The JS layers are bundled by esbuild into IIFE bundles in `min/` directories (globals `birchoutline`/`bircheditor`), which Xcode copies into the app at build time. Both packages are fully strict TypeScript (`strict: true`, zero `@ts-nocheck`). The `src/index.ts` entries use TS `export =` and define the Swift-facing globals — their property names are frozen (each package has a `test/index-spec.ts` guarding the list); never use `export default` there. birch-editor imports birch-outline modules through the package's `exports` map (`birch-outline/outline`, `birch-outline/automation` etc.) because the `export =` package entry can't be named-imported. Both use TS `module: preserve` + `moduleResolution: bundler`; Less runs from its environment-free core (`src/less.ts`, Less 2 math semantics via `math: 'always'`).
 
 `birch-editor.js` depends on `birch-outline.js` via npm link (local file reference in package.json).
 
 ## Build Commands
 
-### JavaScript (requires Node v11.15.0 via nvm)
+### JavaScript (requires Node >= 22.13; `.nvmrc` says 24)
 
 ```bash
-nvm use v11.15.0
-cd BirchOutline/birch-outline.js && npm run start   # gulp watch + webpack
-cd BirchEditor/birch-editor.js && npm run start      # gulp watch + webpack
+cd BirchOutline/birch-outline.js && npm run start   # esbuild --watch
+cd BirchEditor/birch-editor.js && npm run start     # esbuild --watch
 ```
 
-Both use gulp to compile CoffeeScript and webpack to produce bundles in `min/` (plain webpack output — not minified; UglifyJsPlugin is disabled).
+Per-package npm scripts: `typecheck` (tsc --noEmit), `lint` (eslint), `test` (mocha 12 + tsx), `bundle` (esbuild), `dist` (typecheck && lint && test && bundle — what javascript.sh runs). Bundles are unminified on purpose (readable crash logs).
 
-The shipped bundles are the committed files `BirchOutline/BirchOutline.swift/Dependencies/birchoutline.js` and `BirchEditor/BirchEditor.swift/Dependencies/bircheditor.js`. Next to each lives a committed `.sha256` manifest hashing the bundle and its inputs (`src/**`, gulp/webpack config, package.json, package-lock.json). The `javascript.sh` build phase (first phase of every app target) verifies these: when manifests match, builds need no JS toolchain (this is the fresh-clone path); when JS sources have changed, it rebuilds via gulp (auto-using nvm's Node v11.15.0), refreshes `Dependencies/*.js` + manifests, and the changed files must be committed together with the source changes. If a rebuild is needed but Node 11/node_modules are missing or gulp fails, the Xcode build fails with an actionable error instead of silently shipping stale bundles.
+The shipped bundles are the committed files `BirchOutline/BirchOutline.swift/Sources/BirchOutline/Resources/birchoutline.js` (a package resource) and `BirchEditor/BirchEditor.swift/Dependencies/bircheditor.js` (a resource of each app target, Mac and iOS). Next to each lives a committed `.sha256` manifest hashing the bundle and its inputs (`src/**`, tsconfig/esbuild config, package.json, package-lock.json). The `javascript.sh` build phase (first phase of every app target) verifies these: when manifests match, builds need no JS toolchain (this is the fresh-clone path); when JS sources have changed, it rebuilds via `npm run dist` (Node >= 22 from PATH or the newest nvm v22+ install), refreshes the bundles + manifests, and the changed files must be committed together with the source changes. If a rebuild is needed but Node/node_modules are missing or the build/tests fail, the Xcode build fails with an actionable error instead of silently shipping stale bundles.
 
 ### Xcode
 
-Build targets via Xcode or command line:
+Open `TaskPaper.xcworkspace`, or build from the command line:
 ```bash
 xcodebuild -project TaskPaper.xcodeproj -scheme "TaskPaper" build           # App Store
 xcodebuild -project TaskPaper.xcodeproj -scheme "TaskPaper Direct" build    # Direct sales (Paddle)
 xcodebuild -project TaskPaper.xcodeproj -scheme "TaskPaper Setapp" build    # Setapp
+xcodebuild -project TaskPaperiOS/TaskPaperiOS.xcodeproj -scheme TaskPaperiOS -destination 'generic/platform=iOS Simulator' build
+cd BirchEditor/BirchEditorCore && xcodebuild -scheme BirchEditorCore -destination 'generic/platform=iOS Simulator' build   # core on iOS
 ```
 
 ### Dependencies
 
-- **Carthage**: `carthage update --platform macOS` (Sparkle for auto-updates, Paddle for licensing)
-- **SPM**: Sparkle 2.x, Setapp framework (resolved automatically by Xcode)
+- **SPM**: Sparkle 2.x, Paddle (`PaddleHQ/Mac-Framework-V4`, Direct target only), Setapp framework (resolved automatically by Xcode)
 - **npm**: `npm install` in each JS package directory
 
 ### Release
 
 1. Edit `TaskPaper/TaskPaper-Direct-Notes.md` with release notes
-2. Update bundle version number in `build.sh` (hardcoded)
-3. Run `./build.sh` — builds Direct, Direct Preview, App Store, and Setapp variants
+2. Run `./build.sh <bundle-version>` — builds Direct, Direct Preview, App Store, and Setapp variants
+3. Feeds are EdDSA-signed with Sparkle's `sign_update` (private key from the keychain; `SPARKLE_KEY_ACCOUNT` picks the account) once `SUPublicEDKey` is in `TaskPaper-Direct-Info.plist`; until then the script warns and writes unsigned feeds
 4. Direct/Setapp output goes to `build/TaskPaper-Candidate-(###)/`; App Store goes to Xcode Organizer
 
 ## Testing
 
-### JavaScript tests (Mocha + Chai, CoffeeScript)
+### JavaScript tests (Mocha 12 + Chai 6, TypeScript via tsx)
 ```bash
 cd BirchOutline/birch-outline.js && npm test
+cd BirchEditor/birch-editor.js && npm test
 ```
-Test specs are in `BirchOutline/birch-outline.js/test/*-spec.coffee`.
+Test specs are in each package's `test/*-spec.ts`.
 
-### Swift tests (XCTest)
+### Swift tests (XCTest; new tests use Swift Testing)
 ```bash
+cd BirchOutline/BirchOutline.swift && swift test
 xcodebuild -project TaskPaper.xcodeproj -scheme "TaskPaper" test
 ```
 Test files:
-- `BirchOutline/BirchOutline.swift/Common/Tests/` — Item, Outline, JavaScriptContext tests
+- `BirchOutline/BirchOutline.swift/Tests/BirchOutlineTests/` — Item, Outline, JavaScriptContext tests (`swift test`)
 - `BirchEditor/BirchEditor.swift/BirchEditorTests/` — Document, Editor, Storage, StyleSheet tests
-- `TaskPaperTests/` — App-level tests (currently placeholder)
+- `TaskPaperTests/` — App-level tests (`AutomationTests.swift`: the automation server's request handling; `AppIntentsTests.swift`: every intent's `perform()`; `TaskPaperTests.swift`: Swift Testing suites for window teardown leaks and the async choice palette)
+
+### CLI tests
+```bash
+CLI/tests/run.sh          # file mode and MCP, against the Debug "TaskPaper Direct" build
+CLI/tests/run.sh --app    # also app mode, which launches that build
+```
+
+## Automation
+
+One JSON-RPC-style method registry (`birch-outline.js/src/automation/`, editor methods in `birch-editor.js/src/automation.ts`) backs every automation surface. The `taskpaper` CLI (target `taskpaper-cli`, sources in `CLI/`, embedded at `Contents/Helpers/taskpaper`) talks to the app over a Unix socket (`AutomationServer.swift`/`AutomationHost.swift`), or runs methods on closed files in its own JSContext; `taskpaper mcp` serves the same methods as MCP tools. See `CLI/README.md`. App Intents (`TaskPaper/AppIntents-*.swift`) are another front end: each intent builds params and calls `AutomationHost.handle`; `ItemEntity` ids encode the document key, item id and a stable item path. AppleScript's `automate method … with params …` (document command, `OutlineDocument.handleAutomateCommand`) runs the same methods through `AutomationHost.automate`. AppleScript values convert through `AppleScriptValue.swift`. `JSONSerialization` raises an Objective-C exception for non-JSON values; check `isValidJSONObject` first, since an exception unwinding through an async Swift frame corrupts task state and crashes later. The CLI target isn't named `taskpaper`: on a case-insensitive disk its build folder would collide with the `TaskPaper` target's.
 
 ## Key Conventions
 
-- The JS layers use CoffeeScript (not TypeScript) compiled via gulp + coffee-script
-- Date parsing uses a PEG.js grammar (`date-time-parser.pegjs`)
+- The JS layers are strict TypeScript (originally converted from CoffeeScript; conversion artifacts are gone), bundled by esbuild, typechecked by tsc, linted by eslint 9 (flat config). Inline `NOTE:` comments mark preserved live oddities and fixed latent bugs from the CoffeeScript era — read them before "fixing" odd-looking code
+- Date parsing uses a PEG.js grammar (`date-time-parser.pegjs`); the generated parsers (`src/*-parser.js`) are checked in — regenerate with pegjs/peggy if the grammar changes
 - Styling uses LESS (`TaskPaper/Default.less`, `TaskPaper/base-stylesheet.less`)
 - AppleScript support is defined in `TaskPaper/TaskPaper.sdef`
 - Three distribution variants share plist files: `TaskPaper-Info.plist`, `TaskPaper-Direct-Info.plist`, `TaskPaper-Setapp-Info.plist`
-- Version is set via `MARKETING_VERSION` in the Xcode project; bundle version is hardcoded in `build.sh`
+- Version is set via `MARKETING_VERSION` in the Xcode project; the bundle version is `build.sh`'s argument
 
-## Todo
+## Todos
 
-### Bugs (tracked for next release)
-
-- Fix: Expand/Contract by Level gets stuck when a row has extra indentation (over-indented children)
-- Fix: Titlebar does not show background color until you scroll
-- Fix: Sidebar projects auto-expand when dropping items onto them — should stay collapsed or delay expansion
-  https://support.hogbaysoftware.com/t/preventing-projects-from-expanding-in-the-sidebar/6080
-
-### Bugs (open, unresolved)
-
-- `item-wrap-to-column` display corruption when switching stylesheets — layout distorts and persists until document is reopened. Confirmed by multiple users.
-  https://support.hogbaysoftware.com/t/item-wrap-to-column-bug/6126
-- Search bar occasionally appears at wrong position on the page. Intermittent, hard to reproduce.
-  https://support.hogbaysoftware.com/t/taskpaper-3-9-4-preview-486-487/6186
-- Emoji/emoticon characters return empty search results.
-  https://support.hogbaysoftware.com/t/search-and-emoticons/5606
-- Sidebar peek shows a vertical bar artifact during window resize (cosmetic).
-  https://support.hogbaysoftware.com/t/bug-with-temporary-sidebar-peek/6035
-
-### Crash report analysis (13 crash points reviewed 2026-02-19)
-
-Fixed crashes:
-- `fillBackingStoreAttributesInRange` index out of range — paragraph/item count mismatch during JS→Swift sync. Fixed with guard checks. (3 crash points: DRGI1, CU7t)
-- `rectForCancelButton` infinite recursion on macOS 26.x — Apple refactored NSSearchField internals causing mutual recursion with super call. Fixed by removing rect overrides. (4 crash points: CvFd, D5uR, DGIJ, DNyH)
-- `OutlineDocument.read` force-unwrap nil — non-UTF8 data caused crash opening documents. Fixed with guard-let in current code. (3 crash points: CtUW, Dufs, k3Ui)
-
-Not actionable (Apple framework bugs, no TaskPaper code in stack):
-- QuartzCore Metal lock corruption in MetalContext destructor (BuHH)
-- Autorelease pool over-release on macOS 12.0.1 (DcWJ)
-
-Monitor:
-- Exception during view drawing on macOS 26.2, current build 487, 1 report, no TaskPaper code in stack — likely AppKit bug (Cc7f)
-- Exception in `makeFirstResponder` during search bar hide, old build 477, 1 report (1HFM)
-
-### Feature requests (from forum and web)
-
-- Better visual feedback for active filters/searches — make it clearer which filter or project is currently applied.
-  https://support.hogbaysoftware.com/t/new-feature-request/3478
-- Search results should optionally show child nodes of matching items.
-  https://support.hogbaysoftware.com/t/request-search-feature-should-optionally-show-child-nodes/1413
-- Jump to next/previous project keyboard shortcuts.
-  https://support.hogbaysoftware.com/t/feature-request-jump-to-next-previous-project/1407
-- Horizontal divider lines for visual separation between sections.
-  https://support.hogbaysoftware.com/t/feature-request-horizontal-divders/2063
-- Paragraph/row border decorations in stylesheets (currently only background-color works for full-row styling).
-  https://support.hogbaysoftware.com/t/paragraph-formatting/5602
-- Enhanced sidebar styling — allow color-coding sidebar items by tag.
-  https://support.hogbaysoftware.com/t/unable-to-style-taskbar-elements-in-taskpaper/5778
-- Maintain focus/frame when file is externally edited (relevant for AI tool integrations).
-  https://support.hogbaysoftware.com/t/maintain-frame-when-file-externally-edited/5755
-- Improved scripting/API documentation.
-  https://support.hogbaysoftware.com/t/suggestion-improving-scripting-guide-and-api-documentation/1751
+See `TODOS.md`.

@@ -6,6 +6,7 @@
 //  Copyright © 2005–2018 Jesse Grosjean. All rights reserved.
 //
 
+import BirchEditorCore
 import BirchOutline
 import Cocoa
 import JavaScriptCore
@@ -56,8 +57,19 @@ struct StorageItemDropTargetPick {
     }
 }
 
-class OutlineEditorView: NSTextView {
+class OutlineEditorView: TagCompletionTextView {
     weak var outlineEditor: OutlineEditorType?
+
+    // Accessibility searches every attribute for links and attachments, which
+    // would load every item into the lazily filled text storage. These
+    // replace NSTextView's private implementations by selector.
+    @objc func accessibilityTextLinks() -> Any? {
+        nil
+    }
+
+    @objc func accessibilityAttachments() -> Any? {
+        nil
+    }
 
     var uiScale: CGFloat = 1
     var itemIndentPerLevel: CGFloat = 20.0 {
@@ -79,35 +91,31 @@ class OutlineEditorView: NSTextView {
     func commonInit() {
         textContainerInset = NSZeroSize
 
-        isContinuousSpellCheckingEnabled = userDefaults.bool(forKey: BCheckSpellingAsYouType)
-        isGrammarCheckingEnabled = userDefaults.bool(forKey: BCheckGrammarWithSpelling)
-        isAutomaticSpellingCorrectionEnabled = userDefaults.bool(forKey: BCorrectSpellingAutomatically)
-        smartInsertDeleteEnabled = userDefaults.bool(forKey: BSmartCopyPaste)
-        isAutomaticQuoteSubstitutionEnabled = userDefaults.bool(forKey: BSmartQuotes)
-        isAutomaticDashSubstitutionEnabled = userDefaults.bool(forKey: BSmartDashes)
-        isAutomaticDataDetectionEnabled = userDefaults.bool(forKey: BDataDetectors)
-        isAutomaticTextReplacementEnabled = userDefaults.bool(forKey: BTextReplacement)
-
-        userDefaults.addObserver(self, forKeyPath: BCheckSpellingAsYouType, options: .new, context: nil)
-        userDefaults.addObserver(self, forKeyPath: BCheckGrammarWithSpelling, options: .new, context: nil)
-        userDefaults.addObserver(self, forKeyPath: BCorrectSpellingAutomatically, options: .new, context: nil)
-        userDefaults.addObserver(self, forKeyPath: BSmartCopyPaste, options: .new, context: nil)
-        userDefaults.addObserver(self, forKeyPath: BSmartQuotes, options: .new, context: nil)
-        userDefaults.addObserver(self, forKeyPath: BSmartDashes, options: .new, context: nil)
-        userDefaults.addObserver(self, forKeyPath: BDataDetectors, options: .new, context: nil)
-        userDefaults.addObserver(self, forKeyPath: BTextReplacement, options: .new, context: nil)
+        // Text settings follow the app's preferences, which these setters
+        // also write back (see Shared Settings).
+        let settings: [(KeyPath<UserDefaults, Bool>, ReferenceWritableKeyPath<OutlineEditorView, Bool>)] = [
+            (\.BCheckSpellingAsYouType, \.isContinuousSpellCheckingEnabled),
+            (\.BCheckGrammarWithSpelling, \.isGrammarCheckingEnabled),
+            (\.BCorrectSpellingAutomatically, \.isAutomaticSpellingCorrectionEnabled),
+            (\.BSmartCopyPaste, \.smartInsertDeleteEnabled),
+            (\.BSmartQuotes, \.isAutomaticQuoteSubstitutionEnabled),
+            (\.BSmartDashes, \.isAutomaticDashSubstitutionEnabled),
+            (\.BDataDetectors, \.isAutomaticDataDetectionEnabled),
+            (\.BTextReplacement, \.isAutomaticTextReplacementEnabled),
+        ]
+        for (defaultsKey, setting) in settings {
+            self[keyPath: setting] = userDefaults[keyPath: defaultsKey]
+            // Fires on the thread that set the default: main (preferences UI).
+            nonisolated(unsafe) let (defaultsKey, setting) = (defaultsKey, setting)
+            defaultsObservations.append(userDefaults.observe(defaultsKey) { [weak self] _, _ in
+                MainActor.assumeIsolated {
+                    self?[keyPath: setting] = userDefaults[keyPath: defaultsKey]
+                }
+            })
+        }
     }
 
-    deinit {
-        userDefaults.removeObserver(self, forKeyPath: BCheckSpellingAsYouType)
-        userDefaults.removeObserver(self, forKeyPath: BCheckGrammarWithSpelling)
-        userDefaults.removeObserver(self, forKeyPath: BCorrectSpellingAutomatically)
-        userDefaults.removeObserver(self, forKeyPath: BSmartCopyPaste)
-        userDefaults.removeObserver(self, forKeyPath: BSmartQuotes)
-        userDefaults.removeObserver(self, forKeyPath: BSmartDashes)
-        userDefaults.removeObserver(self, forKeyPath: BDataDetectors)
-        userDefaults.removeObserver(self, forKeyPath: BTextReplacement)
-    }
+    private var defaultsObservations: [NSKeyValueObservation] = []
 
     // MARK: - Shared Settings
 
@@ -172,39 +180,6 @@ class OutlineEditorView: NSTextView {
             if isAutomaticTextReplacementEnabled != userDefaults.bool(forKey: BTextReplacement) {
                 userDefaults.set(isAutomaticTextReplacementEnabled, forKey: BTextReplacement)
             }
-        }
-    }
-
-    // Nonisolated NSObject override; UserDefaults KVO fires on the thread
-    // that set the value — always main here (preferences UI).
-    override func observeValue(forKeyPath keyPath: String?, of object: Any?, change: [NSKeyValueChangeKey: Any]?, context: UnsafeMutableRawPointer?) {
-        nonisolated(unsafe) let object = object
-        nonisolated(unsafe) let change = change
-        nonisolated(unsafe) let context = context
-        assumeMainActor {
-            observeValueAssumingMainActor(forKeyPath: keyPath, of: object, change: change, context: context)
-        }
-    }
-
-    private func observeValueAssumingMainActor(forKeyPath keyPath: String?, of object: Any?, change: [NSKeyValueChangeKey: Any]?, context: UnsafeMutableRawPointer?) {
-        if keyPath == BCheckSpellingAsYouType {
-            isContinuousSpellCheckingEnabled = userDefaults.bool(forKey: BCheckSpellingAsYouType)
-        } else if keyPath == BCheckGrammarWithSpelling {
-            isGrammarCheckingEnabled = userDefaults.bool(forKey: BCheckGrammarWithSpelling)
-        } else if keyPath == BCorrectSpellingAutomatically {
-            isAutomaticSpellingCorrectionEnabled = userDefaults.bool(forKey: BCorrectSpellingAutomatically)
-        } else if keyPath == BSmartCopyPaste {
-            smartInsertDeleteEnabled = userDefaults.bool(forKey: BSmartCopyPaste)
-        } else if keyPath == BSmartQuotes {
-            isAutomaticQuoteSubstitutionEnabled = userDefaults.bool(forKey: BSmartQuotes)
-        } else if keyPath == BSmartDashes {
-            isAutomaticDashSubstitutionEnabled = userDefaults.bool(forKey: BSmartDashes)
-        } else if keyPath == BDataDetectors {
-            isAutomaticDataDetectionEnabled = userDefaults.bool(forKey: BDataDetectors)
-        } else if keyPath == BTextReplacement {
-            isAutomaticTextReplacementEnabled = userDefaults.bool(forKey: BTextReplacement)
-        } else {
-            super.observeValue(forKeyPath: keyPath, of: object, change: change, context: context)
         }
     }
 
@@ -535,6 +510,9 @@ class OutlineEditorView: NSTextView {
     }
 
     override func validateUserInterfaceItem(_ anItem: NSValidatedUserInterfaceItem) -> Bool {
+        if anItem.action == #selector(quickLookPreviewItems(_:)) {
+            return canQuickLook(anItem)
+        }
         if !isRichText {
             if let action = anItem.action {
                 switch action {
@@ -629,7 +607,7 @@ class OutlineEditorView: NSTextView {
     override func menu(for event: NSEvent) -> NSMenu? {
         let menu = super.menu(for: event)
 
-        if let removeItem = menu?.submenuItem(withAction: NSSelectorFromString("orderFrontColorPanel:"))?.parent {
+        if let removeItem = menu?.submenuItem(withAction: #selector(NSApplication.orderFrontColorPanel(_:)))?.parent {
             removeItem.menu?.removeItem(removeItem)
         }
         if let removeItem = menu?.submenuItem(withAction: #selector(changeLayoutOrientation))?.parent {
@@ -697,6 +675,11 @@ class OutlineEditorView: NSTextView {
     override func mouseDown(with theEvent: NSEvent) {
         let localPoint = convert(theEvent.locationInWindow, from: nil)
 
+        if let url = attachmentPreviewURL(at: localPoint) {
+            quickLookAttachment(url)
+            return
+        }
+
         guard let itemPick = pickItem(localPoint) else {
             super.mouseDown(with: theEvent)
             return
@@ -739,7 +722,11 @@ class OutlineEditorView: NSTextView {
 
         mouseHandleDraggedStorageItemPick = pick
 
-        let pasteboardItem = outlineEditor.createPasteboardItem(mouseHandleDraggedStorageItemPick!.storageItem.item)
+        let draggedItem = mouseHandleDraggedStorageItemPick!.storageItem.item
+        let pasteboardItem = outlineEditor.createPasteboardItem(draggedItem)
+        if let attachments = outlineDocument?.attachmentPasteboardData(linkedFrom: ([draggedItem] + draggedItem.descendants).map(\.body).joined(separator: "\n")) {
+            pasteboardItem.setData(attachments, forType: .attachments)
+        }
         let dragSnapshot = mouseHandleDraggedStorageItemPick!.storageItem.itemBranchSnapshot(layoutManager)
         let dragItem = NSDraggingItem(pasteboardWriter: pasteboardItem)
         dragItem.setDraggingFrame(dragSnapshot.bounds.rectByTranslating(textContainerOrigin), contents: dragSnapshot.image)
@@ -854,6 +841,8 @@ class OutlineEditorView: NSTextView {
         }
 
         if !types.contains(.itemReference) {
+            isLinkDrop = sender.draggingSourceOperationMask == .link
+            defer { isLinkDrop = false }
             return super.performDragOperation(sender)
         }
 
@@ -865,8 +854,30 @@ class OutlineEditorView: NSTextView {
             return false
         }
 
-        return ItemPasteboardUtilities.itemsPerformDragOperation(sender, editor: outlineEditor, parent: parent, nextSibling: itemDropPick.nextSibling)
+        guard ItemPasteboardUtilities.itemsPerformDragOperation(sender, editor: outlineEditor, parent: parent, nextSibling: itemDropPick.nextSibling) else {
+            return false
+        }
+        // Items dragged from another document bring their attachments. The
+        // dropped items are selected.
+        if let document = outlineDocument,
+           let data = pasteboard.data(forType: .attachments),
+           let attachments = AttachmentPasteboardData(data: data),
+           !attachments.isFrom(document) {
+            let items = outlineEditor.selectedItems
+            document.ensureBundleForAttachments(allowsLink: false) { choice in
+                if choice == .attach {
+                    document.importAttachments(attachments.files, into: items)
+                }
+            }
+        }
+        return true
     }
+
+    // True while performing a link drag of files, which inserts paths instead of attaching.
+    private var isLinkDrop = false
+
+    /// Attachment files shown in the Quick Look panel.
+    var quickLookURLs: [URL] = []
 
     var dropTargetIndicatorColor: NSColor = NSColor.black {
         didSet {}
@@ -931,12 +942,17 @@ class OutlineEditorView: NSTextView {
 
     // MARK: - Pasteboard
 
+    // Image data comes last, so text or a URL wins and only a bare image (a
+    // screenshot) is attached.
     override var readablePasteboardTypes: [NSPasteboard.PasteboardType] {
-        return ItemPasteboardUtilities.readablePasteboardTypes
+        return ItemPasteboardUtilities.readablePasteboardTypes + [.png, .tiff]
     }
 
     override var writablePasteboardTypes: [NSPasteboard.PasteboardType] {
         if selectedRange.length > 0 {
+            if outlineDocument?.textBundle?.assetsWrapper != nil {
+                return ItemPasteboardUtilities.writablePasteboardTypes + [.attachments]
+            }
             return ItemPasteboardUtilities.writablePasteboardTypes
         } else {
             return []
@@ -948,6 +964,12 @@ class OutlineEditorView: NSTextView {
     }
 
     override func readSelection(from pboard: NSPasteboard, type: NSPasteboard.PasteboardType) -> Bool {
+        if readAttachments(from: pboard, type: type) {
+            return true
+        }
+        if readItemsImportingAttachments(from: pboard, type: type) {
+            return true
+        }
         if let outlineEditor = outlineEditor, let items = ItemPasteboardUtilities.readItemsFromPasteboard(pboard, type: type, editor: outlineEditor) {
             outlineEditor.replaceRangeWithItems(rangeForUserTextChange, items: items)
             return true
@@ -956,7 +978,90 @@ class OutlineEditorView: NSTextView {
         }
     }
 
+    // Dropped or pasted files, and bare images, are copied into the document's
+    // bundle and inserted as `./assets/…` items. Link drags (⌃ or ⌃⌘) and
+    // views without a document (Quick Entry, printing) insert paths as before.
+    private func readAttachments(from pboard: NSPasteboard, type: NSPasteboard.PasteboardType) -> Bool {
+        guard !isLinkDrop, outlineEditor != nil, let document = window?.windowController?.document as? OutlineDocument else {
+            return false
+        }
+
+        // Read now: the pasteboard can change while the conversion prompt is up.
+        var fileURLs: [URL] = []
+        var imageData: Data?
+        switch type {
+        case .fileURL:
+            fileURLs = pboard.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL] ?? []
+            if fileURLs.isEmpty {
+                return false
+            }
+        case .png, .tiff:
+            guard let data = pboard.data(forType: type) else {
+                return false
+            }
+            imageData = data
+        default:
+            return false
+        }
+
+        let range = rangeForUserTextChange
+        document.ensureBundleForAttachments(allowsLink: imageData == nil) { [weak self] choice in
+            guard let outlineEditor = self?.outlineEditor else {
+                return
+            }
+            let items: [ItemType]
+            switch choice {
+            case .attach:
+                let paths = imageData.map { [document.addAttachment(imageData: $0, type: type)] } ?? document.addAttachments(fileURLs: fileURLs)
+                items = paths.map { outlineEditor.outline.createItem($0) }
+            case .link:
+                let strings = fileURLs.map(\.absoluteString).joined(separator: "\n")
+                items = outlineEditor.deserializeItems(strings, options: ["type": NSPasteboard.PasteboardType.fileURL]) ?? []
+            case .cancel:
+                items = []
+            }
+            if !items.isEmpty {
+                outlineEditor.replaceRangeWithItems(range, items: items)
+            }
+        }
+        return true
+    }
+
+    // Items copied from another document bring the attachment files they link
+    // to: copied in, with links renamed, before the items are inserted.
+    private func readItemsImportingAttachments(from pboard: NSPasteboard, type: NSPasteboard.PasteboardType) -> Bool {
+        guard
+            let document = outlineDocument,
+            let outlineEditor,
+            let data = pboard.data(forType: .attachments),
+            let attachments = AttachmentPasteboardData(data: data),
+            !attachments.isFrom(document),
+            let items = ItemPasteboardUtilities.readItemsFromPasteboard(pboard, type: type, editor: outlineEditor),
+            !items.isEmpty
+        else {
+            return false
+        }
+        let range = rangeForUserTextChange
+        document.ensureBundleForAttachments(allowsLink: false) { [weak self] choice in
+            guard choice == .attach, let outlineEditor = self?.outlineEditor else {
+                return
+            }
+            document.importAttachments(attachments.files, into: items)
+            outlineEditor.replaceRangeWithItems(range, items: items)
+        }
+        return true
+    }
+
     override func writeSelection(to pboard: NSPasteboard, type: NSPasteboard.PasteboardType) -> Bool {
+        if type == .attachments {
+            guard
+                let outlineEditor,
+                let data = outlineDocument?.attachmentPasteboardData(linkedFrom: outlineEditor.serializeRange(selectedRange, options: ["type": NSPasteboard.PasteboardType.string, "onlyDisplayed": false]))
+            else {
+                return false
+            }
+            return pboard.setData(data, forType: type)
+        }
         return writeSelectionToPasteboard(pboard, type: type, onlyDisplayed: false)
     }
 

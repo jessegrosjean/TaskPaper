@@ -14,3 +14,4 @@ NEXT RELEASE:
     Fix: Titlebar does not show background color until you scoll now.
         Re: Request regarding transaction ID: 706763
     https://support.hogbaysoftware.com/t/preventing-projects-from-expanding-in-the-sidebar/6080/3
+    Changed: View > Show Sidebar is now Control-Command-S (was Option-Command-S), matching macOS. Removed View > Show Sidebar and Expand Completely; Option-click a sidebar group's Show/Hide button to expand everything in it.

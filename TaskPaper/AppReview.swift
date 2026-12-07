@@ -1,58 +1,60 @@
 // Mezhevikin Alexey: https://github.com/mezhevikin/AppReview
+import AppKit
 import StoreKit
 
-public class AppReview {
+@MainActor
+class AppReview {
     
-    public let minLaunches: Int
-    public let minDays: Int
+    let minLaunches: Int
+    let minDays: Int
 
-    public init(minLaunches: Int = 0, minDays: Int = 0) {
+    init(minLaunches: Int = 0, minDays: Int = 0) {
         self.minLaunches = minLaunches
         self.minDays = minDays
     }
     
     @discardableResult
-    public static func requestIf(launches: Int = 0, days: Int = 0) -> Bool {
+    static func requestIf(launches: Int = 0, days: Int = 0) -> Bool {
         AppReview(minLaunches: launches, minDays: days).requestIfNeeded()
     }
     
     private let ud = UserDefaults.standard
     
-    public var launches: Int {
+    var launches: Int {
         get { ud.integer(forKey: "AppReviewLaunches") }
         set(value) { ud.set(value, forKey: "AppReviewLaunches") }
     }
     
-    public var firstLaunchDate: Date? {
+    var firstLaunchDate: Date? {
         get { ud.object(forKey: "AppReviewFirstLaunchDate") as? Date }
         set(value) { ud.set(value, forKey: "AppReviewFirstLaunchDate") }
     }
     
-    public var lastReviewDate: Date? {
+    var lastReviewDate: Date? {
         get { ud.object(forKey: "AppReviewLastReviewDate") as? Date }
         set(value) { ud.set(value, forKey: "AppReviewLastReviewDate") }
     }
     
-    public var lastReviewVersion: String? {
+    var lastReviewVersion: String? {
         get { ud.string(forKey: "AppReviewLastReviewVersion") }
         set(value) { ud.set(value, forKey: "AppReviewLastReviewVersion") }
     }
     
-    public var daysAfterFirstLaunch: Int {
+    var daysAfterFirstLaunch: Int {
         if let date = firstLaunchDate {
             return daysBetween(date, Date())
         }
         return 0
     }
     
-    public var daysAfterLastReview: Int {
+    var daysAfterLastReview: Int {
         if let date = lastReviewDate {
             return daysBetween(date, Date())
         }
         return 0
     }
     
-    public var isNeeded: Bool {
+    var isNeeded: Bool {
         launches >= minLaunches &&
         daysAfterFirstLaunch >= minDays &&
         (lastReviewDate == nil || daysAfterLastReview >= 365) &&
@@ -60,7 +62,7 @@ public class AppReview {
     }
 
     @discardableResult
-    public func requestIfNeeded() -> Bool {
+    func requestIfNeeded() -> Bool {
         if firstLaunchDate == nil { firstLaunchDate = Date() }
         launches += 1
         guard isNeeded else { return false }
@@ -71,20 +73,11 @@ public class AppReview {
     }
     
     private func request() {
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
-            #if os(iOS)
-            if #available(iOS 14.0, *) {
-                if let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene {
-                    SKStoreReviewController.requestReview(in: scene)
-                }
-            } else {
-                SKStoreReviewController.requestReview()
+        Task {
+            try? await Task.sleep(for: .seconds(1))
+            if let viewController = NSApp.keyWindow?.contentViewController ?? NSApp.mainWindow?.contentViewController {
+                AppStore.requestReview(in: viewController)
             }
-            #else
-            if #available(macOS 10.14, *) {
-                SKStoreReviewController.requestReview()
-            }
-            #endif
         }
     }
     

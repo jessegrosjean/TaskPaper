@@ -6,15 +6,19 @@
 //  Copyright © 2005–2018 Jesse Grosjean. All rights reserved.
 //
 
+import BirchEditorCore
 import BirchOutline
 import Cocoa
+import os
+
+private let log = Logger(subsystem: "com.hogbaysoftware.TaskPaper", category: "Editor")
 
 extension OutlineEditorViewController: NSTextViewDelegate {
-    public func undoManager(for _: NSTextView) -> UndoManager? {
+    func undoManager(for _: NSTextView) -> UndoManager? {
         return nil
     }
 
-    public func textView(_ textView: NSTextView, completions words: [String], forPartialWordRange charRange: NSRange, indexOfSelectedItem _: UnsafeMutablePointer<Int>?) -> [String] {
+    func textView(_ textView: NSTextView, completions words: [String], forPartialWordRange charRange: NSRange, indexOfSelectedItem _: UnsafeMutablePointer<Int>?) -> [String] {
         guard let textStorage = textView.textStorage, let outlineEditor = outlineEditor else {
             return words
         }
@@ -27,7 +31,7 @@ extension OutlineEditorViewController: NSTextViewDelegate {
         return words
     }
 
-    public func textView(_ textView: NSTextView, doCommandBy commandSelector: Selector) -> Bool {
+    func textView(_ textView: NSTextView, doCommandBy commandSelector: Selector) -> Bool {
         switch commandSelector {
         case #selector(NSTextView.insertTab):
             outlineEditor?.performCommand("outline-editor:insert-tab", options: nil)
@@ -50,7 +54,7 @@ extension OutlineEditorViewController: NSTextViewDelegate {
         return true
     }
     
-    public func textView(_ view: NSTextView, menu: NSMenu, for event: NSEvent, at charIndex: Int) -> NSMenu? {
+    func textView(_ view: NSTextView, menu: NSMenu, for event: NSEvent, at charIndex: Int) -> NSMenu? {
         if let outlineEditorView = view as? OutlineEditorView {
             let localPoint = outlineEditorView.convert(event.locationInWindow, from: nil)
             
@@ -61,18 +65,41 @@ extension OutlineEditorViewController: NSTextViewDelegate {
             if itemPick.handleContainsPoint {
                 view.setSelectedRange(NSMakeRange(charIndex, 0))
                 menu.removeAllItems()
+                return menu
+            }
+        }
+
+        if let document = view.window?.windowController?.document as? OutlineDocument,
+           let textStorage = view.textStorage, charIndex < textStorage.length {
+            let link = textStorage.attribute(.link, at: charIndex, effectiveRange: nil)
+            if let name = document.attachmentName(forLink: link) {
+                var items: [NSMenuItem] = []
+                if let url = document.attachmentURL(forLink: link) {
+                    let quickLook = NSMenuItem(title: String(localized: "Quick Look “\(name)”"), action: #selector(NSResponder.quickLookPreviewItems(_:)), keyEquivalent: "")
+                    quickLook.target = view
+                    quickLook.representedObject = [url]
+                    items.append(quickLook)
+                }
+                let rename = NSMenuItem(title: String(localized: "Rename Attachment…"), action: #selector(OutlineDocument.renameAttachment(_:)), keyEquivalent: "")
+                rename.target = document
+                rename.representedObject = name
+                items.append(rename)
+                items.append(.separator())
+                for (index, item) in items.enumerated() {
+                    menu.insertItem(item, at: index)
+                }
             }
         }
         return menu
     }
 
-    public func textViewDidChangeSelection(_: Notification) {
+    func textViewDidChangeSelection(_: Notification) {
         selectionStack = []
         let range = outlineEditorView.selectedRange()
         outlineEditor?.moveSelectionToRange(range.location, anchorLocation: range.location + range.length)
     }
     
-    public func textView(_ textView: NSTextView, clickedOnLink link: Any, at charIndex: Int) -> Bool {
+    func textView(_ textView: NSTextView, clickedOnLink link: Any, at charIndex: Int) -> Bool {
         if let currentEvent = NSApp.currentEvent {
             if currentEvent.modifierFlags.contains(.option) {
                 textView.setSelectedRange(NSMakeRange(charIndex, 0))
@@ -84,21 +111,22 @@ extension OutlineEditorViewController: NSTextViewDelegate {
             return false
         }
 
-        func openOrSelect(url: URL) {
+        func openOrSelect(url: URL, inBundle: Bool) {
             if FileManager.default.fileExists(atPath: url.path) {
+                var canOpen = true
                 #if APPSTORE
-                    NSWorkspace.shared.activateFileViewerSelecting([url])
-                #else
-                    if NSApp.currentEvent?.modifierFlags.contains(.command) ?? false {
-                        NSWorkspace.shared.activateFileViewerSelecting([url])
-                    } else {
-                        NSWorkspace.shared.open(url)
-                    }
+                    // The sandbox grants access to the document's own package only.
+                    canOpen = inBundle
                 #endif
+                if canOpen, !(NSApp.currentEvent?.modifierFlags.contains(.command) ?? false) {
+                    NSWorkspace.shared.open(url)
+                } else {
+                    NSWorkspace.shared.activateFileViewerSelecting([url])
+                }
             } else {
                 let alert = NSAlert()
                 alert.messageText = NSLocalizedString("File not found", comment: "")
-                alert.informativeText = NSLocalizedString("Could not find file to open at path: \(url.path)", comment: "")
+                alert.informativeText = String(localized: "Could not find file to open at path: \(url.path)", comment: "")
                 alert.addButton(withTitle: NSLocalizedString("OK", comment: ""))
                 alert.beginSheetModal(for: view.window!, completionHandler: nil)
             }
@@ -123,8 +151,11 @@ extension OutlineEditorViewController: NSTextViewDelegate {
                 }
             }
             
+            let bundlePath = TextBundle.isBundleType(document.fileType) ? document.fileURL?.path : nil
+
             if path.hasPrefix(".") {
-                if let basePath = document.fileURL?.path.stringByDeletingLastPathComponent, !document.isDraft {
+                // A bundle's text file sits at the package root.
+                if let basePath = bundlePath ?? document.fileURL?.path.stringByDeletingLastPathComponent, !document.isDraft {
                     path = NSString(string: basePath.stringByAppendingPathComponent(path)).standardizingPath
                 } else {
                     let alert = NSAlert()
@@ -142,11 +173,9 @@ extension OutlineEditorViewController: NSTextViewDelegate {
             // /a%CC%82.taskpaper
             // /â.taskpaper
             
-            if let url = URL(string: "file://\(expandedPath)") {
-                openOrSelect(url: url)
-            } else {
-                openOrSelect(url: URL(fileURLWithPath: expandedPath))
-            }
+            let url = URL(string: "file://\(expandedPath)") ?? URL(fileURLWithPath: expandedPath)
+            let inBundle = bundlePath.map { NSString(string: url.path).standardizingPath.hasPrefix(NSString(string: $0).standardizingPath + "/") } ?? false
+            openOrSelect(url: url, inBundle: inBundle)
             
             return true
         }
@@ -174,7 +203,7 @@ extension OutlineEditorViewController: NSTextViewDelegate {
                         }
                     }
                 } catch {
-                    print(error)
+                    log.error("Couldn't reset vertical arrow key distance: \(error, privacy: .public)")
                 }
             }
         }

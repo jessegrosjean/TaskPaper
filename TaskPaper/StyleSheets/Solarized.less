@@ -1,0 +1,34 @@
+// Solarized, ported from Bike. Follows the system light/dark appearance.
+//
+// https://www.taskpaper.com/guide/using-taskpaper/using-stylesheets.html
+// https://www.taskpaper.com/guide/reference/stylesheets/
+
+@light-text-color: #657b83;
+@light-background-color: #fdf6e3;
+@light-dim-color: #93a1a1;
+
+@dark-text-color: #839496;
+@dark-background-color: #002b36;
+@dark-dim-color: #586e75;
+
+@current-dim-color: "@{appearance}-dim-color";
+@dim-color: @@current-dim-color;
+@accent-color: #268bd2;
+@project-color: #cb4b16;
+
+@tint-color: @accent-color;
+@selection-color: mix(@accent-color, @background-color, 25%);
+@filter-match-color: mix(#b58900, @background-color, 35%);
+
+item[data-type="project"] {
+  color: @project-color;
+}
+
+item[data-done] > run[content] {
+  color: @dim-color;
+  text-strikethrough-color: @dim-color;
+}
+
+run[tag] {
+  color: @dim-color;
+}

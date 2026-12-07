@@ -6,8 +6,10 @@
 //
 //
 
+import BirchEditorCore
 import BirchOutline
 import Foundation
+import JavaScriptCore
 
 @MainActor
 class ConfigurationOutlinesController: NSObject {

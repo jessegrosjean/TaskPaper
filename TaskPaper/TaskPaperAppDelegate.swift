@@ -36,7 +36,7 @@ class TaskPaperAppDelegate: OutlineEditorAppDelegate {
         #endif
 
         #if SETAPP
-            SCShowReleaseNotesWindowIfNeeded()
+            SetappManager.shared.showReleaseNotesWindowIfNeeded()
         #endif
 
         #if DIRECT
@@ -52,14 +52,17 @@ class TaskPaperAppDelegate: OutlineEditorAppDelegate {
         #endif
 
         super.applicationDidFinishLaunching(aNotification)
+        #if QUICK_ENTRY
+            QuickEntryController.shared.setup()
+        #endif
     }
 
     @IBAction func openUsersGuide(_: Any?) {
-        NSWorkspace.shared.open(URL(string: "http://www.taskpaper.com/guide")!)
+        NSWorkspace.shared.open(URL(string: "https://www.taskpaper.com/guide")!)
     }
 
     @IBAction func openFAQs(_: Any?) {
-        NSWorkspace.shared.open(URL(string: "http://support.hogbaysoftware.com/t/taskpaper-frequently-asked-questions/949")!)
+        NSWorkspace.shared.open(URL(string: "https://support.hogbaysoftware.com/t/taskpaper-frequently-asked-questions/949")!)
     }
 
     @IBAction func openScreencastTutorials(_: Any?) {
@@ -67,10 +70,39 @@ class TaskPaperAppDelegate: OutlineEditorAppDelegate {
     }
 
     @IBAction func openReleaseNotes(_: Any?) {
-        NSWorkspace.shared.open(URL(string: "http://www.taskpaper.com/releases")!)
+        NSWorkspace.shared.open(URL(string: "https://www.taskpaper.com/releases")!)
     }
 
     @IBAction func openSupportForums(_: Any?) {
-        NSWorkspace.shared.open(URL(string: "http://support.hogbaysoftware.com/c/taskpaper")!)
+        NSWorkspace.shared.open(URL(string: "https://support.hogbaysoftware.com/c/taskpaper")!)
+    }
+}
+
+extension TaskPaperAppDelegate {
+    /// Shows the command that links the embedded `taskpaper` tool into
+    /// /usr/local/bin. The link points into this app, so it stays current
+    /// across updates; moving the app breaks it.
+    @IBAction func installCommandLineTool(_: Any?) {
+        let source = Bundle.main.bundleURL.appendingPathComponent("Contents/Helpers/taskpaper").path
+        let target = "/usr/local/bin/taskpaper"
+        let alert = NSAlert()
+
+        if (try? FileManager.default.destinationOfSymbolicLink(atPath: target)) == source {
+            alert.messageText = NSLocalizedString("The taskpaper command-line tool is installed", tableName: "CommandLineTool", comment: "alert title")
+            alert.informativeText = String(localized: "\(target) links to this copy of TaskPaper. Run “taskpaper help” in Terminal to get started.", table: "CommandLineTool", comment: "informative text; the argument is the install path")
+            alert.addButton(withTitle: NSLocalizedString("OK", tableName: "CommandLineTool", comment: "button"))
+            alert.runModal()
+            return
+        }
+
+        let command = "sudo mkdir -p /usr/local/bin && sudo ln -sf \"\(source)\" \(target)"
+        alert.messageText = NSLocalizedString("Install the taskpaper command-line tool", tableName: "CommandLineTool", comment: "alert title")
+        alert.informativeText = String(localized: "Use taskpaper to search and change TaskPaper documents from Terminal and scripts, and “taskpaper mcp” to let AI assistants work with them.\n\nTo install it, run this command in Terminal:\n\n\(command)\n\nThe command links to this copy of TaskPaper. If you move TaskPaper, run it again.", table: "CommandLineTool", comment: "informative text; the argument is a shell command")
+        alert.addButton(withTitle: NSLocalizedString("Copy Install Command", tableName: "CommandLineTool", comment: "button"))
+        alert.addButton(withTitle: NSLocalizedString("Close", tableName: "CommandLineTool", comment: "button"))
+        if alert.runModal() == .alertFirstButtonReturn {
+            NSPasteboard.general.clearContents()
+            NSPasteboard.general.setString(command, forType: .string)
+        }
     }
 }

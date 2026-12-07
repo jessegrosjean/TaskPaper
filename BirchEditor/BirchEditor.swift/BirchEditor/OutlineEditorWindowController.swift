@@ -6,20 +6,19 @@
 //  Copyright © 2005–2018 Jesse Grosjean. All rights reserved.
 //
 
+import BirchEditorCore
 import BirchOutline
 import Cocoa
 
-open class OutlineEditorWindowController: NSWindowController, OutlineEditorHolderType {
+class OutlineEditorWindowController: NSWindowController, OutlineEditorHolderType {
     
     var pathMonitor: PathMonitor?
     var styleSheetUpdateDebouncer: Debouncer?
     var sidebarSelectionDisposable: DisposableType?
     var outlineEditorSerializedRestorableState: String?
-    var windowAutosaveName: NSWindow.FrameAutosaveName = ""
-    // var showTitlebarDebouncer: Debouncer?
-    // var hideTitlebarDebouncer: Debouncer?
+    private var searchFieldEditor: TagCompletionTextView?
 
-    open var styleSheet: StyleSheet? = StyleSheet.sharedInstance {
+    var styleSheet: StyleSheet? = StyleSheet.sharedInstance {
         didSet {
             pathMonitor?.stopMonitoring()
             pathMonitor = nil
@@ -52,7 +51,7 @@ open class OutlineEditorWindowController: NSWindowController, OutlineEditorHolde
         }
     }
 
-    open var outlineEditor: OutlineEditorType? {
+    var outlineEditor: OutlineEditorType? {
         didSet {
             contentViewController?.sendToOutlineEditorToSelfAndDescendentHolders(outlineEditor)
             sidebarSelectionDisposable?.dispose()
@@ -63,11 +62,14 @@ open class OutlineEditorWindowController: NSWindowController, OutlineEditorHolde
         }
     }
 
-    override open var document: AnyObject? {
+    override var document: AnyObject? {
         didSet {
             if let document = document as? OutlineDocument {
                 let newStyleSheet = BirchEditor.createStyleSheet(nil)
                 outlineEditor = BirchEditor.createOutlineEditor(document.outline, styleSheet: newStyleSheet)
+                outlineEditor?.textStorage.attachmentURLForLink = { [weak document] link in
+                    document?.attachmentURL(forLink: link)
+                }
                 styleSheet = newStyleSheet
             } else {
                 outlineEditor = nil
@@ -75,9 +77,8 @@ open class OutlineEditorWindowController: NSWindowController, OutlineEditorHolde
         }
     }
 
-    override open func windowDidLoad() {
+    override func windowDidLoad() {
         super.windowDidLoad()
-
 
         if let window = window {
             shouldCascadeWindows = false
@@ -88,42 +89,41 @@ open class OutlineEditorWindowController: NSWindowController, OutlineEditorHolde
                 window.cascadeTopLeft(from: cascadingPoint)
             }
             
-            userDefaults.addObserver(self, forKeyPath: BUserFontSizeDefaultsKey, options: .new, context: nil)
+            // Fires on the thread that set the default: main (preferences UI).
+            let reloadStyleSheet: @Sendable (UserDefaults, Any) -> Void = { [weak self] _, _ in
+                MainActor.assumeIsolated {
+                    self?.reloadStyleSheet()
+                }
+            }
+            defaultsObservations = [
+                userDefaults.observe(\.BUserFontSizeDefaultsKey) { reloadStyleSheet($0, $1) },
+                userDefaults.observe(\.BShowTaskCheckboxes) { reloadStyleSheet($0, $1) },
+                userDefaults.observe(\.BShowAttachmentPreviews) { reloadStyleSheet($0, $1) },
+            ]
 
             window.contentView?.wantsLayer = true // round corners, animated titlebar
-            hideTitlebar()
 
             PreviewTitlebarAccessoryViewController.addPreviewTitlebarAccessoryIfNeeded(window)
 
             // Appearance KVO fires on the main thread with the window change.
             windowEffectiveAppearanceObserver = window.observe(\.effectiveAppearance) { [weak self] _, _ in
                 MainActor.assumeIsolated {
-                    if let `self` = self, let currentStyleSheet = self.styleSheet {
-                        self.styleSheet = BirchEditor.createStyleSheet(currentStyleSheet.source)
-                    }
+                    self?.reloadStyleSheet()
                 }
             }
         }
     }
 
-    // nonisolated(unsafe) so the nonisolated deinit can invalidate it.
-    nonisolated(unsafe) var windowEffectiveAppearanceObserver: NSKeyValueObservation?
+    var windowEffectiveAppearanceObserver: NSKeyValueObservation?
+    private var defaultsObservations: [NSKeyValueObservation] = []
 
-    // Nonisolated NSObject override; UserDefaults KVO fires on the thread
-    // that set the value — always main here (preferences UI).
-    override open func observeValue(forKeyPath keyPath: String?, of object: Any?, change: [NSKeyValueChangeKey: Any]?, context: UnsafeMutableRawPointer?) {
-        if keyPath == BUserFontSizeDefaultsKey {
-            assumeMainActor {
-                if let currentStyleSheet = styleSheet {
-                    styleSheet = BirchEditor.createStyleSheet(currentStyleSheet.source)
-                }
-            }
-        } else {
-            super.observeValue(forKeyPath: keyPath, of: object, change: change, context: context)
+    func reloadStyleSheet() {
+        if let currentStyleSheet = styleSheet {
+            styleSheet = BirchEditor.createStyleSheet(currentStyleSheet.source)
         }
     }
 
-    override open func synchronizeWindowTitleWithDocumentName() {
+    override func synchronizeWindowTitleWithDocumentName() {
         super.synchronizeWindowTitleWithDocumentName()
 
         if let window = (window as? OutlineEditorWindow) {
@@ -136,23 +136,8 @@ open class OutlineEditorWindowController: NSWindowController, OutlineEditorHolde
         }
     }
 
-    override open func windowTitle(forDocumentDisplayName displayName: String) -> String {
+    override func windowTitle(forDocumentDisplayName displayName: String) -> String {
         return displayName
-    }
-
-    func hideTitlebar() {
-        // simulatedTitleBar.hidden = true
-        // window?.standardWindowButton(.DocumentVersionsButton)?.layer?.opacity = 0.5
-        // window?.standardWindowButton(.DocumentVersionsButton)?.hidden = true
-        // window?.titlebarAppearsTransparent = true
-        // window?.titleVisibility = .Hidden
-    }
-
-    func showTitlebar() {
-        // simulatedTitleBar.hidden = false
-        // window?.standardWindowButton(.DocumentVersionsButton)?.layer?.opacity = 1
-        // window?.titlebarAppearsTransparent = false
-        // window?.titleVisibility = .Visible
     }
 
     @IBAction func newWindow(_ sender: Any?) {
@@ -163,20 +148,28 @@ open class OutlineEditorWindowController: NSWindowController, OutlineEditorHolde
         }
     }
 
-    @IBAction func showCollectionViewEditor(_: Any?) {
-        if let outlineEditor = outlineEditor {
-            let popover = NSPopover()
-            let storyboard = NSStoryboard(name: "OutlineEditorCollectionView", bundle: Bundle(for: OutlineSidebarViewController.self))
-            let viewController = storyboard.instantiateController(withIdentifier: "Outline Editor Collection View Controller") as? OutlineEditorCollectionViewController
+    // MARK: - Find
 
-            viewController?.outlineEditor = outlineEditor
+    // Here rather than in the split view controller, which isn't in the
+    // responder chain while the find panel has focus.
+    var findPanelController: FindPanelController? {
+        (contentViewController as? OutlineEditorSplitViewController)?.findPanelController
+    }
 
-            popover.contentSize = NSMakeSize(400, 800)
-            popover.behavior = .applicationDefined
-            popover.contentViewController = viewController
+    @IBAction func showFindPanel(_: Any?) {
+        findPanelController?.show()
+    }
 
-            popover.show(relativeTo: contentViewController!.view.bounds, of: contentViewController!.view, preferredEdge: .maxY)
-        }
+    @IBAction func findNext(_: Any?) {
+        findPanelController?.findNext()
+    }
+
+    @IBAction func findPrevious(_: Any?) {
+        findPanelController?.findPrevious()
+    }
+
+    @IBAction func useSelectionForFind(_: Any?) {
+        findPanelController?.useSelectionForFind()
     }
 
     @IBAction func newTab(_: Any?) {
@@ -190,20 +183,31 @@ open class OutlineEditorWindowController: NSWindowController, OutlineEditorHolde
         }
     }
 
-    deinit {
-        // deinit is nonisolated, but window controllers deallocate on the
-        // main thread with their window.
-        MainActor.assumeIsolated {
-            pathMonitor?.stopMonitoring()
-            pathMonitor = nil
-            styleSheetUpdateDebouncer?.cancel()
-            styleSheetUpdateDebouncer = nil
-            sidebarSelectionDisposable?.dispose()
-        }
-        windowEffectiveAppearanceObserver?.invalidate()
-        userDefaults.removeObserver(self, forKeyPath: BUserFontSizeDefaultsKey)
+    isolated deinit {
+        pathMonitor?.stopMonitoring()
+        styleSheetUpdateDebouncer?.cancel()
+        sidebarSelectionDisposable?.dispose()
     }
 }
 
 extension OutlineEditorWindowController: NSWindowDelegate {
+    /// The search field completes @tags like the editor does.
+    func windowWillReturnFieldEditor(_: NSWindow, to client: Any?) -> Any? {
+        guard client is SearchBarSearchField else {
+            return nil
+        }
+        if searchFieldEditor == nil {
+            let editor = TagCompletionTextView(frame: .zero)
+            editor.isFieldEditor = true
+            editor.wordRangeLeadExtensionCharacters = CharacterSet(charactersIn: "@")
+            // Match the window's standard field editor, so text sits where it did.
+            if let container = editor.textContainer {
+                container.lineFragmentPadding = 2
+                container.widthTracksTextView = false
+                container.size = NSSize(width: 9_000_000, height: 9_000_000)
+            }
+            searchFieldEditor = editor
+        }
+        return searchFieldEditor
+    }
 }

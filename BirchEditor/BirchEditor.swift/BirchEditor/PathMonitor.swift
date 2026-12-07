@@ -23,12 +23,8 @@ class PathMonitor {
         self.callback = callback
     }
 
-    deinit {
-        // deinit is nonisolated, but every owner of a PathMonitor is a
-        // main-actor-isolated static, so the last release happens on main.
-        MainActor.assumeIsolated {
-            stopMonitoring()
-        }
+    isolated deinit {
+        stopMonitoring()
     }
 
     func startDirectoryMonitoring() {

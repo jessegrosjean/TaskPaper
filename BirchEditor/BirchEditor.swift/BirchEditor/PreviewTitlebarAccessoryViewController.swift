@@ -39,13 +39,13 @@ class PreviewTitlebarAccessoryViewController: NSTitlebarAccessoryViewController 
     @IBAction func previewButtonClicked(_: Any?) {
         let alert = NSAlert()
         let appName = ProcessInfo.processInfo.processName
-        alert.messageText = NSLocalizedString("\(appName) Preview Release", tableName: "PreviewReleaseAlert", comment: "message")
-        alert.informativeText = NSLocalizedString("Watch out! I'm still working on this version of \(appName). Thanks for your Feedback!", tableName: "PreviewReleaseAlert", comment: "informative text")
+        alert.messageText = String(localized: "\(appName) Preview Release", table: "PreviewReleaseAlert", comment: "message")
+        alert.informativeText = String(localized: "Watch out! I'm still working on this version of \(appName). Thanks for your Feedback!", table: "PreviewReleaseAlert", comment: "informative text")
         alert.addButton(withTitle: NSLocalizedString("OK", tableName: "PreviewReleaseAlert", comment: "button"))
         alert.addButton(withTitle: NSLocalizedString("Feedback", tableName: "PreviewReleaseAlert", comment: "button"))
         alert.beginSheetModal(for: view.window!, completionHandler: { modalResponse in
             if modalResponse == NSApplication.ModalResponse.alertSecondButtonReturn {
-                NSWorkspace.shared.open(URL(string: "http://support.hogbaysoftware.com/c/\(appName.lowercased())/")!)
+                NSWorkspace.shared.open(URL(string: "https://support.hogbaysoftware.com/c/\(appName.lowercased())/")!)
             }
         })
     }

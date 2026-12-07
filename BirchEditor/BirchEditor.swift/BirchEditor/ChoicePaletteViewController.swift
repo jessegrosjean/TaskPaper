@@ -6,6 +6,7 @@
 //  Copyright © 2005–2018 Jesse Grosjean. All rights reserved.
 //
 
+import BirchEditorCore
 import BirchOutline
 import Cocoa
 import JavaScriptCore
@@ -70,7 +71,7 @@ class ChoicePaletteViewController: NSViewController {
 
     var dataCellIdentifier: String = "TitleDataCell" {
         didSet {
-            tableView.rowHeight = tableView.makeView(withIdentifier: convertToNSUserInterfaceItemIdentifier(dataCellIdentifier), owner: nil)!.subviews[0].fittingSize.height
+            tableView.rowHeight = tableView.makeView(withIdentifier: NSUserInterfaceItemIdentifier(dataCellIdentifier), owner: nil)!.subviews[0].fittingSize.height
         }
     }
 
@@ -337,13 +338,13 @@ extension ChoicePaletteViewController: NSTableViewDelegate {
         let choicePaletteItem = matchingChoicePaletteItemAtIndex(row)
 
         if choicePaletteItem.isGroup {
-            if let cell = tableView.makeView(withIdentifier: convertToNSUserInterfaceItemIdentifier("HeaderCell"), owner: self) as? NSTableCellView {
+            if let cell = tableView.makeView(withIdentifier: NSUserInterfaceItemIdentifier("HeaderCell"), owner: self) as? NSTableCellView {
                 cell.textField?.stringValue = choicePaletteItem.title
                 willDisplayTableCellViewHandler?(choicePaletteItem, cell)
                 return cell
             }
         } else {
-            if let cell = tableView.makeView(withIdentifier: convertToNSUserInterfaceItemIdentifier(dataCellIdentifier), owner: self) as? ChoicePaletteTableCellView {
+            if let cell = tableView.makeView(withIdentifier: NSUserInterfaceItemIdentifier(dataCellIdentifier), owner: self) as? ChoicePaletteTableCellView {
                 cell.backgroundStyle = .normal
                 cell.detailTextField.objectValue = nil
                 if let textField = cell.titleTextField {
@@ -365,9 +366,4 @@ extension ChoicePaletteViewController: NSTableViewDelegate {
         }
         return nil
     }
-}
-
-// Helper function inserted by Swift 4.2 migrator.
-private func convertToNSUserInterfaceItemIdentifier(_ input: String) -> NSUserInterfaceItemIdentifier {
-    return NSUserInterfaceItemIdentifier(rawValue: input)
 }

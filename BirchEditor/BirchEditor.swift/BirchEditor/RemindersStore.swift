@@ -6,124 +6,88 @@
 //
 //
 
+import BirchEditorCore
 import BirchOutline
-@preconcurrency import EventKit
+import EventKit
 
-class RemindersStoreAccessError: NSError, @unchecked Sendable {
-    init() {
+struct RemindersStoreAccessError: LocalizedError {
+    var errorDescription: String? {
         let appName = ProcessInfo.processInfo.processName
-        let description = NSLocalizedString("\(appName) does not have access to Reminders", tableName: "Reminders", comment: "message text")
-        let recoverySuggestion = NSLocalizedString("You may grant access through System Preferences > Privacy & Security > Privacy > Reminders.", tableName: "Reminders", comment: "message text")
-        super.init(domain: "RemindersStore", code: 0, userInfo: [
-            NSLocalizedDescriptionKey: description,
-            NSLocalizedRecoverySuggestionErrorKey: recoverySuggestion,
-        ])
+        return String(localized: "\(appName) does not have access to Reminders", table: "Reminders", comment: "message text")
     }
 
-    required init?(coder _: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
+    var recoverySuggestion: String? {
+        NSLocalizedString("You may grant access through System Preferences > Privacy & Security > Privacy > Reminders.", tableName: "Reminders", comment: "message text")
     }
 }
 
 let defaultListText = NSLocalizedString(" (Default List)", tableName: "Reminders", comment: "append to default calendar title text")
 
-class RemindersStore {
-    // EKEventStore is documented as safe to use across threads; individual
-    // EK objects are handed off between threads here, never accessed
-    // concurrently.
-    nonisolated(unsafe) static let eventStore = EKEventStore()
+@MainActor
+enum RemindersStore {
+    static let eventStore = EKEventStore()
 
-    static func requestAccess(to entityType: EKEntityType, completion: @escaping EKEventStoreRequestAccessCompletionHandler) {
-        // Handed to EventKit's completion; invoked once, never shared.
-        nonisolated(unsafe) let completion = completion
-        eventStore.requestAccess(to: entityType) { granted, error in
-            if granted {
-                completion(granted, error)
-            } else {
-                completion(granted, error ?? RemindersStoreAccessError())
-            }
+    static func requestFullAccess() async throws {
+        if try await !eventStore.requestFullAccessToReminders() {
+            throw RemindersStoreAccessError()
         }
     }
 
-    static func fetchReminderCalendars(callback: @escaping @MainActor ([EKCalendar]?, Error?) -> Void) {
-        // Handed to the main queue and only invoked there; the EK objects are
-        // handed off, never accessed concurrently.
-        nonisolated(unsafe) let callback = callback
-        RemindersStore.requestAccess(to: .reminder) { granted, error in
-            if granted {
-                nonisolated(unsafe) let calendars = self.eventStore.calendars(for: .reminder)
-                DispatchQueue.main.async {
-                    MainActor.assumeIsolated { callback(calendars, error) }
-                }
-            } else {
-                DispatchQueue.main.async {
-                    MainActor.assumeIsolated { callback(nil, error) }
-                }
+    static func fetchReminderCalendars() async throws -> [EKCalendar] {
+        try await requestFullAccess()
+        return eventStore.calendars(for: .reminder)
+    }
+
+    static func fetchReminders(useDefaultList: Bool = false, allowCompletedReminders: Bool = false) async throws -> [EKReminder] {
+        try await requestFullAccess()
+
+        let calendars = useDefaultList ? eventStore.defaultCalendarForNewReminders().map { [$0] } : eventStore.calendars(for: .reminder)
+        let predicate = allowCompletedReminders ?
+            eventStore.predicateForReminders(in: calendars) :
+            eventStore.predicateForIncompleteReminders(withDueDateStarting: nil, ending: nil, calendars: calendars)
+        let reminders = await reminders(matching: predicate, in: eventStore)
+
+        let calendar = Calendar.current
+        func dueDate(_ reminder: EKReminder) -> Date? {
+            var components = reminder.dueDateComponents
+            if components?.calendar == nil {
+                components?.calendar = calendar
             }
+            return components?.date
+        }
+
+        return reminders.sorted {
+            if $0.isCompleted != $1.isCompleted {
+                return $1.isCompleted
+            }
+
+            switch (dueDate($0), dueDate($1)) {
+            case let (due0?, due1?):
+                return due0 < due1
+            case (.some, nil):
+                return true
+            case (nil, .some):
+                return false
+            case (nil, nil):
+                break
+            }
+
+            if $0.priority != $1.priority {
+                return $0.priority > $1.priority
+            }
+
+            return $0.creationDate ?? Date() < $1.creationDate ?? Date()
         }
     }
 
-    static func fetchReminders(useDefaultList: Bool = false, allowCompletedReminders: Bool = false, callback: @escaping @MainActor ([EKReminder]?, Error?) -> Void) {
-        // Handed to the main queue and only invoked there; the EK objects are
-        // handed off, never accessed concurrently.
-        nonisolated(unsafe) let callback = callback
-        RemindersStore.requestAccess(to: .reminder) { granted, error in
-            if granted {
-                let calendar = NSCalendar.current
-                var calendars = [self.eventStore.defaultCalendarForNewReminders()]
-                if !useDefaultList {
-                    calendars = self.eventStore.calendars(for: .reminder)
-                }
-
-                let eventStore = self.eventStore
-                let predicate = allowCompletedReminders ?
-                    eventStore.predicateForReminders(in: calendars as? [EKCalendar]) :
-                    eventStore.predicateForIncompleteReminders(withDueDateStarting: nil, ending: nil, calendars: calendars as? [EKCalendar])
-                self.eventStore.fetchReminders(matching: predicate, completion: { fetchedReminders in
-                    nonisolated(unsafe) let sortedReminders = fetchedReminders?.sorted {
-                        if $0.isCompleted != $1.isCompleted {
-                            return $1.isCompleted
-                        }
-
-                        var dueComponents0 = $0.dueDateComponents
-                        var dueComponents1 = $1.dueDateComponents
-
-                        if dueComponents0?.calendar == nil {
-                            dueComponents0?.calendar = calendar
-                        }
-
-                        if dueComponents1?.calendar == nil {
-                            dueComponents1?.calendar = calendar
-                        }
-
-                        let dueDate0 = dueComponents0?.date
-                        let dueDate1 = dueComponents1?.date
-
-                        if dueDate0 != nil {
-                            if dueDate1 != nil {
-                                return dueDate0! < dueDate1!
-                            } else {
-                                return true
-                            }
-                        } else if dueDate1 != nil {
-                            return false
-                        }
-
-                        if $0.priority != $1.priority {
-                            return $0.priority > $1.priority
-                        }
-
-                        return $0.creationDate ?? Date() < $1.creationDate ?? Date()
-                    }
-
-                    DispatchQueue.main.async {
-                        MainActor.assumeIsolated { callback(sortedReminders, error) }
-                    }
-                })
-            } else {
-                DispatchQueue.main.async {
-                    MainActor.assumeIsolated { callback(nil, error) }
-                }
+    // Runs on the caller's actor, but the completion it creates isn't inferred
+    // to be main-actor isolated: EventKit calls it on its own queue.
+    private nonisolated(nonsending) static func reminders(matching predicate: NSPredicate, in eventStore: EKEventStore) async -> [EKReminder] {
+        await withCheckedContinuation { continuation in
+            eventStore.fetchReminders(matching: predicate) { reminders in
+                // EventKit hands over a fresh array and keeps no reference to it.
+                nonisolated(unsafe) let reminders = reminders ?? []
+                continuation.resume(returning: reminders)
             }
         }
     }
@@ -142,7 +106,6 @@ class RemindersStore {
         try eventStore.commit()
     }
 
-    @MainActor
     static func createReminder(_ item: ItemType, outline: OutlineType, reminderCalendar: EKCalendar) -> EKReminder {
         let clonedItem = outline.cloneItem(item, deep: false)
         let calendar = Calendar.current
@@ -188,7 +151,6 @@ class RemindersStore {
         return reminder
     }
 
-    @MainActor
     static func createItem(_ reminder: EKReminder, outline: OutlineType) -> ItemType {
         let item = outline.createItem(reminder.title.replacingOccurrences(of: "\n", with: " "))
 
@@ -231,167 +193,143 @@ class RemindersStore {
         return item
     }
 
-    @MainActor
-    static func showReminderCalendarsPalette(_ outlineEditor: OutlineEditorType, placeholder: String, useDefaultList: Bool = false, allowsEmptySelection: Bool = false, allowsMultipleSelection: Bool = false, completionHandler: @escaping ((String?, ([EKCalendar])?, Error?) -> Void)) {
-        fetchReminderCalendars { calendars, error in
-            let defaultCalendar = self.eventStore.defaultCalendarForNewReminders()
-            if var calendars = calendars, calendars.count > 0 {
-                if let defaultCalendar = defaultCalendar {
-                    if useDefaultList {
-                        completionHandler("", [defaultCalendar], error)
-                        return
-                    }
-                    
-                    calendars.remove(at: calendars.firstIndex(of: defaultCalendar)!)
-                    calendars.insert(defaultCalendar, at: 0)
-                }
+    /// Asks the user to pick a reminders list. Returns nil when the palette is
+    /// dismissed or there are no lists.
+    static func chooseCalendar(_ outlineEditor: OutlineEditorType, placeholder: String, useDefaultList: Bool = false) async throws -> EKCalendar? {
+        var calendars = try await fetchReminderCalendars()
+        let defaultCalendar = eventStore.defaultCalendarForNewReminders()
 
-                var choices = [ChoicePaletteItem]()
-                for each in calendars {
-                    let appendText = each == defaultCalendar ? defaultListText : ""
-                    let calendarItem = ChoicePaletteItem(type: "calendar", title: "\(each.title)\(appendText)")
-                    calendarItem.representedObject = each
-                    choices.append(calendarItem)
-                }
-
-                ChoicePaletteWindowController.showChoicePalette(
-                    outlineEditor.outlineEditorViewController?.view.window,
-                    placeholder: placeholder,
-                    allowsEmptySelection: allowsEmptySelection,
-                    allowsMultipleSelection: allowsMultipleSelection,
-                    items: flattenChoicePaletteItemBranches(choices),
-                    completionHandler: { string, choicePaletteItems in
-                        if let string = string, let choicePaletteItems = choicePaletteItems {
-                            completionHandler(string, choicePaletteItems.map { $0.representedObject as! EKCalendar }, error)
-                        } else {
-                            completionHandler(nil, nil, error)
-                        }
-                    }
-                )
-            } else {
-                completionHandler(nil, nil, error)
+        if let defaultCalendar {
+            if useDefaultList {
+                return defaultCalendar
+            }
+            if let index = calendars.firstIndex(of: defaultCalendar) {
+                calendars.remove(at: index)
+                calendars.insert(defaultCalendar, at: 0)
             }
         }
+
+        guard !calendars.isEmpty else {
+            return nil
+        }
+
+        let choices = calendars.map { each in
+            let appendText = each == defaultCalendar ? defaultListText : ""
+            let calendarItem = ChoicePaletteItem(type: "calendar", title: "\(each.title)\(appendText)")
+            calendarItem.representedObject = each
+            return calendarItem
+        }
+
+        let choice = await ChoicePaletteWindowController.choose(
+            outlineEditor.outlineEditorViewController?.view.window,
+            placeholder: placeholder,
+            items: flattenChoicePaletteItemBranches(choices)
+        )
+        return choice?.items.first?.representedObject as? EKCalendar
     }
 
-    @MainActor
-    static func showRemindersPalette(_ outlineEditor: OutlineEditorType, placeholder: String, useDefaultList: Bool = false, allowCompletedReminders: Bool = false, allowsEmptySelection: Bool = false, allowsMultipleSelection: Bool = false, completionHandler: @escaping ((String?, ([EKReminder])?, Error?) -> Void)) {
-        fetchReminders(useDefaultList: useDefaultList, allowCompletedReminders: allowCompletedReminders) { reminders, error in
-            if let error = error {
-                completionHandler(nil, nil, error)
-                return
-            }
+    /// Asks the user to pick reminders, grouped by list. Returns nil when the
+    /// palette is dismissed.
+    static func chooseReminders(_ outlineEditor: OutlineEditorType, placeholder: String, useDefaultList: Bool = false, allowCompletedReminders: Bool = false) async throws -> [EKReminder]? {
+        let reminders = try await fetchReminders(useDefaultList: useDefaultList, allowCompletedReminders: allowCompletedReminders)
+        var choices = [ChoicePaletteItem]()
+        var idsToCalendarItems = [String: ChoicePaletteItem]()
+        let defaultCalendar = eventStore.defaultCalendarForNewReminders()
 
-            if let reminders = reminders {
-                var choices = [ChoicePaletteItem]()
-                var idsToCalendarItems = [String: ChoicePaletteItem]()
-                let defaultCalendar = self.eventStore.defaultCalendarForNewReminders()
-
-                @MainActor func calendarGroupItemForCalendar(calendar: EKCalendar) -> ChoicePaletteItem {
-                    if let calendarItem = idsToCalendarItems[calendar.calendarIdentifier] {
-                        return calendarItem
-                    } else {
-                        let isDefaultCalendar = calendar == defaultCalendar
-                        let appendText = isDefaultCalendar ? defaultListText : ""
-                        let title = calendar.title.replacingOccurrences(of: "\n", with: " ")
-                        let calendarItem = ChoicePaletteItem(type: "group", title: "\(title)\(appendText)")
-                        idsToCalendarItems[calendar.calendarIdentifier] = calendarItem
-                        if isDefaultCalendar {
-                            choices.insert(calendarItem, at: 0)
-                        } else {
-                            choices.append(calendarItem)
-                        }
-                        return calendarItem
-                    }
-                }
-
-                func priorityString(_ priority: Int) -> String {
-                    switch priority {
-                    case 0:
-                        return ""
-                    case 1 ..< 5:
-                        return "!!!"
-                    case 5:
-                        return "!!"
-                    default:
-                        return "!"
-                    }
-                }
-
-                for each in reminders {
-                    let calendarGroupItem = calendarGroupItemForCalendar(calendar: each.calendar)
-                    let reminderTitle = each.title.replacingOccurrences(of: "\n", with: " ")
-                    let reminderItem = ChoicePaletteItem(type: "reminder", title: reminderTitle)
-                    let priority = priorityString(each.priority)
-                    if !priority.isEmpty {
-                        reminderItem.title = "\(priority) \(reminderItem.title)"
-                    }
-                    reminderItem.representedObject = each
-                    calendarGroupItem.appendChild(reminderItem)
-                }
-
-                if choices.isEmpty {
-                    let noRemindersItem = ChoicePaletteItem(type: "group", title: self.eventStore.defaultCalendarForNewReminders()?.title ?? "")
-                    choices.append(noRemindersItem)
-                }
-
-                let now = Date()
-                let dateFormatter = DateFormatter()
-                dateFormatter.doesRelativeDateFormatting = true
-                dateFormatter.dateStyle = .short
-                dateFormatter.timeStyle = .short
-
-                ChoicePaletteWindowController.showChoicePalette(
-                    outlineEditor.outlineEditorViewController?.view.window,
-                    placeholder: placeholder,
-                    allowsEmptySelection: allowsEmptySelection,
-                    allowsMultipleSelection: allowsMultipleSelection,
-                    items: flattenChoicePaletteItemBranches(choices),
-                    willDisplayTableCellViewHandler: { item, cell in
-                        if let cell = cell as? ChoicePaletteTableCellView, let reminder = item.representedObject as? EKReminder {
-                            if let dueDateComponents = reminder.dueDateComponents {
-                                if let date = NSCalendar.current.date(from: dueDateComponents) {
-                                    cell.detailTextField.objectValue = " \(dateFormatter.string(from: date))"
-                                    if date < now {
-                                        let attributedString = cell.detailTextField.attributedStringValueRemovingForegroundColor
-                                        attributedString.addAttribute(NSAttributedString.Key.backgroundColor, value: reminder.calendar.color.withAlphaComponent(0.25), range: NSMakeRange(0, attributedString.length))
-                                        cell.detailTextField?.attributedStringValue = attributedString
-                                    }
-                                } else {
-                                    cell.detailTextField.objectValue = nil
-                                }
-                            } else {
-                                cell.detailTextField.objectValue = nil
-                            }
-
-                            let priority = priorityString(reminder.priority)
-                            if !priority.isEmpty {
-                                if let attributedString = cell.titleTextField?.attributedStringValueRemovingForegroundColor {
-                                    attributedString.addAttribute(NSAttributedString.Key.backgroundColor, value: reminder.calendar.color.withAlphaComponent(0.25), range: NSMakeRange(0, priority.utf16.count))
-                                    cell.titleTextField?.attributedStringValue = attributedString
-                                }
-                            }
-
-                            if reminder.isCompleted {
-                                if let attributedString = cell.titleTextField?.attributedStringValueRemovingForegroundColor {
-                                    attributedString.addAttribute(NSAttributedString.Key.strikethroughStyle, value: NSUnderlineStyle.single.rawValue, range: NSMakeRange(0, attributedString.length))
-                                    cell.titleTextField?.attributedStringValue = attributedString
-                                }
-                            }
-                        }
-                    },
-                    completionHandler: { string, choicePaletteItems in
-                        if let string = string, let choicePaletteItems = choicePaletteItems {
-                            completionHandler(string, choicePaletteItems.map { $0.representedObject as! EKReminder }, error)
-                        } else {
-                            completionHandler(nil, nil, error)
-                        }
-                    }
-                )
+        func calendarGroupItemForCalendar(calendar: EKCalendar) -> ChoicePaletteItem {
+            if let calendarItem = idsToCalendarItems[calendar.calendarIdentifier] {
+                return calendarItem
             } else {
-                completionHandler(nil, nil, error)
+                let isDefaultCalendar = calendar == defaultCalendar
+                let appendText = isDefaultCalendar ? defaultListText : ""
+                let title = calendar.title.replacingOccurrences(of: "\n", with: " ")
+                let calendarItem = ChoicePaletteItem(type: "group", title: "\(title)\(appendText)")
+                idsToCalendarItems[calendar.calendarIdentifier] = calendarItem
+                if isDefaultCalendar {
+                    choices.insert(calendarItem, at: 0)
+                } else {
+                    choices.append(calendarItem)
+                }
+                return calendarItem
             }
         }
+
+        func priorityString(_ priority: Int) -> String {
+            switch priority {
+            case 0:
+                return ""
+            case 1 ..< 5:
+                return "!!!"
+            case 5:
+                return "!!"
+            default:
+                return "!"
+            }
+        }
+
+        for each in reminders {
+            let calendarGroupItem = calendarGroupItemForCalendar(calendar: each.calendar)
+            let reminderTitle = each.title.replacingOccurrences(of: "\n", with: " ")
+            let reminderItem = ChoicePaletteItem(type: "reminder", title: reminderTitle)
+            let priority = priorityString(each.priority)
+            if !priority.isEmpty {
+                reminderItem.title = "\(priority) \(reminderItem.title)"
+            }
+            reminderItem.representedObject = each
+            calendarGroupItem.appendChild(reminderItem)
+        }
+
+        if choices.isEmpty {
+            let noRemindersItem = ChoicePaletteItem(type: "group", title: defaultCalendar?.title ?? "")
+            choices.append(noRemindersItem)
+        }
+
+        let now = Date()
+        let dateFormatter = DateFormatter()
+        dateFormatter.doesRelativeDateFormatting = true
+        dateFormatter.dateStyle = .short
+        dateFormatter.timeStyle = .short
+
+        let choice = await ChoicePaletteWindowController.choose(
+            outlineEditor.outlineEditorViewController?.view.window,
+            placeholder: placeholder,
+            allowsMultipleSelection: true,
+            items: flattenChoicePaletteItemBranches(choices),
+            willDisplayTableCellViewHandler: { item, cell in
+                if let cell = cell as? ChoicePaletteTableCellView, let reminder = item.representedObject as? EKReminder {
+                    if let dueDateComponents = reminder.dueDateComponents {
+                        if let date = NSCalendar.current.date(from: dueDateComponents) {
+                            cell.detailTextField.objectValue = " \(dateFormatter.string(from: date))"
+                            if date < now {
+                                let attributedString = cell.detailTextField.attributedStringValueRemovingForegroundColor
+                                attributedString.addAttribute(NSAttributedString.Key.backgroundColor, value: reminder.calendar.color.withAlphaComponent(0.25), range: NSMakeRange(0, attributedString.length))
+                                cell.detailTextField?.attributedStringValue = attributedString
+                            }
+                        } else {
+                            cell.detailTextField.objectValue = nil
+                        }
+                    } else {
+                        cell.detailTextField.objectValue = nil
+                    }
+
+                    let priority = priorityString(reminder.priority)
+                    if !priority.isEmpty {
+                        if let attributedString = cell.titleTextField?.attributedStringValueRemovingForegroundColor {
+                            attributedString.addAttribute(NSAttributedString.Key.backgroundColor, value: reminder.calendar.color.withAlphaComponent(0.25), range: NSMakeRange(0, priority.utf16.count))
+                            cell.titleTextField?.attributedStringValue = attributedString
+                        }
+                    }
+
+                    if reminder.isCompleted {
+                        if let attributedString = cell.titleTextField?.attributedStringValueRemovingForegroundColor {
+                            attributedString.addAttribute(NSAttributedString.Key.strikethroughStyle, value: NSUnderlineStyle.single.rawValue, range: NSMakeRange(0, attributedString.length))
+                            cell.titleTextField?.attributedStringValue = attributedString
+                        }
+                    }
+                }
+            }
+        )
+        return choice?.items.compactMap { $0.representedObject as? EKReminder }
     }
 }
 
