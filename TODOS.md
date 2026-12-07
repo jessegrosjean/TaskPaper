@@ -1,9 +1,5 @@
 # TaskPaper Todos
 
-### Next up (start here)
-
-- Fix: Titlebar alignment issues in macOS 27
-
 ### Next release notes (scratch)
 
 ```
