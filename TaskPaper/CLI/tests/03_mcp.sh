@@ -41,7 +41,7 @@ expect_eq "find is read-only" "True" "$(json "$TOOLS" 'str([t for t in r if t["n
 expect_eq "delete is destructive" "True" "$(json "$TOOLS" 'str([t for t in r if t["name"] == "taskpaper_items_delete"][0]["annotations"]["destructiveHint"])')"
 expect_eq "editor.update isn't read-only" "False" "$(json "$TOOLS" 'str([t for t in r if t["name"] == "taskpaper_editor_update"][0]["annotations"]["readOnlyHint"])')"
 
-AJV_DIR="$(cd "$(dirname "$0")/../../BirchOutline/birch-outline.js" && pwd)/node_modules/ajv"
+AJV_DIR="$(cd "$(dirname "$0")/../../../BirchOutline/birch-outline.js" && pwd)/node_modules/ajv"
 if command -v node >/dev/null && [ -d "$AJV_DIR" ]; then
     invalid=$(echo "$TOOLS" | node -e '
         const Ajv = require(process.argv[1]); const ajv = new Ajv();

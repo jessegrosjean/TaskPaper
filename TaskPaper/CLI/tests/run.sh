@@ -19,7 +19,7 @@ for argument in "$@"; do
 done
 
 if [ -z "$APP" ]; then
-    PRODUCTS=$(xcodebuild -project ../../TaskPaper.xcodeproj -scheme "TaskPaper Direct" -configuration Debug -showBuildSettings 2>/dev/null | awk '/ BUILT_PRODUCTS_DIR /{print $3}')
+    PRODUCTS=$(xcodebuild -workspace ../../../TaskPaper.xcworkspace -scheme "TaskPaper Direct" -configuration Debug -showBuildSettings 2>/dev/null | awk '/ BUILT_PRODUCTS_DIR /{print $3}')
     APP="$PRODUCTS/TaskPaper.app"
 fi
 export TP="$APP/Contents/Helpers/taskpaper"
