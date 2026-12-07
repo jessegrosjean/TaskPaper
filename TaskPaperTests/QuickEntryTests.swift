@@ -91,7 +91,11 @@ final class QuickEntryTests: XCTestCase {
         func descendants(of view: NSView) -> [NSView] {
             view.subviews + view.subviews.flatMap(descendants)
         }
-        XCTAssertEqual(descendants(of: view).filter { $0 is QuickEntryShortcutRecorder }.count, 1)
+        #if QUICK_ENTRY
+            XCTAssertEqual(descendants(of: view).filter { $0 is QuickEntryShortcutRecorder }.count, 1)
+        #else
+            XCTAssertEqual(descendants(of: view).filter { $0 is QuickEntryShortcutRecorder }.count, 0)
+        #endif
     }
 
     func testDraftOutlivesThePanel() throws {

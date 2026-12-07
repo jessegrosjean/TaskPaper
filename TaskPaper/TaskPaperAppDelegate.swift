@@ -52,7 +52,9 @@ class TaskPaperAppDelegate: OutlineEditorAppDelegate {
         #endif
 
         super.applicationDidFinishLaunching(aNotification)
-        QuickEntryController.shared.setup()
+        #if QUICK_ENTRY
+            QuickEntryController.shared.setup()
+        #endif
     }
 
     @IBAction func openUsersGuide(_: Any?) {

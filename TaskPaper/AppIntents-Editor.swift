@@ -133,6 +133,7 @@ struct EvaluateScriptIntent: AppIntent {
     }
 }
 
+#if QUICK_ENTRY
 struct ShowQuickEntryIntent: AppIntent {
     static let title: LocalizedStringResource = "Show Quick Entry"
     static let description = IntentDescription("Shows TaskPaper's Quick Entry panel over the current app, for adding items to your inbox.")
@@ -159,3 +160,4 @@ struct TaskPaperAppShortcuts: AppShortcutsProvider {
         )
     }
 }
+#endif

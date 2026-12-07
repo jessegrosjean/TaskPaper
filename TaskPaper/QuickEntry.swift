@@ -5,6 +5,9 @@
 //  A floating TaskPaper editor that takes new items without activating the
 //  app, shown with File ▸ Quick Entry or a global shortcut set in Settings.
 //
+//  Feature flag: the UI's entry points (setup, Settings row, intent and App
+//  Shortcut) compile only with the QUICK_ENTRY compilation condition.
+//
 
 import BirchEditorCore
 import BirchOutline

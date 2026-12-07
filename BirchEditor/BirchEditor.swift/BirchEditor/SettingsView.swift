@@ -63,7 +63,9 @@ struct SettingsView: View {
                 Toggle("Always use Reminders.app > Default List", isOn: $remindersAlwaysUseDefaultList)
             }
 
-            QuickEntrySettingsRow()
+            #if QUICK_ENTRY
+                QuickEntrySettingsRow()
+            #endif
 
             SettingsRow("Scripts") {
                 Button("Open Scripts Folder") {
