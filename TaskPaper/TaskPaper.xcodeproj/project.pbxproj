@@ -10,7 +10,6 @@
 		00AF5B556631EA1C0312DE12 /* QuickEntryShortcut.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A42E2A6ACB434B51ECC03FC /* QuickEntryShortcut.swift */; };
 		01D21E29BA09237D17B15C49 /* QuickEntryShortcut.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A42E2A6ACB434B51ECC03FC /* QuickEntryShortcut.swift */; };
 		067A80D4F2539EC8641F01E7 /* AutomationServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCBA2314834B026BF550BB6D /* AutomationServer.swift */; };
-		0807E125A745302F8F73663C /* taskpaper in Embed Command Line Tool */ = {isa = PBXBuildFile; fileRef = 68AE68036DF1FF96852B3031 /* taskpaper */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 		096F85DB2EA5D936C3A7A055 /* TextBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 094D7BBE17B5F3B274CB9813 /* TextBundle.swift */; };
 		0E0265B57A3308C57ED17FE5 /* DocumentInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC61BC717A27EFBB117DF9C6 /* DocumentInfo.swift */; };
 		1058C5160E1A252641DD56C1 /* OutlineEditorType-AppKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7787475F24934B6D05172AE7 /* OutlineEditorType-AppKit.swift */; };
@@ -398,13 +397,6 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
-		16470B9251C7846505F87B3F /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 43402A971D69F80F001F6A2B /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = A7FEC90E36319A5ED223F29F;
-			remoteInfo = "taskpaper-cli";
-		};
 		43402AB51D69F841001F6A2B /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 43402A971D69F80F001F6A2B /* Project object */;
@@ -429,17 +421,6 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
-		3B458E36D6EB1D763C2C6313 /* Embed Command Line Tool */ = {
-			isa = PBXCopyFilesBuildPhase;
-			buildActionMask = 2147483647;
-			dstPath = Contents/Helpers;
-			dstSubfolderSpec = 1;
-			files = (
-				0807E125A745302F8F73663C /* taskpaper in Embed Command Line Tool */,
-			);
-			name = "Embed Command Line Tool";
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 		4338165C1DB93DB900120078 /* Embed Frameworks */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
@@ -506,13 +487,12 @@
 		2767DF30B59DEEDD04545DD5 /* AppIntents-Entities.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "AppIntents-Entities.swift"; sourceTree = "<group>"; };
 		2AF1B1C9B75A3BBEB012A2E9 /* OutlineEditorView-QuickLook.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "OutlineEditorView-QuickLook.swift"; sourceTree = "<group>"; };
 		3D4F93081300536A58A677E7 /* SettingsLayout.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SettingsLayout.swift; sourceTree = "<group>"; };
-		4315A2C021A0965000348175 /* build.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = build.sh; sourceTree = "<group>"; };
 		431673DD1D9C2A8500A84EC6 /* ConfigurationOutlinesController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ConfigurationOutlinesController.swift; sourceTree = "<group>"; };
 		431673E01D9C3C2700A84EC6 /* searches.taskpaper */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = searches.taskpaper; sourceTree = "<group>"; };
 		431673E31D9C3CB800A84EC6 /* tags.taskpaper */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = tags.taskpaper; sourceTree = "<group>"; };
 		431713F81DD677CD00B9F605 /* OutlineEditorHandleClickGestureRecognizer.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = OutlineEditorHandleClickGestureRecognizer.swift; sourceTree = "<group>"; };
 		431714001DD677FB00B9F605 /* OutlineEditorHandleDragGestureRecognizer.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = OutlineEditorHandleDragGestureRecognizer.swift; sourceTree = "<group>"; };
-		43192D082A87B8DB00FF7AA8 /* LICENSE.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = LICENSE.md; sourceTree = "<group>"; };
+		43192D082A87B8DB00FF7AA8 /* LICENSE.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; name = LICENSE.md; path = ../LICENSE.md; sourceTree = "<group>"; };
 		431AB80D1DC12C550039E092 /* RemindersStore.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = RemindersStore.swift; sourceTree = "<group>"; };
 		431D9C831D77795900CB4F8E /* getMACAddress.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = getMACAddress.swift; sourceTree = "<group>"; };
 		4337B5FE1DC3A6C5001C0F42 /* PaletteWindow.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PaletteWindow.swift; sourceTree = "<group>"; };
@@ -575,7 +555,6 @@
 		43402C1C1D6A2BB4001F6A2B /* TaskPaper-Direct.entitlements */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xml; path = "TaskPaper-Direct.entitlements"; sourceTree = "<group>"; };
 		43402C1E1D6A2BB4001F6A2B /* TaskPaper-Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = "TaskPaper-Info.plist"; sourceTree = "<group>"; };
 		43402C1F1D6A2BB4001F6A2B /* TaskPaper-Direct-Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = "TaskPaper-Direct-Info.plist"; sourceTree = "<group>"; };
-		43402C201D6A2BB4001F6A2B /* TaskPaper-Direct-Notes.md */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = net.daringfireball.markdown; path = "TaskPaper-Direct-Notes.md"; sourceTree = "<group>"; };
 		43402C211D6A2BB4001F6A2B /* TaskPaper.entitlements */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xml; path = TaskPaper.entitlements; sourceTree = "<group>"; };
 		43402C221D6A2BB4001F6A2B /* TaskPaper.sdef */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xml; path = TaskPaper.sdef; sourceTree = "<group>"; };
 		43402C231D6A2BB4001F6A2B /* TaskPaperDocument.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = TaskPaperDocument.swift; sourceTree = "<group>"; };
@@ -585,7 +564,7 @@
 		43402C3F1D6A33E5001F6A2B /* OutlineEditorStorageTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = OutlineEditorStorageTests.swift; sourceTree = "<group>"; };
 		43402C401D6A33E5001F6A2B /* OutlineEditorTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = OutlineEditorTests.swift; sourceTree = "<group>"; };
 		43402C421D6A33E5001F6A2B /* StyleSheetTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = StyleSheetTests.swift; sourceTree = "<group>"; };
-		43402C4C1D6A43AA001F6A2B /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
+		43402C4C1D6A43AA001F6A2B /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; name = README.md; path = ../README.md; sourceTree = "<group>"; };
 		4347CCE328F715F00094A3F0 /* AppReview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppReview.swift; sourceTree = "<group>"; };
 		4347CDA728F98C320094A3F0 /* BirchError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BirchError.swift; sourceTree = "<group>"; };
 		4348F3B51E2FE308004752CC /* TaskPaperInfoPlist.strings */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.strings; path = TaskPaperInfoPlist.strings; sourceTree = "<group>"; };
@@ -613,9 +592,8 @@
 		4391F5DA1D7A1765009AA599 /* ScriptCommands.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ScriptCommands.swift; sourceTree = "<group>"; };
 		439917B11D81C3E400E9207C /* URL-ExtendedAttributes.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "URL-ExtendedAttributes.swift"; sourceTree = "<group>"; };
 		43B6ADB81D6BB3D200ACA66C /* OutlineDocumentTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = OutlineDocumentTests.swift; sourceTree = "<group>"; };
-		43B6ADC31D6CCBC600ACA66C /* ItemPasteboardProvider.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = ItemPasteboardProvider.swift; path = BirchEditor/BirchEditor.swift/ItemPasteboardProvider.swift; sourceTree = SOURCE_ROOT; };
+		43B6ADC31D6CCBC600ACA66C /* ItemPasteboardProvider.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = ItemPasteboardProvider.swift; path = ../BirchEditor/BirchEditor.swift/ItemPasteboardProvider.swift; sourceTree = SOURCE_ROOT; };
 		43B6AE3C1D6CE91600ACA66C /* TaskPaper.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TaskPaper.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		43B6AE411D6CE9E000ACA66C /* Cartfile */ = {isa = PBXFileReference; lastKnownFileType = text; path = Cartfile; sourceTree = "<group>"; };
 		43C5A1E02E9B0001009A0001 /* StyleSheets */ = {isa = PBXFileReference; lastKnownFileType = folder; path = StyleSheets; sourceTree = "<group>"; };
 		43E8BD7029E8816000E530D4 /* setappPublicKey.pem */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = setappPublicKey.pem; sourceTree = "<group>"; };
 		43F2E3E82903110100B75CDF /* SetappAppIcon.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = SetappAppIcon.png; sourceTree = "<group>"; };
@@ -773,8 +751,6 @@
 			children = (
 				43402C4C1D6A43AA001F6A2B /* README.md */,
 				43192D082A87B8DB00FF7AA8 /* LICENSE.md */,
-				4315A2C021A0965000348175 /* build.sh */,
-				43B6AE411D6CE9E000ACA66C /* Cartfile */,
 				43402B071D69FB96001F6A2B /* BirchEditor */,
 				43402AA31D69F841001F6A2B /* TaskPaper */,
 				43402AB71D69F841001F6A2B /* TaskPaperTests */,
@@ -852,7 +828,7 @@
 				43402C021D6A289D001F6A2B /* Util */,
 			);
 			name = BirchEditor;
-			path = BirchEditor/BirchEditor.swift/BirchEditor;
+			path = ../BirchEditor/BirchEditor.swift/BirchEditor;
 			sourceTree = "<group>";
 		};
 		43402C001D6A283C001F6A2B /* Choice Palette */ = {
@@ -1032,7 +1008,6 @@
 				43402C1F1D6A2BB4001F6A2B /* TaskPaper-Direct-Info.plist */,
 				433816631DB93E6500120078 /* TaskPaper-Setapp-Info.plist */,
 				43E8BD7029E8816000E530D4 /* setappPublicKey.pem */,
-				43402C201D6A2BB4001F6A2B /* TaskPaper-Direct-Notes.md */,
 				43F2E3E82903110100B75CDF /* SetappAppIcon.png */,
 				4348F3B51E2FE308004752CC /* TaskPaperInfoPlist.strings */,
 				43402C221D6A2BB4001F6A2B /* TaskPaper.sdef */,
@@ -1047,7 +1022,7 @@
 				43402C3B1D6A30D9001F6A2B /* bircheditor.js */,
 			);
 			name = Dependencies;
-			path = BirchEditor/BirchEditor.swift/Dependencies;
+			path = ../BirchEditor/BirchEditor.swift/Dependencies;
 			sourceTree = SOURCE_ROOT;
 		};
 		43402C3D1D6A33E5001F6A2B /* BirchEditorTests */ = {
@@ -1063,7 +1038,7 @@
 				0BAE275146475F9FBCEDAC29 /* OutlineFixture.bml */,
 			);
 			name = BirchEditorTests;
-			path = BirchEditor/BirchEditor.swift/BirchEditorTests;
+			path = ../BirchEditor/BirchEditor.swift/BirchEditorTests;
 			sourceTree = SOURCE_ROOT;
 		};
 		434DA1FC1E4E28E700513DCC /* Extensions */ = {
@@ -1156,12 +1131,10 @@
 				43402A9E1D69F841001F6A2B /* Frameworks */,
 				43402A9F1D69F841001F6A2B /* Resources */,
 				43402AE31D69F984001F6A2B /* Embed Frameworks */,
-				3B458E36D6EB1D763C2C6313 /* Embed Command Line Tool */,
 			);
 			buildRules = (
 			);
 			dependencies = (
-				76FEBF1229CDE0A23B9C1B02 /* PBXTargetDependency */,
 			);
 			name = TaskPaper;
 			packageProductDependencies = (
@@ -1436,7 +1409,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "./javascript.sh\n";
+			shellScript = "../javascript.sh\n";
 		};
 		436DD8551DD2188400776BD5 /* prepublish birch-outline & birch-editor */ = {
 			isa = PBXShellScriptBuildPhase;
@@ -1451,7 +1424,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "./javascript.sh\n";
+			shellScript = "../javascript.sh\n";
 		};
 		436DD8561DD2189B00776BD5 /* prepublish birch-outline & birch-editor */ = {
 			isa = PBXShellScriptBuildPhase;
@@ -1466,7 +1439,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "./javascript.sh\n";
+			shellScript = "../javascript.sh\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -1837,11 +1810,6 @@
 			isa = PBXTargetDependency;
 			target = 43402AA01D69F841001F6A2B /* TaskPaper */;
 			targetProxy = 43402AB51D69F841001F6A2B /* PBXContainerItemProxy */;
-		};
-		76FEBF1229CDE0A23B9C1B02 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = A7FEC90E36319A5ED223F29F /* taskpaper-cli */;
-			targetProxy = 16470B9251C7846505F87B3F /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -2569,11 +2537,11 @@
 /* Begin XCLocalSwiftPackageReference section */
 		1CEF855F2CA7BC9BF6CB3377 /* XCLocalSwiftPackageReference "BirchEditorCore" */ = {
 			isa = XCLocalSwiftPackageReference;
-			relativePath = BirchEditor/BirchEditorCore;
+			relativePath = ../BirchEditor/BirchEditorCore;
 		};
 		8CC6DC196C2DD44E35B2ED45 /* XCLocalSwiftPackageReference "BirchOutline.swift" */ = {
 			isa = XCLocalSwiftPackageReference;
-			relativePath = BirchOutline/BirchOutline.swift;
+			relativePath = ../BirchOutline/BirchOutline.swift;
 		};
 /* End XCLocalSwiftPackageReference section */
 

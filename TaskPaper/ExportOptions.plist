@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Export options for the DIRECT (direct-download) build, with Sparkle and Paddle
+  compiled in, and for the Setapp build. Read by scripts/post_archive.sh and
+  scripts/archive_setapp.sh.
+
+  Checked in rather than left in build/direct/, which is git-ignored: an export
+  options file that only exists on one machine is a release that only works on
+  one machine.
+
+  The App Store build exports with ExportOptions-AppStore.plist
+  (scripts/archive_appstore.sh).
+-->
+<plist version="1.0">
+<dict>
+	<key>method</key>
+	<string>developer-id</string>
+	<key>teamID</key>
+	<string>64A5CLJP5W</string>
+	<key>signingStyle</key>
+	<string>automatic</string>
+	<key>destination</key>
+	<string>export</string>
+</dict>
+</plist>

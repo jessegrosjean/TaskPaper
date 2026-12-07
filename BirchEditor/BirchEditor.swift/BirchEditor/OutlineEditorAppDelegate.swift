@@ -30,7 +30,6 @@ class OutlineEditorAppDelegate: NSObject, NSApplicationDelegate {
     var isAppStoreLicensed: Bool = false
 
     #if DIRECT
-        var sparkleFeedURL: URL?
         var updaterController: SPUStandardUpdaterController?
         var paddle: Paddle? {
             didSet {
@@ -71,11 +70,14 @@ class OutlineEditorAppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func automationSetup() {
-        // Test runs host the app; they must not take over a running TaskPaper's socket.
-        guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else {
-            return
-        }
-        AutomationServer.shared.start()
+        // The socket's only client is the embedded CLI, which the App Store build leaves out.
+        #if !APPSTORE
+            // Test runs host the app; they must not take over a running TaskPaper's socket.
+            guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else {
+                return
+            }
+            AutomationServer.shared.start()
+        #endif
     }
 
     func appVersionSetup() {
@@ -95,6 +97,9 @@ class OutlineEditorAppDelegate: NSObject, NSApplicationDelegate {
         #if DIRECT
             let controller = SPUStandardUpdaterController(startingUpdater: true, updaterDelegate: self, userDriverDelegate: nil)
             controller.updater.automaticallyChecksForUpdates = true
+            // Besides Sparkle's daily schedule: settles `NSApp.isPreview` soon after an update.
+            // Silent unless there is an update.
+            controller.updater.checkForUpdatesInBackground()
             updaterController = controller
             checkForUpdateMenuItem.isHidden = false
             checkForUpdateMenuItem.action = #selector(SPUStandardUpdaterController.checkForUpdates(_:))
@@ -104,9 +109,22 @@ class OutlineEditorAppDelegate: NSObject, NSApplicationDelegate {
 }
 
 #if DIRECT
+    /// The feed is Info.plist's SUFeedURL. It always tags previews, so untagged
+    /// items are releases; previews are offered only when Settings includes them.
     extension OutlineEditorAppDelegate: SPUUpdaterDelegate {
-        func feedURLString(for _: SPUUpdater) -> String? {
-            sparkleFeedURL?.absoluteString
+        func allowedChannels(for _: SPUUpdater) -> Set<String> {
+            userDefaults.bool(forKey: BCheckForUpdatesIncludePreviews) ? [PreviewRelease.channel] : []
+        }
+
+        /// `NSApp.isPreview` is a default so a build stops being a preview when its release ships.
+        func updater(_: SPUUpdater, didFinishLoading appcast: SUAppcast) {
+            let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""
+            let items = appcast.items.map { (version: $0.versionString, channel: $0.channel) }
+            guard let isPreview = PreviewRelease.status(ofBuild: build, in: items), isPreview != NSApp.isPreview else {
+                return
+            }
+            userDefaults.set(isPreview, forKey: BIsPreviewRelease)
+            PreviewTitlebarAccessoryViewController.updatePreviewTitlebarAccessories()
         }
     }
 #endif

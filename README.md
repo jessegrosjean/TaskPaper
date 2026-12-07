@@ -51,10 +51,12 @@ npm start - from within both `birch-outline` so that `birch-editor` so that an u
 
 ## Releasing
 
-Update TaskPaper-Direct-Notes.md
-./build.sh # update build number in script, because me dumb!
+See `TaskPaper/scripts/RELEASE.md`. In short:
 
-That should build all versions, direct, direct preview, setapp, and app store
-
-- Direct and setapp version are bundled into a new folder in TaskPaper/build and can be copied from there.
-- App store version is found in Xcode organizer and can be submitted from there.
+```sh
+./TaskPaper/scripts/prepare_release.sh 3.10    # add --final for a final release
+# edit TaskPaper/ReleaseNotes.md, then commit
+./TaskPaper/scripts/archive_release.sh         # Direct DMG to hogbaysoftware.com and GitHub
+./TaskPaper/scripts/archive_appstore.sh        # upload to App Store Connect
+./TaskPaper/scripts/archive_setapp.sh          # zip for the Setapp portal
+```

@@ -23,12 +23,16 @@
 			<array>
 				<string>com.taskpaper.text</string>
 			</array>
+			<key>LSTypeIsPackage</key>
+			<integer>0</integer>
 			<key>NSDocumentClass</key>
 			<string>$(PRODUCT_MODULE_NAME).TaskPaperDocument</string>
 			<key>NSIsRelatedItemType</key>
 			<true/>
 		</dict>
 		<dict>
+			<key>CFBundleTypeExtensions</key>
+			<array/>
 			<key>CFBundleTypeName</key>
 			<string>Generic Plain Text Document</string>
 			<key>CFBundleTypeRole</key>
@@ -39,6 +43,8 @@
 			<array>
 				<string>public.data</string>
 			</array>
+			<key>LSTypeIsPackage</key>
+			<integer>0</integer>
 			<key>NSDocumentClass</key>
 			<string>$(PRODUCT_MODULE_NAME).TaskPaperDocument</string>
 			<key>NSIsRelatedItemType</key>
@@ -55,8 +61,6 @@
 			<string>TaskPaper Legacy Document</string>
 			<key>CFBundleTypeRole</key>
 			<string>Viewer</string>
-			<key>LSHandlerRank</key>
-			<string>Alternate</string>
 			<key>LSItemContentTypes</key>
 			<array>
 				<string>com.hogbaysoftware.taskpaper</string>
@@ -106,7 +110,7 @@
 	<key>CFBundleShortVersionString</key>
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
-	<string>487</string>
+	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>LSApplicationCategoryType</key>
@@ -114,7 +118,7 @@
 	<key>LSMinimumSystemVersion</key>
 	<string>$(MACOSX_DEPLOYMENT_TARGET)</string>
 	<key>MDItemKeywords</key>
-	<string>to-do list, plain text, outliner, tasks, projects</string>
+	<string>to-do list,plain text,outliner,tasks,projects</string>
 	<key>NSAppleScriptEnabled</key>
 	<string>YES</string>
 	<key>NSHumanReadableCopyright</key>
@@ -125,6 +129,16 @@
 	<string>NSApplication</string>
 	<key>NSRemindersFullAccessUsageDescription</key>
 	<string>TaskPaper needs access to your reminders to allow for importing and exporting reminders.</string>
+	<key>NSUpdateSecurityPolicy</key>
+	<dict>
+		<key>AllowProcesses</key>
+		<dict>
+			<key>MEHY5QF425</key>
+			<array>
+				<string>com.setapp.DesktopClient.SetappAgent</string>
+			</array>
+		</dict>
+	</dict>
 	<key>OSAScriptingDefinition</key>
 	<string>TaskPaper.sdef</string>
 	<key>UTExportedTypeDeclarations</key>

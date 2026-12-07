@@ -30,8 +30,8 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		3A28C0BC31F16587F1FAD6BE /* base-stylesheet.less */ = {isa = PBXFileReference; includeInIndex = 1; name = "base-stylesheet.less"; path = "../TaskPaper/base-stylesheet.less"; sourceTree = "<group>"; };
-		3A9EA8E41723E117118F31C9 /* Default.less */ = {isa = PBXFileReference; includeInIndex = 1; name = Default.less; path = ../TaskPaper/Default.less; sourceTree = "<group>"; };
+		3A28C0BC31F16587F1FAD6BE /* base-stylesheet.less */ = {isa = PBXFileReference; includeInIndex = 1; name = "base-stylesheet.less"; path = "../TaskPaper/TaskPaper/base-stylesheet.less"; sourceTree = "<group>"; };
+		3A9EA8E41723E117118F31C9 /* Default.less */ = {isa = PBXFileReference; includeInIndex = 1; name = Default.less; path = ../TaskPaper/TaskPaper/Default.less; sourceTree = "<group>"; };
 		4BEE89E3D478CEB020DEFEDD /* OutlineEditorViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = OutlineEditorViewController.swift; sourceTree = "<group>"; };
 		5DFBA92ED9A08B8DDC592655 /* TaskPaperiOS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TaskPaperiOS.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		B1F7F4EA2FC7BF55232BB16F /* TaskPaperiOSUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TaskPaperiOSUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };

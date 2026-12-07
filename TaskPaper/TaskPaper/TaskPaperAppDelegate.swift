@@ -19,6 +19,13 @@ class TaskPaperAppDelegate: OutlineEditorAppDelegate {
     override func applicationWillFinishLaunching(_ notification: Notification) {
         super.applicationWillFinishLaunching(notification)
         BirchOutline.sharedContext.jsTaskPaperPluginInitFunction.call(withArguments: [])
+        #if APPSTORE
+            // The App Store build can't ship the unsandboxed CLI.
+            if let appMenu = NSApp.mainMenu?.items.first?.submenu,
+               let item = appMenu.items.first(where: { $0.action == NSSelectorFromString("installCommandLineTool:") }) {
+                appMenu.removeItem(item)
+            }
+        #endif
     }
 
     override func applicationDidFinishLaunching(_ aNotification: Notification) {
@@ -40,9 +47,6 @@ class TaskPaperAppDelegate: OutlineEditorAppDelegate {
         #endif
 
         #if DIRECT
-            let appFeedName = NSApp.isPreview ? "TaskPaper-Preview" : "TaskPaper"
-            sparkleFeedURL = URL(string: "https://www.taskpaper.com/assets/app/\(appFeedName).rss")
-
             let productID = "501879"
             let defaultProductConfig = PADProductConfiguration()
             defaultProductConfig.productName = "TaskPaper"
@@ -58,7 +62,7 @@ class TaskPaperAppDelegate: OutlineEditorAppDelegate {
     }
 
     @IBAction func openUsersGuide(_: Any?) {
-        NSWorkspace.shared.open(URL(string: "https://www.taskpaper.com/guide")!)
+        NSWorkspace.shared.open(URL(string: "https://www.hogbaysoftware.com/taskpaper/guide/")!)
     }
 
     @IBAction func openFAQs(_: Any?) {
@@ -70,7 +74,7 @@ class TaskPaperAppDelegate: OutlineEditorAppDelegate {
     }
 
     @IBAction func openReleaseNotes(_: Any?) {
-        NSWorkspace.shared.open(URL(string: "https://www.taskpaper.com/releases")!)
+        NSWorkspace.shared.open(URL(string: "https://www.hogbaysoftware.com/taskpaper/releases/")!)
     }
 
     @IBAction func openSupportForums(_: Any?) {
@@ -78,6 +82,7 @@ class TaskPaperAppDelegate: OutlineEditorAppDelegate {
     }
 }
 
+#if !APPSTORE
 extension TaskPaperAppDelegate {
     /// Shows the command that links the embedded `taskpaper` tool into
     /// /usr/local/bin. The link points into this app, so it stays current
@@ -106,3 +111,4 @@ extension TaskPaperAppDelegate {
         }
     }
 }
+#endif

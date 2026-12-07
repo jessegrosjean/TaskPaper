@@ -29,6 +29,17 @@ class PreviewTitlebarAccessoryViewController: NSTitlebarAccessoryViewController 
         }
     }
 
+    /// Adds or removes the badge in open editor windows after `NSApp.isPreview` changes.
+    static func updatePreviewTitlebarAccessories() {
+        for window in NSApp.windows where window.windowController is OutlineEditorWindowController {
+            for index in window.titlebarAccessoryViewControllers.indices.reversed()
+                where window.titlebarAccessoryViewControllers[index] is PreviewTitlebarAccessoryViewController {
+                window.removeTitlebarAccessoryViewController(at: index)
+            }
+            addPreviewTitlebarAccessoryIfNeeded(window)
+        }
+    }
+
     @IBOutlet var previewButton: NSButton!
 
     override func viewDidLoad() {

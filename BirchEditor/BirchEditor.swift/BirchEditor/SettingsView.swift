@@ -27,6 +27,9 @@ struct SettingsView: View {
     @AppStorage(BRemoveExtraTagsWhenArchivingDone) private var removeExtraTagsWhenArchivingDone = false
     @AppStorage(BRemindersAllowsImportOfCompletedItems) private var remindersAllowsImportOfCompletedItems = false
     @AppStorage(BRemindersAlwaysUseDefaultList) private var remindersAlwaysUseDefaultList = false
+    #if DIRECT
+        @AppStorage(BCheckForUpdatesIncludePreviews) private var checkForUpdatesIncludePreviews = false
+    #endif
 
     var body: some View {
         SettingsGrid {
@@ -65,6 +68,13 @@ struct SettingsView: View {
 
             #if QUICK_ENTRY
                 QuickEntrySettingsRow()
+            #endif
+
+            // The App Store and Setapp update the app themselves.
+            #if DIRECT
+                SettingsRow("Updates") {
+                    Toggle("Include preview releases in updates", isOn: $checkForUpdatesIncludePreviews)
+                }
             #endif
 
             SettingsRow("Scripts") {

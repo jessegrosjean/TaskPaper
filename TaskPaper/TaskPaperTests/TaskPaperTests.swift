@@ -60,7 +60,9 @@ struct WindowLifecycleTests {
     }
 }
 
+// Serialized: openPalette() takes the first visible palette, which could be another test's.
 @MainActor
+@Suite(.serialized)
 struct ChoicePaletteTests {
     let items: [ChoicePaletteItemType] = [
         ChoicePaletteItem(type: "command", title: "One"),
@@ -114,4 +116,60 @@ struct ChoicePaletteTests {
     }
 
     private struct PaletteNotShown: Error {}
+}
+
+/// Pins: the feed always tags previews, so an untagged entry for this build is a release.
+struct PreviewReleaseStatusTests {
+    /// A final alone in the feed, as right after it retires its previews.
+    @Test func anUntaggedEntryAloneIsARelease() {
+        let feed = [(version: "488", channel: String?.none)]
+        #expect(PreviewRelease.status(ofBuild: "488", in: feed) == false)
+    }
+
+    @Test func anUntaggedEntryAmongUntaggedOnesIsARelease() {
+        let feed = [
+            (version: "490", channel: String?.none),
+            (version: "489", channel: String?.none),
+            (version: "488", channel: String?.none),
+        ]
+        #expect(PreviewRelease.status(ofBuild: "489", in: feed) == false)
+    }
+
+    @Test func anUntaggedEntryBesideATaggedOneIsARelease() {
+        let feed = [
+            (version: "489", channel: "preview"),
+            (version: "488", channel: String?.none),
+        ]
+        #expect(PreviewRelease.status(ofBuild: "488", in: feed) == false)
+    }
+
+    @Test func aTaggedEntryIsAPreview() {
+        let feed = [
+            (version: "489", channel: "preview"),
+            (version: "488", channel: String?.none),
+        ]
+        #expect(PreviewRelease.status(ofBuild: "489", in: feed) == true)
+    }
+
+    /// A build missing from the feed with an older entry present is a pulled preview.
+    @Test func aBuildMissingFromTheFeedWithAnOlderOnePresentIsAPreview() {
+        let feed = [(version: "487", channel: String?.none)]
+        #expect(PreviewRelease.status(ofBuild: "488", in: feed) == true)
+    }
+
+    /// Missing with nothing older is no evidence either way.
+    @Test func aBuildMissingFromTheFeedWithNothingOlderSaysNothing() {
+        let feed = [(version: "489", channel: String?.none)]
+        #expect(PreviewRelease.status(ofBuild: "488", in: feed) == nil)
+        #expect(PreviewRelease.status(ofBuild: "488", in: []) == nil)
+    }
+
+    @Test func theChannelIsOneString() {
+        #expect(PreviewRelease.channel == "preview")
+    }
+
+    /// Store builds have no updater to lower the flag.
+    @MainActor @Test func storeBuildsAreNeverPreviews() {
+        #expect(NSApp.isPreview == false)
+    }
 }

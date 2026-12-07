@@ -19544,7 +19544,7 @@ var birchoutline = (() => {
           return this.getAttributeNamesToValues(autoIncludeAttributes, excludeAttributes).filter((each) => each[0].substring(0, 5) === "data-");
         }
         // Public: Evaluate the [item path
-        // search](https://guide.taskpaper.com/reference/searches/) starting from
+        // search](https://www.hogbaysoftware.com/taskpaper/guide/reference/searches/) starting from
         // this outline's {Outline.root} item or from the passed in `contextItem` if
         // present.
         //

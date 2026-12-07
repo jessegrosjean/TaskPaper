@@ -23,16 +23,12 @@
 			<array>
 				<string>com.taskpaper.text</string>
 			</array>
-			<key>LSTypeIsPackage</key>
-			<integer>0</integer>
 			<key>NSDocumentClass</key>
 			<string>$(PRODUCT_MODULE_NAME).TaskPaperDocument</string>
 			<key>NSIsRelatedItemType</key>
 			<true/>
 		</dict>
 		<dict>
-			<key>CFBundleTypeExtensions</key>
-			<array/>
 			<key>CFBundleTypeName</key>
 			<string>Generic Plain Text Document</string>
 			<key>CFBundleTypeRole</key>
@@ -43,8 +39,6 @@
 			<array>
 				<string>public.data</string>
 			</array>
-			<key>LSTypeIsPackage</key>
-			<integer>0</integer>
 			<key>NSDocumentClass</key>
 			<string>$(PRODUCT_MODULE_NAME).TaskPaperDocument</string>
 			<key>NSIsRelatedItemType</key>
@@ -112,7 +106,7 @@
 	<key>CFBundleShortVersionString</key>
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
-	<string>487</string>
+	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>LSApplicationCategoryType</key>
@@ -133,6 +127,10 @@
 	<string>TaskPaper needs access to your reminders to allow for importing and exporting reminders.</string>
 	<key>OSAScriptingDefinition</key>
 	<string>TaskPaper.sdef</string>
+	<key>SUFeedURL</key>
+	<string>https://www.hogbaysoftware.com/taskpaper/releases/index.xml</string>
+	<key>SUPublicEDKey</key>
+	<string>REzXuHyNiwXTm/P/TC7D0eJ3VOula0GCKIjAu3S4dfw=</string>
 	<key>UTExportedTypeDeclarations</key>
 	<array>
 		<dict>

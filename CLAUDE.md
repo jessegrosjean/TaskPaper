@@ -11,7 +11,11 @@ TaskPaper is a macOS plain-text to-do list app; an iOS version is starting as a 
 The codebase has a layered design where core logic lives in TypeScript and the native UI is Swift:
 
 ```
-TaskPaper/                       → Mac app customization
+TaskPaper/TaskPaper.xcodeproj   → Mac app project (TaskPaper, TaskPaper Direct, TaskPaper Setapp, taskpaper-cli)
+TaskPaper/TaskPaper/             → Mac app customization
+TaskPaper/TaskPaperTests/        → Mac app tests
+TaskPaper/CLI/                   → `taskpaper` command line tool
+TaskPaper/scripts/               → release scripts (see `scripts/RELEASE.md`)
 TaskPaperiOS/                    → iOS app (TaskPaperiOS.xcodeproj; a standalone editor demo for now)
 BirchEditor/BirchEditor.swift/   → Mac UI layer (NSTextView editor, document, windows, pickers), compiled into the Mac app targets
 BirchEditor/BirchEditorCore/     → Swift package (macOS + iOS): editor core shared by both apps
@@ -43,9 +47,9 @@ The shipped bundles are the committed files `BirchOutline/BirchOutline.swift/Sou
 
 Open `TaskPaper.xcworkspace`, or build from the command line:
 ```bash
-xcodebuild -project TaskPaper.xcodeproj -scheme "TaskPaper" build           # App Store
-xcodebuild -project TaskPaper.xcodeproj -scheme "TaskPaper Direct" build    # Direct sales (Paddle)
-xcodebuild -project TaskPaper.xcodeproj -scheme "TaskPaper Setapp" build    # Setapp
+xcodebuild -project TaskPaper/TaskPaper.xcodeproj -scheme "TaskPaper" build           # App Store
+xcodebuild -project TaskPaper/TaskPaper.xcodeproj -scheme "TaskPaper Direct" build    # Direct sales (Paddle, Sparkle)
+xcodebuild -project TaskPaper/TaskPaper.xcodeproj -scheme "TaskPaper Setapp" build    # Setapp
 xcodebuild -project TaskPaperiOS/TaskPaperiOS.xcodeproj -scheme TaskPaperiOS -destination 'generic/platform=iOS Simulator' build
 cd BirchEditor/BirchEditorCore && xcodebuild -scheme BirchEditorCore -destination 'generic/platform=iOS Simulator' build   # core on iOS
 ```
@@ -57,10 +61,7 @@ cd BirchEditor/BirchEditorCore && xcodebuild -scheme BirchEditorCore -destinatio
 
 ### Release
 
-1. Edit `TaskPaper/TaskPaper-Direct-Notes.md` with release notes
-2. Run `./build.sh <bundle-version>` — builds Direct, Direct Preview, App Store, and Setapp variants
-3. Feeds are EdDSA-signed with Sparkle's `sign_update` (private key from the keychain; `SPARKLE_KEY_ACCOUNT` picks the account) once `SUPublicEDKey` is in `TaskPaper-Direct-Info.plist`; until then the script warns and writes unsigned feeds
-4. Direct/Setapp output goes to `build/TaskPaper-Candidate-(###)/`; App Store goes to Xcode Organizer
+WriteRoom's process: scripts in `TaskPaper/scripts/` (see `TaskPaper/scripts/RELEASE.md`), driven by `/taskpaper-release` in hogbaycontext. `prepare_release.sh` → `archive_release.sh` (Direct DMG, notarized, copied to `hogbaysoftware.com/src/taskpaper/releases/NNN.{dmg,md}`, GitHub release) → `archive_appstore.sh` → `archive_setapp.sh`. The website's `.generateAppCast2.js` writes the one Sparkle feed (`/taskpaper/releases/index.xml`); previews are its `preview` channel, opted into with Settings > "Include preview releases in updates". The app learns whether it is itself a preview from that feed (`PreviewRelease.status`, stored in `BIsPreviewRelease`).
 
 ## Testing
 
@@ -74,31 +75,31 @@ Test specs are in each package's `test/*-spec.ts`.
 ### Swift tests (XCTest; new tests use Swift Testing)
 ```bash
 cd BirchOutline/BirchOutline.swift && swift test
-xcodebuild -project TaskPaper.xcodeproj -scheme "TaskPaper" test
+xcodebuild -project TaskPaper/TaskPaper.xcodeproj -scheme "TaskPaper" test
 ```
 Test files:
 - `BirchOutline/BirchOutline.swift/Tests/BirchOutlineTests/` — Item, Outline, JavaScriptContext tests (`swift test`)
 - `BirchEditor/BirchEditor.swift/BirchEditorTests/` — Document, Editor, Storage, StyleSheet tests
-- `TaskPaperTests/` — App-level tests (`AutomationTests.swift`: the automation server's request handling; `AppIntentsTests.swift`: every intent's `perform()`; `TaskPaperTests.swift`: Swift Testing suites for window teardown leaks and the async choice palette)
+- `TaskPaper/TaskPaperTests/` — App-level tests (`AutomationTests.swift`: the automation server's request handling; `AppIntentsTests.swift`: every intent's `perform()`; `TaskPaperTests.swift`: Swift Testing suites for window teardown leaks, the async choice palette and preview status)
 
 ### CLI tests
 ```bash
-CLI/tests/run.sh          # file mode and MCP, against the Debug "TaskPaper Direct" build
-CLI/tests/run.sh --app    # also app mode, which launches that build
+TaskPaper/CLI/tests/run.sh          # file mode and MCP, against the Debug "TaskPaper Direct" build
+TaskPaper/CLI/tests/run.sh --app    # also app mode, which launches that build
 ```
 
 ## Automation
 
-One JSON-RPC-style method registry (`birch-outline.js/src/automation/`, editor methods in `birch-editor.js/src/automation.ts`) backs every automation surface. The `taskpaper` CLI (target `taskpaper-cli`, sources in `CLI/`, embedded at `Contents/Helpers/taskpaper`) talks to the app over a Unix socket (`AutomationServer.swift`/`AutomationHost.swift`), or runs methods on closed files in its own JSContext; `taskpaper mcp` serves the same methods as MCP tools. See `CLI/README.md`. App Intents (`TaskPaper/AppIntents-*.swift`) are another front end: each intent builds params and calls `AutomationHost.handle`; `ItemEntity` ids encode the document key, item id and a stable item path. AppleScript's `automate method … with params …` (document command, `OutlineDocument.handleAutomateCommand`) runs the same methods through `AutomationHost.automate`. AppleScript values convert through `AppleScriptValue.swift`. `JSONSerialization` raises an Objective-C exception for non-JSON values; check `isValidJSONObject` first, since an exception unwinding through an async Swift frame corrupts task state and crashes later. The CLI target isn't named `taskpaper`: on a case-insensitive disk its build folder would collide with the `TaskPaper` target's.
+One JSON-RPC-style method registry (`birch-outline.js/src/automation/`, editor methods in `birch-editor.js/src/automation.ts`) backs every automation surface. The `taskpaper` CLI (target `taskpaper-cli`, sources in `TaskPaper/CLI/`, embedded at `Contents/Helpers/taskpaper`) talks to the app over a Unix socket (`AutomationServer.swift`/`AutomationHost.swift`), or runs methods on closed files in its own JSContext; `taskpaper mcp` serves the same methods as MCP tools. See `TaskPaper/CLI/README.md`. App Intents (`TaskPaper/TaskPaper/AppIntents-*.swift`) are another front end: each intent builds params and calls `AutomationHost.handle`; `ItemEntity` ids encode the document key, item id and a stable item path. AppleScript's `automate method … with params …` (document command, `OutlineDocument.handleAutomateCommand`) runs the same methods through `AutomationHost.automate`. AppleScript values convert through `AppleScriptValue.swift`. `JSONSerialization` raises an Objective-C exception for non-JSON values; check `isValidJSONObject` first, since an exception unwinding through an async Swift frame corrupts task state and crashes later. The CLI target isn't named `taskpaper`: on a case-insensitive disk its build folder would collide with the `TaskPaper` target's.
 
 ## Key Conventions
 
 - The JS layers are strict TypeScript (originally converted from CoffeeScript; conversion artifacts are gone), bundled by esbuild, typechecked by tsc, linted by eslint 9 (flat config). Inline `NOTE:` comments mark preserved live oddities and fixed latent bugs from the CoffeeScript era — read them before "fixing" odd-looking code
 - Date parsing uses a PEG.js grammar (`date-time-parser.pegjs`); the generated parsers (`src/*-parser.js`) are checked in — regenerate with pegjs/peggy if the grammar changes
-- Styling uses LESS (`TaskPaper/Default.less`, `TaskPaper/base-stylesheet.less`)
-- AppleScript support is defined in `TaskPaper/TaskPaper.sdef`
+- Styling uses LESS (`TaskPaper/TaskPaper/Default.less`, `TaskPaper/TaskPaper/base-stylesheet.less`)
+- AppleScript support is defined in `TaskPaper/TaskPaper/TaskPaper.sdef`
 - Three distribution variants share plist files: `TaskPaper-Info.plist`, `TaskPaper-Direct-Info.plist`, `TaskPaper-Setapp-Info.plist`
-- Version is set via `MARKETING_VERSION` in the Xcode project; the bundle version is `build.sh`'s argument
+- Version and build are `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in the Xcode project; all three plists read them, and `prepare_release.sh` bumps them
 
 ## Todos
 

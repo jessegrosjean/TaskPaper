@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Export options for the App Store (MAS) build. Read by scripts/archive_appstore.sh.
+
+  `destination` upload sends the build to App Store Connect as part of the export;
+  `archive_appstore.sh --export-only` swaps it for `export` to write a local .pkg.
+
+  `manageAppVersionAndBuildNumber` is off so the uploaded build keeps the build number
+  the direct release shipped with, rather than one Xcode picks.
+-->
+<plist version="1.0">
+<dict>
+	<key>method</key>
+	<string>app-store-connect</string>
+	<key>teamID</key>
+	<string>64A5CLJP5W</string>
+	<key>signingStyle</key>
+	<string>automatic</string>
+	<key>destination</key>
+	<string>upload</string>
+	<key>manageAppVersionAndBuildNumber</key>
+	<false/>
+	<key>uploadSymbols</key>
+	<true/>
+</dict>
+</plist>

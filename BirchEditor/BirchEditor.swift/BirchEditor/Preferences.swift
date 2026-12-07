@@ -53,6 +53,10 @@ extension UserDefaults {
 }
 let BShowWelcomeText = "BShowWelcomeText"
 let BShowPreviewBadge = "ShowPreviewBadge"
+/// Direct builds: whether this build is a preview, as the update feed last said (`NSApp.isPreview`).
+let BIsPreviewRelease = "BIsPreviewRelease"
+/// Direct builds: whether updates include the feed's `preview` channel.
+let BCheckForUpdatesIncludePreviews = "BCheckForUpdatesIncludePreviews"
 
 @MainActor
 enum Preferences {
@@ -60,6 +64,9 @@ enum Preferences {
     static func setup() {
         userDefaults.register(defaults: [
             BShowPreviewBadge: true,
+            // Lowered on the update feed's evidence: mislabeling a preview costs more.
+            BIsPreviewRelease: true,
+            BCheckForUpdatesIncludePreviews: false,
             NSProhibitMultipleTextSelectionByMouse: true,
             //NSShowAppCentricOpenPanelInsteadOfUntitledFile: false, why is this the default
             BIncludeDateWhenTaggingDone: false,

@@ -1,0 +1,33 @@
+{
+  "originHash" : "4e6dd4770f43c49ddbc69fd2fb7d642ad0afad75f1170f03f2d7ef42ef72e57d",
+  "pins" : [
+    {
+      "identity" : "mac-framework-v4",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/PaddleHQ/Mac-Framework-V4",
+      "state" : {
+        "revision" : "0144d3eabb1adad97f956b7491472d739369a335",
+        "version" : "4.4.3"
+      }
+    },
+    {
+      "identity" : "setapp-framework",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/MacPaw/Setapp-framework.git",
+      "state" : {
+        "revision" : "b0f5c4875a6c5256364fcfe97ce207517bdfb0a6",
+        "version" : "3.4.0"
+      }
+    },
+    {
+      "identity" : "sparkle",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/sparkle-project/Sparkle",
+      "state" : {
+        "revision" : "b6496a74a087257ef5e6da1c5b29a447a60f5bd7",
+        "version" : "2.9.4"
+      }
+    }
+  ],
+  "version" : 3
+}

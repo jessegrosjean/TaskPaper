@@ -274,12 +274,11 @@ final class AutomationTests: XCTestCase {
         }
     }
 
-    func testInstallCommandLineToolMenuItem() throws {
+    /// The test host is the App Store build, which leaves out the unsandboxed CLI.
+    func testAppStoreBuildHasNoCommandLineTool() throws {
         let appMenu = try XCTUnwrap(NSApp.mainMenu?.items.first?.submenu)
-        let item = try XCTUnwrap(appMenu.items.first { $0.action == #selector(TaskPaperAppDelegate.installCommandLineTool(_:)) })
-        XCTAssertEqual(item.title, "Install Command Line Tool…")
-        XCTAssertTrue(NSApp.delegate?.responds(to: item.action!) == true)
-        XCTAssertTrue(FileManager.default.isExecutableFile(atPath: Bundle.main.bundleURL.appendingPathComponent("Contents/Helpers/taskpaper").path))
+        XCTAssertNil(appMenu.items.first { $0.action == NSSelectorFromString("installCommandLineTool:") })
+        XCTAssertFalse(FileManager.default.fileExists(atPath: Bundle.main.bundleURL.appendingPathComponent("Contents/Helpers/taskpaper").path))
     }
 
     func testSocketPaths() {
