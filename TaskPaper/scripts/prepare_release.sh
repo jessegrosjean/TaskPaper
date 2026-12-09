@@ -2,25 +2,18 @@
 
 set -e  # Exit on error
 
-if [ -z "$1" ] || { [ -n "$2" ] && [ "$2" != "--final" ]; }; then
-    echo "Usage: ./prepare_release.sh <version> [--final]"
+if [ -z "$1" ] || [ -n "$2" ]; then
+    echo "Usage: ./prepare_release.sh <version>"
     echo ""
-    echo "Examples:"
-    echo "  ./prepare_release.sh 3.10            # Preview build"
-    echo "  ./prepare_release.sh 3.10 --final    # Final release"
+    echo "Example:"
+    echo "  ./prepare_release.sh 3.10"
     echo ""
+    echo "Every release is a preview; /promote-release makes one final, without a rebuild."
     echo "Build number is automatically incremented from CURRENT_PROJECT_VERSION"
     exit 1
 fi
 
 NEW_VERSION=$1
-# Previews by default: a preview shipped to everyone costs more than a final labeled preview.
-PREVIEW_LINE=$'preview: true\n'
-RELEASE_KIND="preview"
-if [ "$2" = "--final" ]; then
-    PREVIEW_LINE=""
-    RELEASE_KIND="final release"
-fi
 SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 PROJECT_ROOT="$SCRIPT_DIR/../.."
 RELEASE_NOTES_PATH="$PROJECT_ROOT/TaskPaper/ReleaseNotes.md"
@@ -31,7 +24,7 @@ cd "$PROJECT_ROOT"
 CURRENT_BUILD=$(grep -m 1 "CURRENT_PROJECT_VERSION" "$PROJECT_FILE" | sed -E 's/.*= ([0-9]+);/\1/')
 BUILD_NUMBER=$((CURRENT_BUILD + 1))
 
-echo "🚀 Preparing $RELEASE_KIND $NEW_VERSION (Build $BUILD_NUMBER)..."
+echo "🚀 Preparing preview $NEW_VERSION (Build $BUILD_NUMBER)..."
 echo "   Previous build: $CURRENT_BUILD"
 
 GH_PATH=""
@@ -57,7 +50,8 @@ cat > "$RELEASE_NOTES_PATH" <<EOF
 ---
 layout: home.njk
 title: TaskPaper $NEW_VERSION
-${PREVIEW_LINE}date: $(date +%Y-%m-%d)
+preview: true
+date: $(date +%Y-%m-%d)
 version: $BUILD_NUMBER
 eleventyNavigation:
   key: $BUILD_NUMBER

@@ -20,13 +20,13 @@ but every script runs on its own.
 ## The usual run
 
 ```sh
-./TaskPaper/scripts/prepare_release.sh 3.10    # add --final for a final release
+./TaskPaper/scripts/prepare_release.sh 3.10
 # edit TaskPaper/ReleaseNotes.md
 git add TaskPaper/ReleaseNotes.md TaskPaper/TaskPaper.xcodeproj/project.pbxproj
 git commit -m "Prepare release 3.10 (488)"
 ./TaskPaper/scripts/archive_release.sh
 ./TaskPaper/scripts/archive_appstore.sh
-./TaskPaper/scripts/archive_setapp.sh          # then upload the zip in the Setapp portal
+./TaskPaper/scripts/archive_setapp.sh          # keep the zip; it is uploaded when the build goes final
 cd ~/Documents/GitHub/hogbaysoftware.com && node .generateAppCast2.js
 ```
 
@@ -47,16 +47,18 @@ cd ~/Documents/GitHub/hogbaysoftware.com && node .generateAppCast2.js
   update. Old releases live in `releases/history/`, which it doesn't read.
   `preflight_checks.sh` warns about strays; take the warning seriously.
 
-- **Previews vs. finals is one frontmatter field.** `prepare_release.sh` writes
-  `preview: true` into the notes unless given `--final`. On the website that field
+- **Previews vs. finals is one frontmatter field.** `prepare_release.sh` always
+  writes `preview: true` into the notes; promoting deletes it. On the website that field
   labels the build on the releases page, keeps it out of `/taskpaper/TaskPaper.dmg`,
   and puts it on the Sparkle `preview` channel. `PreviewRelease.status(ofBuild:in:)`
   reads the other side of that: an untagged entry for the running build is a final,
   and the app drops its "Preview" badge. So the feed must always keep a final, or a
   reader who hasn't ticked "Include preview releases in updates" is offered nothing.
 
-  A final retires the previews it replaces: fold their notes into its notes and
-  delete their `.md` and `.dmg` files from the website.
+  Every release is a preview. `/promote-release taskpaper <build>` in hogbaycontext
+  makes one the final without a rebuild: it folds the previews' notes together,
+  retires their files, regenerates the feed, releases the approved App Store
+  version and asks for the Setapp upload.
 
 - **Sparkle and Paddle are behind `#if DIRECT`.** An archive built from the wrong
   scheme signs, notarizes and installs perfectly and then never updates or
