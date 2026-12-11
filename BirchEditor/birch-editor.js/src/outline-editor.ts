@@ -105,6 +105,9 @@ class OutlineEditor {
   _findItems: Item[] = [];
   _findStarts: number[] = [];
   _findIndexes: Map<Item, number> = new Map();
+  // Selections hidden by a run of fold commands, and the selected range the
+  // run ended with. See `foldCommand`.
+  _foldRun: { stack: Selection[]; range: Range } | null = null;
 
   /*
   Section: Outline
@@ -154,6 +157,7 @@ class OutlineEditor {
     } else {
       this.editorStyleElement.attributes['searching'] = 'true';
     }
+    this._foldRun = null;
     this.maintainScrollPoint(() => {
       this.itemBuffer.bufferState = editorState;
     });
@@ -456,6 +460,11 @@ class OutlineEditor {
     })
     );
 
+    this.subscriptions.add(outline.onDidChange(() => {
+      this._foldRun = null;
+    })
+    );
+
     this.subscriptions.add(this.itemBuffer.onDidChange(e => {
       if (!this.isUpdatingItemBuffer) {
         this.isUpdatingNativeBuffer++;
@@ -724,6 +733,41 @@ class OutlineEditor {
   Section: Folding Items
   */
 
+  // Runs a selection-based fold command. A command that hides the selection
+  // saves it and moves it to the end of its visible ancestor; a later command
+  // that shows saved selections again restores the deepest one. Any other
+  // fold, edit, selection change, hoist or filter ends the run.
+  foldCommand(body: () => void): void {
+    const run = this._foldRun;
+    const range = this.nativeEditor.selectedRange;
+    const stack = run && run.range.location === range.location && run.range.length === range.length ? [...run.stack] : [];
+    const before = this.selection;
+
+    body();
+
+    let restore: Selection | undefined;
+    while (stack.length && this.isSelectionDisplayed(stack[stack.length - 1])) {
+      restore = stack.pop();
+    }
+    if (restore) {
+      this.moveSelectionToItems(restore);
+      this.scrollRangeToVisible();
+    } else if (!this.isSelectionDisplayed(before)) {
+      stack.push(before);
+      const ancestor = this.getDisplayedAncestor(before.startItem);
+      if (ancestor) {
+        this.moveSelectionToItems(ancestor, -1);
+      }
+      this.scrollRangeToVisible();
+    }
+    const { location, length } = this.nativeEditor.selectedRange;
+    this._foldRun = { stack, range: { location, length } };
+  }
+
+  isSelectionDisplayed(selection: Selection): boolean {
+    return [selection.startItem, selection.endItem].every(each => each == null || (each.isInOutline && this.isDisplayed(each)));
+  }
+
   // Public: Toggle folding status of current selection.
   fold(items?: Item | Item[] | null, completely?: boolean, allowCollapseAncestor?: boolean): void {
     let each;
@@ -754,12 +798,12 @@ class OutlineEditor {
         return result1;
       })());
       if (parentBranches.length === expandedParentBranches.length) {
-        return this.collapse(parentBranches, completely);
+        this.collapse(parentBranches, completely);
       } else {
-        return this.expand(parentBranches, completely);
+        this.expand(parentBranches, completely);
       }
     } else if (allowCollapseAncestor) {
-      return this.collapse(items, completely);
+      this.collapse(items, completely, true);
     }
   }
 
@@ -788,7 +832,7 @@ class OutlineEditor {
     }
 
     if (completely) {
-      return this.setExpandedState(parentBranches, true, true);
+      this.setExpandedState(parentBranches, true, true);
     } else {
       const expandableParentBranches = ((() => {
         const result1 = [];
@@ -799,52 +843,44 @@ class OutlineEditor {
         return result1;
       })());
       if (expandableParentBranches.length) {
-        return this.setExpandedState(expandableParentBranches, true);
+        this.setExpandedState(expandableParentBranches, true);
       }
     }
   }
 
-  collapse(items?: Item | Item[] | null, completely?: boolean): void {
-    let each;
+  // Collapse the given items, or the selected ones. With nothing under them to
+  // collapse, `climb` (default: when no items are given) collapses their parents.
+  collapse(items?: Item | Item[] | null, completely?: boolean, climb?: boolean): boolean {
     if (completely == null) { completely = false; }
+    if (climb == null) { climb = items == null; }
     if (items == null) { items = this.selection.displayedSelectedItems; }
     if (!Array.isArray(items)) {
       items = [items];
     }
 
     const branches = Item.getCommonAncestors(items);
-    const parentBranches = ((() => {
-      const result = [];
-      for (each of Array.from(branches)) {         if (each.hasChildren) {
-          result.push(each);
+    if (this.collapseBranches(branches.filter(each => each.hasChildren), completely)) {
+      return true;
+    }
+    if (climb) {
+      const parents: Item[] = [];
+      for (const each of branches) {
+        const parent = this.getDisplayedAncestor(each);
+        if (parent && parent !== this.focusedItem) {
+          parents.push(parent);
         }
       }
-      return result;
-    })());
-    if (!parentBranches.length) {
-      const ancestor = this.getDisplayedAncestor(items[0]);
-      if (ancestor) {
-        this.moveSelectionToItems(ancestor, ancestor.bodyString.length);
-        this.collapse(null, completely);
-        return;
-      }
+      return this.collapseBranches(Item.getCommonAncestors(parents), completely);
     }
+    return false;
+  }
 
+  collapseBranches(branches: Item[], completely: boolean): boolean {
     if (completely) {
-      return this.setExpandedState(parentBranches, false, true);
-    } else {
-      const collapsableParentBranches = ((() => {
-        const result1 = [];
-        for (each of Array.from(parentBranches)) {           if (!this.isCollapsed(each)) {
-            result1.push(each);
-          }
-        }
-        return result1;
-      })());
-      if (collapsableParentBranches.length) {
-        return this.setExpandedState(collapsableParentBranches, false);
-      }
+      return this.setExpandedState(branches, false, true);
     }
+    const collapsable = branches.filter(each => !this.isCollapsed(each));
+    return collapsable.length > 0 && this.setExpandedState(collapsable, false);
   }
 
   increaseExpansionLevel() {
@@ -934,17 +970,18 @@ class OutlineEditor {
   //
   // - `items` {Item} or {Array} of items to expand.
   setExpanded(items?: Item | Item[] | null): void {
-    return this.setExpandedState(items, true);
+    this.setExpandedState(items, true);
   }
 
   // Public: Collapse the given item(s).
   //
   // - `items` {Item} or {Array} of items to collapse.
   setCollapsed(items?: Item | Item[] | null): void {
-    return this.setExpandedState(items, false);
+    this.setExpandedState(items, false);
   }
 
-  setExpandedState(items: Item | Item[] | null | undefined, expand: boolean, completely?: boolean): void {
+  // Returns true when any item's expanded state changed.
+  setExpandedState(items: Item | Item[] | null | undefined, expand: boolean, completely?: boolean): boolean {
     if (completely == null) { completely = false; }
     const {
       selection
@@ -956,13 +993,16 @@ class OutlineEditor {
       itemArray = Item.getCommonAncestors(itemArray).flatMap(each => each.branchItems);
     }
 
+    this._foldRun = null;
+    let changed = false;
     this.maintainScrollPoint(() => {
-      this.itemBuffer.setExpandedState(itemArray, expand, completely);
+      changed = this.itemBuffer.setExpandedState(itemArray, expand, completely);
     });
 
     if (!this.itemBuffer.isChanging) {
-      return this.moveSelectionToItems(selection);
+      this.moveSelectionToItems(selection);
     }
+    return changed;
   }
 
   /*

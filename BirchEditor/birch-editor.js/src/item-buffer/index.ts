@@ -587,7 +587,9 @@ class ItemBuffer extends LineBuffer {
 
   // NOTE: the completely param has never been read (preserved from the
   // original CoffeeScript, where it defaulted to false and was ignored).
-  setExpandedState(items: Item[], state: boolean, _completely?: boolean): void {
+  // Returns true when any item's expanded state changed.
+  setExpandedState(items: Item[], state: boolean, _completely?: boolean): boolean {
+    let changed = false;
     this.updateIndex(() => {
       const parents: Item[] = [];
       for (const each of items) {
@@ -602,6 +604,7 @@ class ItemBuffer extends LineBuffer {
       for (const each of parents) {
         const branchDisplayState = this.getItemExpandedState(each);
         if ((branchDisplayState === 'filtered') || (state && (branchDisplayState === 'collapsed')) || (!state && (branchDisplayState === 'expanded'))) {
+          changed = true;
           this._invalidateItemCalculatedStyles!.add(each);
           if (state) {
             this._collapsedItems.delete(each);
@@ -624,6 +627,7 @@ class ItemBuffer extends LineBuffer {
     });
 
     if (this.editor != null) { this.editor.invalidateRestorableState(); }
+    return changed;
   }
 
   _insertNeededDescendantLines(item: Item): void {

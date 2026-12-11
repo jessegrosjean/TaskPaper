@@ -84,16 +84,25 @@ Birch.commands.add('outline-editor', {
   'outline-editor:upper-case'(_e) { return this.upperCase(); },
   'outline-editor:lower-case'(_e) { return this.lowerCase(); },
 
-  'outline-editor:fold'(e) { const detail = e as { item?: Item; allowFoldAncestor?: boolean } | null | undefined; return this.fold(detail != null ? detail.item : undefined, undefined, detail != null ? detail.allowFoldAncestor : undefined); },
-  'outline-editor:fold-completely'(e) { const detail = e as { item?: Item } | null | undefined; return this.fold(detail != null ? detail.item : undefined, true); },
-  'outline-editor:expand'(_e) { return this.expand(); },
-  'outline-editor:expand-completely'(_e) { return this.expand(null, true); },
-  'outline-editor:expand-all'(_e) { return this.setExpanded(this.hoistedItem.descendants); },
-  'outline-editor:collapse'(_e) { return this.collapse(); },
-  'outline-editor:collapse-completely'(_e) { return this.collapse(null, true); },
-  'outline-editor:collapse-all'(_e) { return this.setCollapsed(this.hoistedItem.descendants); },
-  'outline-editor:increase-expansion-level'(_e) { return this.increaseExpansionLevel(); },
-  'outline-editor:decrease-expansion-level'(_e) { return this.decreaseExpansionLevel(); },
+  // Without an item (a disclosure click passes one) these are fold commands.
+  'outline-editor:fold'(e) {
+    const detail = e as { item?: Item; allowFoldAncestor?: boolean } | null | undefined;
+    if (detail?.item) { return this.fold(detail.item, undefined, detail.allowFoldAncestor); }
+    return this.foldCommand(() => this.fold(undefined, undefined, detail?.allowFoldAncestor));
+  },
+  'outline-editor:fold-completely'(e) {
+    const detail = e as { item?: Item } | null | undefined;
+    if (detail?.item) { return this.fold(detail.item, true); }
+    return this.foldCommand(() => this.fold(undefined, true));
+  },
+  'outline-editor:expand'(_e) { return this.foldCommand(() => this.expand()); },
+  'outline-editor:expand-completely'(_e) { return this.foldCommand(() => this.expand(null, true)); },
+  'outline-editor:expand-all'(_e) { return this.foldCommand(() => this.setExpanded(this.hoistedItem.descendants)); },
+  'outline-editor:collapse'(_e) { return this.foldCommand(() => this.collapse()); },
+  'outline-editor:collapse-completely'(_e) { return this.foldCommand(() => this.collapse(null, true)); },
+  'outline-editor:collapse-all'(_e) { return this.foldCommand(() => this.setCollapsed(this.hoistedItem.descendants)); },
+  'outline-editor:increase-expansion-level'(_e) { return this.foldCommand(() => this.increaseExpansionLevel()); },
+  'outline-editor:decrease-expansion-level'(_e) { return this.foldCommand(() => this.decreaseExpansionLevel()); },
   'outline-editor:home'(_e) { return this.hoistedItem = null; },
   'outline-editor:hoist'(_e) { return this.hoist(); },
   'outline-editor:unhoist'(_e) { return this.unhoist(); },

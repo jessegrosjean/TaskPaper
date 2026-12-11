@@ -145,6 +145,117 @@ describe('OutlineEditor', function() {
       });
     });
 
+    describe('Fold Commands', function() {
+      const all = 'one\ntwo\nthree\nfour\nfive\nsix\n';
+      const caret = () => {
+        const { startItem, startOffset, endItem, endOffset } = editor.selection;
+        startItem!.should.equal(endItem);
+        startOffset!.should.equal(endOffset);
+        return `${startItem!.bodyString}:${startOffset}`;
+      };
+      const run = (command: string, detail?: unknown) => editor.performCommand(`outline-editor:${command}`, detail);
+
+      beforeEach(() => editor.moveSelectionToItems(three, 2));
+
+      it('collapse on a leaf collapses its parent and expand restores the caret', function() {
+        run('collapse');
+        itemBuffer.getString().should.equal('one\ntwo\nfive\nsix\n');
+        caret().should.equal('two:3');
+        run('expand');
+        itemBuffer.getString().should.equal(all);
+        caret().should.equal('three:2');
+      });
+
+      it('collapse climbs one level per press and expand steps back down', function() {
+        run('collapse');
+        run('collapse');
+        run('collapse'); // one's parent is the hoisted root: no-op
+        itemBuffer.getString().should.equal('one\n');
+        caret().should.equal('one:3');
+        run('expand');
+        itemBuffer.getString().should.equal('one\ntwo\nfive\nsix\n');
+        caret().should.equal('two:3');
+        run('expand');
+        itemBuffer.getString().should.equal(all);
+        caret().should.equal('three:2');
+      });
+
+      it('expand all restores the deepest caret', function() {
+        run('collapse');
+        run('collapse');
+        run('expand-all');
+        itemBuffer.getString().should.equal(all);
+        caret().should.equal('three:2');
+      });
+
+      it('collapse all then expand all restores the caret', function() {
+        run('collapse-all');
+        itemBuffer.getString().should.equal('one\n');
+        caret().should.equal('one:3');
+        run('expand-all');
+        itemBuffer.getString().should.equal(all);
+        caret().should.equal('three:2');
+      });
+
+      it('collapse completely climbs and expand completely restores', function() {
+        run('collapse-completely');
+        itemBuffer.getString().should.equal('one\ntwo\nfive\nsix\n');
+        run('collapse-completely');
+        itemBuffer.getString().should.equal('one\n');
+        run('expand-completely');
+        itemBuffer.getString().should.equal(all);
+        caret().should.equal('three:2');
+      });
+
+      it('fold toggles back to the caret', function() {
+        run('fold');
+        itemBuffer.getString().should.equal('one\ntwo\nfive\nsix\n');
+        caret().should.equal('two:3');
+        run('fold');
+        itemBuffer.getString().should.equal(all);
+        caret().should.equal('three:2');
+      });
+
+      it('expansion levels restore the caret', function() {
+        run('decrease-expansion-level');
+        itemBuffer.getString().should.equal('one\ntwo\nfive\n');
+        caret().should.equal('two:3');
+        run('increase-expansion-level');
+        itemBuffer.getString().should.equal(all);
+        caret().should.equal('three:2');
+      });
+
+      it('a selection change ends the run', function() {
+        run('collapse');
+        editor.moveSelectionToItems(two, 0);
+        run('expand');
+        itemBuffer.getString().should.equal(all);
+        caret().should.equal('two:0');
+      });
+
+      it('an edit ends the run', function() {
+        run('collapse');
+        six.bodyString = 'sixx';
+        run('expand');
+        caret().should.equal('two:3');
+      });
+
+      it('a disclosure click ends the run', function() {
+        run('collapse');
+        run('fold', { item: five, allowFoldAncestor: false });
+        itemBuffer.getString().should.equal('one\ntwo\nfive\n');
+        run('expand');
+        itemBuffer.getString().should.equal('one\ntwo\nthree\nfour\nfive\n');
+        caret().should.equal('two:3');
+      });
+
+      it('collapse of given items does not climb', function() {
+        editor.collapse([three]).should.be.false;
+        itemBuffer.getString().should.equal(all);
+        caret().should.equal('three:2');
+      });
+    });
+
     describe('Style Calculations', function() {
 
       it('should calculate editor style', () => editor.getComputedStyle().should.eql({ 'background-color': [ 0, 128, 0, 1 ], color: [ 255, 0, 0, 1 ], 'font-family': ['Jesse'], 'font-size': 20, 'font-style': 'normal', 'font-weight': 'normal', 'line-height-multiple': 1.1 }));

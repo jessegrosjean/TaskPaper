@@ -44657,7 +44657,9 @@ ${Array(context.tabLevel).join("  ")}`, tabRuleStr = `${tabSetStr}  `;
         }
         // NOTE: the completely param has never been read (preserved from the
         // original CoffeeScript, where it defaulted to false and was ignored).
+        // Returns true when any item's expanded state changed.
         setExpandedState(items, state, _completely) {
+          let changed = false;
           this.updateIndex(() => {
             const parents = [];
             for (const each of items) {
@@ -44669,6 +44671,7 @@ ${Array(context.tabLevel).join("  ")}`, tabRuleStr = `${tabSetStr}  `;
             for (const each of parents) {
               const branchDisplayState = this.getItemExpandedState(each);
               if (branchDisplayState === "filtered" || state && branchDisplayState === "collapsed" || !state && branchDisplayState === "expanded") {
+                changed = true;
                 this._invalidateItemCalculatedStyles.add(each);
                 if (state) {
                   this._collapsedItems.delete(each);
@@ -44690,6 +44693,7 @@ ${Array(context.tabLevel).join("  ")}`, tabRuleStr = `${tabSetStr}  `;
           if (this.editor != null) {
             this.editor.invalidateRestorableState();
           }
+          return changed;
         }
         _insertNeededDescendantLines(item) {
           this._removeDescendantLines(item);
@@ -49267,37 +49271,44 @@ ${Array(context.tabLevel).join("  ")}`, tabRuleStr = `${tabSetStr}  `;
           "outline-editor:lower-case"(_e) {
             return this.lowerCase();
           },
+          // Without an item (a disclosure click passes one) these are fold commands.
           "outline-editor:fold"(e) {
             const detail = e;
-            return this.fold(detail != null ? detail.item : void 0, void 0, detail != null ? detail.allowFoldAncestor : void 0);
+            if (detail?.item) {
+              return this.fold(detail.item, void 0, detail.allowFoldAncestor);
+            }
+            return this.foldCommand(() => this.fold(void 0, void 0, detail?.allowFoldAncestor));
           },
           "outline-editor:fold-completely"(e) {
             const detail = e;
-            return this.fold(detail != null ? detail.item : void 0, true);
+            if (detail?.item) {
+              return this.fold(detail.item, true);
+            }
+            return this.foldCommand(() => this.fold(void 0, true));
           },
           "outline-editor:expand"(_e) {
-            return this.expand();
+            return this.foldCommand(() => this.expand());
           },
           "outline-editor:expand-completely"(_e) {
-            return this.expand(null, true);
+            return this.foldCommand(() => this.expand(null, true));
           },
           "outline-editor:expand-all"(_e) {
-            return this.setExpanded(this.hoistedItem.descendants);
+            return this.foldCommand(() => this.setExpanded(this.hoistedItem.descendants));
           },
           "outline-editor:collapse"(_e) {
-            return this.collapse();
+            return this.foldCommand(() => this.collapse());
           },
           "outline-editor:collapse-completely"(_e) {
-            return this.collapse(null, true);
+            return this.foldCommand(() => this.collapse(null, true));
           },
           "outline-editor:collapse-all"(_e) {
-            return this.setCollapsed(this.hoistedItem.descendants);
+            return this.foldCommand(() => this.setCollapsed(this.hoistedItem.descendants));
           },
           "outline-editor:increase-expansion-level"(_e) {
-            return this.increaseExpansionLevel();
+            return this.foldCommand(() => this.increaseExpansionLevel());
           },
           "outline-editor:decrease-expansion-level"(_e) {
-            return this.decreaseExpansionLevel();
+            return this.foldCommand(() => this.decreaseExpansionLevel());
           },
           "outline-editor:home"(_e) {
             return this.hoistedItem = null;
@@ -49391,6 +49402,9 @@ ${Array(context.tabLevel).join("  ")}`, tabRuleStr = `${tabSetStr}  `;
           this._findItems = [];
           this._findStarts = [];
           this._findIndexes = /* @__PURE__ */ new Map();
+          // Selections hidden by a run of fold commands, and the selected range the
+          // run ended with. See `foldCommand`.
+          this._foldRun = null;
           if (styleSheet == null) {
             styleSheet = new StyleSheet();
           }
@@ -49410,6 +49424,11 @@ ${Array(context.tabLevel).join("  ")}`, tabRuleStr = `${tabSetStr}  `;
           this.subscriptions.add(
             this.itemBuffer.onDidBeginChanges(() => {
               return this.nativeEditor.beginEditing();
+            })
+          );
+          this.subscriptions.add(
+            outline.onDidChange(() => {
+              this._foldRun = null;
             })
           );
           this.subscriptions.add(
@@ -49537,6 +49556,7 @@ ${Array(context.tabLevel).join("  ")}`, tabRuleStr = `${tabSetStr}  `;
           } else {
             this.editorStyleElement.attributes["searching"] = "true";
           }
+          this._foldRun = null;
           this.maintainScrollPoint(() => {
             this.itemBuffer.bufferState = editorState2;
           });
@@ -49943,6 +49963,37 @@ ${Array(context.tabLevel).join("  ")}`, tabRuleStr = `${tabSetStr}  `;
         /*
         Section: Folding Items
         */
+        // Runs a selection-based fold command. A command that hides the selection
+        // saves it and moves it to the end of its visible ancestor; a later command
+        // that shows saved selections again restores the deepest one. Any other
+        // fold, edit, selection change, hoist or filter ends the run.
+        foldCommand(body) {
+          const run = this._foldRun;
+          const range = this.nativeEditor.selectedRange;
+          const stack = run && run.range.location === range.location && run.range.length === range.length ? [...run.stack] : [];
+          const before = this.selection;
+          body();
+          let restore;
+          while (stack.length && this.isSelectionDisplayed(stack[stack.length - 1])) {
+            restore = stack.pop();
+          }
+          if (restore) {
+            this.moveSelectionToItems(restore);
+            this.scrollRangeToVisible();
+          } else if (!this.isSelectionDisplayed(before)) {
+            stack.push(before);
+            const ancestor = this.getDisplayedAncestor(before.startItem);
+            if (ancestor) {
+              this.moveSelectionToItems(ancestor, -1);
+            }
+            this.scrollRangeToVisible();
+          }
+          const { location, length } = this.nativeEditor.selectedRange;
+          this._foldRun = { stack, range: { location, length } };
+        }
+        isSelectionDisplayed(selection) {
+          return [selection.startItem, selection.endItem].every((each) => each == null || each.isInOutline && this.isDisplayed(each));
+        }
         // Public: Toggle folding status of current selection.
         fold(items, completely, allowCollapseAncestor) {
           let each;
@@ -49979,12 +50030,12 @@ ${Array(context.tabLevel).join("  ")}`, tabRuleStr = `${tabSetStr}  `;
               return result1;
             })();
             if (parentBranches.length === expandedParentBranches.length) {
-              return this.collapse(parentBranches, completely);
+              this.collapse(parentBranches, completely);
             } else {
-              return this.expand(parentBranches, completely);
+              this.expand(parentBranches, completely);
             }
           } else if (allowCollapseAncestor) {
-            return this.collapse(items, completely);
+            this.collapse(items, completely, true);
           }
         }
         expand(items, completely) {
@@ -50015,7 +50066,7 @@ ${Array(context.tabLevel).join("  ")}`, tabRuleStr = `${tabSetStr}  `;
             }
           }
           if (completely) {
-            return this.setExpandedState(parentBranches, true, true);
+            this.setExpandedState(parentBranches, true, true);
           } else {
             const expandableParentBranches = (() => {
               const result1 = [];
@@ -50027,14 +50078,18 @@ ${Array(context.tabLevel).join("  ")}`, tabRuleStr = `${tabSetStr}  `;
               return result1;
             })();
             if (expandableParentBranches.length) {
-              return this.setExpandedState(expandableParentBranches, true);
+              this.setExpandedState(expandableParentBranches, true);
             }
           }
         }
-        collapse(items, completely) {
-          let each;
+        // Collapse the given items, or the selected ones. With nothing under them to
+        // collapse, `climb` (default: when no items are given) collapses their parents.
+        collapse(items, completely, climb) {
           if (completely == null) {
             completely = false;
+          }
+          if (climb == null) {
+            climb = items == null;
           }
           if (items == null) {
             items = this.selection.displayedSelectedItems;
@@ -50043,39 +50098,27 @@ ${Array(context.tabLevel).join("  ")}`, tabRuleStr = `${tabSetStr}  `;
             items = [items];
           }
           const branches = Item.getCommonAncestors(items);
-          const parentBranches = (() => {
-            const result2 = [];
-            for (each of Array.from(branches)) {
-              if (each.hasChildren) {
-                result2.push(each);
+          if (this.collapseBranches(branches.filter((each) => each.hasChildren), completely)) {
+            return true;
+          }
+          if (climb) {
+            const parents = [];
+            for (const each of branches) {
+              const parent = this.getDisplayedAncestor(each);
+              if (parent && parent !== this.focusedItem) {
+                parents.push(parent);
               }
             }
-            return result2;
-          })();
-          if (!parentBranches.length) {
-            const ancestor = this.getDisplayedAncestor(items[0]);
-            if (ancestor) {
-              this.moveSelectionToItems(ancestor, ancestor.bodyString.length);
-              this.collapse(null, completely);
-              return;
-            }
+            return this.collapseBranches(Item.getCommonAncestors(parents), completely);
           }
+          return false;
+        }
+        collapseBranches(branches, completely) {
           if (completely) {
-            return this.setExpandedState(parentBranches, false, true);
-          } else {
-            const collapsableParentBranches = (() => {
-              const result1 = [];
-              for (each of Array.from(parentBranches)) {
-                if (!this.isCollapsed(each)) {
-                  result1.push(each);
-                }
-              }
-              return result1;
-            })();
-            if (collapsableParentBranches.length) {
-              return this.setExpandedState(collapsableParentBranches, false);
-            }
+            return this.setExpandedState(branches, false, true);
           }
+          const collapsable = branches.filter((each) => !this.isCollapsed(each));
+          return collapsable.length > 0 && this.setExpandedState(collapsable, false);
         }
         increaseExpansionLevel() {
           return this.setExpansionLevel(this.getExpansionLevel() + 1);
@@ -50155,14 +50198,15 @@ ${Array(context.tabLevel).join("  ")}`, tabRuleStr = `${tabSetStr}  `;
         //
         // - `items` {Item} or {Array} of items to expand.
         setExpanded(items) {
-          return this.setExpandedState(items, true);
+          this.setExpandedState(items, true);
         }
         // Public: Collapse the given item(s).
         //
         // - `items` {Item} or {Array} of items to collapse.
         setCollapsed(items) {
-          return this.setExpandedState(items, false);
+          this.setExpandedState(items, false);
         }
+        // Returns true when any item's expanded state changed.
         setExpandedState(items, expand, completely) {
           if (completely == null) {
             completely = false;
@@ -50177,12 +50221,15 @@ ${Array(context.tabLevel).join("  ")}`, tabRuleStr = `${tabSetStr}  `;
           if (completely) {
             itemArray = Item.getCommonAncestors(itemArray).flatMap((each) => each.branchItems);
           }
+          this._foldRun = null;
+          let changed = false;
           this.maintainScrollPoint(() => {
-            this.itemBuffer.setExpandedState(itemArray, expand, completely);
+            changed = this.itemBuffer.setExpandedState(itemArray, expand, completely);
           });
           if (!this.itemBuffer.isChanging) {
-            return this.moveSelectionToItems(selection);
+            this.moveSelectionToItems(selection);
           }
+          return changed;
         }
         /*
         Section: Displayed Items
