@@ -190,6 +190,8 @@ final class QuickEntryController: NSObject, NSWindowDelegate, NSMenuItemValidati
             if wasOpen == nil {
                 try await host.save(document)
                 document.close()
+            } else if document.windowControllers.isEmpty {
+                try await host.save(document)
             }
         } catch {
             if wasOpen == nil {

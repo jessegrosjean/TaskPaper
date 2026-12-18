@@ -10,7 +10,7 @@ import AppIntents
 
 struct FindItemsIntent: AppIntent {
     static let title: LocalizedStringResource = "Find Items"
-    static let description = IntentDescription("Finds items with a TaskPaper search (item path) and optional filters.", categoryName: "Items")
+    static let description = IntentDescription("Finds items with a TaskPaper search (item path). To filter by dates, project or other properties, use Find TaskPaper Items.", categoryName: "Items", resultValueName: "Found Items")
     static let supportedModes: IntentModes = .background
 
     @Parameter(title: "Search", description: "An item path such as //@today or /Inbox//not @done. Leave empty to search all items.")
@@ -19,27 +19,11 @@ struct FindItemsIntent: AppIntent {
     @Parameter(title: "Document", description: "Defaults to the frontmost document.")
     var document: DocumentEntity?
 
-    @Parameter(title: "Type")
-    var type: ItemTypeAppEnum?
-
-    @Parameter(title: "Tag", description: "Only items with this tag.")
-    var tag: String?
-
-    @Parameter(title: "Text Contains")
-    var text: String?
-
-    @Parameter(title: "Done", description: "Only done items (on) or not done items (off).")
-    var done: Bool?
-
     @Parameter(title: "Limit", default: 200)
     var limit: Int
 
     static var parameterSummary: some ParameterSummary {
         Summary("Find items matching \(\.$query) in \(\.$document)") {
-            \.$type
-            \.$tag
-            \.$text
-            \.$done
             \.$limit
         }
     }
@@ -48,17 +32,13 @@ struct FindItemsIntent: AppIntent {
     func perform() async throws -> some IntentResult & ReturnsValue<[ItemEntity]> {
         var params: [String: Any] = ["limit": max(limit, 0)]
         params["query"] = query.flatMap { $0.isEmpty ? nil : $0 }
-        params["type"] = type?.rawValue
-        params["tag"] = tag.flatMap { $0.isEmpty ? nil : $0 }
-        params["text"] = text.flatMap { $0.isEmpty ? nil : $0 }
-        params["done"] = done
-        return .result(value: try await IntentBridge.items("items.find", params, in: try await IntentBridge.document(document)))
+        return .result(value: try await IntentBridge.items("items.find", params, in: try await IntentBridge.document(document, display: false)))
     }
 }
 
 struct GetSelectedItemsIntent: AppIntent {
     static let title: LocalizedStringResource = "Get Selected Items"
-    static let description = IntentDescription("Gets the items selected in a document's window.", categoryName: "View")
+    static let description = IntentDescription("Gets the items selected in a document's window.", categoryName: "View", resultValueName: "Selected Items")
     static let supportedModes: IntentModes = .background
 
     @Parameter(title: "Document", description: "Defaults to the frontmost document.")
@@ -76,7 +56,7 @@ struct GetSelectedItemsIntent: AppIntent {
 
 struct GetRelatedItemsIntent: AppIntent {
     static let title: LocalizedStringResource = "Get Related Items"
-    static let description = IntentDescription("Gets the children, descendants, ancestors, parent or containing project of items.", categoryName: "Items")
+    static let description = IntentDescription("Gets the children, descendants, ancestors, parent or containing project of items.", categoryName: "Items", resultValueName: "Related Items")
     static let supportedModes: IntentModes = .background
 
     @Parameter(title: "Relation", default: .children)
@@ -97,7 +77,7 @@ struct GetRelatedItemsIntent: AppIntent {
 
 struct AddItemsIntent: AppIntent {
     static let title: LocalizedStringResource = "Add Items"
-    static let description = IntentDescription("Adds items from TaskPaper text: \"- \" starts a task, a trailing \":\" makes a project, @tags are kept, and tabs nest items.", categoryName: "Items")
+    static let description = IntentDescription("Adds items from TaskPaper text: \"- \" starts a task, a trailing \":\" makes a project, @tags are kept, and tabs nest items.", categoryName: "Items", resultValueName: "Added Items")
     static let supportedModes: IntentModes = .background
 
     @Parameter(title: "Text", inputOptions: String.IntentInputOptions(multiline: true))
@@ -109,12 +89,16 @@ struct AddItemsIntent: AppIntent {
     @Parameter(title: "Item", description: "Where to add. Defaults to the top level of the document.")
     var destination: ItemEntity?
 
-    @Parameter(title: "Document", description: "Used when no item is given. Defaults to the frontmost document.")
+    @Parameter(title: "Document", description: "Used when no item is given, and lists its projects when you choose an item. Defaults to the frontmost document.")
     var document: DocumentEntity?
+
+    @Parameter(title: "Plain Text As", description: "The type for top-level lines without a \"- \" or \":\" marker.", default: .task)
+    var plainType: ItemTypeAppEnum
 
     static var parameterSummary: some ParameterSummary {
         Summary("Add \(\.$text) \(\.$position) \(\.$destination)") {
             \.$document
+            \.$plainType
         }
     }
 
@@ -124,42 +108,31 @@ struct AddItemsIntent: AppIntent {
         params["text"] = text
         let target: OutlineDocument
         if let destination {
-            target = try await IntentBridge.document(DocumentEntity(id: destination.documentKey, name: "", path: nil))
+            target = try await IntentBridge.document(key: destination.documentKey, display: false)
         } else {
-            target = try await IntentBridge.document(document)
+            target = try await IntentBridge.document(document, display: false)
         }
-        return .result(value: try await IntentBridge.items("items.create", params, in: target))
+        let added = try await IntentBridge.items("items.create", params, in: target)
+        let plain = added.filter { $0.type == .note && !$0.body.trimmingCharacters(in: .whitespaces).isEmpty }
+        guard plainType != .note, !plain.isEmpty else {
+            return .result(value: added)
+        }
+        let typed = try await IntentBridge.items("items.update", ["type": plainType.rawValue], on: plain)
+        let typedByID = Dictionary(typed.map { ($0.itemID, $0) }, uniquingKeysWith: { first, _ in first })
+        return .result(value: added.map { typedByID[$0.itemID] ?? $0 })
     }
 }
 
 struct EditItemsIntent: AppIntent {
-    static let title: LocalizedStringResource = "Edit Item Text"
-    static let description = IntentDescription("Sets, appends or prepends item text. Text excludes the \"- \" or \":\" type markers and trailing tags, which are kept; Set Whole Line replaces everything.", categoryName: "Items")
+    static let title: LocalizedStringResource = "Edit Items"
+    static let description = IntentDescription("Sets, appends or prepends item text, or sets item type. Text excludes the \"- \" or \":\" type markers and trailing tags, which are kept; Set Whole Line replaces everything.", categoryName: "Items", resultValueName: "Edited Items")
     static let supportedModes: IntentModes = .background
 
     @Parameter(title: "Edit", default: .setText)
-    var edit: TextEditAppEnum
+    var edit: ItemEditAppEnum
 
     @Parameter(title: "Text")
-    var text: String
-
-    @Parameter(title: "Items", description: "Defaults to the selected items.")
-    var items: [ItemEntity]?
-
-    static var parameterSummary: some ParameterSummary {
-        Summary("\(\.$edit) \(\.$text) on \(\.$items)")
-    }
-
-    @MainActor
-    func perform() async throws -> some IntentResult & ReturnsValue<[ItemEntity]> {
-        .result(value: try await IntentBridge.items("items.update", [edit.param: text], on: items))
-    }
-}
-
-struct SetItemTypeIntent: AppIntent {
-    static let title: LocalizedStringResource = "Set Item Type"
-    static let description = IntentDescription("Makes items projects, tasks or notes.", categoryName: "Items")
-    static let supportedModes: IntentModes = .background
+    var text: String?
 
     @Parameter(title: "Type", default: .task)
     var type: ItemTypeAppEnum
@@ -168,25 +141,37 @@ struct SetItemTypeIntent: AppIntent {
     var items: [ItemEntity]?
 
     static var parameterSummary: some ParameterSummary {
-        Summary("Make \(\.$items) \(\.$type)")
+        When(\.$edit, .equalTo, ItemEditAppEnum.setType) {
+            Summary("\(\.$edit) of \(\.$items) to \(\.$type)")
+        } otherwise: {
+            Summary("\(\.$edit) \(\.$text) on \(\.$items)")
+        }
     }
 
     @MainActor
     func perform() async throws -> some IntentResult & ReturnsValue<[ItemEntity]> {
-        .result(value: try await IntentBridge.items("items.update", ["type": type.rawValue], on: items))
+        let params: [String: Any]
+        if edit == .setType {
+            params = ["type": type.rawValue]
+        } else if let text {
+            params = [edit.param: text]
+        } else {
+            throw $text.needsValueError()
+        }
+        return .result(value: try await IntentBridge.items("items.update", params, on: items))
     }
 }
 
 struct TagItemsIntent: AppIntent {
     static let title: LocalizedStringResource = "Tag Items"
-    static let description = IntentDescription("Adds, removes or toggles a tag. Toggling removes the tag when every item has it.", categoryName: "Tags")
+    static let description = IntentDescription("Adds, removes or toggles a tag. Toggling removes the tag when every item has it.", categoryName: "Tags", resultValueName: "Tagged Items")
     static let supportedModes: IntentModes = .background
 
     @Parameter(title: "Edit", default: .add)
     var edit: TagEditAppEnum
 
-    @Parameter(title: "Tag", description: "A tag name, with or without @.")
-    var tag: String
+    @Parameter(title: "Tag", description: "Choose a tag used in an open document, or type a new name.")
+    var tag: TagEntity
 
     @Parameter(title: "Value", description: "For Add: the tag's value, such as a date for @due.")
     var value: String?
@@ -204,9 +189,9 @@ struct TagItemsIntent: AppIntent {
     func perform() async throws -> some IntentResult & ReturnsValue<[ItemEntity]> {
         let params: [String: Any]
         switch edit {
-        case .add: params = ["setTags": [tag: value ?? ""]]
-        case .remove: params = ["removeTags": [tag]]
-        case .toggle: params = ["toggleTags": [tag]]
+        case .add: params = ["setTags": [tag.id: value ?? ""]]
+        case .remove: params = ["removeTags": [tag.id]]
+        case .toggle: params = ["toggleTags": [tag.id]]
         }
         return .result(value: try await IntentBridge.items("items.update", params, on: items))
     }
@@ -214,7 +199,7 @@ struct TagItemsIntent: AppIntent {
 
 struct MarkItemsDoneIntent: AppIntent {
     static let title: LocalizedStringResource = "Mark Items Done"
-    static let description = IntentDescription("Marks items done or not done, following TaskPaper's setting for adding the date.", categoryName: "Tags")
+    static let description = IntentDescription("Marks items done or not done, following TaskPaper's setting for adding the date.", categoryName: "Tags", resultValueName: "Marked Items")
     static let supportedModes: IntentModes = .background
 
     @Parameter(title: "Done", default: .toggle)
@@ -235,11 +220,12 @@ struct MarkItemsDoneIntent: AppIntent {
 
 struct MoveItemsIntent: AppIntent {
     static let title: LocalizedStringResource = "Move Items"
-    static let description = IntentDescription("Moves items, with their children, within a document.", categoryName: "Items")
+    static let description = IntentDescription("Moves items, with their children, within a document.", categoryName: "Items", resultValueName: "Moved Items")
     static let supportedModes: IntentModes = .background
 
+    /// Only ids are needed, so Shortcuts skips resolving each item.
     @Parameter(title: "Items")
-    var items: [ItemEntity]
+    var items: EntityCollection<ItemEntity>
 
     @Parameter(title: "Position", default: .lastChild)
     var position: ItemPositionAppEnum
@@ -253,71 +239,59 @@ struct MoveItemsIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult & ReturnsValue<[ItemEntity]> {
-        try IntentBridge.checkSameDocument(items, destination)
-        return .result(value: try await IntentBridge.items("items.move", position.destination(destination), on: items))
+        let decoded = items.compactMap(ItemEntity.decodeID)
+        let keys = Set(decoded.map(\.documentKey) + [destination?.documentKey].compactMap { $0 })
+        guard keys.count <= 1 else {
+            throw TaskPaperIntentError(message: "Items can only be moved within one document")
+        }
+        guard let key = decoded.first?.documentKey else {
+            return .result(value: [])
+        }
+        var params = position.destination(destination)
+        params["items"] = decoded.map(\.ref)
+        return .result(value: try await IntentBridge.items("items.move", params, in: try await IntentBridge.document(key: key, display: false)))
     }
 }
 
-struct DuplicateItemsIntent: AppIntent {
-    static let title: LocalizedStringResource = "Duplicate Items"
-    static let description = IntentDescription("Copies items with their children. Copies go after the last item unless you choose where.", categoryName: "Items")
-    static let supportedModes: IntentModes = .background
-
-    @Parameter(title: "Items")
-    var items: [ItemEntity]
-
-    @Parameter(title: "Position", default: .after)
-    var position: ItemPositionAppEnum
-
-    @Parameter(title: "Item", description: "Where to put the copies.")
-    var destination: ItemEntity?
-
-    static var parameterSummary: some ParameterSummary {
-        Summary("Duplicate \(\.$items) \(\.$position) \(\.$destination)")
-    }
-
-    @MainActor
-    func perform() async throws -> some IntentResult & ReturnsValue<[ItemEntity]> {
-        try IntentBridge.checkSameDocument(items, destination)
-        let params = destination == nil ? [:] : position.destination(destination)
-        return .result(value: try await IntentBridge.items("items.duplicate", params, on: items))
-    }
-}
-
-struct DeleteItemsIntent: AppIntent {
+struct DeleteItemsIntent: DeleteIntent {
     static let title: LocalizedStringResource = "Delete Items"
-    static let description = IntentDescription("Deletes items with their children, or only the items when Keep Children is on. You can undo it in TaskPaper.", categoryName: "Items")
+    static let description = IntentDescription("Deletes items with their children, or only the items when Keep Children is on. You can undo it in TaskPaper.", categoryName: "Items", resultValueName: "Deleted Count")
     static let supportedModes: IntentModes = .background
 
     @Parameter(title: "Items")
-    var items: [ItemEntity]
+    var entities: [ItemEntity]
 
     @Parameter(title: "Keep Children", default: false)
     var keepChildren: Bool
 
+    @Parameter(title: "Confirm Before Deleting", default: true)
+    var confirm: Bool
+
     static var parameterSummary: some ParameterSummary {
-        Summary("Delete \(\.$items)") {
+        Summary("Delete \(\.$entities)") {
             \.$keepChildren
+            \.$confirm
         }
     }
 
     @MainActor
     func perform() async throws -> some IntentResult & ReturnsValue<Int> {
+        if confirm, !entities.isEmpty {
+            try await requestConfirmation(dialog: "\(Self.confirmation(entities, keepChildren: keepChildren))")
+        }
         var count = 0
-        for (key, group) in Dictionary(grouping: items, by: \.documentKey) {
-            let result = try await IntentBridge.call("items.delete", ["document": key, "items": group.map(\.ref), "keepChildren": keepChildren]) as? [String: Any]
+        for (key, group) in Dictionary(grouping: entities, by: \.documentKey) {
+            let target = try await IntentBridge.document(key: key, display: false)
+            let result = try await IntentBridge.call("items.delete", ["items": group.map(\.ref), "keepChildren": keepChildren], in: target) as? [String: Any]
             count += result?["count"] as? Int ?? 0
         }
         return .result(value: count)
     }
-}
 
-extension IntentBridge {
-    /// Moves and copies stay within one document.
-    static func checkSameDocument(_ items: [ItemEntity], _ destination: ItemEntity?) throws {
-        let keys = Set(items.map(\.documentKey) + [destination?.documentKey].compactMap { $0 })
-        if keys.count > 1 {
-            throw TaskPaperIntentError(message: "Items can only be moved or copied within one document")
-        }
+    static func confirmation(_ items: [ItemEntity], keepChildren: Bool) -> String {
+        let one = items.count == 1
+        let what = one ? "“\(items[0].text.isEmpty ? items[0].body : items[0].text)”" : String(AttributedString(localized: "^[\(items.count) item](inflect: true)").characters)
+        let children = keepChildren ? "" : one ? " and its children" : " and their children"
+        return "Delete \(what)\(children)? You can undo it in TaskPaper."
     }
 }

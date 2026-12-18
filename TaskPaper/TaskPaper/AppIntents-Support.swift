@@ -32,10 +32,35 @@ enum IntentBridge {
         }
     }
 
-    /// The document an intent targets: the given one, or the frontmost.
-    static func document(_ entity: DocumentEntity?) async throws -> OutlineDocument {
+    /// Runs an automation method on a document. A document open without a
+    /// window is saved after changes.
+    static func call(_ method: String, _ params: [String: Any], in document: OutlineDocument) async throws -> Any {
+        var params = params
+        params["document"] = host.key(of: document)
+        let result = try await call(method, params)
+        if document.windowControllers.isEmpty, document.fileURL != nil, document.isDocumentEdited {
+            do {
+                try await host.save(document)
+            } catch let failure as AutomationFailure {
+                throw TaskPaperIntentError(message: failure.message)
+            }
+        }
+        return result
+    }
+
+    /// The document an intent targets: the given one, or the frontmost. With
+    /// display, it has a window; without, a file that isn't open opens without one.
+    static func document(_ entity: DocumentEntity?, display: Bool = true) async throws -> OutlineDocument {
+        try await document(key: entity?.id, display: display)
+    }
+
+    static func document(key: String?, display: Bool = true) async throws -> OutlineDocument {
         do {
-            return try await host.resolveDocument(entity?.id)
+            let document = try await host.resolveDocument(key, display: display)
+            if display {
+                host.showWindowIfHidden(document)
+            }
+            return document
         } catch let failure as AutomationFailure {
             throw TaskPaperIntentError(message: failure.message)
         }
@@ -43,12 +68,43 @@ enum IntentBridge {
 
     /// Runs an item method on a document and returns its items as entities.
     static func items(_ method: String, _ params: [String: Any], in document: OutlineDocument) async throws -> [ItemEntity] {
-        var params = params
         let key = host.key(of: document)
-        params["document"] = key
-        let result = try await call(method, params)
+        let result = try await call(method, params, in: document)
         let snapshots = (result as? [String: Any])?["items"] as? [[String: Any]] ?? []
-        return snapshots.map { ItemEntity(snapshot: $0, documentKey: key, documentName: document.displayName ?? "") }
+        let ancestors = try await ancestors(of: snapshots, documentKey: key)
+        return snapshots.map { snapshot in
+            let path = ancestors[snapshot["id"] as? String ?? ""] ?? []
+            return ItemEntity(snapshot: snapshot, documentKey: key, documentName: document.displayName ?? "", ancestors: path.map(\.text), project: path.last { $0.type == "project" }?.text)
+        }
+    }
+
+    /// Each item's ancestors, outermost first, keyed by item id.
+    private static func ancestors(of snapshots: [[String: Any]], documentKey: String) async throws -> [String: [(text: String, type: String)]] {
+        let refs = snapshots.filter { $0["parent"] != nil }.compactMap { $0["id"] as? String }.map { ["id": $0] }
+        if refs.isEmpty {
+            return [:]
+        }
+        let result = try await call("items.get", ["document": documentKey, "items": refs, "relation": "ancestors"])
+        var ancestorsByID: [String: (text: String, type: String, parent: String?)] = [:]
+        for each in (result as? [String: Any])?["items"] as? [[String: Any]] ?? [] {
+            if let id = each["id"] as? String {
+                ancestorsByID[id] = (each["text"] as? String ?? "", each["type"] as? String ?? "", each["parent"] as? String)
+            }
+        }
+        var paths: [String: [(text: String, type: String)]] = [:]
+        for snapshot in snapshots {
+            guard let id = snapshot["id"] as? String else {
+                continue
+            }
+            var path: [(text: String, type: String)] = []
+            var next = snapshot["parent"] as? String
+            while let parentID = next, let ancestor = ancestorsByID[parentID] {
+                path.insert((ancestor.text, ancestor.type), at: 0)
+                next = ancestor.parent
+            }
+            paths[id] = path
+        }
+        return paths
     }
 
     /// Runs an item method on the given items, once per document, or on the
@@ -63,7 +119,7 @@ enum IntentBridge {
         for (key, group) in Dictionary(grouping: items, by: \.documentKey).sorted(by: { $0.key < $1.key }) {
             var params = params
             params["items"] = group.map(\.ref)
-            results += try await self.items(method, params, in: try await host.resolveDocument(key))
+            results += try await self.items(method, params, in: try await document(key: key, display: false))
         }
         return results
     }
@@ -127,26 +183,30 @@ enum ItemPositionAppEnum: String, AppEnum {
     }
 }
 
-enum TextEditAppEnum: String, AppEnum {
+enum ItemEditAppEnum: String, AppEnum {
     case setText
     case appendText
     case prependText
     case setLine
+    case setType
 
-    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Text Edit"
-    static let caseDisplayRepresentations: [TextEditAppEnum: DisplayRepresentation] = [
+    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Item Edit"
+    static let caseDisplayRepresentations: [ItemEditAppEnum: DisplayRepresentation] = [
         .setText: "Set Text",
         .appendText: "Append Text",
         .prependText: "Prepend Text",
         .setLine: "Set Whole Line",
+        .setType: "Set Type",
     ]
 
+    /// The items.update key for a text edit.
     var param: String {
         switch self {
         case .setText: "text"
         case .appendText: "appendText"
         case .prependText: "prependText"
         case .setLine: "body"
+        case .setType: "type"
         }
     }
 }

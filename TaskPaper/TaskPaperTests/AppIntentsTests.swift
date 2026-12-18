@@ -11,6 +11,7 @@ import XCTest
 @MainActor
 final class AppIntentsTests: XCTestCase {
     private var documents: [TaskPaper.OutlineDocument] = []
+    private var files: [URL] = []
 
     override func tearDown() async throws {
         for each in documents {
@@ -18,6 +19,21 @@ final class AppIntentsTests: XCTestCase {
             each.close()
         }
         documents = []
+        for url in files {
+            if let document = NSDocumentController.shared.document(for: url) {
+                document.updateChangeCount(.changeCleared)
+                document.close()
+            }
+            try? FileManager.default.removeItem(at: url)
+        }
+        files = []
+    }
+
+    private func makeFile(_ text: String) throws -> URL {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("AppIntentsTests-\(UUID().uuidString).taskpaper")
+        try text.write(to: url, atomically: true, encoding: .utf8)
+        files.append(url)
+        return url
     }
 
     private func makeDocument(_ text: String) async throws -> DocumentEntity {
@@ -85,12 +101,61 @@ final class AppIntentsTests: XCTestCase {
         XCTAssertEqual(archived, "- b\nArchive:\n\t- a @done")
     }
 
+    func testDocumentTransfersAsText() async throws {
+        let document = try await makeDocument("Inbox:\n\t- one")
+        let text = try await document.text()
+        XCTAssertEqual(text, "Inbox:\n\t- one")
+    }
+
     func testDocumentQuery() async throws {
         let document = try await makeDocument("- x")
         let suggested = try await DocumentQuery().suggestedEntities()
         XCTAssertEqual(suggested.first?.id, document.id, "open documents come first, frontmost first")
         let resolved = try await DocumentQuery().entities(for: [document.id, "missing"])
         XCTAssertEqual(resolved.map(\.id), [document.id])
+    }
+
+    func testDocumentQueryTypedPaths() async throws {
+        let url = try makeFile("- x")
+        let matches = try await DocumentQuery().entities(matching: url.path)
+        XCTAssertEqual(matches.first?.name, url.lastPathComponent)
+        let missing = try await DocumentQuery().entities(matching: url.path + "-missing")
+        XCTAssertTrue(missing.isEmpty)
+        let resolved = try await DocumentQuery().entities(for: ["/missing.taskpaper", "not a path"])
+        XCTAssertEqual(resolved.map(\.id), ["/missing.taskpaper"], "paths resolve, so a missing file fails when the action runs")
+    }
+
+    func testBackgroundActionsOpenFilesWithoutAWindowAndSave() async throws {
+        let url = try makeFile("Inbox:\n")
+        let file = try XCTUnwrap(DocumentQuery.file(url.path))
+        let add = AddItemsIntent()
+        add.document = file
+        add.destination = try await item("/Inbox", in: file)
+        add.position = .lastChild
+        add.plainType = .task
+        add.text = "new"
+        _ = try await add.perform()
+
+        let document = try XCTUnwrap(NSDocumentController.shared.document(for: url))
+        XCTAssertTrue(document.windowControllers.isEmpty)
+        XCTAssertEqual(try String(contentsOf: url, encoding: .utf8), "Inbox:\n\t- new\n")
+
+        let (reopened, _) = try await NSDocumentController.shared.openDocument(withContentsOf: url, display: true)
+        XCTAssertTrue(reopened === document)
+        XCTAssertFalse(document.windowControllers.isEmpty, "opening the file shows the windowless document")
+    }
+
+    func testForegroundActionsShowWindowlessDocuments() async throws {
+        let url = try makeFile("Inbox:\n\t- one")
+        let file = try XCTUnwrap(DocumentQuery.file(url.path))
+        let one = try await item("//one", in: file)
+        let document = try XCTUnwrap(NSDocumentController.shared.document(for: url))
+        XCTAssertTrue(document.windowControllers.isEmpty)
+
+        let open = OpenItemIntent()
+        open.target = one
+        _ = try await open.perform()
+        XCTAssertFalse(document.windowControllers.isEmpty)
     }
 
     // MARK: - Finding
@@ -105,8 +170,7 @@ final class AppIntentsTests: XCTestCase {
 
         let filtered = FindItemsIntent()
         filtered.document = document
-        filtered.type = .task
-        filtered.done = false
+        filtered.query = "//@type = task and not @done"
         filtered.limit = 200
         let notDone = try await filtered.perform().value ?? []
         XCTAssertEqual(notDone.map(\.text), ["buy milk", "report"])
@@ -171,6 +235,23 @@ final class AppIntentsTests: XCTestCase {
         XCTAssertEqual(projects.map(\.text), ["Inbox"])
     }
 
+    func testItemsKnowTheirAncestors() async throws {
+        let document = try await makeDocument("Home:\n\tErrands:\nWork:\n\tErrands:\n\t\t- call")
+        let errands = try await find("//Errands", in: document)
+        XCTAssertEqual(errands.map(\.ancestors), [["Home"], ["Work"]])
+        let call = try await item("//call", in: document)
+        XCTAssertEqual(call.ancestors, ["Work", "Errands"])
+    }
+
+    func testItemQueryFindsInTheGivenDocument() async throws {
+        let first = try await makeDocument("First:")
+        _ = try await makeDocument("Second:")
+        let frontmost = try await ItemQuery.find(["type": "project"])
+        XCTAssertEqual(frontmost.map(\.text), ["Second"])
+        let scoped = try await ItemQuery.find(["type": "project"], in: first)
+        XCTAssertEqual(scoped.map(\.text), ["First"])
+    }
+
     // MARK: - Changing
 
     func testAddItems() async throws {
@@ -179,6 +260,7 @@ final class AppIntentsTests: XCTestCase {
         add.document = document
         add.text = "- top"
         add.position = .lastChild
+        add.plainType = .task
         _ = try await add.perform()
 
         add.text = "- first\n- second @today"
@@ -196,6 +278,26 @@ final class AppIntentsTests: XCTestCase {
         XCTAssertEqual(result, "Inbox:\n\t- first\n\t- second @today\n\t- one\n\t- after one\nWork:\n- top")
     }
 
+    func testAddItemsTypesPlainText() async throws {
+        let document = try await makeDocument("Inbox:")
+        let add = AddItemsIntent()
+        add.document = document
+        add.destination = try await item("/Inbox", in: document)
+        add.position = .lastChild
+        add.plainType = .task
+        add.text = "buy milk @today\nWork:\n\tplain note"
+        let added = try await add.perform().value ?? []
+        XCTAssertEqual(added.map(\.type), [.task, .project])
+        XCTAssertEqual(added.first?.text, "buy milk")
+
+        add.plainType = .note
+        add.text = "kept as note"
+        _ = try await add.perform()
+
+        let result = try await text(of: document)
+        XCTAssertEqual(result, "Inbox:\n\t- buy milk @today\n\tWork:\n\t\tplain note\n\tkept as note")
+    }
+
     func testEditingDefaultsToTheSelection() async throws {
         let document = try await makeDocument("- one @today")
         try await select("//one", in: document)
@@ -205,7 +307,8 @@ final class AppIntentsTests: XCTestCase {
         edit.text = "!"
         _ = try await edit.perform()
 
-        let type = SetItemTypeIntent()
+        let type = EditItemsIntent()
+        type.edit = .setType
         type.type = .project
         _ = try await type.perform()
 
@@ -227,6 +330,17 @@ final class AppIntentsTests: XCTestCase {
         edit.text = "Project:"
         let line = try await edit.perform().value ?? []
         XCTAssertEqual(line.first?.type, .project)
+
+        let before = try await text(of: document)
+        edit.edit = .setText
+        edit.text = nil
+        do {
+            _ = try await edit.perform()
+            XCTFail("expected a request for Text")
+        } catch {
+            let unchanged = try await text(of: document)
+            XCTAssertEqual(unchanged, before)
+        }
     }
 
     func testTagItems() async throws {
@@ -234,22 +348,67 @@ final class AppIntentsTests: XCTestCase {
         let tag = TagItemsIntent()
         tag.items = try await find("//*", in: document)
         tag.edit = .add
-        tag.tag = "@due"
+        tag.tag = TagEntity("@due")
         tag.value = "2026-10-20"
         _ = try await tag.perform()
 
         tag.edit = .toggle
-        tag.tag = "flag"
+        tag.tag = TagEntity("flag")
         tag.value = nil
         _ = try await tag.perform()
         let toggledOn = try await text(of: document)
         XCTAssertEqual(toggledOn, "- one @due(2026-10-20) @flag\n- two @flag @due(2026-10-20)")
 
         tag.edit = .remove
-        tag.tag = "due"
+        tag.tag = TagEntity("due")
         tag.items = try await find("//*", in: document)
         let removed = try await tag.perform().value ?? []
         XCTAssertEqual(removed.map(\.tags), [["flag"], ["flag"]])
+    }
+
+    func testTagQuery() async throws {
+        _ = try await makeDocument("- one @today @due(2026-10-20)\n- two @errand")
+        let used = try await TagQuery().suggestedEntities()
+        XCTAssertTrue(Set(["today", "due", "errand"]).isSubset(of: used.map(\.id)))
+        let matching = try await TagQuery().entities(matching: "@to")
+        XCTAssertEqual(matching.first?.id, "to")
+        XCTAssertTrue(matching.map(\.id).contains("today"))
+        let existing = try await TagQuery().entities(matching: "today")
+        XCTAssertEqual(existing.filter { $0.id == "today" }.count, 1)
+        let resolved = try await TagQuery().entities(for: ["new"])
+        XCTAssertEqual(resolved.map(\.id), ["new"])
+
+    }
+
+    func testItemProperties() async throws {
+        let document = try await makeDocument("Home:\n\tErrands:\n\t\t- buy milk @due(2026-10-20) @start(2026-10-18)\n\t- call @done(2026-10-19)")
+        let milk = try await item("//buy milk", in: document)
+        XCTAssertEqual(milk.project, "Errands")
+        let day = { (string: String) in DateComponents(calendar: .current, year: 2026, month: 10, day: Int(string)).date }
+        XCTAssertEqual(milk.dueDate, day("20"))
+        XCTAssertEqual(milk.startDate, day("18"))
+        XCTAssertNil(milk.doneDate)
+        let call = try await item("//call", in: document)
+        XCTAssertEqual(call.project, "Home")
+        XCTAssertEqual(call.doneDate, day("19"))
+        let home = try await item("/Home", in: document)
+        XCTAssertNil(home.project)
+    }
+
+    func testItemPropertyQuery() async throws {
+        _ = try await makeDocument("- a @due(2026-10-22)\n- b @due(2026-10-20) @today\n- c @today\nP:\n\t- d @due(2026-10-21)")
+        let before = try XCTUnwrap(DateComponents(calendar: .current, year: 2026, month: 10, day: 22).date)
+        let isDueBefore: ItemQuery.ComparatorMappingType = { $0.dueDate.map { $0 < before } ?? false }
+        let due = try await ItemQuery.filter([isDueBefore], mode: .and, sortedBy: [(\ItemEntity.$dueDate, true)], limit: nil)
+        XCTAssertEqual(due.map(\.text), ["b", "d"])
+        let latestFirst = try await ItemQuery.filter([], mode: .and, sortedBy: [(\ItemEntity.$dueDate, false)], limit: 3)
+        XCTAssertEqual(latestFirst.map(\.text), ["a", "d", "b"])
+
+        let isToday: ItemQuery.ComparatorMappingType = { $0.hasTag("@today") }
+        let both = try await ItemQuery.filter([isDueBefore, isToday], mode: .and, sortedBy: [], limit: nil)
+        XCTAssertEqual(both.map(\.text), ["b"])
+        let either = try await ItemQuery.filter([isDueBefore, isToday], mode: .or, sortedBy: [], limit: 2)
+        XCTAssertEqual(either.map(\.text), ["b", "c"])
     }
 
     func testMarkItemsDone() async throws {
@@ -265,36 +424,46 @@ final class AppIntentsTests: XCTestCase {
         XCTAssertEqual(toggled.map(\.isDone), [false, false])
     }
 
-    func testMoveDuplicateAndDelete() async throws {
+    func testMoveAndDelete() async throws {
         let document = try await makeDocument("Inbox:\n\t- one\nWork:")
         let move = MoveItemsIntent()
-        move.items = [try await item("//one", in: document)]
+        move.items = EntityCollection(entities: [try await item("//one", in: document)])
         move.position = .lastChild
         move.destination = try await item("/Work", in: document)
         _ = try await move.perform()
         let moved = try await text(of: document)
         XCTAssertEqual(moved, "Inbox:\nWork:\n\t- one")
 
-        let duplicate = DuplicateItemsIntent()
-        duplicate.items = [try await item("//one", in: document)]
-        duplicate.position = .after
-        let copies = try await duplicate.perform().value ?? []
-        XCTAssertEqual(copies.map(\.text), ["one"])
-
         let delete = DeleteItemsIntent()
-        delete.items = [try await item("/Work", in: document)]
+        delete.entities = [try await item("/Work", in: document)]
         delete.keepChildren = false
+        delete.confirm = false
         let count = try await delete.perform().value
-        XCTAssertEqual(count, 3)
+        XCTAssertEqual(count, 2)
         let remaining = try await text(of: document)
         XCTAssertEqual(remaining, "Inbox:")
+    }
+
+    func testDeleteConfirmation() async throws {
+        let document = try await makeDocument("- one\n- two")
+        let items = try await find("//*", in: document)
+        XCTAssertEqual(DeleteItemsIntent.confirmation(Array(items.prefix(1)), keepChildren: false), "Delete “one” and its children? You can undo it in TaskPaper.")
+        XCTAssertEqual(DeleteItemsIntent.confirmation(items, keepChildren: true), "Delete 2 items? You can undo it in TaskPaper.")
+    }
+
+    func testResolveBatchesAndSkipsMissingItems() async throws {
+        let document = try await makeDocument("- one\n- two\n- three")
+        let items = try await find("//*", in: document)
+        let missing = ItemEntity.encodeID(documentKey: items[0].documentKey, itemID: "missing", path: nil)
+        let resolved = await ItemQuery.resolve([items[2].id, missing, items[0].id])
+        XCTAssertEqual(resolved.map(\.text), ["three", "one"])
     }
 
     func testMovesStayInOneDocument() async throws {
         let first = try await makeDocument("- a")
         let second = try await makeDocument("- b")
         let move = MoveItemsIntent()
-        move.items = [try await item("//a", in: first)]
+        move.items = EntityCollection(entities: [try await item("//a", in: first)])
         move.position = .after
         move.destination = try await item("//b", in: second)
         do {
@@ -330,8 +499,9 @@ final class AppIntentsTests: XCTestCase {
 
     func testRunCommand() async throws {
         let document = try await makeDocument("Inbox:\n\t- one")
-        let names = try await CommandOptionsProvider().results()
-        XCTAssertTrue(names.contains("outline-editor:hoist"))
+        let commands = try await CommandOptionsProvider.commands()
+        let hoist = try XCTUnwrap(commands.first { $0.name == "outline-editor:hoist" })
+        XCTAssertNotEqual(hoist.title, hoist.name, "the picker shows menu titles")
 
         try await select("/Inbox", in: document)
         let run = RunCommandIntent()

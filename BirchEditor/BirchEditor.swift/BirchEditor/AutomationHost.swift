@@ -69,15 +69,17 @@ final class AutomationHost {
             guard let path = params["path"] as? String else {
                 throw AutomationFailure(code: AutomationErrorCode.invalidParams, message: "params.path is required")
             }
-            return info(try await open(path: path), frontmost: frontmostDocument)
+            let document = try await open(path: path)
+            showWindowIfHidden(document)
+            return info(document, frontmost: frontmostDocument)
         case "document.create":
             return info(try createDocument(text: params["text"] as? String), frontmost: frontmostDocument)
         case "document.save":
-            let document = try await resolveDocument(params["document"])
+            let document = try await resolveDocument(params["document"], display: false)
             try await save(document)
             return info(document, frontmost: frontmostDocument)
         case "document.close":
-            let document = try await resolveDocument(params["document"])
+            let document = try await resolveDocument(params["document"], display: false)
             try await close(document, discard: params["discard"] as? Bool ?? false)
             return [String: Any]()
         default:
@@ -177,9 +179,10 @@ final class AutomationHost {
         ]
     }
 
-    /// A path (starting with / or ~) names a file, opening it if needed;
-    /// anything else is a document id. Nil means the frontmost document.
-    func resolveDocument(_ param: Any?) async throws -> OutlineDocument {
+    /// A path (starting with / or ~) names a file, opening it if needed, in a
+    /// window when display is true; anything else is a document id. Nil
+    /// means the frontmost document.
+    func resolveDocument(_ param: Any?, display: Bool = true) async throws -> OutlineDocument {
         guard let param = param as? String, !param.isEmpty else {
             guard let document = frontmostDocument else {
                 throw AutomationFailure(code: AutomationErrorCode.documentNotFound, message: "No document is open")
@@ -187,7 +190,7 @@ final class AutomationHost {
             return document
         }
         if param.hasPrefix("/") || param.hasPrefix("~") {
-            return try await open(path: param)
+            return try await open(path: param, display: display)
         }
         guard let document = documents.first(where: { id(of: $0) == param }) else {
             throw AutomationFailure(code: AutomationErrorCode.documentNotFound, message: "No open document has id \(param)")
@@ -199,7 +202,8 @@ final class AutomationHost {
         url.standardizedFileURL.resolvingSymlinksInPath()
     }
 
-    func open(path: String) async throws -> OutlineDocument {
+    /// Opens the file, or finds it already open, with or without a window.
+    func open(path: String, display: Bool = true) async throws -> OutlineDocument {
         let url = Self.canonicalURL(URL(fileURLWithPath: (path as NSString).expandingTildeInPath))
         // Includes documents open without a window, such as Quick Entry's inbox.
         let open = NSDocumentController.shared.documents.compactMap { $0 as? OutlineDocument }
@@ -210,7 +214,7 @@ final class AutomationHost {
             throw AutomationFailure(code: AutomationErrorCode.documentNotFound, message: "No file at \(url.path)")
         }
         do {
-            let (document, _) = try await NSDocumentController.shared.openDocument(withContentsOf: url, display: true)
+            let (document, _) = try await NSDocumentController.shared.openDocument(withContentsOf: url, display: display)
             guard let outlineDocument = document as? OutlineDocument else {
                 throw AutomationFailure(code: AutomationErrorCode.invalidParams, message: "\(url.lastPathComponent) isn't a TaskPaper document")
             }
@@ -219,6 +223,13 @@ final class AutomationHost {
             throw failure
         } catch {
             throw AutomationFailure(code: AutomationErrorCode.documentNotFound, message: "Couldn't open \(url.path): \(error.localizedDescription)")
+        }
+    }
+
+    /// Gives a document that's open without a window one.
+    func showWindowIfHidden(_ document: OutlineDocument) {
+        if document.windowControllers.isEmpty {
+            document.showWindows()
         }
     }
 

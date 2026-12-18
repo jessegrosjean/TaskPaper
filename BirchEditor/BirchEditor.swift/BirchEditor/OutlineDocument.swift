@@ -382,6 +382,15 @@ class OutlineDocument: NSDocument {
         addWindowController(makeWindowController())
     }
 
+    /// A document open without a window, such as one a background Shortcuts
+    /// action opened, gets one when it's opened again.
+    override func showWindows() {
+        if windowControllers.isEmpty {
+            makeWindowControllers()
+        }
+        super.showWindows()
+    }
+
     func makeWindowController() -> OutlineEditorWindowController {
         let windowController = instantiateWindowController()
         windowController.outlineEditorSerializedRestorableState = outlineEditorForSheet?.serializedRestorableState ?? editorDefaultRestorableState
