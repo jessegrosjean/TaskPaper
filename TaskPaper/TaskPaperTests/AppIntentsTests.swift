@@ -101,6 +101,28 @@ final class AppIntentsTests: XCTestCase {
         XCTAssertEqual(archived, "- b\nArchive:\n\t- a @done")
     }
 
+    func testCreateDocument() async throws {
+        let intent = CreateDocumentIntent()
+        intent.text = "Inbox:\n\t- new"
+        let result = try await intent.perform()
+        let entity = try XCTUnwrap(result.value)
+        let document = try XCTUnwrap(AutomationHost.shared.documents.first { AutomationHost.shared.key(of: $0) == entity.id })
+        documents.append(document)
+        let createdText = try await text(of: entity)
+        XCTAssertEqual(createdText, "Inbox:\n\t- new")
+    }
+
+    func testOpenFile() async throws {
+        let url = try makeFile("Inbox:\n\t- opened")
+        let intent = OpenFileIntent()
+        intent.file = IntentFile(fileURL: url)
+        let result = try await intent.perform()
+        let entity = try XCTUnwrap(result.value)
+        XCTAssertEqual(entity.path, url.path)
+        let openedText = try await text(of: entity)
+        XCTAssertEqual(openedText, "Inbox:\n\t- opened")
+    }
+
     func testDocumentTransfersAsText() async throws {
         let document = try await makeDocument("Inbox:\n\t- one")
         let text = try await document.text()
@@ -156,6 +178,23 @@ final class AppIntentsTests: XCTestCase {
         open.target = one
         _ = try await open.perform()
         XCTAssertFalse(document.windowControllers.isEmpty)
+    }
+
+    func testSelectionFallbackDoesNotShowWindowlessDocument() async throws {
+        let url = try makeFile("- one")
+        let file = try XCTUnwrap(DocumentQuery.file(url.path))
+        let selected = GetSelectedItemsIntent()
+        selected.document = file
+
+        do {
+            _ = try await selected.perform()
+            XCTFail("expected an error because a windowless document has no selection")
+        } catch let error as TaskPaperIntentError {
+            XCTAssertTrue(error.message.contains("@selection"), error.message)
+        }
+
+        let document = try XCTUnwrap(NSDocumentController.shared.document(for: url))
+        XCTAssertTrue(document.windowControllers.isEmpty)
     }
 
     // MARK: - Finding
@@ -222,7 +261,7 @@ final class AppIntentsTests: XCTestCase {
     func testItemQueryFallsBackToPath() async throws {
         let document = try await makeDocument("Inbox:\n\t- one")
         let one = try await item("//one", in: document)
-        let staleID = ItemEntity.encodeID(documentKey: one.documentKey, itemID: "gone", path: one.stablePath)
+        let staleID = try ItemEntity.encodeID(documentKey: one.documentKey, itemID: "gone", path: one.stablePath)
         let resolved = try await ItemQuery().entities(for: [staleID, "not json"])
         XCTAssertEqual(resolved.map(\.text), ["one"], "stale item ids resolve by path; bad ids are dropped")
     }
@@ -314,6 +353,37 @@ final class AppIntentsTests: XCTestCase {
 
         let result = try await text(of: document)
         XCTAssertEqual(result, "one!: @today")
+    }
+
+    func testExplicitlyEmptyItemsDoNotFallBackToSelection() async throws {
+        let document = try await makeDocument("- selected")
+        try await select("//selected", in: document)
+
+        let edit = EditItemsIntent()
+        edit.items = []
+        edit.edit = .setText
+        edit.text = "changed"
+        let edited = try await edit.perform().value ?? []
+        XCTAssertTrue(edited.isEmpty)
+
+        let tag = TagItemsIntent()
+        tag.items = []
+        tag.tag = TagEntity("flag")
+        let tagged = try await tag.perform().value ?? []
+        XCTAssertTrue(tagged.isEmpty)
+
+        let done = MarkItemsDoneIntent()
+        done.items = []
+        let marked = try await done.perform().value ?? []
+        XCTAssertTrue(marked.isEmpty)
+
+        let related = GetRelatedItemsIntent()
+        related.items = []
+        let relatives = try await related.perform().value ?? []
+        XCTAssertTrue(relatives.isEmpty)
+
+        let unchanged = try await text(of: document)
+        XCTAssertEqual(unchanged, "- selected")
     }
 
     func testEditItemText() async throws {
@@ -454,7 +524,7 @@ final class AppIntentsTests: XCTestCase {
     func testResolveBatchesAndSkipsMissingItems() async throws {
         let document = try await makeDocument("- one\n- two\n- three")
         let items = try await find("//*", in: document)
-        let missing = ItemEntity.encodeID(documentKey: items[0].documentKey, itemID: "missing", path: nil)
+        let missing = try ItemEntity.encodeID(documentKey: items[0].documentKey, itemID: "missing", path: nil)
         let resolved = await ItemQuery.resolve([items[2].id, missing, items[0].id])
         XCTAssertEqual(resolved.map(\.text), ["three", "one"])
     }

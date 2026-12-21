@@ -95,12 +95,15 @@ struct CommandOptionsProvider: DynamicOptionsProvider {
         guard IntentBridge.host.frontmostDocument != nil else {
             return []
         }
-        let result = try await IntentBridge.call("command.list", [:]) as? [String: Any]
-        return (result?["commands"] as? [[String: Any]] ?? []).compactMap { each in
-            guard let name = each["name"] as? String else {
-                return nil
+        let response = try await IntentBridge.call("command.list", [:])
+        let result = try IntentBridge.responseObject(response, method: "command.list")
+        guard let commands = result["commands"] as? [[String: Any]] else {
+            throw TaskPaperIntentError(message: "TaskPaper returned an invalid response for command.list")
+        }
+        return try commands.map { each in
+            guard let name = each["name"] as? String, !name.isEmpty, let title = each["title"] as? String else {
+                throw TaskPaperIntentError(message: "TaskPaper returned an invalid command for command.list")
             }
-            let title = each["title"] as? String ?? ""
             return (name, title.isEmpty ? name : title)
         }
     }
@@ -109,7 +112,7 @@ struct CommandOptionsProvider: DynamicOptionsProvider {
 struct EvaluateScriptIntent: AppIntent {
     static let title: LocalizedStringResource = "Evaluate TaskPaper Script"
     static let description = IntentDescription("Runs a JavaScript function (editor, input) => result against a document's editor and returns the result as JSON. The changes it makes are one undo step.", categoryName: "Scripting", resultValueName: "Script Result")
-    static let supportedModes: IntentModes = .background
+    static let supportedModes: IntentModes = .foreground
 
     @Parameter(title: "Script", inputOptions: String.IntentInputOptions(multiline: true, smartQuotes: false, smartDashes: false))
     var script: String
@@ -133,8 +136,11 @@ struct EvaluateScriptIntent: AppIntent {
         if let input {
             params["input"] = (try? JSONSerialization.jsonObject(with: Data(input.utf8), options: [.fragmentsAllowed])) ?? input
         }
-        let result = try await IntentBridge.call("editor.evaluateScript", params) as? [String: Any]
-        let value = result?["result"] ?? NSNull()
+        let response = try await IntentBridge.call("editor.evaluateScript", params)
+        let result = try IntentBridge.responseObject(response, method: "editor.evaluateScript")
+        guard let value = result["result"] else {
+            throw TaskPaperIntentError(message: "TaskPaper returned an invalid response for editor.evaluateScript")
+        }
         if let string = value as? String {
             return .result(value: string)
         }

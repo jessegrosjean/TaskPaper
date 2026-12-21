@@ -55,8 +55,12 @@ struct CreateDocumentIntent: AppIntent {
     func perform() async throws -> some IntentResult & ReturnsValue<DocumentEntity> {
         var params: [String: Any] = [:]
         params["text"] = text
-        let info = try await IntentBridge.call("document.create", params) as? [String: Any]
-        let document = try await IntentBridge.document(DocumentEntity(id: info?["id"] as? String ?? "", name: "", path: nil))
+        let response = try await IntentBridge.call("document.create", params)
+        let info = try IntentBridge.responseObject(response, method: "document.create")
+        guard let id = info["id"] as? String, !id.isEmpty else {
+            throw TaskPaperIntentError(message: "TaskPaper returned an invalid response for document.create")
+        }
+        let document = try await IntentBridge.document(DocumentEntity(id: id, name: "", path: nil))
         return .result(value: DocumentEntity(document: document))
     }
 }
@@ -76,8 +80,12 @@ struct GetDocumentTextIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult & ReturnsValue<String> {
         let target = try await IntentBridge.document(document, display: false)
-        let result = try await IntentBridge.call("outline.getText", [:], in: target) as? [String: Any]
-        return .result(value: result?["text"] as? String ?? "")
+        let response = try await IntentBridge.call("outline.getText", [:], in: target)
+        let result = try IntentBridge.responseObject(response, method: "outline.getText")
+        guard let text = result["text"] as? String else {
+            throw TaskPaperIntentError(message: "TaskPaper returned an invalid response for outline.getText")
+        }
+        return .result(value: text)
     }
 }
 
@@ -119,7 +127,11 @@ struct ArchiveDoneItemsIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult & ReturnsValue<Int> {
         let target = try await IntentBridge.document(document, display: false)
-        let result = try await IntentBridge.call("outline.archiveDone", [:], in: target) as? [String: Any]
-        return .result(value: result?["count"] as? Int ?? 0)
+        let response = try await IntentBridge.call("outline.archiveDone", [:], in: target)
+        let result = try IntentBridge.responseObject(response, method: "outline.archiveDone")
+        guard let count = result["count"] as? Int, count >= 0 else {
+            throw TaskPaperIntentError(message: "TaskPaper returned an invalid response for outline.archiveDone")
+        }
+        return .result(value: count)
     }
 }
