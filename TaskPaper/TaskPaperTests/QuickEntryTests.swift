@@ -4,6 +4,7 @@
 //
 
 import Carbon.HIToolbox
+import AppIntents
 @testable import TaskPaper
 import SwiftUI
 import XCTest
@@ -97,6 +98,12 @@ final class QuickEntryTests: XCTestCase {
             XCTAssertEqual(descendants(of: view).filter { $0 is QuickEntryShortcutRecorder }.count, 0)
         #endif
     }
+
+    #if QUICK_ENTRY
+    func testAppShortcutProviderExposesQuickEntry() {
+        XCTAssertEqual(TaskPaperAppShortcuts.appShortcuts.count, 1)
+    }
+    #endif
 
     func testDraftOutlivesThePanel() throws {
         let saved = userDefaults.object(forKey: BQuickEntryDraft)

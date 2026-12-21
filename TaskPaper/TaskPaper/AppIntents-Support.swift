@@ -23,6 +23,20 @@ enum IntentBridge {
         AutomationHost.shared
     }
 
+    static func responseObject(_ result: Any, method: String) throws -> [String: Any] {
+        guard let object = result as? [String: Any] else {
+            throw TaskPaperIntentError(message: "TaskPaper returned an invalid response for \(method)")
+        }
+        return object
+    }
+
+    static func responseItems(_ result: Any, method: String) throws -> [[String: Any]] {
+        guard let items = try responseObject(result, method: method)["items"] as? [[String: Any]] else {
+            throw TaskPaperIntentError(message: "TaskPaper returned an invalid response for \(method)")
+        }
+        return items
+    }
+
     /// Runs an automation method, turning failures into intent errors.
     static func call(_ method: String, _ params: [String: Any]) async throws -> Any {
         do {
@@ -70,35 +84,74 @@ enum IntentBridge {
     static func items(_ method: String, _ params: [String: Any], in document: OutlineDocument) async throws -> [ItemEntity] {
         let key = host.key(of: document)
         let result = try await call(method, params, in: document)
-        let snapshots = (result as? [String: Any])?["items"] as? [[String: Any]] ?? []
+        let snapshots = try responseItems(result, method: method)
         let ancestors = try await ancestors(of: snapshots, documentKey: key)
-        return snapshots.map { snapshot in
-            let path = ancestors[snapshot["id"] as? String ?? ""] ?? []
-            return ItemEntity(snapshot: snapshot, documentKey: key, documentName: document.displayName ?? "", ancestors: path.map(\.text), project: path.last { $0.type == "project" }?.text)
+        return try snapshots.map { snapshot in
+            guard let id = snapshot["id"] as? String else {
+                throw TaskPaperIntentError(message: "TaskPaper returned an invalid item for \(method)")
+            }
+            let path = ancestors[id] ?? []
+            return try ItemEntity(snapshot: snapshot, documentKey: key, documentName: document.displayName ?? "", ancestors: path.map(\.text), project: path.last { $0.type == "project" }?.text)
         }
     }
 
     /// Each item's ancestors, outermost first, keyed by item id.
     private static func ancestors(of snapshots: [[String: Any]], documentKey: String) async throws -> [String: [(text: String, type: String)]] {
-        let refs = snapshots.filter { $0["parent"] != nil }.compactMap { $0["id"] as? String }.map { ["id": $0] }
+        var refs: [[String: String]] = []
+        for snapshot in snapshots {
+            guard let id = snapshot["id"] as? String else {
+                throw TaskPaperIntentError(message: "TaskPaper returned an invalid item")
+            }
+            if snapshot["parent"] != nil {
+                refs.append(["id": id])
+            }
+        }
         if refs.isEmpty {
             return [:]
         }
         let result = try await call("items.get", ["document": documentKey, "items": refs, "relation": "ancestors"])
+        let ancestorSnapshots = try responseItems(result, method: "items.get")
         var ancestorsByID: [String: (text: String, type: String, parent: String?)] = [:]
-        for each in (result as? [String: Any])?["items"] as? [[String: Any]] ?? [] {
-            if let id = each["id"] as? String {
-                ancestorsByID[id] = (each["text"] as? String ?? "", each["type"] as? String ?? "", each["parent"] as? String)
+        for each in ancestorSnapshots {
+            guard
+                let id = each["id"] as? String,
+                let text = each["text"] as? String,
+                let typeName = each["type"] as? String,
+                let type = ItemTypeAppEnum(rawValue: typeName)
+            else {
+                throw TaskPaperIntentError(message: "TaskPaper returned an invalid item for items.get")
             }
+            let parent: String?
+            if let value = each["parent"] {
+                guard let parentID = value as? String else {
+                    throw TaskPaperIntentError(message: "TaskPaper returned an invalid item for items.get")
+                }
+                parent = parentID
+            } else {
+                parent = nil
+            }
+            ancestorsByID[id] = (text, type.rawValue, parent)
         }
         var paths: [String: [(text: String, type: String)]] = [:]
         for snapshot in snapshots {
             guard let id = snapshot["id"] as? String else {
-                continue
+                throw TaskPaperIntentError(message: "TaskPaper returned an invalid item")
             }
             var path: [(text: String, type: String)] = []
-            var next = snapshot["parent"] as? String
-            while let parentID = next, let ancestor = ancestorsByID[parentID] {
+            let nextParent: String?
+            if let value = snapshot["parent"] {
+                guard let parentID = value as? String else {
+                    throw TaskPaperIntentError(message: "TaskPaper returned an invalid item")
+                }
+                nextParent = parentID
+            } else {
+                nextParent = nil
+            }
+            var next = nextParent
+            while let parentID = next {
+                guard let ancestor = ancestorsByID[parentID] else {
+                    throw TaskPaperIntentError(message: "TaskPaper returned an incomplete ancestor list")
+                }
                 path.insert((ancestor.text, ancestor.type), at: 0)
                 next = ancestor.parent
             }
@@ -107,13 +160,16 @@ enum IntentBridge {
         return paths
     }
 
-    /// Runs an item method on the given items, once per document, or on the
-    /// target document's selection when there are none.
+    /// Runs an item method on the given items, or on the target document's
+    /// selection when items are omitted.
     static func items(_ method: String, _ params: [String: Any], on items: [ItemEntity]?, defaultDocument: DocumentEntity? = nil) async throws -> [ItemEntity] {
-        guard let items, !items.isEmpty else {
+        guard let items else {
             var params = params
             params["items"] = ["@selection"]
-            return try await self.items(method, params, in: try await document(defaultDocument))
+            return try await self.items(method, params, in: try await document(defaultDocument, display: false))
+        }
+        guard !items.isEmpty else {
+            return []
         }
         var results: [ItemEntity] = []
         for (key, group) in Dictionary(grouping: items, by: \.documentKey).sorted(by: { $0.key < $1.key }) {

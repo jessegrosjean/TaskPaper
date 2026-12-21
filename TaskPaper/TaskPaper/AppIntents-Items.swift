@@ -50,7 +50,7 @@ struct GetSelectedItemsIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult & ReturnsValue<[ItemEntity]> {
-        .result(value: try await IntentBridge.items("items.get", ["items": ["@selection"]], in: try await IntentBridge.document(document)))
+        .result(value: try await IntentBridge.items("items.get", ["items": ["@selection"]], in: try await IntentBridge.document(document, display: false)))
     }
 }
 
@@ -240,6 +240,9 @@ struct MoveItemsIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult & ReturnsValue<[ItemEntity]> {
         let decoded = items.compactMap(ItemEntity.decodeID)
+        guard decoded.count == items.count else {
+            throw TaskPaperIntentError(message: "Some items could not be resolved")
+        }
         let keys = Set(decoded.map(\.documentKey) + [destination?.documentKey].compactMap { $0 })
         guard keys.count <= 1 else {
             throw TaskPaperIntentError(message: "Items can only be moved within one document")
@@ -282,8 +285,12 @@ struct DeleteItemsIntent: DeleteIntent {
         var count = 0
         for (key, group) in Dictionary(grouping: entities, by: \.documentKey) {
             let target = try await IntentBridge.document(key: key, display: false)
-            let result = try await IntentBridge.call("items.delete", ["items": group.map(\.ref), "keepChildren": keepChildren], in: target) as? [String: Any]
-            count += result?["count"] as? Int ?? 0
+            let response = try await IntentBridge.call("items.delete", ["items": group.map(\.ref), "keepChildren": keepChildren], in: target)
+            let result = try IntentBridge.responseObject(response, method: "items.delete")
+            guard let deleted = result["count"] as? Int, deleted >= 0 else {
+                throw TaskPaperIntentError(message: "TaskPaper returned an invalid response for items.delete")
+            }
+            count += deleted
         }
         return .result(value: count)
     }

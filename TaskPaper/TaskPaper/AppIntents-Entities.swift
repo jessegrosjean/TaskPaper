@@ -49,8 +49,12 @@ extension DocumentEntity: Transferable {
     @MainActor
     func text() async throws -> String {
         let document = try await IntentBridge.document(self, display: false)
-        let result = try await IntentBridge.call("outline.getText", [:], in: document) as? [String: Any]
-        return result?["text"] as? String ?? ""
+        let response = try await IntentBridge.call("outline.getText", [:], in: document)
+        let result = try IntentBridge.responseObject(response, method: "outline.getText")
+        guard let text = result["text"] as? String else {
+            throw TaskPaperIntentError(message: "TaskPaper returned an invalid response for outline.getText")
+        }
+        return text
     }
 }
 
@@ -164,23 +168,35 @@ struct ItemEntity: AppEntity {
 
     /// From an automation item snapshot.
     @MainActor
-    init(snapshot: [String: Any], documentKey: String, documentName: String, ancestors: [String] = [], project: String? = nil) {
+    init(snapshot: [String: Any], documentKey: String, documentName: String, ancestors: [String] = [], project: String? = nil) throws {
+        guard
+            let itemID = snapshot["id"] as? String, !itemID.isEmpty,
+            let text = snapshot["text"] as? String,
+            let body = snapshot["body"] as? String,
+            let typeName = snapshot["type"] as? String,
+            let type = ItemTypeAppEnum(rawValue: typeName),
+            let tagValues = snapshot["tags"] as? [String: String],
+            let depth = snapshot["depth"] as? Int,
+            snapshot["path"] == nil || snapshot["path"] is String,
+            snapshot["parent"] == nil || snapshot["parent"] is String
+        else {
+            throw TaskPaperIntentError(message: "TaskPaper returned an invalid item")
+        }
         self.ancestors = ancestors
-        itemID = snapshot["id"] as? String ?? ""
         stablePath = snapshot["path"] as? String
         self.documentKey = documentKey
-        id = ItemEntity.encodeID(documentKey: documentKey, itemID: itemID, path: stablePath)
-        text = snapshot["text"] as? String ?? ""
-        body = snapshot["body"] as? String ?? ""
-        type = ItemTypeAppEnum(rawValue: snapshot["type"] as? String ?? "") ?? .note
-        let tagValues = snapshot["tags"] as? [String: String] ?? [:]
+        id = try ItemEntity.encodeID(documentKey: documentKey, itemID: itemID, path: stablePath)
+        self.itemID = itemID
+        self.text = text
+        self.body = body
+        self.type = type
         tags = tagValues.keys.sorted().map { name in
             let value = tagValues[name] ?? ""
             return value.isEmpty ? name : "\(name)(\(value))"
         }
         isDone = tagValues["done"] != nil
         self.documentName = documentName
-        depth = snapshot["depth"] as? Int ?? 0
+        self.depth = depth
         self.project = project
         let date = { (tag: String) in tagValues[tag].flatMap { $0.isEmpty ? nil : DateTime.parse(dateTime: $0) } }
         startDate = date("start")
@@ -197,9 +213,9 @@ struct ItemEntity: AppEntity {
         return ref
     }
 
-    static func encodeID(documentKey: String, itemID: String, path: String?) -> String {
+    static func encodeID(documentKey: String, itemID: String, path: String?) throws -> String {
         let parts = [documentKey, itemID, path ?? ""]
-        let data = (try? JSONSerialization.data(withJSONObject: parts)) ?? Data()
+        let data = try JSONSerialization.data(withJSONObject: parts)
         return String(decoding: data, as: UTF8.self)
     }
 
@@ -344,7 +360,8 @@ extension ItemQuery: EntityPropertyQuery {
     static func filter(_ comparators: [ComparatorMappingType], mode: ComparatorMode, sortedBy: [(by: PartialKeyPath<ItemEntity>, ascending: Bool)], limit: Int?) async throws -> [ItemEntity] {
         var items: [ItemEntity] = []
         for document in AutomationHost.shared.documents {
-            items += try await IntentBridge.items("items.find", ["limit": 100_000], in: document)
+            // Filter and sort after fetching, so fetching a capped prefix would miss matches.
+            items += try await IntentBridge.items("items.find", ["limit": Int.max], in: document)
         }
         if !comparators.isEmpty {
             items = items.filter { item in
@@ -434,13 +451,13 @@ struct TagQuery: EntityStringQuery {
     }
 
     func suggestedEntities() async throws -> [TagEntity] {
-        await Self.used()
+        try await Self.used()
     }
 
     /// Used tags that match, after the typed name when it's new.
     func entities(matching string: String) async throws -> [TagEntity] {
         let typed = TagEntity(string)
-        let matches = await Self.used().filter { typed.id.isEmpty || $0.id.localizedCaseInsensitiveContains(typed.id) }
+        let matches = try await Self.used().filter { typed.id.isEmpty || $0.id.localizedCaseInsensitiveContains(typed.id) }
         if typed.id.isEmpty || matches.contains(where: { $0.id == typed.id }) {
             return matches
         }
@@ -449,14 +466,19 @@ struct TagQuery: EntityStringQuery {
 
     /// Tags used in open documents.
     @MainActor
-    static func used() async -> [TagEntity] {
+    static func used() async throws -> [TagEntity] {
         var names: Set<String> = []
         for document in AutomationHost.shared.documents {
-            let result = try? await IntentBridge.call("tags.list", [:], in: document)
-            for tag in (result as? [String: Any])?["tags"] as? [[String: Any]] ?? [] {
-                if let name = tag["name"] as? String {
-                    names.insert(name)
+            let response = try await IntentBridge.call("tags.list", [:], in: document)
+            let result = try IntentBridge.responseObject(response, method: "tags.list")
+            guard let tags = result["tags"] as? [[String: Any]] else {
+                throw TaskPaperIntentError(message: "TaskPaper returned an invalid response for tags.list")
+            }
+            for tag in tags {
+                guard let name = tag["name"] as? String else {
+                    throw TaskPaperIntentError(message: "TaskPaper returned an invalid tag for tags.list")
                 }
+                names.insert(name)
             }
         }
         return names.sorted { $0.localizedStandardCompare($1) == .orderedAscending }.map(TagEntity.init)
